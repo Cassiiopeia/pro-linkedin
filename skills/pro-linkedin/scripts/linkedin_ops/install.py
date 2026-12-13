@@ -18,7 +18,8 @@ def command(args) -> dict:
                           capture_output=True, text=True, errors="replace", timeout=900)
     if done.returncode:
         return {"ok": False, "code": "setup_failed", "error": done.stderr.strip().splitlines()[-1][:300]}
-    return {"summary": "installed", "python": str(target), "running": sys.version.split()[0], "next": "doctor"}
+    return {"summary": "installed", "python": str(target), "running": sys.version.split()[0],
+            "cli": paths.cli_command(), "next": f"{paths.cli_command()} doctor"}
 
 
 def reset_signin(args) -> dict:

@@ -5,11 +5,15 @@ import getpass
 import json
 from pathlib import Path
 
+from linkedin_ops import paths
+
 SERVICE = "pro-linkedin"
 
 
 class CredentialError(ValueError):
-    pass
+    def __init__(self, message: str, code: str = "bad_input", next_step: str | None = None):
+        super().__init__(message)
+        self.code, self.next_step = code, next_step
 
 
 def _keyring():
@@ -35,7 +39,8 @@ def save(name: str, user: str, password: str) -> None:
 def load(name: str) -> dict:
     raw = _keyring().get_password(SERVICE, name) if name else None
     if not raw:
-        raise CredentialError(f"no stored credential named {name!r}")
+        raise CredentialError(f"no stored credential named {name!r}", "credential_missing",
+                              f"{paths.cli_command()} cred set {name or '<name>'}  (the user runs this in their own terminal)")
     return json.loads(raw)
 
 
