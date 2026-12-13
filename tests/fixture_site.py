@@ -94,6 +94,41 @@ PHOTO = """<main><a href="#" aria-label="Profile photo" onclick="a.showModal();r
 <button id=s hidden onclick="send('photo',{file:f.files.length}).then(()=>a.close())">Save changes</button></dialog>"""
 
 
+# Google sign-in screens with invented account data, English and Korean: /google/<screen>?lang=en|ko
+GOOGLE_TEXT = {
+    "en": {"passkey": "Use your passkey to confirm it's you", "other": "Try another way", "list_title": "Choose how you want to sign in", "options_title": "Try another way to sign in",
+           "enter_password": "Enter your password", "tap_yes": "Tap Yes on your phone or tablet", "phone": "Check your phone",
+           "phone_body": "Google sent a notification to your phone. Tap Yes", "next": "Next"},
+    "ko": {"passkey": "패스키를 사용하여 본인 인증", "other": "다른 방법 시도", "list_title": "로그인 방법을 선택하세요", "options_title": "다른 방법으로 로그인",
+           "enter_password": "비밀번호 입력", "tap_yes": "휴대전화 또는 태블릿에서 '예' 탭", "phone": "휴대전화를 확인하세요",
+           "phone_body": "휴대전화로 알림을 보냈습니다", "next": "다음"}}
+
+
+def google_screen(name, lang):
+    t = GOOGLE_TEXT.get(lang, GOOGLE_TEXT["en"])
+
+    def go(target):
+        return f"onclick=\"location.href='/google/{target}?lang={lang}'\""
+
+    closer = "<script>setTimeout(window.close, 2500)</script>" if "approve" in MODE else ""
+    pages = {
+        "passkey": f"<h1>{t['passkey']}</h1><p>sam.example@example.invalid</p><button {go('options')}>{t['other']}</button>",
+        "options": f"<h1>{t['options_title']}</h1><div role=link tabindex=0 {go('password')}>{t['enter_password']}</div>",
+        "password": f"<input type=password><button {go('second')}>{t['next']}</button>",
+        "second": f"<h1>{t['list_title']}</h1><div role=link tabindex=0 {go('phone')}>{t['tap_yes']}</div>",
+        "phone": f"<h1>{t['phone']}</h1><p>{t['phone_body']}</p>{closer}",
+    }
+    return pages.get(name, "not found")
+
+
+LINKEDIN_APP_PROMPT = """<h1>Check your LinkedIn app</h1><p>We sent a notification to your phone. Approve the sign-in to continue.</p>
+<script>if (MODE.includes('app_approved')) setTimeout(() => location.href = '/feed/', 2500)</script>"""
+
+
+def head(extra=""):
+    return "<!doctype html><meta charset=utf-8>" + f"<script>const MODE={json.dumps(sorted(MODE))};</script>" + extra
+
+
 def posts_page():
     gone = {s["id"] for s in STATE if s["kind"] == "post-delete"}
     posts = [("999999", "An older post stays")] + [(str(1000000 + n), s["text"]) for n, s in
@@ -176,6 +211,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         pages.update({"/in/me/recent-activity/all/": posts_page(), "/analytics/profile-views/": VIEWERS,
                       "/notifications/": NOTIFICATIONS, "/premium/products/": "Premium"})
+        if path.startswith("/google/"):
+            return self._send(head() + google_screen(path.split("/")[2], "ko" if "lang=ko" in self.path else "en"))
+        if path == "/login/app-approval/":
+            return self._send(head() + LINKEDIN_APP_PROMPT)
         if path.startswith("/analytics/post-summary/"):
             body = analytics_page()
         elif path.startswith("/in/me/details/honors/edit/forms/"):

@@ -70,7 +70,7 @@ def site_check() -> dict:
 
 def login_command(args) -> dict:
     """Open the window and sign in with the chosen method; with `manual` the user signs in by hand"""
-    result = browser.sign_in()
+    result = browser.sign_in(args.wait)
     if result["ok"]:
         return {"summary": "signed in", "terms": TERMS_NOTICE, "next": "actions"}
     return {**result, "terms": TERMS_NOTICE, "next": "status",

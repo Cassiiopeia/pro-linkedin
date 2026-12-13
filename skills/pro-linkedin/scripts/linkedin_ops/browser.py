@@ -36,10 +36,10 @@ def open_window(url_path: str) -> dict:
     return {"ok": True}
 
 
-def sign_in() -> dict:
+def sign_in(wait_seconds: int = signin.DEFAULT_WAIT_SECONDS) -> dict:
     chrome.start()
     with chrome.playwright_session() as playwright:
-        return signin.run(chrome.current_page(chrome.connect(playwright)), recipes.base_url())
+        return signin.run(chrome.current_page(chrome.connect(playwright)), recipes.base_url(), wait_seconds)
 
 
 def run_engine(plan: dict, timeout: int = 120) -> dict:
@@ -52,7 +52,7 @@ def run_engine(plan: dict, timeout: int = 120) -> dict:
         engine = _engine()
         result = engine["run"](page, plan)
         if result.get("code") == "not_logged_in" and plan["mode"] != "submit":
-            signed = signin.run(page, plan["base"])
+            signed = signin.run(page, plan["base"], wait_seconds=0)  # a read never waits for a person
             if not signed.get("is_logged_in"):
                 return {**signed, "ok": False, "pressed": False}
             result = engine["run"](page, plan)
