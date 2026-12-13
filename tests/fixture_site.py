@@ -4,6 +4,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 STATE = []
+AUDIENCE = {"vis": "Anyone", "com": "Anyone"}  # the composer remembers the last audience, as the real site does
 MODE = set()
 
 COMMON = """<script>
@@ -16,8 +17,8 @@ const preview = (input, host) => { if (!MODE.includes('noimage') && input.files.
 FEED = """<button onclick="d.showModal()">Start a post</button>
 <dialog id=d>
   <button id=vis onclick="vp.showModal()">Post to Anyone</button><button id=com onclick="cp.showModal()">Comments: Anyone</button>
-  <dialog id=vp><div role=button onclick="vis.innerText='Post to Anyone';vp.close()"><p>Anyone</p><p>On and off the site</p></div>
-    <div role=button onclick="vis.innerText='Post to Connections only';vp.close()"><p>Connections only</p></div></dialog>
+  <dialog id=vp><div role=button onclick="vis.innerText='Post to Anyone';send('audience',{vis:'Anyone'});vp.close()"><p>Anyone</p><p>On and off the site</p></div>
+    <div role=button onclick="vis.innerText='Post to Connections only';send('audience',{vis:'Connections only'});vp.close()"><p>Connections only</p></div></dialog>
   <dialog id=cp><div><p>Anyone</p><input type=radio name=c checked onclick="pick('Anyone')"></div>
     <div><p>Connections only</p><input type=radio name=c onclick="pick('Connections only')"></div>
     <div><p>Off</p><input type=radio name=c onclick="pick('Off')"></div></dialog>
@@ -29,7 +30,7 @@ FEED = """<button onclick="d.showModal()">Start a post</button>
 </dialog>
 <script>// modes: stale_label keeps the old label (failed choice), lying_label shows the choice but checks 'Anyone' (label and radio disagree)
 function pick(label) { if (MODE.includes('stale_label')) return cp.close();
-  com.innerText = 'Comments: ' + label; if (MODE.includes('lying_label')) cp.querySelector('input').checked = true; cp.close(); }
+  com.innerText = 'Comments: ' + label; send('audience', {com: label}); if (MODE.includes('lying_label')) cp.querySelector('input').checked = true; cp.close(); }
 if (MODE.includes('drift')) document.querySelector('button').innerText = 'Write something';</script>"""
 
 FORM = """<div role=dialog style="border:2px solid;padding:8px">
@@ -87,7 +88,16 @@ function reply(button) {
 }
 </script>"""
 
-PHOTO = """<main><a href="#" aria-label="Profile photo" onclick="a.showModal();return false">me</a></main>
+PROFILE_SECTIONS = {"About": "About text", "Experience": "Example Corp", "Analytics": "viewers 12"}
+
+
+def profile_sections():
+    """Sections of the profile page; 'profile_changed' mode changes one (for the comparison test)"""
+    return "".join(f"<section><h2>{n}</h2><p>{t + (' edited' if n == 'About' and 'profile_changed' in MODE else '')}</p></section>"
+                   for n, t in PROFILE_SECTIONS.items())
+
+
+PHOTO = """<main><a href="#" aria-label="Profile photo" onclick="a.showModal();return false">me</a>@@SECTIONS@@</main>
 <dialog id=a><a tabindex=0 onclick="c.hidden=false">Update</a>
 <div id=c hidden><button onclick="f.hidden=false">Upload photo</button></div>
 <input type=file id=f hidden onchange="preview(f,a);s.hidden=false">
@@ -123,6 +133,15 @@ def google_screen(name, lang):
 
 LINKEDIN_APP_PROMPT = """<h1>Check your LinkedIn app</h1><p>We sent a notification to your phone. Approve the sign-in to continue.</p>
 <script>if (MODE.includes('app_approved')) setTimeout(() => location.href = '/feed/', 2500)</script>"""
+
+
+def feed_page():
+    """The composer opens with the audience of the last choice or post"""
+    page = FEED.replace("Post to Anyone</button>", f"Post to {AUDIENCE['vis']}</button>", 1)
+    page = page.replace("Comments: Anyone</button>", f"Comments: {AUDIENCE['com']}</button>", 1)
+    page = page.replace("name=c checked onclick", "name=c onclick")
+    checked = "Anyone" if "lying_label" in MODE else AUDIENCE["com"]  # lying_label: the label and the checked radio differ
+    return page.replace(f"onclick=\"pick('{checked}')\"", f"checked onclick=\"pick('{checked}')\"", 1)
 
 
 def head(extra=""):
@@ -187,6 +206,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(400)
             self.end_headers()
             return
+        if entry["kind"] == "audience":
+            AUDIENCE.update({k: v for k, v in entry.items() if k != "kind"})
+            return self._send("{}", "application/json")
+        if entry["kind"] == "post":
+            AUDIENCE.update(vis=entry["visibility"].replace("Post to ", ""), com=entry["comments"].replace("Comments: ", ""))
         if entry["kind"] == "award-edit":
             rows = [s for s in STATE if s["kind"] == "award"]
             rows[int(entry["id"]) - 100].update({k: v for k, v in entry.items() if k not in ("kind", "id", "media")})
@@ -201,7 +225,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send("{}", "application/json")
         if path == "/__state":
             return self._send(json.dumps(STATE), "application/json")
-        pages = {"/feed/": FEED, "/in/me/": PHOTO, "/in/me/details/honors/": honors_list(),
+        pages = {"/feed/": feed_page(), "/in/me/": PHOTO.replace("@@SECTIONS@@", profile_sections()), "/in/me/details/honors/": honors_list(),
                  "/in/me/details/certifications/": "<ul>" + "".join(
                      f'<li>{s["name"]}</li>' for s in STATE if s["kind"] == "cert") + "</ul>"}
         if path == "/analytics/profile-views/" and "premium" in MODE:

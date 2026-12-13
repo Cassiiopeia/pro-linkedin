@@ -52,12 +52,26 @@ def as_number(text: str) -> int | None:
     return int(digits) if digits.isdigit() else None
 
 
+POSTS_SCROLL_ROUNDS = 40
+POSTS_STABLE_ROUNDS = 3
+
+
 def read_posts(page, plan: dict) -> dict:
+    """Own posts, scrolled until the list stops growing; is_complete says the end was reached before the cap"""
     open_read(page, plan, "[role=listitem] a[href*='urn:li:activity:']")
-    rows = page.locator("[role=listitem]").evaluate_all(POSTS_SCRIPT)
+    rows, stable = [], 0
+    for _ in range(POSTS_SCROLL_ROUNDS):
+        latest = page.locator("[role=listitem]").evaluate_all(POSTS_SCRIPT)
+        stable = stable + 1 if len(latest) == len(rows) else 0
+        rows = latest
+        if stable >= POSTS_STABLE_ROUNDS or len(rows) >= plan.get("limit", 20) and not plan.get("want_all"):
+            break
+        page.mouse.wheel(0, 2500)
+        page.wait_for_timeout(1200)
     for row in rows:
         row["url"] = f"https://www.linkedin.com/feed/update/urn:li:activity:{row['activity']}/"
-    return {"ok": True, "posts": rows[:plan.get("limit", 20)]}
+    is_complete = stable >= POSTS_STABLE_ROUNDS
+    return {"ok": True, "posts": rows[:plan.get("limit", 20)], "is_complete": is_complete}
 
 
 STATS_POLL_MILLISECONDS = 1000
