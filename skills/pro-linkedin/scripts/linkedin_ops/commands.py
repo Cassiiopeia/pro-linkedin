@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, drafts, history, paths, recipes, store
+from linkedin_ops import browser, chrome, drafts, history, paths, realtest, recipes, store
 
 TERMS_NOTICE = ("LinkedIn's User Agreement forbids automated access and posting. This skill works one confirmed action "
                 "at a time, at low frequency; using it is at the user's own risk and can lead to account restriction.")
@@ -111,6 +111,10 @@ def prepare_command(args) -> dict:
         return {"ok": False, "code": "bad_input", "error": "the input must be a JSON object of fields"}
     drafts.prune()
     draft = drafts.build(args.action, values)
+    refusal = realtest.refusal_for(draft)  # a running real-account test allows only its own test post and its deletion
+    if refusal:
+        drafts.discard(draft["id"])
+        return refusal
     return {"draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": drafts.confirm_code(draft),
             "summary": "draft stored; nothing was entered or sent",
             "next": f"show the preview to the user as is, then fill {draft['id']}"}
@@ -118,6 +122,9 @@ def prepare_command(args) -> dict:
 
 def fill_command(args) -> dict:
     draft = drafts.load(args.draft)
+    refusal = realtest.refusal_for(draft)
+    if refusal:
+        return refusal
     if draft["status"] not in ("prepared", "filled"):
         return {"ok": False, "code": "draft_used", "error": f"the draft is {draft['status']}", "next": "prepare again"}
     with store.single_action_lock():
@@ -138,6 +145,9 @@ def fill_command(args) -> dict:
 
 def submit_command(args) -> dict:
     draft = drafts.load(args.draft)
+    refusal = realtest.refusal_for(draft)
+    if refusal:
+        return refusal
     if draft["status"] != "filled":
         return {"ok": False, "code": "not_ready", "error": f"the draft is {draft['status']}",
                 "next": "fill it first" if draft["status"] == "prepared" else "check the site; prepare a new draft"}
@@ -179,6 +189,13 @@ def submit_command(args) -> dict:
         return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"),
                 "error": "the button was pressed but the page shows no proof of the result",
                 "next": "do not send again; ask the user to check the site"}
+    unknown = None
+    if realtest.load() and draft["action"] == "post":
+        unknown = realtest.record_created(draft)  # the new post's id is saved so that only it can be deleted
+    elif realtest.load() and draft["action"] == "post-delete":
+        realtest.record_deleted(draft)
+    if unknown:
+        return unknown
     return {"summary": "done and confirmed on the page", "screenshot": result.get("screenshot"), "draft": draft["id"]}
 
 

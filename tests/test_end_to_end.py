@@ -138,7 +138,7 @@ class EndToEnd(unittest.TestCase):
         _, disagree = self.fill("post", {"text": "Label and radio disagree", "comments": "off"})
         self.assertEqual(disagree["code"], "choice_mismatch", disagree)
         self.mode("stale_label")  # the page ignores the choice
-        _, failed = self.fill("post", {"text": "Choice fails", "comments": "off"})
+        _, failed = self.fill("post", {"text": "Choice fails", "comments": "connections"})
         self.assertEqual(failed["code"], "choice_not_set", failed)
         self.mode()  # label and radio agree
         self.assertEqual(self.publish("post", {"text": "Label and radio agree", "comments": "connections"})["code"], "ok")
