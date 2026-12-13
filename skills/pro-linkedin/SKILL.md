@@ -5,7 +5,7 @@ description: Manage the user's own LinkedIn by conversation - post, comment, rep
 
 # pro-linkedin
 
-Run `pro-linkedin <command>` (or `python scripts/linkedin_cli.py <command>` from this folder). Every command prints JSON:
+Run `python3 <this folder>/scripts/linkedin_cli.py <command>` (`setup` and `doctor` print the full ready-to-paste `cli` command; after `npx skills add` there is no `pro-linkedin` command on PATH). Every command prints JSON:
 `ok`, `code`, `summary`, `next`. Follow `next`.
 
 ## Rules
@@ -26,7 +26,7 @@ by guessing. `realtest status` shows where the test stands. Profile actions and 
 ## First run
 
 `setup` (once) → `doctor` → `config set --key signin_method --value manual|google|password` → for google/password:
-the user runs `pro-linkedin cred set <name>` in their own terminal (hidden input), then `config set --key credential --value <name>` → `login`.
+the user runs the `cred set <name>` command that `doctor` printed (it names the full path) in their own terminal (hidden input), then `config set --key credential --value <name>` → `login`.
 
 ## Actions
 
@@ -52,7 +52,10 @@ the user runs `pro-linkedin cred set <name>` in their own terminal (hidden input
 |---|---|
 | `setup_needed` · `chrome_not_found` | `setup`, or install Chrome |
 | `sign_in_yourself` | Ask the user to sign in in the window, then `status` |
-| `needs_phone_approval` · `needs_verification` | Tell the user what to approve; then `status`. Do not log in again meanwhile |
+| `needs_phone_approval` · `needs_linkedin_app_approval` · `needs_verification` | Tell the user what to approve (phone prompt: tap Yes; LinkedIn app: approve); `login --wait` waits for it. Do not start another login meanwhile |
+| `credential_not_chosen` · `credential_missing` | Ask the user which account and method; they run the printed `cred set` command in their terminal; then `login` |
+| `stats_incomplete` | Discovery numbers did not load in time; read again later |
+| `choice_mismatch` | The audience label and the checked option disagree; nothing was sent. Look at the window |
 | `signin_failed` · `signin_screen_changed` | The user checks the credential; `signin reset`, then `login` once |
 | `selector_drift` | A label changed: take it from `candidates`, `override <action> --step <id> --names "..."`, fill again |
 | `not_found` | The element the step needs is not on that page; open it and check |

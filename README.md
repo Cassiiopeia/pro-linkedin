@@ -11,6 +11,24 @@ publishes only after you say yes.
 
 **Status: early.** The first release (v0.1.0) is being built; see the [milestones](https://github.com/Cassiiopeia/pro-linkedin/milestones).
 
+## Install
+
+```bash
+npx skills add Cassiiopeia/pro-linkedin -g -a claude-code    # or -a codex; adds the skill to your agent
+```
+
+Then ask your agent to use pro-linkedin; it runs the steps below and tells you the one thing only you can do.
+By hand (the skill folder is under your agent's skills directory; every command prints the exact `cli` command to paste):
+
+1. `setup` — creates `~/.pro-linkedin/` with Playwright and the keychain library (once).
+2. `doctor` — says exactly what is missing (Chrome, a package, a stored credential) and the command to fix it.
+3. `config set --key signin_method --value manual|google|password` — manual needs nothing else.
+4. For google/password: `cred set <name>` in your own terminal (the password is typed hidden, never an argument), then
+   `config set --key credential --value <name>`.
+5. `login` — signs in; if your phone or the LinkedIn app must approve, it says so and waits (`--wait 0` to not wait).
+
+Requirements: Python 3.9+, Chrome (or Edge/Chromium), macOS, Windows or Linux.
+
 ## What it is for
 
 - Post, comment, reply, and keep awards and certifications up to date

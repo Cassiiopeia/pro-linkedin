@@ -109,7 +109,9 @@ def run(argv: list) -> dict:
     args = build_parser().parse_args(argv)
     try:
         return args.handler(args)
-    except (drafts.DraftError, recipes.RecipeError, store.SettingError, creds.CredentialError) as error:
+    except creds.CredentialError as error:
+        return {"ok": False, "code": error.code, "error": str(error), "next": error.next_step}
+    except (drafts.DraftError, recipes.RecipeError, store.SettingError) as error:
         return {"ok": False, "code": "bad_input", "error": str(error)}
     except store.BusyError as error:
         return {"ok": False, "code": "busy", "error": str(error), "next": "wait for the other action to finish"}

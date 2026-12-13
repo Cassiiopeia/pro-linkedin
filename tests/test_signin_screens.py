@@ -28,8 +28,10 @@ class SignInScreens(unittest.TestCase):
                 time.sleep(0.2)
         from playwright.sync_api import sync_playwright
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch()
-        from linkedin_ops import paths, signin, signin_google
+        from linkedin_ops import chrome, paths, signin, signin_google
+        # the same installed Chrome the engine drives: CI has no Playwright-bundled browser
+        sandbox = ["--no-sandbox"] if os.environ.get("PRO_LINKEDIN_NO_SANDBOX") else []
+        cls.browser = cls.playwright.chromium.launch(executable_path=chrome.executable(), args=sandbox)
         cls.paths, cls.signin, cls.google = paths, signin, signin_google
         signin_google.MINIMUM_SECONDS = 8
 

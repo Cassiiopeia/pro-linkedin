@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, drafts, history, paths, realtest, recipes, store
+from linkedin_ops import browser, chrome, creds, drafts, history, paths, realtest, recipes, store
 
 TERMS_NOTICE = ("LinkedIn's User Agreement forbids automated access and posting. This skill works one confirmed action "
                 "at a time, at low frequency; using it is at the user's own risk and can lead to account restriction.")
@@ -45,8 +45,31 @@ def doctor_command(args) -> dict:
         return {"ok": False, "code": error.code, "error": str(error), "next": error.next_step, "checks": checks}
     if getattr(args, "site", False):
         return site_check()
-    return {"checks": checks, "settings": store.settings(), "home": str(paths.home()), "base_url": recipes.base_url(),
+    missing = missing_credential()
+    if missing:
+        return {**missing, "checks": checks}
+    return {"checks": checks, "cli": paths.cli_command(), "settings": store.settings(), "home": str(paths.home()), "base_url": recipes.base_url(),
             "submits_last_24h": len(history.submit_times()), "terms": TERMS_NOTICE, "next": "login"}
+
+
+def missing_credential() -> dict | None:
+    """The chosen sign-in method needs a stored credential: name what is missing and the exact command"""
+    settings = store.settings()
+    method, name = settings["signin_method"], settings["credential"]
+    if method == "manual":
+        return None
+    cli = paths.cli_command()
+    if not name:
+        return {"ok": False, "code": "credential_not_chosen", "error": f"signin_method is {method} but no credential name is set",
+                "ask_user": "Which account signs in to LinkedIn (and by which method: google or password)?",
+                "next": f"{cli} config set --key credential --value {method}"}
+    try:
+        creds.load(name)
+    except creds.CredentialError as error:
+        return {"ok": False, "code": error.code, "error": str(error),
+                "ask_user": f"Which {method} account should be stored as {name!r}? The user types its password only in a hidden prompt",
+                "next": error.next_step or f"{cli} cred set {name}"}
+    return None
 
 
 def site_check() -> dict:
