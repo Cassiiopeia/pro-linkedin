@@ -31,6 +31,14 @@ for path in ROOT.rglob("*"):
             json.loads(text)
         except ValueError as error:
             problems.append(f"bad JSON: {name}: {error}")
+# page_*.py files are joined into one namespace by browser.py: a repeated top-level name silently replaces the first
+page_names: dict[str, str] = {}
+for path in sorted((ROOT / "skills/pro-linkedin/scripts/linkedin_ops").glob("page_*.py")):
+    for name in re.findall(r"^(?:def|class) (\w+)|^([A-Z_][A-Z_0-9]*) =", path.read_text(encoding="utf-8"), re.M):
+        name = name[0] or name[1]
+        if name in page_names:
+            problems.append(f"name defined twice in the joined page engine: {name} ({page_names[name]}, {path.name})")
+        page_names[name] = path.name
 print("\n".join(problems) or "checks passed")
 if not problems and list((ROOT / "tests").glob("test_*.py")):
     sys.exit(subprocess.call([sys.executable, "-m", "unittest", "discover", "-s", str(ROOT / "tests")]))

@@ -18,7 +18,7 @@ FEED = """<button onclick="d.showModal()">Start a post</button>
   <button id=vis onclick="vp.showModal()">Post to Anyone</button><button id=com onclick="cp.showModal()">Comments: Anyone</button>
   <dialog id=vp><div role=button onclick="vis.innerText='Post to Anyone';vp.close()"><p>Anyone</p><p>On and off the site</p></div>
     <div role=button onclick="vis.innerText='Post to Connections only';vp.close()"><p>Connections only</p></div></dialog>
-  <dialog id=cp><div><p>Anyone</p><input type=radio name=c onclick="pick('Anyone')"></div>
+  <dialog id=cp><div><p>Anyone</p><input type=radio name=c checked onclick="pick('Anyone')"></div>
     <div><p>Connections only</p><input type=radio name=c onclick="pick('Connections only')"></div>
     <div><p>Off</p><input type=radio name=c onclick="pick('Off')"></div></dialog>
   <div role=textbox contenteditable=true aria-placeholder="Share your thoughts ..." style="border:1px solid;min-height:60px"></div>
@@ -27,7 +27,9 @@ FEED = """<button onclick="d.showModal()">Start a post</button>
   <button id=n hidden onclick="this.hidden=true">Next</button>
   <button onclick="send('post',{text:d.querySelector('[role=textbox]').innerText, file:f.files.length, visibility:vis.innerText, comments:com.innerText}).then(()=>{const b=d.querySelector('[role=textbox]');const p=document.createElement('div');p.innerText=b.innerText;document.body.append(p);b.innerText='';d.close()})">Post</button>
 </dialog>
-<script>function pick(label) { com.innerText = 'Comments: ' + label; cp.close(); }
+<script>// modes: stale_label keeps the old label (failed choice), lying_label shows the choice but checks 'Anyone' (label and radio disagree)
+function pick(label) { if (MODE.includes('stale_label')) return cp.close();
+  com.innerText = 'Comments: ' + label; if (MODE.includes('lying_label')) cp.querySelector('input').checked = true; cp.close(); }
 if (MODE.includes('drift')) document.querySelector('button').innerText = 'Write something';</script>"""
 
 FORM = """<div role=dialog style="border:2px solid;padding:8px">
@@ -104,8 +106,19 @@ def posts_page():
 <dialog id=ask><p>Delete post?</p><button onclick="send('post-delete',{id:target}).then(()=>location.reload())">Delete</button></dialog>"""
 
 
-ANALYTICS = """<main><p>Discovery</p><p>296</p><p>Impressions</p><p>In-network (followers and connections)</p><p>55%</p>
-<p>112</p><p>Members reached</p><p>Reactions</p><p>9</p><p>Comments</p><p>1</p><p>Reposts</p><p>0</p></main>"""
+ANALYTICS_HEAD = """<main><p>Reactions</p><p>9</p><p>Comments</p><p>1</p><p>Reposts</p><p>0</p>"""
+DISCOVERY = """<p>Discovery</p><p>296</p><p>Impressions</p><p>In-network (followers and connections)</p><p>55%</p>
+<p>Out-of-network</p><p>45%</p><p>112</p><p>Members reached</p>"""
+
+
+def analytics_page():
+    """Discovery arrives after a delay in mode 'late_discovery' and never in 'no_discovery' (as on the real page)"""
+    if "no_discovery" in MODE:
+        return ANALYTICS_HEAD + "</main>"
+    if "late_discovery" in MODE:
+        return ANALYTICS_HEAD + "</main><script>setTimeout(() => document.querySelector('main').insertAdjacentHTML('beforeend', " + json.dumps(DISCOVERY) + "), 6000)</script>"
+    return ANALYTICS_HEAD + DISCOVERY + "</main>"
+
 
 VIEWERS = """<main><p>Past 90 days</p><p>66</p><p>Profile viewers in the past 90 days</p>
 <a href="/in/someone/"><p>Jamie Park</p><p>• 2nd</p><p>Viewed 1w ago</p></a><p>Someone at Example University</p>
@@ -164,7 +177,7 @@ class Handler(BaseHTTPRequestHandler):
         pages.update({"/in/me/recent-activity/all/": posts_page(), "/analytics/profile-views/": VIEWERS,
                       "/notifications/": NOTIFICATIONS, "/premium/products/": "Premium"})
         if path.startswith("/analytics/post-summary/"):
-            body = ANALYTICS
+            body = analytics_page()
         elif path.startswith("/in/me/details/honors/edit/forms/"):
             body = FORM
             number = path.rstrip("/").rsplit("/", 1)[1]

@@ -203,6 +203,8 @@
     "posts": {"url": "/in/me/recent-activity/all/"},
     "post-stats": {
       "url": "/analytics/post-summary/urn:li:activity:{activity}/",
+      "stable_wait_seconds": 20,
+      "required": ["impressions", "members_reached", "in_network", "out_of_network"],
       "value_then_label": {
         "impressions": ["Impressions", "노출수"],
         "members_reached": ["Members reached", "도달한 회원"],

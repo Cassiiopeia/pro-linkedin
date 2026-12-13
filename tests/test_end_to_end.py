@@ -55,6 +55,8 @@ class EndToEnd(unittest.TestCase):
     def call(cls, *args, stdin=None):
         done = subprocess.run([sys.executable, str(CLI), *args], input=stdin, capture_output=True, text=True,
                               encoding="utf-8", errors="replace", env=cls.env, timeout=300)
+        if not done.stdout.strip():
+            raise AssertionError(f"no output from {args[:2]}: {done.stderr.strip()[-600:]}")
         return json.loads(done.stdout.strip().splitlines()[-1])
 
     def fill(self, action, fields):
@@ -130,6 +132,20 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("visibility: anyone", draft["preview"])
         self.call("config", "unset", "--key", "post_visibility")
 
+    def test_5b_comment_control_label_and_radio(self):
+        posts_before = len([e for e in self.state() if e["kind"] == "post"])
+        self.mode("lying_label")  # the label shows the choice, another radio is checked
+        _, disagree = self.fill("post", {"text": "Label and radio disagree", "comments": "off"})
+        self.assertEqual(disagree["code"], "choice_mismatch", disagree)
+        self.mode("stale_label")  # the page ignores the choice
+        _, failed = self.fill("post", {"text": "Choice fails", "comments": "off"})
+        self.assertEqual(failed["code"], "choice_not_set", failed)
+        self.mode()  # label and radio agree
+        self.assertEqual(self.publish("post", {"text": "Label and radio agree", "comments": "connections"})["code"], "ok")
+        sent = [e["text"] for e in self.state() if e["kind"] == "post"]
+        self.assertEqual(len(sent), posts_before + 1, sent)
+        self.assertEqual(sent[-1], "Label and radio agree")
+
     def test_6_delete_own(self):
         self.mode()
         self.assertEqual(self.publish("post", {"text": "Delete me soon"})["code"], "ok")
@@ -155,6 +171,18 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(self.call("read", "notifications", "--limit", "0")["code"], "bad_args")
         self.mode("premium")
         self.assertEqual(self.call("read", "viewers")["code"], "needs_premium")
+        self.mode()
+
+    def test_7b_post_stats_waits_for_late_discovery(self):
+        self.mode("late_discovery")
+        late = self.call("read", "post-stats")
+        self.assertTrue(late["ok"], late)
+        self.assertEqual((late["stats"]["members_reached"], late["stats"]["in_network"],
+                          late["stats"]["out_of_network"]), (112, "55%", "45%"), late)
+        self.mode("no_discovery")
+        missing = self.call("read", "post-stats")
+        self.assertEqual(missing["code"], "stats_incomplete", missing)
+        self.assertIn("members_reached", missing["missing"])
         self.mode()
 
     def test_8_site_check(self):
