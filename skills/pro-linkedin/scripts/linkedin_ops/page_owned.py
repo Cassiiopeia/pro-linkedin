@@ -32,11 +32,53 @@ def buttons_containing(place, words: list[str]) -> list:
     return visible(place.get_by_role("button", name=pattern))
 
 
+# Radios of the open list and the first line of the checked one's box (lower case; null when none is checked)
+CHECKED_OPTION_SCRIPT = """root => {
+  const radios = [...root.querySelectorAll('input[type=radio],[role=radio],[role=menuitemradio]')];
+  const first = e => ((e.innerText || '').split('\\n').map(s => s.trim()).filter(Boolean)[0] || '').toLowerCase();
+  const checked = radios.find(r => r.checked || r.getAttribute('aria-checked') === 'true');
+  let box = checked;
+  while (box && box !== root && !(box.innerText || '').trim()) box = box.parentElement;
+  return {radios: radios.length, checked: box ? first(box) : null};
+}"""
+
+
+def close_choice_list(page, step: dict) -> None:
+    """Leave the list the way a person does: its own Done button, else Escape (the composer stays open)"""
+    done = buttons_named(scope_of(page), step.get("done", []))
+    if done:
+        done[0].click()
+    else:
+        page.keyboard.press("Escape")
+    page.wait_for_timeout(1000)
+
+
+def radio_agrees(page, step: dict, wanted: str) -> bool:
+    """Reopen the list and read the checked radio; a list without radios has nothing to contradict the label"""
+    opener, _ = find_one(page, {"id": step["id"], "role": "button", "names": step["openers"]})
+    opener.click()
+    page.wait_for_timeout(1000)
+    panel = top_dialog(page)
+    if panel is None:
+        raise StepFailed("option_not_found", f"{step['param']}: the list did not open", step=step["id"])
+    state = panel.evaluate(CHECKED_OPTION_SCRIPT)
+    close_choice_list(page, step)
+    return not state["radios"] or state["checked"] in [label.lower() for label in step["options"][wanted]]
+
+
 def choose(page, step: dict, values: dict) -> None:
-    """Set one audience choice. The site remembers the last one, so it is set every time and read back"""
+    """Set one audience choice, then check that the button label and the checked radio both show it"""
     wanted = values[step["param"]]
-    if buttons_named(scope_of(page), step["chosen"][wanted]):
-        return
+    if not buttons_named(scope_of(page), step["chosen"][wanted]):
+        pick_audience_option(page, step, wanted)
+    if not buttons_named(scope_of(page), step["chosen"][wanted]):
+        raise StepFailed("choice_not_set", f"the page does not show {step['param']} = {wanted}", step=step["id"])
+    if not radio_agrees(page, step, wanted):
+        raise StepFailed("choice_mismatch", f"{step['param']}: the button says {wanted} but another option is checked",
+                         step=step["id"])
+
+
+def pick_audience_option(page, step: dict, wanted: str) -> None:
     opener, _ = find_one(page, {"id": step["id"], "role": "button", "names": step["openers"]})
     opener.click()
     page.wait_for_timeout(1000)
@@ -49,13 +91,18 @@ def choose(page, step: dict, values: dict) -> None:
         if done:
             done[0].click()
             page.wait_for_timeout(1000)
-    if not buttons_named(scope_of(page), step["chosen"][wanted]):
-        raise StepFailed("choice_not_set", f"the page does not show {step['param']} = {wanted}", step=step["id"])
 
 
 def choice_mismatches(page, plan: dict) -> list[str]:
-    return [step["param"] for step in plan["steps"] if step["do"] == "choose" and step["param"] in plan["values"]
-            and len(buttons_named(scope_of(page), step["chosen"][plan["values"][step["param"]]])) != 1]
+    """Choices whose label is not shown exactly once or whose checked radio disagrees; any of them stops the publish"""
+    wrong = []
+    for step in plan["steps"]:
+        if step["do"] != "choose" or step["param"] not in plan["values"]:
+            continue
+        wanted = plan["values"][step["param"]]
+        if len(buttons_named(scope_of(page), step["chosen"][wanted])) != 1 or not radio_agrees(page, step, wanted):
+            wrong.append(step["param"])
+    return wrong
 
 
 def post_item(page, activity: str):

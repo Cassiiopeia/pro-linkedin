@@ -60,10 +60,12 @@ def read_posts(page, plan: dict) -> dict:
     return {"ok": True, "posts": rows[:plan.get("limit", 20)]}
 
 
-def read_post_stats(page, plan: dict) -> dict:
+STATS_POLL_MILLISECONDS = 1000
+STATS_STABLE_POLLS = 3  # page text unchanged for this many polls in a row
+
+
+def parse_stats(lines: list[str], plan: dict) -> dict:
     """Some numbers stand before their label and some after it; both lists are data in recipes.json"""
-    open_read(page, plan, "main")
-    lines = page_lines(page)
     stats = {}
     for key, labels, offset in ([(k, v, -1) for k, v in plan["value_then_label"].items()]
                                 + [(k, v, 1) for k, v in plan["label_then_value"].items()]):
@@ -76,8 +78,33 @@ def read_post_stats(page, plan: dict) -> dict:
             if number is not None or re.fullmatch(r"\d+(\.\d+)?%", value):
                 stats[key] = value if number is None else number
                 break
+    return stats
+
+
+def wait_for_stable_stats(page, plan: dict) -> list[str]:
+    """Poll until the text stops changing and the Discovery numbers are there, or the time limit passes"""
+    deadline = time.time() + plan["stable_wait_seconds"]
+    lines, unchanged = page_lines(page), 0
+    while time.time() < deadline:
+        page.wait_for_timeout(STATS_POLL_MILLISECONDS)
+        latest = page_lines(page)
+        unchanged = unchanged + 1 if latest == lines else 0
+        lines = latest
+        if unchanged >= STATS_STABLE_POLLS and all(key in parse_stats(lines, plan) for key in plan["required"]):
+            break
+    return lines
+
+
+def read_post_stats(page, plan: dict) -> dict:
+    """Numbers of one post: wait for the late Discovery block, then parse; missing required numbers are an error"""
+    open_read(page, plan, "main")
+    stats = parse_stats(wait_for_stable_stats(page, plan), plan)
     if not stats:
         raise StepFailed("selector_drift", "no known number on the analytics page", step="post-stats")
+    missing = [key for key in plan["required"] if key not in stats]
+    if missing:
+        raise StepFailed("stats_incomplete", f"still missing after waiting: {', '.join(missing)}", step="post-stats",
+                         missing=missing, stats=stats)
     return {"ok": True, "stats": stats}
 
 
