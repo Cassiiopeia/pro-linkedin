@@ -1,0 +1,13 @@
+{
+  "_doc": "Copy is not needed: settings are written by `pro-linkedin config set <key> <value>`. This file lists every key with its default.",
+  "signin": {"method": "manual", "credential": "", "_doc": "method: manual | google | password. credential is the NAME of a stored entry, never a secret"},
+  "browser": {"profile": "default", "headed": true},
+  "pacing": {"min_gap_seconds": 120, "daily_limit": 10, "_doc": "min_gap_seconds 60-3600, daily_limit 1-25"},
+  "publish": {"confirm": true, "default_visibility": "anyone", "default_comments": "anyone"},
+  "language": "",
+  "audience": {"enabled": false, "max_items": 100, "_doc": "reading your feed is off until you turn it on; only counts and features are kept"},
+  "sources": {"enabled": [], "days": 90, "github_user": "", "include_private": false, "note_folders": [], "company_folders": [], "blocked_words": []},
+  "themes": {},
+  "disclosure": [],
+  "planner": {"per_week": 2}
+}
