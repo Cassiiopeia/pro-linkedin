@@ -1,0 +1,11 @@
+{
+  "name": "pro-linkedin",
+  "version": "0.1.0",
+  "description": "Manage your own LinkedIn by talking to your AI agent. Drafts first; nothing is published until you confirm.",
+  "bin": {"pro-linkedin": "bin/pro-linkedin.js"},
+  "files": ["bin/", "skills/", "config.json.example", "!**/__pycache__/**", "!**/*.pyc"],
+  "license": "MIT",
+  "repository": {"type": "git", "url": "git+https://github.com/Cassiiopeia/pro-linkedin.git"},
+  "keywords": ["linkedin", "agent-skill", "claude-code", "codex"],
+  "engines": {"node": ">=18"}
+}

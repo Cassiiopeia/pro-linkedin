@@ -1,0 +1,15 @@
+#!/usr/bin/env node
+"use strict";
+const { spawnSync } = require("child_process");
+const path = require("path");
+
+const script = path.join(__dirname, "..", "skills", "pro-linkedin", "scripts", "linkedin_cli.py");
+for (const python of process.platform === "win32" ? ["python", "py", "python3"] : ["python3", "python"]) {
+  const probe = spawnSync(python, ["-c", "import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)"]);
+  if (probe.status === 0) {
+    const run = spawnSync(python, [script, ...process.argv.slice(2)], { stdio: "inherit" });
+    process.exit(run.status === null ? 1 : run.status);
+  }
+}
+console.log(JSON.stringify({ ok: false, code: "python_not_found", summary: "install Python 3.9 or newer", next: null }));
+process.exit(1);

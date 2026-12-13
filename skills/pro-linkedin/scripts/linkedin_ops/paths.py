@@ -1,0 +1,28 @@
+"""Every folder pro-linkedin uses, under one home: ~/.pro-linkedin (PRO_LINKEDIN_HOME overrides it)"""
+from __future__ import annotations
+
+import os
+import tempfile
+from pathlib import Path
+
+
+def home() -> Path:
+    return Path(os.environ.get("PRO_LINKEDIN_HOME") or Path.home() / ".pro-linkedin")
+
+
+def config_file() -> Path:
+    return home() / "config" / "config.json"
+
+
+def work_dir(*parts: str) -> Path:
+    return home().joinpath("work", *parts)
+
+
+def venv_python() -> Path:
+    return home() / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
+def temp_dir(*parts: str) -> Path:
+    folder = Path(tempfile.gettempdir()).joinpath("pro-linkedin", *parts)
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder

@@ -1,0 +1,122 @@
+"""One Chrome window with its own profile, kept open between commands and reached over the debugging port"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+
+from linkedin_ops import paths, store
+
+
+class BrowserError(RuntimeError):
+    def __init__(self, code: str, message: str, next_step: str | None = None):
+        super().__init__(message)
+        self.code, self.next_step = code, next_step
+
+
+def executable() -> str:
+    explicit = os.environ.get("PRO_LINKEDIN_CHROME")
+    names = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "chrome"]
+    places = [explicit] if explicit else []
+    for root in (os.environ.get("PROGRAMFILES"), os.environ.get("PROGRAMFILES(X86)"), os.environ.get("LOCALAPPDATA")):
+        if root:
+            places += [os.path.join(root, "Google/Chrome/Application/chrome.exe"),
+                       os.path.join(root, "Microsoft/Edge/Application/msedge.exe")]
+    places += ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+    places += [shutil.which(name) for name in names]
+    for place in places:
+        if place and os.path.exists(place):
+            return place
+    raise BrowserError("chrome_not_found", "no Chrome, Edge or Chromium was found",
+                       "install Chrome, or set PRO_LINKEDIN_CHROME to the browser's path")
+
+
+def _state_file():
+    return paths.work_dir("browser", f"{store.settings()['browser_profile']}.json")
+
+
+def endpoint() -> str | None:
+    """The address of the open window, or None"""
+    state = store.read_json(_state_file(), {})
+    if not state:
+        return None
+    address = f"http://127.0.0.1:{state['port']}"
+    try:
+        with urllib.request.urlopen(address + "/json/version", timeout=2):
+            return address
+    except OSError:
+        return None
+
+
+def start() -> str:
+    running = endpoint()
+    if running:
+        return running
+    settings = store.settings()
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    profile = paths.work_dir("browser", settings["browser_profile"])
+    profile.mkdir(parents=True, exist_ok=True)
+    arguments = [executable(), f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
+                 "--no-first-run", "--no-default-browser-check", "--window-size=1280,900",
+                 "--disable-backgrounding-occluded-windows"]
+    if not settings["headed"]:
+        arguments.append("--headless=new")
+    if os.environ.get("PRO_LINKEDIN_NO_SANDBOX"):
+        arguments.append("--no-sandbox")
+    detached = ({"creationflags": 0x00000008 | 0x00000200} if sys.platform == "win32"
+                else {"start_new_session": True})
+    subprocess.Popen([*arguments, "about:blank"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, **detached)
+    store.write_json(_state_file(), {"port": port})
+    deadline = time.time() + 30
+    while time.time() < deadline:
+        address = endpoint()
+        if address:
+            return address
+        time.sleep(0.3)
+    raise BrowserError("browser_start_failed", "the browser did not open its control port", "doctor")
+
+
+def connect(playwright):
+    address = endpoint()
+    if not address:
+        raise BrowserError("browser_not_open", "the LinkedIn browser window is not open", "login")
+    return playwright.chromium.connect_over_cdp(address)
+
+
+def current_page(browser):
+    context = browser.contexts[0]
+    return context.pages[0] if context.pages else context.new_page()
+
+
+def playwright_session():
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as error:
+        raise BrowserError("setup_needed", "Playwright is not installed for pro-linkedin", "setup") from error
+    return sync_playwright()
+
+
+def close() -> bool:
+    """Close through the browser so that it writes its cookies"""
+    if not endpoint():
+        return False
+    with playwright_session() as playwright:
+        browser = connect(playwright)
+        session = browser.new_browser_cdp_session()
+        try:
+            session.send("Browser.close")
+        except Exception:  # the connection drops as the browser exits
+            pass
+    deadline = time.time() + 10
+    while endpoint() and time.time() < deadline:
+        time.sleep(0.2)
+    _state_file().unlink(missing_ok=True)
+    return True
