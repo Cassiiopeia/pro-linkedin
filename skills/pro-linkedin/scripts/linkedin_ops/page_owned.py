@@ -1,0 +1,124 @@
+"""Audience choices of a new post and removal of one's own posts and comments. browser.py appends this file to page_engine.py"""
+
+# Press the option whose first line is one of the labels: a radio inside a box, else a button-like element
+PICK_OPTION_SCRIPT = """(root, labels) => {
+  const wanted = labels.map(l => l.toLowerCase());
+  const first = e => ((e.innerText || '').split('\\n').map(s => s.trim()).filter(Boolean)[0] || '').toLowerCase();
+  for (const radio of root.querySelectorAll('input[type=radio]')) {
+    let box = radio;
+    while (box !== root && !(box.innerText || '').trim()) box = box.parentElement;
+    if (wanted.includes(first(box))) { radio.click(); return true; }
+  }
+  for (const el of root.querySelectorAll('[role=radio],[role=menuitemradio],[role=menuitem],[role=button],button')) {
+    if (el.getClientRects().length && wanted.includes(first(el))) { el.click(); return true; }
+  }
+  return false;
+}"""
+DIALOG_STAMP_ATTRIBUTE = "data-pl-confirm"
+ACTIVITY_LINK = "a[href*='urn:li:activity:{}/']"
+SCROLL_TRIES = 6
+
+
+def buttons_named(place, names: list[str]) -> list:
+    for name in names:
+        found = visible(place.get_by_role("button", name=names_pattern(name)))
+        if found:
+            return found
+    return []
+
+
+def buttons_containing(place, words: list[str]) -> list:
+    pattern = re.compile("|".join(re.escape(word) for word in words), re.IGNORECASE)
+    return visible(place.get_by_role("button", name=pattern))
+
+
+def choose(page, step: dict, values: dict) -> None:
+    """Set one audience choice. The site remembers the last one, so it is set every time and read back"""
+    wanted = values[step["param"]]
+    if buttons_named(scope_of(page), step["chosen"][wanted]):
+        return
+    opener, _ = find_one(page, {"id": step["id"], "role": "button", "names": step["openers"]})
+    opener.click()
+    page.wait_for_timeout(1000)
+    panel = top_dialog(page)
+    if panel is None or not panel.evaluate(PICK_OPTION_SCRIPT, step["options"][wanted]):
+        raise StepFailed("option_not_found", f"{step['param']}: {wanted} is not offered", step=step["id"])
+    page.wait_for_timeout(1000)
+    if not buttons_named(scope_of(page), step["chosen"][wanted]):
+        done = buttons_named(scope_of(page), step.get("done", []))
+        if done:
+            done[0].click()
+            page.wait_for_timeout(1000)
+    if not buttons_named(scope_of(page), step["chosen"][wanted]):
+        raise StepFailed("choice_not_set", f"the page does not show {step['param']} = {wanted}", step=step["id"])
+
+
+def choice_mismatches(page, plan: dict) -> list[str]:
+    return [step["param"] for step in plan["steps"] if step["do"] == "choose" and step["param"] in plan["values"]
+            and len(buttons_named(scope_of(page), step["chosen"][plan["values"][step["param"]]])) != 1]
+
+
+def post_item(page, activity: str):
+    return page.locator("[role=listitem]").filter(has=page.locator(ACTIVITY_LINK.format(activity)))
+
+
+def open_post_menu(page, step: dict, values: dict) -> None:
+    """The menu of the one own post with that id, after its words are checked against the quote"""
+    item = post_item(page, values["activity"])
+    page.wait_for_timeout(1500)
+    for _ in range(SCROLL_TRIES):
+        if item.count():
+            break
+        page.mouse.wheel(0, 2500)
+        page.wait_for_timeout(1500)
+    if item.count() != 1:
+        raise StepFailed("post_not_found", "that post is not in the list of your posts", step=step["id"])
+    if normalize(values["quote"]).lower() not in normalize(item.inner_text()).lower():
+        raise StepFailed("quote_mismatch", "the post does not contain the quoted words", step=step["id"])
+    buttons = buttons_containing(item, step["names"])
+    if len(buttons) != 1:
+        raise StepFailed("selector_drift", "the post has no single menu button", step=step["id"])
+    buttons[0].click()
+    page.wait_for_timeout(1000)
+
+
+def open_comment_menu(page, step: dict, values: dict) -> None:
+    page.wait_for_selector(", ".join(step["selectors"]), timeout=STEP_WAIT_SECONDS * 1000)
+    comment = find_comment(page, step, values)
+    comment.hover()
+    buttons = buttons_containing(comment, step["names"])
+    if not buttons:
+        raise StepFailed("selector_drift", "that comment has no options button", step=step["id"])
+    buttons[0].click()  # a comment's own button comes before those of the replies nested in it
+    page.wait_for_timeout(1000)
+
+
+def confirm_dialog(page):
+    """A delete is only confirmed inside a dialog, never by a button somewhere on the page"""
+    deadline = time.time() + STEP_WAIT_SECONDS
+    while top_dialog(page) is None:
+        if time.time() > deadline:
+            raise StepFailed("wrong_view", "no confirmation window opened; nothing was pressed", step="final")
+        page.wait_for_timeout(300)
+    return top_dialog(page)
+
+
+def matching_comments(page, plan: dict) -> int:
+    success = plan["success"]
+    selectors = ", ".join(success["selectors"])
+    author, quote = (normalize(plan["values"][key]).lower() for key in ("author", "quote"))
+    return sum(is_comment_of(element.evaluate(OWN_TEXT_SCRIPT, selectors), author, quote)
+               for element in visible(comment_containers(page, success["selectors"])))
+
+
+def post_is_gone(page, plan: dict) -> bool:
+    """Reload the list in another tab: gone only when other posts are listed and this one is not"""
+    other = page.context.new_page()
+    try:
+        other.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
+        check_login(other)
+        other.wait_for_selector("a[href*='urn:li:activity:']", timeout=STEP_WAIT_SECONDS * 1000, state="attached")
+        other.wait_for_timeout(1500)
+        return not other.locator(ACTIVITY_LINK.format(plan["values"]["activity"])).count()
+    finally:
+        other.close()

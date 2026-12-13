@@ -1,6 +1,22 @@
 """Proof that a press did something. browser.py appends this file to page_engine.py, so both run as one script"""
 
 
+# Places where the sent text shows up outside any input box: innermost matching containers, or the whole body
+EVIDENCE_SCRIPT = """([selectors, wanted]) => {
+  const strip = s => (s || '').replace(/\\s+/g, '');
+  const own = el => {
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('[contenteditable=true],textarea,input,[role=textbox],script,style,dialog,[role=dialog]')
+      .forEach(n => n.remove());
+    return strip(copy.textContent);
+  };
+  const key = strip(wanted);
+  if (!selectors) return own(document.body).split(key).length - 1;
+  return [...document.querySelectorAll(selectors)].filter(el => own(el).includes(key)
+    && ![...el.querySelectorAll(selectors)].some(n => own(n).includes(key))).length;
+}"""
+
+
 def evidence_count(page, plan: dict) -> int:
     success = plan["success"]
     wanted = normalize(plan["values"][success["param"]])[:EVIDENCE_CHARS]
@@ -50,7 +66,13 @@ def wait_for_confirmation(page, plan: dict, before: int) -> bool:
         page.wait_for_timeout(1500)
         check_login(page)
         is_form_open = bool(visible(page.locator(DIALOG_SELECTOR)))
-        if kind == "new_text":
+        if kind == "gone_post":
+            if not is_form_open and post_is_gone(page, plan):
+                return True
+        elif kind == "gone_comment":
+            if not is_form_open and not matching_comments(page, plan):
+                return True
+        elif kind == "new_text":
             editors = page.locator(f"[{FIELD_ATTRIBUTE}='{plan['editor_param']}']")
             is_box_clear = not (editors.count() and editors.first.is_visible() and normalize(read_value(editors.first)))
             if is_box_clear and evidence_count(page, plan) > before:

@@ -115,6 +115,57 @@ class EndToEnd(unittest.TestCase):
         flags = self.call("check", stdin="Excited to announce a game-changer")["flags"]
         self.assertTrue(flags)
 
+    def test_5_audience_choices(self):
+        self.mode()
+        self.assertEqual(self.publish("post", {"text": "Default audience"})["code"], "ok")
+        self.assertEqual(self.publish("post", {"text": "Open audience", "visibility": "anyone",
+                                               "comments": "off"})["code"], "ok")
+        sent = {e["text"]: (e["visibility"], e["comments"]) for e in self.state() if e["kind"] == "post"}
+        self.assertEqual(sent["Default audience"], ("Post to Connections only", "Comments: Connections only"))
+        self.assertEqual(sent["Open audience"], ("Post to Anyone", "Comments: Off"))
+        refused = self.call("prepare", "post", "--input", "-", stdin=json.dumps({"text": "x", "comments": "anyone"}))
+        self.assertEqual(refused["code"], "bad_input", refused)
+        self.call("config", "set", "--key", "post_visibility", "--value", "anyone")
+        draft = self.call("prepare", "post", "--input", "-", stdin=json.dumps({"text": "x"}))
+        self.assertIn("visibility: anyone", draft["preview"])
+        self.call("config", "unset", "--key", "post_visibility")
+
+    def test_6_delete_own(self):
+        self.mode()
+        self.assertEqual(self.publish("post", {"text": "Delete me soon"})["code"], "ok")
+        mine = next(p for p in self.call("read", "posts")["posts"] if p["text"] == "Delete me soon")
+        _, wrong = self.fill("post-delete", {"activity": mine["activity"], "quote": "another text"})
+        self.assertEqual(wrong["code"], "quote_mismatch", wrong)
+        result = self.publish("post-delete", {"activity": mine["url"], "quote": "Delete me"})
+        self.assertEqual(result["code"], "ok", result)
+        self.assertNotIn(mine["activity"], [p["activity"] for p in self.call("read", "posts")["posts"]])
+        removed = self.publish("comment-delete", {"url": POST, "author": "Sam Lee", "quote": "very nice"})
+        self.assertEqual(removed["code"], "ok", removed)
+        self.assertEqual([e["who"] for e in self.state() if e["kind"] == "comment-delete"], ["Sam Lee"])
+
+    def test_7_account_reads(self):
+        self.mode()
+        stats = self.call("read", "post-stats")
+        self.assertEqual((stats["stats"]["impressions"], stats["stats"]["reactions"], stats["stats"]["in_network"]),
+                         (296, 9, "55%"), stats)
+        viewers = self.call("read", "viewers")
+        self.assertEqual((viewers["total"], viewers["premium_limited"], len(viewers["viewers"])), (66, True, 1), viewers)
+        self.assertEqual([n["age"] for n in self.call("read", "notifications")["notifications"]], ["2h", "1d"])
+        self.assertEqual(len(self.call("read", "notifications", "--limit", "1")["notifications"]), 1)
+        self.assertEqual(self.call("read", "notifications", "--limit", "0")["code"], "bad_args")
+        self.mode("premium")
+        self.assertEqual(self.call("read", "viewers")["code"], "needs_premium")
+        self.mode()
+
+    def test_8_site_check(self):
+        self.mode()
+        self.assertTrue(self.call("doctor", "--site")["ok"])
+        self.mode("drift")
+        broken = self.call("doctor", "--site")
+        self.assertEqual(broken["code"], "selector_drift", broken)
+        self.assertIn("Write something", broken["checks"][0]["candidates"])
+        self.mode()
+
 
 if __name__ == "__main__":
     unittest.main()

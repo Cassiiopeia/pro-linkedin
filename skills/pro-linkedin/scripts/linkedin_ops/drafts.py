@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import secrets
 import shutil
 import time
@@ -43,6 +44,13 @@ def _check_value(name: str, spec: dict, value):
     if not isinstance(value, str) or not value.strip():
         raise DraftError(f"{name} must be non-empty text")
     value = value.replace("\r\n", "\n").strip()
+    if kind == "choice" and value not in spec["choices"]:
+        raise DraftError(f"{name} must be one of {', '.join(spec['choices'])}")
+    if kind == "activity_id":
+        found = re.search(r"activity[:-](\d+)", value) or re.fullmatch(r"(\d+)", value)
+        if not found:
+            raise DraftError(f"{name} must be the post's number or address (see `read posts`)")
+        return found.group(1)
     if kind == "month" and not (value.isdigit() and 1 <= int(value) <= 12):
         raise DraftError(f"{name} must be 1-12")
     if kind == "year" and not (value.isdigit() and 1900 <= int(value) <= 2100):
@@ -60,6 +68,8 @@ def build(action: str, raw: dict) -> dict:
     unknown = sorted(set(raw) - set(params))
     if unknown:
         raise DraftError(f"unknown field(s) {', '.join(unknown)}; fields: {', '.join(params)}")
+    settings = store.settings()
+    raw = {**{name: settings[spec["default_setting"]] for name, spec in params.items() if spec.get("default_setting")}, **raw}
     missing = [name for name, spec in params.items() if spec.get("is_required") and name not in raw]
     if missing:
         raise DraftError(f"missing field(s): {', '.join(missing)}")
@@ -87,6 +97,10 @@ def build(action: str, raw: dict) -> dict:
         else:
             draft["values"][name] = _check_value(name, spec, value)
     draft["url"] = url
+    for name, by_value in recipe.get("limits", {}).items():
+        for other, allowed in by_value.get(draft["values"].get(name), {}).items():
+            if draft["values"].get(other) not in allowed:
+                raise DraftError(f"with {name} = {draft['values'][name]}, {other} must be one of {', '.join(allowed)}")
     if image_source:
         copy = _folder() / f"{draft['id']}{image_source.suffix.lower()}"
         shutil.copyfile(image_source, copy)

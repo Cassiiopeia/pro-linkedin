@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -42,8 +43,29 @@ def doctor_command(args) -> dict:
         checks["playwright"] = True
     except chrome.BrowserError as error:
         return {"ok": False, "code": error.code, "error": str(error), "next": error.next_step, "checks": checks}
+    if getattr(args, "site", False):
+        return site_check()
     return {"checks": checks, "settings": store.settings(), "home": str(paths.home()), "base_url": recipes.base_url(),
             "submits_last_24h": len(history.submit_times()), "terms": TERMS_NOTICE, "next": "login"}
+
+
+def site_check() -> dict:
+    """Look for the first control of each page on the live site; nothing is pressed"""
+    checks = []
+    for name in ("post", "photo", "award-add", "cert-add"):
+        recipe = recipes.load(name)
+        step = dict(next(s for s in recipe["steps"] if s["do"] in ("click", "fill")))
+        checks.append({"action": name, "url": recipe["url"], "step": step})
+    with store.single_action_lock():
+        result = browser.run_engine({"mode": "probe", "checks": checks}, timeout=300)
+    if not result.get("ok"):
+        return result
+    broken = [row["action"] for row in result["checks"] if not row["ok"]]
+    if broken:
+        return {"ok": False, "code": "selector_drift", "checks": result["checks"],
+                "error": f"the site changed for: {', '.join(broken)}",
+                "next": "pick the new label from candidates and save it with `override <action> --step S --names L`"}
+    return {"checks": result["checks"], "summary": "every checked control was found"}
 
 
 def login_command(args) -> dict:
@@ -74,7 +96,7 @@ def actions_command(args) -> dict:
         rows.append({"action": name, "summary": recipes.load(name)["summary"],
                      "last_filled_here": seen.get(name, {}).get("last_fill"),
                      "last_submitted_here": seen.get(name, {}).get("last_submit")})
-    return {"actions": rows, "reads": ["honors", "certifications", "comments"], "next": "show <action>"}
+    return {"actions": rows, "reads": list(json.loads(recipes.RECIPES_PATH.read_text(encoding="utf-8"))["reads"]), "next": "show <action>"}
 
 
 def show_command(args) -> dict:
@@ -160,15 +182,38 @@ def submit_command(args) -> dict:
     return {"summary": "done and confirmed on the page", "screenshot": result.get("screenshot"), "draft": draft["id"]}
 
 
+def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:
+    plan = {**data, "mode": "read", "kind": kind, "url": url, "limit": limit}
+    return browser.run_engine(plan)
+
+
 def read_command(args) -> dict:
-    data = json.loads(recipes.RECIPES_PATH.read_text(encoding="utf-8"))["reads"][args.what]
-    url = data["url"]
+    reads = json.loads(recipes.RECIPES_PATH.read_text(encoding="utf-8"))["reads"]
+    data = reads[args.what]
+    url, activity = data["url"], None
     if args.what == "comments":
         if not args.url:
             return {"ok": False, "code": "bad_args", "error": "read comments needs --url"}
         url = recipes.post_path(args.url)
+    if not 1 <= args.limit <= 100:
+        return {"ok": False, "code": "bad_args", "error": "--limit must be 1-100"}
     with store.single_action_lock():
-        return browser.run_engine({"mode": "read", "kind": args.what, "url": url, "selectors": data.get("selectors")})
+        if args.what == "post-stats":
+            if args.url:
+                found = re.search(r"activity[:-](\d+)", args.url) or re.fullmatch(r"(\d+)", args.url)
+                if not found:
+                    return {"ok": False, "code": "bad_args", "error": "--url takes a post address or number"}
+                activity = found.group(1)
+            else:
+                latest = _run_read("posts", reads["posts"], reads["posts"]["url"], 1)
+                if not latest.get("ok") or not latest.get("posts"):
+                    return latest if not latest.get("ok") else {"ok": False, "code": "no_posts", "error": "no own post found"}
+                activity = latest["posts"][0]["activity"]
+            url = url.replace("{activity}", activity)
+        result = _run_read(args.what, data, url, args.limit)
+    if activity and result.get("ok"):
+        result["activity"] = activity
+    return result
 
 
 def drafts_command(args) -> dict:

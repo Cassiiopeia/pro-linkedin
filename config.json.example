@@ -1,4 +1,6 @@
 {
+  "post_visibility": "connections",
+  "post_comments": "connections",
   "_doc": "No need to copy this file: `pro-linkedin config set --key K --value V` and `writing set` write the settings. Every key and its default:",
   "signin_method": "manual",
   "credential": "",

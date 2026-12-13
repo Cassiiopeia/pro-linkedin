@@ -41,30 +41,6 @@ SELECT_NAME_SCRIPT = """(e) => {
 }"""
 
 
-# Places where the sent text shows up outside any input box: innermost matching containers, or the whole body
-EVIDENCE_SCRIPT = """([selectors, wanted]) => {
-  const strip = s => (s || '').replace(/\\s+/g, '');
-  const own = el => {
-    const copy = el.cloneNode(true);
-    copy.querySelectorAll('[contenteditable=true],textarea,input,[role=textbox],script,style,dialog,[role=dialog]')
-      .forEach(n => n.remove());
-    return strip(copy.textContent);
-  };
-  const key = strip(wanted);
-  if (!selectors) return own(document.body).split(key).length - 1;
-  return [...document.querySelectorAll(selectors)].filter(el => own(el).includes(key)
-    && ![...el.querySelectorAll(selectors)].some(n => own(n).includes(key))).length;
-}"""
-# A comment's own words: without the replies nested in it and without any input box
-OWN_TEXT_SCRIPT = """(el, selectors) => {
-  let text = el.innerText;
-  el.querySelectorAll(selectors + ',[contenteditable=true],textarea').forEach(n => {
-    if (n.innerText) text = text.replace(n.innerText, '');
-  });
-  return text;
-}"""
-
-
 class StepFailed(Exception):
     def __init__(self, code: str, message: str, **details):
         super().__init__(message)
@@ -118,7 +94,7 @@ def find_one(page, step: dict, wait: float = STEP_WAIT_SECONDS):
             elif len(found) > 1:
                 raise StepFailed("ambiguous", f"{len(found)} elements are named {name!r}", step=step.get("id"))
         if time.time() > deadline:
-            raise StepFailed("not_found", f"nothing named {step['names']} on the page", step=step.get("id"),
+            raise StepFailed("selector_drift", f"nothing named {step['names']} on the page", step=step.get("id"),
                              candidates=page.evaluate(CANDIDATES_SCRIPT))
         page.wait_for_timeout(300)
 
@@ -134,61 +110,6 @@ def read_value(element) -> str:
 
 def mark(element, name: str) -> None:
     element.evaluate("(e, [a, v]) => e.setAttribute(a, v)", [FIELD_ATTRIBUTE, name])
-
-
-def comment_containers(page, selectors: list[str]):
-    return page.locator(", ".join(selectors))
-
-
-def read_comments(page, selectors: list[str]) -> list[str]:
-    # A container that only wraps another one has no words of its own and drops out
-    own = [normalize(e.evaluate(OWN_TEXT_SCRIPT, ", ".join(selectors))) for e in visible(comment_containers(page, selectors))]
-    return [text[:500] for text in own if text]
-
-
-def is_comment_of(text: str, author: str, quote: str) -> bool:
-    """The author name stands on its own line at the top, and the quoted words come after it"""
-    lines = [line.strip() for line in normalize(text).lower().split("\n") if line.strip()]
-    for position, line in enumerate(lines[:3]):
-        if line == author or line.startswith(author + " •"):
-            return quote in "\n".join(lines[position + 1:])
-    return False
-
-
-def find_comment(page, step: dict, values: dict):
-    """The one comment written by that author with those words; nested replies count as their own comments"""
-    author, quote = normalize(values["author"]).lower(), normalize(values["quote"]).lower()
-    selectors = ", ".join(step["selectors"])
-    found = [element for element in visible(comment_containers(page, step["selectors"]))
-             if is_comment_of(element.evaluate(OWN_TEXT_SCRIPT, selectors), author, quote)]
-    if len(found) != 1:
-        raise StepFailed("comment_not_unique" if found else "comment_not_found",
-                         f"{len(found)} comments match that author and quote", step=step.get("id"),
-                         comments=read_comments(page, step["selectors"])[:20])
-    return found[0]
-
-
-def open_reply(page, step: dict, values: dict):
-    """Press Reply under that comment and return the text box that appears"""
-    page.wait_for_selector(", ".join(step["selectors"]), timeout=STEP_WAIT_SECONDS * 1000)
-    comment = find_comment(page, step, values)
-    before = [element.element_handle() for element in visible(page.locator(EDITOR_SELECTOR))]
-    buttons = []
-    for name in step["names"]:
-        buttons = visible(comment.get_by_role("button", name=names_pattern(name)))
-        if buttons:
-            break
-    if not buttons:
-        raise StepFailed("not_found", "that comment has no Reply button", step=step.get("id"))
-    buttons[0].click()  # a comment's own button comes before those of the replies nested in it
-    deadline = time.time() + STEP_WAIT_SECONDS
-    while time.time() < deadline:
-        new = [element for element in visible(page.locator(EDITOR_SELECTOR))
-               if not any(element.evaluate("(a, b) => a === b", old) for old in before)]
-        if len(new) == 1:
-            return new[0]
-        page.wait_for_timeout(300)
-    raise StepFailed("not_found", "no single reply box appeared", step=step.get("id"))
 
 
 def upload(page, step: dict, plan: dict) -> None:
@@ -272,6 +193,15 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
     if action == "open_reply":
         state["editor"] = open_reply(page, step, values)
         return
+    if action == "choose":
+        choose(page, step, values)
+        return
+    if action == "open_post_menu":
+        open_post_menu(page, step, values)
+        return
+    if action == "open_comment_menu":
+        open_comment_menu(page, step, values)
+        return
     if action == "fill_editor" and state.get("editor") is not None:
         element = state["editor"]
     else:
@@ -313,8 +243,9 @@ def kept_fields(plan: dict) -> list[str]:
 
 def mismatches(page, plan: dict) -> list[str]:
     """Fields whose box is gone or holds something other than the approved value"""
-    wrong = []
-    for name in kept_fields(plan):
+    wrong = choice_mismatches(page, plan)
+    chosen = {step["param"] for step in plan["steps"] if step["do"] == "choose"}
+    for name in [field for field in kept_fields(plan) if field not in chosen]:
         marked = page.locator(f"[{FIELD_ATTRIBUTE}='{name}']")
         if not marked.count() or normalize(read_value(marked.first)) != normalize(plan["values"][name]):
             wrong.append(name)
@@ -325,6 +256,8 @@ def mismatches(page, plan: dict) -> list[str]:
 
 def final_button(page, plan: dict):
     final = plan["final"]
+    if final.get("needs_dialog"):
+        confirm_dialog(page)
     if not final.get("near_editor"):
         return find_one(page, final)
     level = page.locator(f"[{FIELD_ATTRIBUTE}='{plan['editor_param']}']").first
@@ -360,6 +293,8 @@ def fill(page, plan: dict) -> dict:
     wrong = mismatches(page, plan)
     if wrong:
         raise StepFailed("values_differ", "the page does not show the approved values", fields=wrong)
+    if plan["final"].get("needs_dialog"):
+        confirm_dialog(page).evaluate("(e, [a, v]) => e.setAttribute(a, v)", [DIALOG_STAMP_ATTRIBUTE, plan["stamp"]])
     page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [STAMP_ATTRIBUTE, plan["stamp"]])
     return {"ok": True, "matched": state["matched"], "checked": kept_fields(plan),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
@@ -375,6 +310,10 @@ def submit(page, plan: dict) -> dict:
     wrong = mismatches(page, plan)
     if wrong:
         raise StepFailed("values_differ", "the page changed since fill; nothing was pressed", fields=wrong)
+    if plan["final"].get("needs_dialog"):
+        dialog = top_dialog(page)
+        if dialog is None or dialog.get_attribute(DIALOG_STAMP_ATTRIBUTE) != plan["stamp"]:
+            raise StepFailed("page_changed", "the confirmation window of this draft is gone; nothing was pressed")
     kind = plan["success"]["kind"]
     before = listed_count(page, plan) if kind == "listed" else evidence_count(page, plan) if kind == "new_text" else 0
     button, _ = final_button(page, plan)
@@ -393,6 +332,8 @@ def submit(page, plan: dict) -> dict:
 def read(page, plan: dict) -> dict:
     """The user's own entries or the comments of one post"""
     page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
+    if plan["kind"] in ACCOUNT_READS:
+        return ACCOUNT_READS[plan["kind"]](page, plan)
     check_login(page)
     page.wait_for_timeout(1500)
     if plan["kind"] == "comments":
@@ -426,7 +367,8 @@ def status(page, plan: dict) -> dict:
 
 def run(page, plan: dict) -> dict:
     try:
-        modes = {"fill": fill, "submit": submit, "read": read, "status": status, "collect": globals().get("collect")}
+        modes = {"fill": fill, "submit": submit, "read": read, "status": status, "collect": globals().get("collect"),
+                 "probe": globals().get("probe")}
         return modes[plan["mode"]](page, plan)
     except StepFailed as failure:
         return {"ok": False, "code": failure.code, "error": str(failure), "pressed": False, **failure.details}

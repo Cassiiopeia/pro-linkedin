@@ -1,6 +1,6 @@
 ---
 name: pro-linkedin
-description: Manage the user's own LinkedIn by conversation - post, comment, reply, awards, certifications, photo, read their lists, plan and draft posts in their voice. Nothing is published without the user's confirmation. Use for anything about the user's LinkedIn (링크드인 글, 댓글, 수상 등록, 게시글 추천).
+description: Manage the user's own LinkedIn by conversation - post, comment, reply, awards, certifications, photo, delete own posts and comments, read viewers, post numbers and notifications, plan and draft posts in their voice. Nothing is published without the user's confirmation. Use for anything about the user's LinkedIn (링크드인 글, 댓글, 수상 등록, 게시글 추천).
 ---
 
 # pro-linkedin
@@ -27,6 +27,10 @@ the user runs `pro-linkedin cred set <name>` in their own terminal (hidden input
 | What can be done | `actions`, `show <action>` |
 | Publish or change | `prepare <action> --input -` (JSON on stdin) → `fill <draft>` → show preview and screenshot → `submit <draft> --confirm <code>` |
 | Read | `read honors` · `read certifications` · `read comments --url <post>` |
+| Own account | `read posts` · `read post-stats [--url <post>]` (latest post without it) · `read viewers` · `read notifications [--limit 20]` |
+| Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off); defaults from `config set --key post_visibility` / `post_comments` (both `connections`) |
+| Delete your own | `post-delete` {activity, quote} (ids from `read posts`) · `comment-delete` {url, author, quote} |
+| Did the site change | `doctor --site` (looks, presses nothing) |
 | How the network writes (off by default) | `config set --key audience --value on` → `audience run --limit 80` |
 | Sources and backlog | `writing set --key sources --value github,sessions` → `topics refresh` → `topics list` |
 | Tell a fact | `topics add --title "..." --category milestone` |
@@ -42,7 +46,11 @@ the user runs `pro-linkedin cred set <name>` in their own terminal (hidden input
 | `sign_in_yourself` | Ask the user to sign in in the window, then `status` |
 | `needs_phone_approval` · `needs_verification` | Tell the user what to approve; then `status`. Do not log in again meanwhile |
 | `signin_failed` · `signin_screen_changed` | The user checks the credential; `signin reset`, then `login` once |
-| `not_found` | A label changed: take it from `candidates`, `override <action> --step <id> --names "..."`, fill again |
+| `selector_drift` | A label changed: take it from `candidates`, `override <action> --step <id> --names "..."`, fill again |
+| `not_found` | The element the step needs is not on that page; open it and check |
+| `post_not_found` · `quote_mismatch` | Run `read posts`; use its number and words from that post |
+| `option_not_found` · `choice_not_set` | The audience control differs; fill again after checking the window |
+| `needs_premium` | LinkedIn shows that only to Premium members; say so. `premium_limited: true` means a partial list |
 | `comment_not_unique` · `comment_not_found` | Ask which comment; use the exact author name and words |
 | `page_changed` · `values_differ` | Fill the draft again |
 | `too_soon` · `daily_limit_reached` | Wait; do not change the limits to get around it |
@@ -53,7 +61,15 @@ the user runs `pro-linkedin cred set <name>` in their own terminal (hidden input
 Everything is under `~/.pro-linkedin/`: `config/config.json` (change it with `config` and `writing`, never by hand),
 `work/` (browser profile, drafts, backlog, logs). All of it is personal; none of it belongs in a repository.
 
+## Audience and deletion
+
+The preview lists `visibility` and `comments`; both are set on every post and read back before the button. LinkedIn
+remembers the last choice, so the user's next hand-made post starts with it — say so when it differs from `anyone`.
+Deletion cannot be undone: show the preview, and get a yes for that exact post or comment.
+
 ## Not yet verified on the real site
 
-Completing any publish action, the media window after upload, the comment send button, and the Korean interface.
+Completing any publish or delete action, choosing an audience with this engine, the delete confirmation window, the
+comment options button, the media window after upload, the comment send button, video and document attachments, and
+the Korean interface. Who reacted to a post is not read yet.
 Treat the first real use of an action as a trial.

@@ -15,12 +15,20 @@ const preview = (input, host) => { if (!MODE.includes('noimage') && input.files.
 
 FEED = """<button onclick="d.showModal()">Start a post</button>
 <dialog id=d>
+  <button id=vis onclick="vp.showModal()">Post to Anyone</button><button id=com onclick="cp.showModal()">Comments: Anyone</button>
+  <dialog id=vp><div role=button onclick="vis.innerText='Post to Anyone';vp.close()"><p>Anyone</p><p>On and off the site</p></div>
+    <div role=button onclick="vis.innerText='Post to Connections only';vp.close()"><p>Connections only</p></div></dialog>
+  <dialog id=cp><div><p>Anyone</p><input type=radio name=c onclick="pick('Anyone')"></div>
+    <div><p>Connections only</p><input type=radio name=c onclick="pick('Connections only')"></div>
+    <div><p>Off</p><input type=radio name=c onclick="pick('Off')"></div></dialog>
   <div role=textbox contenteditable=true aria-placeholder="Share your thoughts ..." style="border:1px solid;min-height:60px"></div>
   <button onclick="f.hidden=false">Add media</button>
   <input type=file id=f hidden onchange="n.hidden=false;preview(f,d)">
   <button id=n hidden onclick="this.hidden=true">Next</button>
-  <button onclick="send('post',{text:d.querySelector('[role=textbox]').innerText, file:f.files.length}).then(()=>{const b=d.querySelector('[role=textbox]');const p=document.createElement('div');p.innerText=b.innerText;document.body.append(p);b.innerText='';d.close()})">Post</button>
-</dialog>"""
+  <button onclick="send('post',{text:d.querySelector('[role=textbox]').innerText, file:f.files.length, visibility:vis.innerText, comments:com.innerText}).then(()=>{const b=d.querySelector('[role=textbox]');const p=document.createElement('div');p.innerText=b.innerText;document.body.append(p);b.innerText='';d.close()})">Post</button>
+</dialog>
+<script>function pick(label) { com.innerText = 'Comments: ' + label; cp.close(); }
+if (MODE.includes('drift')) document.querySelector('button').innerText = 'Write something';</script>"""
 
 FORM = """<div role=dialog style="border:2px solid;padding:8px">
   <label>Title* <input id=t></label><label>Issuer <input id=i></label>
@@ -51,12 +59,17 @@ POST = """<article id=post><p>A post</p>
   <div id=top><div role=textbox contenteditable=true aria-label="Text editor for creating comment" style="border:1px solid"></div>
   <button onclick="add(this,'comment')">Comment</button></div>
   <div id=comments>
-    <article class="comments-comment-entity" data-who="Alex Kim"><b>Alex Kim</b><p>Great work on this</p><button onclick="reply(this)">Reply</button><div class=slot></div>
-      <article class="comments-comment-entity" data-who="Sam Lee"><b>Sam Lee</b><p>Agreed, very nice</p><button onclick="reply(this)">Reply</button><div class=slot></div></article>
+    <article class="comments-comment-entity" data-who="Alex Kim"><b>Alex Kim</b><p>Great work on this</p><button onclick="reply(this)">Reply</button><button aria-label="View more options" onclick="options(this)">...</button><div class=slot></div>
+      <article class="comments-comment-entity" data-who="Sam Lee"><b>Sam Lee</b><p>Agreed, very nice</p><button onclick="reply(this)">Reply</button><button aria-label="View more options" onclick="options(this)">...</button><div class=slot></div></article>
     </article>
     <div componentkey="x:li:comment:(ugcPost:1,3)"><div componentkey="y:li:comment:(ugcPost:1,3)" data-who="Alex Kim"><b>Alex Kim</b><p>Second thought</p><button onclick="reply(this)">Reply</button><div class=slot></div></div></div>
   </div></article>
+<div role=menu id=cm hidden><button role=menuitem onclick="cm.hidden=true;ask.showModal()">Delete</button></div>
+<dialog id=ask><p>Delete this comment?</p><button onclick="drop()">Delete</button><button onclick="ask.close()">Cancel</button></dialog>
 <script>
+let target;
+function options(button) { target = button.parentElement; cm.hidden = false; }
+function drop() { send('comment-delete', {who: target.dataset.who}).then(() => { target.remove(); ask.close(); }); }
 function add(button, kind, who) {
   const box = button.parentElement.querySelector('[role=textbox]');
   send(kind, {text: box.innerText, to: who || ''}).then(() => {
@@ -77,6 +90,29 @@ PHOTO = """<main><a href="#" aria-label="Profile photo" onclick="a.showModal();r
 <div id=c hidden><button onclick="f.hidden=false">Upload photo</button></div>
 <input type=file id=f hidden onchange="preview(f,a);s.hidden=false">
 <button id=s hidden onclick="send('photo',{file:f.files.length}).then(()=>a.close())">Save changes</button></dialog>"""
+
+
+def posts_page():
+    gone = {s["id"] for s in STATE if s["kind"] == "post-delete"}
+    posts = [("999999", "An older post stays")] + [(str(1000000 + n), s["text"]) for n, s in
+                                                   enumerate(x for x in STATE if x["kind"] == "post")]
+    items = "".join(
+        f'<div role=listitem><button aria-label="Open control menu for post by Me" onclick="target=\'{i}\';pm.hidden=false">m</button>'
+        f'<div data-testid="expandable-text-box">{t}</div><a href="/analytics/post-summary/urn:li:activity:{i}/">numbers</a></div>'
+        for i, t in posts if i not in gone)
+    return items + """<div role=menu id=pm hidden><button role=menuitem onclick="pm.hidden=true;ask.showModal()">Delete post</button></div>
+<dialog id=ask><p>Delete post?</p><button onclick="send('post-delete',{id:target}).then(()=>location.reload())">Delete</button></dialog>"""
+
+
+ANALYTICS = """<main><p>Discovery</p><p>296</p><p>Impressions</p><p>In-network (followers and connections)</p><p>55%</p>
+<p>112</p><p>Members reached</p><p>Reactions</p><p>9</p><p>Comments</p><p>1</p><p>Reposts</p><p>0</p></main>"""
+
+VIEWERS = """<main><p>Past 90 days</p><p>66</p><p>Profile viewers in the past 90 days</p>
+<a href="/in/someone/"><p>Jamie Park</p><p>• 2nd</p><p>Viewed 1w ago</p></a><p>Someone at Example University</p>
+<p>Unlock all your profile viewers with Premium</p></main>"""
+
+NOTIFICATIONS = """<main><div><div><p>Jamie Park reacted to your post</p><span>2h</span></div></div>
+<div><div><p>Your post was viewed 10 times</p><span>1d</span><a href="/feed/">open</a></div></div></main>"""
 
 
 def honors_list():
@@ -120,7 +156,16 @@ class Handler(BaseHTTPRequestHandler):
         pages = {"/feed/": FEED, "/in/me/": PHOTO, "/in/me/details/honors/": honors_list(),
                  "/in/me/details/certifications/": "<ul>" + "".join(
                      f'<li>{s["name"]}</li>' for s in STATE if s["kind"] == "cert") + "</ul>"}
-        if path.startswith("/in/me/details/honors/edit/forms/"):
+        if path == "/analytics/profile-views/" and "premium" in MODE:
+            self.send_response(302)
+            self.send_header("Location", "/premium/products/")
+            self.end_headers()
+            return
+        pages.update({"/in/me/recent-activity/all/": posts_page(), "/analytics/profile-views/": VIEWERS,
+                      "/notifications/": NOTIFICATIONS, "/premium/products/": "Premium"})
+        if path.startswith("/analytics/post-summary/"):
+            body = ANALYTICS
+        elif path.startswith("/in/me/details/honors/edit/forms/"):
             body = FORM
             number = path.rstrip("/").rsplit("/", 1)[1]
             rows = [s for s in STATE if s["kind"] == "award"]

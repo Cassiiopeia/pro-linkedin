@@ -1,0 +1,120 @@
+"""Read-only pages about one's own account: posts, post numbers, profile viewers, notifications, and a label check.
+browser.py appends this file to page_engine.py"""
+
+# Each card is the largest box around a time mark ("2h") that holds no other time mark
+NOTIFICATIONS_SCRIPT = """() => {
+  const main = document.querySelector('main') || document.body;
+  const times = [...main.querySelectorAll('*')].filter(e => !e.children.length
+    && /^\\d+\\s?(s|m|h|d|w|mo|yr|초|분|시간|일|주|개월|년)$/.test(e.textContent.trim()));
+  return times.map(time => {
+    let card = time;
+    while (card.parentElement && card.parentElement !== main && times.filter(t => card.parentElement.contains(t)).length === 1)
+      card = card.parentElement;
+    const age = time.textContent.trim();
+    const lines = card.innerText.split('\\n').map(s => s.trim()).filter(s => s && s !== age);
+    const link = [...card.querySelectorAll('a[href]')].map(a => new URL(a.href, location.href).pathname)
+      .find(path => !path.startsWith('/in/'));
+    return {text: lines.join(' | ').slice(0, 300), age, link: link || null};
+  }).filter(row => row.text);
+}"""
+PEOPLE_SCRIPT = """links => [...new Map(links.map(a => [a.pathname, a.innerText.split('\\n').map(s => s.trim())
+  .filter(Boolean)])).entries()].filter(([, lines]) => lines.length > 1).map(([profile, lines]) => ({profile, lines}))"""
+POSTS_SCRIPT = """items => items.map(e => {
+  const link = e.querySelector("a[href*='urn:li:activity:']");
+  const id = link && (link.getAttribute('href').match(/urn:li:activity:(\\d+)/) || [])[1];
+  const text = (e.querySelector('[data-testid="expandable-text-box"]') || {}).innerText || '';
+  return id && {activity: id, text: text.replace(/\\s+/g, ' ').trim().slice(0, 200)};
+}).filter(Boolean)"""
+PREMIUM_MARKS = ("unlock all", "try premium", "browse up to", "premium으로", "premium 무료", "프리미엄")
+
+
+def open_read(page, plan: dict, ready: str) -> None:
+    """Go to the page and give its content time to arrive; a paywall redirect is its own answer"""
+    page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
+    check_login(page)
+    if urlsplit(page.url).path.startswith("/premium"):
+        raise StepFailed("needs_premium", "LinkedIn shows this page to Premium members only")
+    try:
+        page.wait_for_selector(ready, timeout=STEP_WAIT_SECONDS * 1000, state="attached")
+    except Exception:  # an empty list is a valid page; the caller decides from the content
+        pass
+    page.wait_for_timeout(1500)
+
+
+def page_lines(page) -> list[str]:
+    main = page.locator("main")
+    text = main.first.inner_text() if main.count() else page.inner_text("body")
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def as_number(text: str) -> int | None:
+    digits = text.replace(",", "")
+    return int(digits) if digits.isdigit() else None
+
+
+def read_posts(page, plan: dict) -> dict:
+    open_read(page, plan, "[role=listitem] a[href*='urn:li:activity:']")
+    rows = page.locator("[role=listitem]").evaluate_all(POSTS_SCRIPT)
+    for row in rows:
+        row["url"] = f"https://www.linkedin.com/feed/update/urn:li:activity:{row['activity']}/"
+    return {"ok": True, "posts": rows[:plan.get("limit", 20)]}
+
+
+def read_post_stats(page, plan: dict) -> dict:
+    """Some numbers stand before their label and some after it; both lists are data in recipes.json"""
+    open_read(page, plan, "main")
+    lines = page_lines(page)
+    stats = {}
+    for key, labels, offset in ([(k, v, -1) for k, v in plan["value_then_label"].items()]
+                                + [(k, v, 1) for k, v in plan["label_then_value"].items()]):
+        for index, line in enumerate(lines):
+            position = index + offset
+            if line not in labels or not 0 <= position < len(lines):
+                continue
+            value = lines[position]
+            number = as_number(value)
+            if number is not None or re.fullmatch(r"\d+(\.\d+)?%", value):
+                stats[key] = value if number is None else number
+                break
+    if not stats:
+        raise StepFailed("selector_drift", "no known number on the analytics page", step="post-stats")
+    return {"ok": True, "stats": stats}
+
+
+def read_viewers(page, plan: dict) -> dict:
+    open_read(page, plan, "main")
+    lines = page_lines(page)
+    total = next((as_number(lines[i - 1]) for i, line in enumerate(lines)
+                  if i and re.search(r"profile viewers in|프로필 조회", line, re.IGNORECASE)), None)
+    window = next((line for line in lines if re.match(r"(past|지난)\s*\d+", line, re.IGNORECASE)), None)
+    anonymous = [line for line in lines if re.match(r"someone (at|in|from)\b", line, re.IGNORECASE)]
+    viewers = page.locator("main a[href*='/in/']").evaluate_all(PEOPLE_SCRIPT)
+    if total is None and not anonymous and not viewers:
+        raise StepFailed("selector_drift", "no viewer information found on the page", step="viewers")
+    is_limited = any(mark in line.lower() for line in lines for mark in PREMIUM_MARKS)
+    return {"ok": True, "total": total, "window": window, "viewers": viewers, "anonymous": anonymous,
+            "premium_limited": is_limited}
+
+
+def read_notifications(page, plan: dict) -> dict:
+    open_read(page, plan, "main a[href]")
+    return {"ok": True, "notifications": page.evaluate(NOTIFICATIONS_SCRIPT)[:plan.get("limit", 20)]}
+
+
+def probe(page, plan: dict) -> dict:
+    """Open each page and look for its first control without pressing anything"""
+    rows = []
+    for check in plan["checks"]:
+        page.goto(plan["base"] + check["url"], wait_until="domcontentloaded")
+        check_login(page)
+        try:
+            find_one(page, check["step"], wait=plan.get("wait", STEP_WAIT_SECONDS))
+            rows.append({"action": check["action"], "ok": True})
+        except StepFailed as failure:
+            rows.append({"action": check["action"], "ok": False, "code": failure.code, "step": check["step"]["id"],
+                         "expected": check["step"]["names"], "candidates": failure.details.get("candidates", [])[:20]})
+    return {"ok": True, "checks": rows}
+
+
+ACCOUNT_READS = {"posts": read_posts, "post-stats": read_post_stats, "viewers": read_viewers,
+                 "notifications": read_notifications}
