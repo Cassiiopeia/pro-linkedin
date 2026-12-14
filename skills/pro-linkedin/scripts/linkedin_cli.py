@@ -47,7 +47,7 @@ def build_parser() -> JsonArgumentParser:
         help="seconds to wait for a phone or app approval (0: answer at once)")
     add("status", commands.status_command, "is the window signed in")
     add("realtest", realtest.command, "real-account test mode: baseline, one connections-only test post, comparison").add_argument(
-        "action", choices=["start", "status", "finish"])
+        "action", choices=["start", "status", "find", "finish"])
     add("close", commands.close_command, "close the browser window")
     add("actions", commands.actions_command, "what can be done, and when it last worked here")
     add("show", commands.show_command, "steps and labels of one action").add_argument("action")

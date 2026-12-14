@@ -20,7 +20,9 @@ EVIDENCE_CHARS = 80
 STEP_WAIT_SECONDS = 12
 SUCCESS_WAIT_SECONDS = 20
 LOGIN_PATHS = ("/login", "/authwall", "/checkpoint", "/uas/", "/signup")
-DIALOG_SELECTOR = "[role=dialog]:visible, dialog[open]:visible"
+# The messaging pop-up at the bottom is a dialog too and never belongs to an action
+DIALOG_SELECTOR = ("[role=dialog]:not(.msg-overlay-container *):visible, "
+                   "dialog[open]:not(.msg-overlay-container *):visible")
 EDITOR_SELECTOR = "[role=textbox], textarea, [contenteditable=true]"
 CANDIDATES_SCRIPT = """() => [...new Set([...document.querySelectorAll(
   'button,[role=button],[role=menuitem],[role=textbox],input,textarea,select,label')]
@@ -338,6 +340,7 @@ def read(page, plan: dict) -> dict:
     page.wait_for_timeout(1500)
     if plan["kind"] == "comments":
         return {"ok": True, "comments": [text[:300] for text in read_comments(page, plan["selectors"])[:30]]}
+    scroll_to_end(page)
     rows = page.evaluate("""() => {
       const rows = {};
       const idOf = link => (link.getAttribute('href').match(/forms\\/(\\d+)/) || [])[1];
