@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import creds, install, realtest, signin, writing_commands  # noqa: E402
+from linkedin_ops import creds, install, memory, realtest, signin, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -82,14 +82,18 @@ def build_parser() -> JsonArgumentParser:
             ("topics", writing_commands.topics, ["list", "refresh", "add", "set"],
              ["sources", "title", "date", "category", "theme", "series", "status", "id"], "the backlog of things to post"),
             ("series", writing_commands.series, ["add", "calendar"], ["name", "ids"], "group topics and plan dates"),
-            ("voice", writing_commands.voice, ["show", "set", "unset"], ["key", "value"], "the user's tone and rules")):
+            ("voice", writing_commands.voice, ["show", "set", "unset"], ["key", "value"], "the user's tone and rules"),
+            ("memory", memory.command, ["recall", "learn", "forget", "tidy"],
+             ["text", "kind", "tags", "before", "after", "id", "query", "input"],
+             "lessons from the user's own edits and feedback, on this computer")):
         command = add(name, handler, help_text)
         command.add_argument("action", choices=actions)
         for flag in flags:
             command.add_argument("--" + flag)
+        if name in ("topics", "memory"):
+            command.add_argument("--limit", type=int, default=20)
         if name == "topics":
             command.add_argument("--days", type=int)
-            command.add_argument("--limit", type=int, default=20)
         if name == "series":
             command.add_argument("--weeks", type=int, default=4)
             command.add_argument("--per-week", type=int)
