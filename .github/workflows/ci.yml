@@ -18,3 +18,23 @@ jobs:
       - run: python -m pip install "playwright>=1.40" "keyring>=24"
       - run: python tools/check.py
         env: {PRO_LINKEDIN_NO_SANDBOX: "1"}
+
+  # The npm package installs into an empty folder and answers without any setup
+  package:
+    strategy:
+      matrix: {os: [ubuntu-latest, windows-latest, macos-latest]}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v7
+        with: {node-version: 24}
+      - name: Pack, install into an empty folder and run
+        shell: bash
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/clean" && cd "$RUNNER_TEMP/clean"
+          npm init -y >/dev/null && npm install "$RUNNER_TEMP"/pro-linkedin-*.tgz
+          PRO_LINKEDIN_HOME="$RUNNER_TEMP/home" npx --no-install pro-linkedin actions --brief
+          PRO_LINKEDIN_HOME="$RUNNER_TEMP/home" npx --no-install pro-linkedin config show
