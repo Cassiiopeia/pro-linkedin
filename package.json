@@ -5,6 +5,8 @@
   "bin": {"pro-linkedin": "bin/pro-linkedin.js"},
   "files": ["bin/", "skills/", "config.json.example", "!**/__pycache__/**", "!**/*.pyc"],
   "license": "MIT",
+  "homepage": "https://github.com/Cassiiopeia/pro-linkedin#readme",
+  "bugs": "https://github.com/Cassiiopeia/pro-linkedin/issues",
   "repository": {"type": "git", "url": "git+https://github.com/Cassiiopeia/pro-linkedin.git"},
   "keywords": ["linkedin", "agent-skill", "claude-code", "codex"],
   "engines": {"node": ">=18"}
