@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, paths, realtest, recipes, store
+from linkedin_ops import browser, chrome, creds, drafts, history, paths, realtest, recipes, signin_choice, store
 
 TERMS_NOTICE = ("LinkedIn's User Agreement forbids automated access and posting. This skill works one confirmed action "
                 "at a time, at low frequency; using it is at the user's own risk and can lead to account restriction.")
@@ -92,12 +92,19 @@ def site_check() -> dict:
 
 
 def login_command(args) -> dict:
-    """Open the window and sign in with the chosen method; with `manual` the user signs in by hand"""
+    """Open the window and sign in with the chosen method; asks first when nothing was chosen"""
+    if args.ask:
+        return signin_choice.question()
+    if args.method:
+        refused = signin_choice.apply(args.method, args.account) or missing_credential()
+        if refused:
+            return refused
+    elif args.account:
+        return {"ok": False, "code": "bad_args", "error": "--account needs --method google or password"}
     result = browser.sign_in(args.wait)
     if result["ok"]:
         return {"summary": "signed in", "terms": TERMS_NOTICE, "next": "actions"}
-    return {**result, "terms": TERMS_NOTICE, "next": "status",
-            "ask_user": result["error"]}
+    return {"next": "status", "ask_user": result["error"], **result, "terms": TERMS_NOTICE}
 
 
 def status_command(args) -> dict:

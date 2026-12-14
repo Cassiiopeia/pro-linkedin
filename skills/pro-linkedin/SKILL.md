@@ -29,8 +29,11 @@ holds an unsent draft is left as it is (`leftover_text`).
 
 ## First run
 
-`setup` (once) → `doctor` → `config set --key signin_method --value manual|google|password` → for google/password:
-the user runs the `cred set <name>` command that `doctor` printed (it names the full path) in their own terminal (hidden input), then `config set --key credential --value <name>` → `login`.
+`setup` (once) → `doctor` → `login`. With nothing chosen yet, `login` answers `account_not_chosen` with `ask_user` and
+the exact command per choice: ask the user which account and how, never pick for them. Then
+`login --method google|password --account <name>` or `login --method manual`; the answer is saved. For google/password the
+user first runs the `cred set <name>` command that is printed, in their own terminal (hidden input). `login --ask` asks
+again (the window stays signed in until the user signs out there).
 
 ## Actions
 
@@ -57,6 +60,7 @@ the user runs the `cred set <name>` command that `doctor` printed (it names the 
 | `setup_needed` · `chrome_not_found` | `setup`, or install Chrome |
 | `sign_in_yourself` | Ask the user to sign in in the window, then `status` |
 | `needs_phone_approval` · `needs_linkedin_app_approval` · `needs_verification` | Tell the user what to approve (phone prompt: tap Yes; LinkedIn app: approve); `login --wait` waits for it. Do not start another login meanwhile |
+| `account_not_chosen` | Ask the user with `ask_user`; run the chosen command from `choices` |
 | `credential_not_chosen` · `credential_missing` | Ask the user which account and method; they run the printed `cred set` command in their terminal; then `login` |
 | `stats_incomplete` | Discovery numbers did not load in time; read again later |
 | `choice_mismatch` | The audience label and the checked option disagree; nothing was sent. Look at the window |

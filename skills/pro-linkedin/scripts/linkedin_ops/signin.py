@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from urllib.parse import urlsplit
 
-from linkedin_ops import creds, paths, signin_google, store
+from linkedin_ops import creds, paths, signin_choice, signin_google, store
 
 DEFAULT_WAIT_SECONDS = 180  # how long a sign-in waits for a person to approve on the phone
 LOGIN_PATHS = ("/login", "/authwall", "/checkpoint", "/uas/", "/signup")
@@ -68,6 +68,8 @@ def run(page, base: str, wait_seconds: int = DEFAULT_WAIT_SECONDS) -> dict:
     if is_signed_in(page, base):
         _failure_mark().unlink(missing_ok=True)
         return {"ok": True, "is_logged_in": True, "summary": "signed in"}
+    if not store.is_signin_chosen():
+        return signin_choice.question()
     method = settings["signin_method"]
     if method == "manual":
         page.goto(base + "/login/", wait_until="domcontentloaded")

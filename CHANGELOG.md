@@ -10,6 +10,7 @@ First release of the standalone skill.
 - Own browser engine, Chrome window and home folder (`~/.pro-linkedin`); runs without any other tool
 - Sign-in by hand, with Google or with a LinkedIn password; secrets stay in the system keychain
 - Waiting for phone, passkey and LinkedIn app approval, in English and Korean
+- `login` asks which account and method to use when nothing is chosen; it never picks a stored account by itself
 - Actions with a preview and a confirmation code: post (audience choices), comment, reply, awards, certifications,
   profile photo, deleting your own posts and comments
 - Reads: your posts, post numbers, profile viewers, notifications, awards, certifications, comments
