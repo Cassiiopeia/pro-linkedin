@@ -116,8 +116,7 @@ def open_post_menu(page, step: dict, values: dict) -> None:
     for _ in range(SCROLL_TRIES):
         if item.count():
             break
-        page.mouse.wheel(0, 2500)
-        page.wait_for_timeout(1500)
+        scroll_down(page)
     if item.count() != 1:
         raise StepFailed("post_not_found", "that post is not in the list of your posts", step=step["id"])
     if normalize(values["quote"]).lower() not in normalize(item.inner_text()).lower():

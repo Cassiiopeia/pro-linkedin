@@ -57,6 +57,10 @@ class RealTestMode(unittest.TestCase):
         self.assertTrue(filled["ok"], filled)
         return self.call("submit", draft["draft"], "--confirm", filled["confirm_code"])
 
+    def reset(self):
+        """Each test starts without the records of the one before"""
+        shutil.rmtree(self.home / "work" / "realtest", ignore_errors=True)
+
     def mode(self, *names):
         urllib.request.urlopen(f"{BASE}/__mode?" + "&".join(names)).read()
 
@@ -64,7 +68,8 @@ class RealTestMode(unittest.TestCase):
         self.mode()
         started = self.call("realtest", "start")
         self.assertTrue(started["ok"], started)
-        self.assertEqual((started["posts"], started["sections"]), (1, 2), started)  # Analytics is not compared
+        # the oldest post needs scrolling and "Show more"; Honors loads only on scroll; Analytics is not compared
+        self.assertEqual((started["posts"], started["sections"]), (2, 5), started)
         self.assertEqual(started["composer"], {"visibility": "anyone", "comments": "anyone"})
         for action, fields in (("award-add", {"title": "x", "issuer": "y", "month": 1, "year": 2026}),
                                ("photo", {"image": "x.png"}),
@@ -82,6 +87,7 @@ class RealTestMode(unittest.TestCase):
         self.assertEqual(self.prepare("post-delete", {"activity": created[0], "quote": "another text"})["code"],
                          "realtest_refused")
         self.assertEqual(self.publish("post-delete", {"activity": created[0], "quote": TEST_TEXT})["code"], "ok")
+        self.mode("counters_moved")  # numbers of viewers and followers move by themselves
         finished = self.call("realtest", "finish")  # the composer remembers connections: it is put back to anyone
         self.assertTrue(finished["identical"], finished)
         self.assertEqual(self.call("prepare", "award-add", "--input", "-",
@@ -100,6 +106,38 @@ class RealTestMode(unittest.TestCase):
         self.assertNotIn("composer", rows)  # the audience was put back even though the comparison failed
         self.assertEqual(self.prepare("post", {"text": TEST_TEXT + " more"})["code"], "realtest_blocked")
         self.assertEqual(self.call("realtest", "start")["code"], "realtest_active")
+        self.mode()
+        left = self.call("realtest", "status")["created"][-1]  # blocked, but the test's own post can still go
+        self.assertEqual(self.publish("post-delete", {"activity": left, "quote": TEST_TEXT})["code"], "ok")
+
+    def test_3_an_unsent_draft_stops_the_test_and_is_kept(self):
+        self.reset()
+        self.mode("draft")
+        started = self.call("realtest", "start")
+        self.assertEqual(started["code"], "leftover_text", started)
+        self.mode()
+
+    def test_4_a_post_without_proof_on_the_page_still_gets_its_id_saved(self):
+        self.reset()
+        self.mode("silent_post")
+        self.assertTrue(self.call("realtest", "start")["ok"])
+        draft = self.prepare("post", {"text": TEST_TEXT + " silent"})
+        filled = self.call("fill", draft["draft"])
+        sent = self.call("submit", draft["draft"], "--confirm", filled["confirm_code"])
+        self.assertEqual(sent["code"], "result_unknown", sent)
+        created = self.call("realtest", "status")["created"]
+        self.assertEqual(len(created), 1, created)
+        self.mode()
+        self.assertEqual(self.publish("post-delete", {"activity": created[0], "quote": TEST_TEXT})["code"], "ok")
+        finished = self.call("realtest", "finish")
+        self.assertTrue(finished["identical"], finished)
+
+    def test_5_a_change_below_the_first_screen_is_seen(self):
+        self.reset()
+        self.assertTrue(self.call("realtest", "start")["ok"])
+        self.mode("late_changed")
+        finished = self.call("realtest", "finish")
+        self.assertIn("Honors", " ".join(finished.get("differences", [])), finished)
         self.mode()
 
 

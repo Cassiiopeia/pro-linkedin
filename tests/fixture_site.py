@@ -1,4 +1,5 @@
 """Throwaway LinkedIn-shaped fixture site. Every accepted change is appended to STATE and listed at /__state"""
+import html
 import json
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -10,6 +11,8 @@ MODE = set()
 COMMON = """<script>
 const send = (kind, data) => fetch('/__save', {method:'POST', body: JSON.stringify({kind, ...data})})
   .then(r => { if (!r.ok) throw new Error('rejected'); });
+document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend',
+  '<div class="msg-overlay-container"><div role=dialog style="border:1px solid"><button>Close your conversation</button></div></div>'));
 const preview = (input, host) => { if (!MODE.includes('noimage') && input.files.length)
   host.insertAdjacentHTML('beforeend', '<img width=20 height=20 src="' + URL.createObjectURL(input.files[0]) + '">'); };
 </script>"""
@@ -26,7 +29,7 @@ FEED = """<button onclick="d.showModal()">Start a post</button>
   <button onclick="f.hidden=false">Add media</button>
   <input type=file id=f hidden onchange="n.hidden=false;preview(f,d)">
   <button id=n hidden onclick="this.hidden=true">Next</button>
-  <button onclick="send('post',{text:d.querySelector('[role=textbox]').innerText, file:f.files.length, visibility:vis.innerText, comments:com.innerText}).then(()=>{const b=d.querySelector('[role=textbox]');const p=document.createElement('div');p.innerText=b.innerText;document.body.append(p);b.innerText='';d.close()})">Post</button>
+  <button onclick="send('post',{text:d.querySelector('[role=textbox]').innerText, file:f.files.length, visibility:vis.innerText, comments:com.innerText}).then(()=>{if(MODE.includes('silent_post'))return;const b=d.querySelector('[role=textbox]');const p=document.createElement('div');p.innerText=b.innerText;document.body.append(p);b.innerText='';d.close()})">Post</button>
 </dialog>
 <script>// modes: stale_label keeps the old label (failed choice), lying_label shows the choice but checks 'Anyone' (label and radio disagree)
 function pick(label) { if (MODE.includes('stale_label')) return cp.close();
@@ -92,12 +95,23 @@ PROFILE_SECTIONS = {"About": "About text", "Experience": "Example Corp", "Analyt
 
 
 def profile_sections():
-    """Sections of the profile page; 'profile_changed' mode changes one (for the comparison test)"""
-    return "".join(f"<section><h2>{n}</h2><p>{t + (' edited' if n == 'About' and 'profile_changed' in MODE else '')}</p></section>"
-                   for n, t in PROFILE_SECTIONS.items())
+    """As on the real page: one section wraps the rest and moves by itself, the last one loads only on scroll.
+    'profile_changed' changes a section, 'late_changed' the lazy one, 'counters_moved' only numbers of others"""
+    moved = "counters_moved" in MODE
+    PROFILE_SECTIONS["Analytics"] = f"viewers {99 if moved else 12}"
+    inner = "".join(f"<section><h2>{n}</h2><p>{t + (' edited' if n == 'About' and 'profile_changed' in MODE else '')}</p></section>"
+                    for n, t in PROFILE_SECTIONS.items())
+    followers = 1200 if moved else 900
+    impressions, age = (340, "1h \u2022 ") if moved else (334, "2mo \u2022 ")
+    lazy = "<section><h2>Honors &amp; awards</h2><p>Best paper" + (" edited" if "late_changed" in MODE else "") + "</p></section>"
+    inner += f"<section><h2>Featured</h2><p>{age}</p><p>My pinned words</p><p>{impressions} impressions</p><p>{impressions % 97}</p></section>"
+    return (f"<section><h2>Me</h2><p>{followers} followers</p>{inner}<div style='height:900px'></div></section>"
+            + "<script>const main = document.querySelector('main');"
+            + "main.addEventListener('scroll', () => { if (main.dataset.loaded) return; main.dataset.loaded = 1;"
+            + f"setTimeout(() => main.insertAdjacentHTML('beforeend', {json.dumps(lazy)}), 300); }});</script>")
 
 
-PHOTO = """<main><a href="#" aria-label="Profile photo" onclick="a.showModal();return false">me</a>@@SECTIONS@@</main>
+PHOTO = """<main style="height:600px;overflow:auto"><a href="#" aria-label="Profile photo" onclick="a.showModal();return false">me</a>@@SECTIONS@@</main>
 <dialog id=a><a tabindex=0 onclick="c.hidden=false">Update</a>
 <div id=c hidden><button onclick="f.hidden=false">Upload photo</button></div>
 <input type=file id=f hidden onchange="preview(f,a);s.hidden=false">
@@ -136,10 +150,12 @@ LINKEDIN_APP_PROMPT = """<h1>Check your LinkedIn app</h1><p>We sent a notificati
 
 
 def feed_page():
-    """The composer opens with the audience of the last choice or post"""
+    """The composer opens with the audience of the last choice or post; 'draft' holds unsent words"""
     page = FEED.replace("Post to Anyone</button>", f"Post to {AUDIENCE['vis']}</button>", 1)
     page = page.replace("Comments: Anyone</button>", f"Comments: {AUDIENCE['com']}</button>", 1)
     page = page.replace("name=c checked onclick", "name=c onclick")
+    if "draft" in MODE:
+        page = page.replace('min-height:60px"></div>', 'min-height:60px">unsent words</div>')
     checked = "Anyone" if "lying_label" in MODE else AUDIENCE["com"]  # lying_label: the label and the checked radio differ
     return page.replace(f"onclick=\"pick('{checked}')\"", f"checked onclick=\"pick('{checked}')\"", 1)
 
@@ -150,13 +166,17 @@ def head(extra=""):
 
 def posts_page():
     gone = {s["id"] for s in STATE if s["kind"] == "post-delete"}
-    posts = [("999999", "An older post stays")] + [(str(1000000 + n), s["text"]) for n, s in
-                                                   enumerate(x for x in STATE if x["kind"] == "post")]
-    items = "".join(
-        f'<div role=listitem><button aria-label="Open control menu for post by Me" onclick="target=\'{i}\';pm.hidden=false">m</button>'
-        f'<div data-testid="expandable-text-box">{t}</div><a href="/analytics/post-summary/urn:li:activity:{i}/">numbers</a></div>'
-        for i, t in posts if i not in gone)
-    return items + """<div role=menu id=pm hidden><button role=menuitem onclick="pm.hidden=true;ask.showModal()">Delete post</button></div>
+    posts = [(str(1000000 + n), s["text"]) for n, s in enumerate(x for x in STATE if x["kind"] == "post")][::-1]
+    old, far = ("999999", "An older post stays"), [("999998", "The oldest post")]
+
+    def item(i, t):
+        return (f'<div role=listitem><button aria-label="Open control menu for post by Me" onclick="target=\'{i}\';pm.hidden=false">m</button>'
+                f'<div data-testid="expandable-text-box">{t}</div><a href="/analytics/post-summary/urn:li:activity:{i}/">numbers</a></div>')
+    fresh = "".join(item(i, t) for i, t in [*posts, old] if i not in gone)
+    older = "".join(item(i, t) for i, t in far if i not in gone)
+    return f"""<main style="height:600px;overflow:auto">{fresh}<div style="height:900px"></div>
+<button id=more hidden onclick="this.remove();document.querySelector('main').insertAdjacentHTML('beforeend', {html.escape(json.dumps(older))})">Show more</button></main>
+<script>const box = document.querySelector('main'); box.addEventListener('scroll', () => {{ if (window.more) more.hidden = false; }});</script>""" + """<div role=menu id=pm hidden><button role=menuitem onclick="pm.hidden=true;ask.showModal()">Delete post</button></div>
 <dialog id=ask><p>Delete post?</p><button onclick="send('post-delete',{id:target}).then(()=>location.reload())">Delete</button></dialog>"""
 
 

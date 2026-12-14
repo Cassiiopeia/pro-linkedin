@@ -19,9 +19,13 @@ Run `python3 <this folder>/scripts/linkedin_cli.py <command>` (`setup` and `doct
 
 Only with the user's approval, and only through the test mode: `realtest start` (read-only baseline) → one post whose text
 starts with `pro-linkedin test `, visibility and comments `connections` → `post-delete` of that exact id →
-`realtest finish`, which puts the composer's audience back and compares posts (first 200 characters), profile sections,
-awards, certifications and the audience with the baseline. Any difference answers `baseline_differs`: stop, do not repair
-by guessing. `realtest status` shows where the test stands. Profile actions and images are refused while it runs.
+`realtest finish`, which puts the composer's audience back and compares posts (first 200 characters), profile sections
+(without viewer, follower and reaction counts), awards, certifications and the audience with the baseline. Any
+difference answers `baseline_differs`: stop, do not repair by guessing. Run `start` and `finish` once without a post
+first: it must answer `identical` before anything is posted. If the new post's id could not be read, `realtest find`
+reads it again; nothing is deleted by guess. Deleting the test's own post is always allowed, without the pacing wait.
+`realtest status` shows where the test stands. Profile actions and images are refused while it runs. A composer that
+holds an unsent draft is left as it is (`leftover_text`).
 
 ## First run
 
@@ -80,7 +84,7 @@ Deletion cannot be undone: show the preview, and get a yes for that exact post o
 
 ## Not yet verified on the real site
 
-Completing any publish or delete action, choosing an audience with this engine, the delete confirmation window, the
-comment options button, the media window after upload, the comment send button, video and document attachments, and
-the Korean interface. Who reacted to a post is not read yet.
+A text post to connections and its deletion were run once on the real site (2026-12-15, English interface). Not yet run:
+an image post, comment, reply, comment deletion, the profile actions, the media window after upload, video and document
+attachments, and the Korean interface. Who reacted to a post is not read yet.
 Treat the first real use of an action as a trial.

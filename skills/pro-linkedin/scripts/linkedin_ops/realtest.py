@@ -14,6 +14,8 @@ PROFILE_URL = "/in/me/"
 COMPOSER_URL = "/feed/"
 READ_LIMIT = 500
 CHOICE_PARAMS = ("visibility", "comments")
+FIND_TRIES = 6  # a new post can take a moment to show up in the own list
+FIND_PAUSE_SECONDS = 10
 
 
 def _state_file():
@@ -86,7 +88,7 @@ def status(args) -> dict:
     state = load()
     if not state:
         return {"summary": "no test is running", "next": "realtest start"}
-    return {"status": state["status"], "created": [c["activity"] for c in state["created"]],
+    return {"status": state["status"], "is_waiting_for_id": bool(state.get("pending")), "created": [c["activity"] for c in state["created"]],
             "deleted": state["deleted"], "baseline_posts": len(state["baseline"]["posts"])}
 
 
@@ -95,16 +97,18 @@ def refusal_for(draft: dict) -> dict | None:
     state = load()
     if not state or state["status"] == "finished":
         return None
-    if state["status"] == "blocked":
-        return _fail("realtest_blocked", "the last comparison found a difference; all real-account work is stopped",
-                     next="tell the lead; do not repair by guessing")
     action, values = draft["action"], draft["values"]
     open_posts = [c for c in state["created"] if c["activity"] not in state["deleted"]]
+    if state["status"] == "blocked" and action != "post-delete":  # removing one's own test post stays possible
+        return _fail("realtest_blocked", "the last comparison found a difference; all real-account work is stopped",
+                     next="tell the lead; do not repair by guessing")
     if action == "post":
         if values.get("visibility") != "connections" or values.get("comments") != "connections":
             return _fail("realtest_refused", "a test post is connections only (visibility and comments)")
         if draft.get("image") or "@" in values["text"] or not values["text"].startswith(TEST_TEXT_PREFIX):
             return _fail("realtest_refused", f"a test post is text only, has no mention, and starts with {TEST_TEXT_PREFIX!r}")
+        if state.get("pending"):
+            return _fail("realtest_refused", "the last test post has no saved id yet", next="realtest find")
         if open_posts:
             return _fail("realtest_refused", "one test post at a time: delete the last one first",
                          next=f"post-delete {open_posts[0]['activity']}")
@@ -119,21 +123,58 @@ def refusal_for(draft: dict) -> dict | None:
     return _fail("realtest_refused", f"{action} is not tested on the real account; use the fixture site")
 
 
-def record_created(draft: dict) -> dict | None:
-    """After a test post: its id is the one new post whose text is the test text; anything else blocks the test"""
+def remember_pending(draft: dict) -> None:
+    """Saved before the final press: a post whose result is lost can still be found and removed"""
     state = load()
-    posts = _read("posts", POSTS_URL, want_all=True)
-    known = set(state["baseline"]["posts"]) | {c["activity"] for c in state["created"]}
-    wanted = " ".join(draft["values"]["text"].split())[:200]
-    fresh = [row for row in posts.get("posts", []) if row["activity"] not in known and row["text"][:200] == wanted]
-    if not posts.get("ok") or len(fresh) != 1:
-        state["status"] = "blocked"
+    if not state or state["status"] == "finished" or draft["action"] != "post":
+        return
+    state["pending"] = " ".join(draft["values"]["text"].split())[:200]
+    _save(state)
+
+
+def forget_pending() -> None:
+    state = load()
+    if state and state.pop("pending", None):
         _save(state)
-        return _fail("created_unknown", "the new post could not be identified by its id; nothing will be deleted",
-                     next="tell the lead; check the account by hand")
+
+
+def record_created() -> dict | None:
+    """The new post's id is the one own post that is new and holds the test text; unknown means no delete by guess"""
+    state = load()
+    wanted = state.get("pending") if state else None  # no test running: nothing to record
+    if not wanted:
+        return None
+    known = set(state["baseline"]["posts"]) | {c["activity"] for c in state["created"]}
+    fresh = []
+    for attempt in range(FIND_TRIES):
+        if attempt:
+            time.sleep(FIND_PAUSE_SECONDS if not recipes.is_local_site() else 1)
+        posts = _read("posts", POSTS_URL, want_all=True)
+        fresh = [row for row in posts.get("posts", []) if row["activity"] not in known and row["text"][:200] == wanted]
+        if fresh:
+            break
+    if len(fresh) != 1:
+        return _fail("created_unknown", f"{len(fresh)} new posts hold the test text; no id saved", next="realtest find")
     state["created"].append({"activity": fresh[0]["activity"], "text": wanted})
+    del state["pending"]
     _save(state)
     return None
+
+
+def find(args) -> dict:
+    state = load()
+    if not state or not state.get("pending"):
+        return {"summary": "no test post is waiting for its id", "next": "realtest status"}
+    with store.single_action_lock():
+        unknown = record_created()
+    return unknown or {"summary": "id saved", "created": [c["activity"] for c in load()["created"]]}
+
+
+def is_cleanup(draft: dict) -> bool:
+    """The delete of the running test's own post is never held back by pacing"""
+    state = load()
+    return bool(state and state["status"] != "finished" and draft["action"] == "post-delete"
+                and draft["values"]["activity"] in [c["activity"] for c in state["created"]])
 
 
 def record_deleted(draft: dict) -> None:
@@ -168,7 +209,6 @@ def finish(args) -> dict:
     state = load()
     if not state or state["status"] == "finished":
         return _fail("realtest_inactive", "no test is running", next="realtest start")
-    leftovers = [c["activity"] for c in state["created"] if c["activity"] not in state["deleted"]]
     with store.single_action_lock():
         restored = _read("composer", COMPOSER_URL, **_composer_plan(state["baseline"]["composer"]))
         now = snapshot()
@@ -176,6 +216,7 @@ def finish(args) -> dict:
         state["status"] = "blocked"
         _save(state)
         return {**now, "next": "tell the lead; the comparison could not be completed"}
+    leftovers = [c["activity"] for c in state["created"] if c["activity"] in now["posts"]]
     rows = [f"test post {activity} still exists" for activity in leftovers] + differences(state["baseline"], now)
     if not restored.get("ok"):
         rows.append(f"composer restore failed: {restored.get('code')}")
@@ -188,4 +229,4 @@ def finish(args) -> dict:
 
 
 def command(args) -> dict:
-    return {"start": start, "status": status, "finish": finish}[args.action](args)
+    return {"start": start, "status": status, "find": find, "finish": finish}[args.action](args)

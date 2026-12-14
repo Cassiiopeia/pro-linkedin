@@ -178,7 +178,7 @@ def submit_command(args) -> dict:
         return {"ok": False, "code": "confirm_mismatch", "error": "the code does not match the content the user saw",
                 "next": "show the preview again and use its confirm_code"}
     with store.single_action_lock():
-        refusal = history.pacing_refusal(store.settings(), recipes.is_local_site())
+        refusal = None if realtest.is_cleanup(draft) else history.pacing_refusal(store.settings(), recipes.is_local_site())
         if refusal:
             return refusal
         if drafts.load(draft["id"])["status"] != "filled":
@@ -186,10 +186,12 @@ def submit_command(args) -> dict:
         # Recorded as used before the click: if this process dies, the draft is never sent twice
         draft["status"] = "unknown"
         drafts.save(draft)
+        realtest.remember_pending(draft)
         try:
             result = browser.run_engine(_engine_plan(draft, "submit"))
         except browser.BrowserError as error:
             if error.code == "browser_not_open":
+                realtest.forget_pending()
                 draft["status"] = "filled"
                 drafts.save(draft)
             elif not recipes.is_local_site():
@@ -207,15 +209,16 @@ def submit_command(args) -> dict:
     history.log_run({"action": draft["action"], "stage": "submit", "draft": draft["id"], "status": draft["status"],
                      "code": result.get("code")})
     if not result.get("pressed"):
+        realtest.forget_pending()
         return {**result, "next": f"fill {draft['id']} again"}
+    # A real-account test saves the new post's id even when the page showed no proof: it may be there
+    with store.single_action_lock():
+        unknown = realtest.record_created() if draft["action"] == "post" else None
     if not result.get("confirmed"):
         return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"),
                 "error": "the button was pressed but the page shows no proof of the result",
                 "next": "do not send again; ask the user to check the site"}
-    unknown = None
-    if realtest.load() and draft["action"] == "post":
-        unknown = realtest.record_created(draft)  # the new post's id is saved so that only it can be deleted
-    elif realtest.load() and draft["action"] == "post-delete":
+    if realtest.load() and draft["action"] == "post-delete":
         realtest.record_deleted(draft)
     if unknown:
         return unknown
