@@ -243,6 +243,11 @@ class Handler(BaseHTTPRequestHandler):
             MODE.clear()
             MODE.update(filter(None, self.path.partition("?")[2].split("&")))
             return self._send("{}", "application/json")
+        if path == "/feed/" and "signed_out" in MODE:
+            self.send_response(302)
+            self.send_header("Location", "/login/")
+            self.end_headers()
+            return
         if path == "/__state":
             return self._send(json.dumps(STATE), "application/json")
         pages = {"/feed/": feed_page(), "/in/me/": PHOTO.replace("@@SECTIONS@@", profile_sections()), "/in/me/details/honors/": honors_list(),
