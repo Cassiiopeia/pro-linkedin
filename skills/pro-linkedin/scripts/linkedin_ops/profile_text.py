@@ -52,7 +52,7 @@ def build_plan(plan_input: dict) -> dict:
             "structure": rules["structure"][level], "angles": {k: v[language] for k, v in rules["angles"].items()},
             "variant_count": rules["variant_count"], "ask_first": questions,
             "summary": f"{level}: facts checked, write {rules['variant_count']} variants of the headline and of the About",
-            "next": "write the variants in the user's voice (SKILL.md, Writing headline and About), run `profile text check`"}
+            "next": "write the variants in the user's voice (SKILL.md, Writing headline and About), run `profile text-check`"}
 
 
 def _first_sentence(text: str) -> str:

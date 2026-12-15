@@ -87,7 +87,11 @@ def build_plan(plan_input: dict) -> dict:
         accepted = []
         for raw in plan_input.get("wanted", {}).get(name, []):
             item = _normalize(name, raw)
-            if _text_of(item) and not item.get("source"):
+            unknown_fields = sorted(set(item) - set(section["fields"]) - {"source"})
+            if unknown_fields:
+                # 모르는 칸은 조용히 버리지 않고 거부 (#66)
+                refused.append({"section": name, "item": _key(section, item), "reason": f"unknown field {', '.join(unknown_fields)}; allowed: {', '.join(section['fields'])}, source"})
+            elif _text_of(item) and not item.get("source"):
                 refused.append({"section": name, "item": _key(section, item), "reason": rules["reasons"]["source_missing"][language]})
             elif _numbers_not_in_source(item):
                 refused.append({"section": name, "item": _key(section, item), "reason": rules["reasons"]["number_not_in_source"][language] + ": " + ", ".join(_numbers_not_in_source(item))})
@@ -109,4 +113,10 @@ def entries_command(args) -> dict:
     """profile entries: JSON in (level, wanted, current, remove), plan out"""
     import sys
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
-    return build_plan(json.loads(raw))
+    plan_input = json.loads(raw)
+    # 섹션별 객체여야 하는 입력 (list 로 주면 트레이스백 대신 안내)
+    wrong_shape = [key for key in ("wanted", "current", "remove") if not isinstance(plan_input.get(key, {}), dict)]
+    if wrong_shape:
+        return {"ok": False, "code": "bad_input", "summary": f"{', '.join(wrong_shape)} must be an object keyed by section",
+                "next": 'e.g. {"level": "junior", "wanted": {"featured": [{"title": "...", "source": "..."}]}, "current": {}, "remove": {}}'}
+    return build_plan(plan_input)
