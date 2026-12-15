@@ -2,11 +2,13 @@
 import json
 import sys
 
-from linkedin_ops import profile_check, profile_text
+from linkedin_ops import profile_check, profile_entries, profile_text
 
 
 def check_command(args) -> dict:
     """profile check: score a profile snapshot (JSON) against its own level; text-plan and text-check go to profile_text"""
+    if args.action == "entries":
+        return profile_entries.entries_command(args)
     if args.action in ("text-plan", "text-check"):
         return text_command(args, args.action)
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
