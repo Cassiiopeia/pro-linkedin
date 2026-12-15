@@ -1,0 +1,21 @@
+{
+  "_note": "Static ad-like rules (design: pattern study R6, issue 55). Case-insensitive substrings and regexes; weight = points. Selling alone is fine: a text is ad-like only when the points are high AND nothing in it can be checked.",
+  "ad_like_points": 3,
+  "always_ad_like_points": 6,
+  "rules": [
+    {"id": "dm_bait", "weight": 2, "reason": "asks for a direct message instead of showing work",
+     "any": ["dm me", "dm 주세요", "디엠", "message me to", "메시지 주세요", "send me a dm"]},
+    {"id": "comment_bait", "weight": 2, "reason": "asks for a reaction only to raise reach",
+     "any": ["comment yes", "comment below", "agree?", "like if you agree", "댓글에", "좋아요 눌러", "공감하시면"]},
+    {"id": "sales_offer", "weight": 2, "reason": "sells a course, masterclass or consulting call",
+     "any": ["free masterclass", "my course", "book a call", "consulting call", "limited seats", "무료 강의", "무료 특강", "강의 링크", "선착순", "컨설팅 신청", "수강생 모집"]},
+    {"id": "vague_superlative", "weight": 1, "reason": "claims without anything behind them",
+     "any": ["#1 ", "10x", "world-class", "best in", "thought leader", "results-driven", "passionate", "최고의", "업계 1위", "혁신적인", "열정적인"]},
+    {"id": "reach_as_proof", "weight": 1, "reason": "audience size is the only proof",
+     "regex": ["\\d[\\d,]*\\+?\\s*(people|followers|students|명(에게|을)|팔로워)"]}
+  ],
+  "checkable_proof": {
+    "_note": "any one of these makes the text checkable: a link, a before > after pair, or a measured number with its unit",
+    "regex": ["https?://", "\\d[\\d.,]*\\s*(s|ms|초|%)\\s*(to|→|->|에서)\\s*\\d", "\\d[\\d.,]*\\s*(초|ms|%|명|개|건)\\s*(을|를)?\\s*(줄|단축|절감|감소|개선)", "(cut|reduced|moved|shipped|built)\\b.*\\d"]
+  }
+}
