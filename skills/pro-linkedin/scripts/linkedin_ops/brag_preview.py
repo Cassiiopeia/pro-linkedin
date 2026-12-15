@@ -17,7 +17,7 @@ def _escape(text: str) -> str:
 
 
 def _section_html(entry: dict, types: dict) -> str:
-    rows = "".join(f"<div class='row'><span>{_escape(types['field_labels_ko'].get(field, field))}</span><b>{_escape(value)}</b></div>"
+    rows = "".join(f"<div class='row'><span>{_escape(types['field_labels_ko'].get(field, field))}</span><b>{_escape(brag.format_date_ko(value) if field.endswith('date') else value)}</b></div>"
                    for field, value in entry["fields"].items())
     return (f"<div class='card'><h3>프로필에 추가될 항목 · {_escape(types['section_labels_ko'][entry['section']])}</h3>{rows}</div>")
 

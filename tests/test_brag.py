@@ -35,6 +35,9 @@ class BragPlanAndCheck(unittest.TestCase):
         missing = brag.build_plan({"type": "award", "facts": {"what": "x"}})
         self.assertEqual(missing["missing"], ["organizer"])
 
+    def test_dates_are_written_in_korean(self):
+        self.assertEqual([brag.format_date_ko(d) for d in ("2026-11", "2026-11-03", "2026", "상시")], ["2026년 11월", "2026년 11월 3일", "2026년", "상시"])
+
     def test_every_example_in_skill_md_passes_and_is_written_in_skill_md(self):
         self.assertEqual({e["type"] for e in EXAMPLES}, set(brag.load_types()["types"]))
         for example in EXAMPLES:

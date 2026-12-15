@@ -12,7 +12,7 @@ DIGIT_RUN = re.compile(r"\d+")
 URL_PATTERN = re.compile(r"https?://\S+")
 HANDLE_PATTERN = re.compile(r"@[\w.]+")
 EMOJI_PATTERN = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆✅]")
-FACT_KEYS = ("what", "organizer", "moment", "how", "hard", "learned", "thanks", "date", "link")
+FACT_KEYS = ("what", "organizer", "moment", "how", "hard", "solved", "learned", "thanks", "date", "link")
 
 
 def load_types() -> dict:
@@ -28,6 +28,18 @@ def clean_facts(raw_facts: dict) -> dict:
 
 def facts_text(facts: dict) -> str:
     return " ".join(" ".join(value) if isinstance(value, list) else value for value in facts.values())
+
+
+DATE_PATTERN = re.compile(r"^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$")
+
+
+def format_date_ko(date: str) -> str:
+    """2026-11 > 2026년 11월, 2026-11-03 > 2026년 11월 3일, 2026 > 2026년 (other text stays as is)"""
+    found = DATE_PATTERN.match(date.strip())
+    if not found:
+        return date
+    year, month, day = found.groups()
+    return f"{year}년" + (f" {int(month)}월" if month else "") + (f" {int(day)}일" if day else "")
 
 
 def section_entry(post_type: dict, facts: dict) -> dict | None:
@@ -47,7 +59,7 @@ def card_spec(plan_input: dict, post_type: dict, facts: dict, max_words: int) ->
     headline = str(card.get("headline") or facts.get("what", "")).strip()
     words = len(headline.split())
     return {"type": plan_input["type"], "chip": post_type["chip"], "headline": headline,
-            "project": str(card.get("project", "")).strip(), "date": facts.get("date", ""),
+            "project": str(card.get("project", "")).strip(), "date": format_date_ko(facts.get("date", "")) if plan_input.get("language", "ko") == "ko" else facts.get("date", ""),
             "image": card.get("image"), "ground": card.get("ground"), "tone": card.get("tone", "auto"),
             "problem": f"card line has {words} words; at most {max_words}" if words > max_words else None}
 
@@ -66,7 +78,7 @@ def build_plan(plan_input: dict) -> dict:
                 "ask_user": [types["questions"][key][language] for key in missing],
                 "next": "ask the user these, then run `brag plan` again"}
     # 글을 좋게 만드는 사실(장면, 어려움, 배운 점, 감사)이 비면 사용자에게 먼저 묻는다
-    ask_for_better_post = [types["questions"][key][language] for key in ("moment", "hard", "learned", "thanks")
+    ask_for_better_post = [types["questions"][key][language] for key in ("moment", "hard", "solved", "learned", "thanks")
                            if key in post_type["optional"] and key not in facts]
     section = section_entry(post_type, facts)
     card = card_spec(plan_input, post_type, facts, types["card_max_words"])
