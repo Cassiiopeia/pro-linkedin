@@ -112,7 +112,7 @@
         {"id": "media_title", "do": "fill", "names": ["Title", "제목"], "param": "media_title", "in_media_window": true},
         {"id": "media_save", "do": "click", "role": "button", "names": ["Save", "Apply", "저장", "적용"], "if_param": "image", "in_media_window": true},
         {"id": "title", "do": "fill", "names": ["Title", "제목"], "param": "title"},
-        {"id": "issuer", "do": "fill", "names": ["Issuer", "발급기관", "발행기관"], "param": "issuer"},
+        {"id": "issuer", "do": "fill", "names": ["Issuer", "발급기관", "발행기관", "발행 기관"], "param": "issuer"},
         {"id": "month", "do": "select", "names": ["Month", "월"], "param": "month"},
         {"id": "year", "do": "select", "names": ["Year", "연도", "년"], "param": "year"},
         {"id": "description", "do": "fill", "names": ["Description", "설명", "내용"], "param": "description"}
@@ -158,8 +158,8 @@
         {"id": "year", "do": "select", "names": ["Year", "연도", "년"], "index": 0, "param": "year"},
         {"id": "expiry_month", "do": "select", "names": ["Month", "월"], "index": 1, "param": "expiry_month"},
         {"id": "expiry_year", "do": "select", "names": ["Year", "연도", "년"], "index": 1, "param": "expiry_year"},
-        {"id": "credential_id", "do": "fill", "names": ["Credential ID", "자격 증명 ID"], "param": "credential_id"},
-        {"id": "credential_url", "do": "fill", "names": ["Credential URL", "자격 증명 URL"], "param": "credential_url"}
+        {"id": "credential_id", "do": "fill", "names": ["Credential ID", "자격 증명 ID", "식별번호"], "param": "credential_id"},
+        {"id": "credential_url", "do": "fill", "names": ["Credential URL", "자격 증명 URL", "관련 URL"], "param": "credential_url"}
       ],
       "final": {"id": "final", "role": "button", "names": ["Save", "저장"]},
       "success": {"kind": "listed", "url": "/in/me/details/certifications/", "param": "name"}
@@ -196,6 +196,7 @@
         "description": {"is_multiline": true, "max": 2000}
       },
       "steps": [
+        {"id": "notify", "do": "set_switch", "role": "checkbox", "optional": true, "names": ["입사기념일 등 프로필 변경 사항을 인맥들에게 알리려면 설정하세요.", "Notify network", "Share with network"]},
         {"id": "school", "do": "fill", "names": ["School", "학교"], "param": "school"},
         {"id": "degree", "do": "fill", "names": ["Degree", "학위"], "param": "degree"},
         {"id": "field_of_study", "do": "fill", "names": ["Field of study", "전공"], "param": "field_of_study"},
@@ -203,7 +204,7 @@
         {"id": "start_year", "do": "select", "names": ["Year", "연도", "년"], "index": 0, "param": "start_year"},
         {"id": "end_month", "do": "select", "names": ["Month", "월"], "index": 1, "param": "end_month"},
         {"id": "end_year", "do": "select", "names": ["Year", "연도", "년"], "index": 1, "param": "end_year"},
-        {"id": "description", "do": "fill", "names": ["Description", "설명", "내용"], "param": "description"}
+        {"id": "description", "do": "fill", "names": ["Description", "설명", "내용", "설명, 최대 1,000자"], "param": "description"}
       ],
       "final": {"id": "final", "role": "button", "names": ["Save", "저장"]},
       "success": {"kind": "listed", "url": "/in/me/details/education/", "param": "school"}
@@ -226,7 +227,56 @@
       "needs_one_of": ["school", "degree", "field_of_study", "start_month", "start_year", "end_month", "end_year", "description"],
       "success": {"kind": "form_shows"}
     },
-    "featured-add": {"summary": "Pin a link in the Featured section (labels learned on the fixture only)", "is_learned": false, "url": "/in/me/details/featured/edit/forms/new/", "params": {"title": {"is_required": true}, "url": {"is_required": true}, "description": {}}, "steps": [{"id": "url", "do": "fill", "names": ["Link", "링크"], "param": "url"}, {"id": "title", "do": "fill", "names": ["Title", "제목"], "param": "title"}, {"id": "description", "do": "fill", "names": ["Description", "설명"], "param": "description"}], "final": {"id": "final", "role": "button", "names": ["Save", "저장"]}, "success": {"kind": "listed", "url": "/in/me/details/featured/", "param": "title"}}, "photo": {
+    "award-delete": {
+      "summary": "Delete one entry by its id; the form must show the named entry",
+      "url": "/in/me/details/honors/edit/forms/{id}/",
+      "params": {"id": {"is_required": true, "type": "form_id"}, "title": {"is_required": true}},
+      "steps": [
+        {"id": "expect", "do": "expect_value", "names": ["Title", "제목"], "param": "title"},
+        {"id": "delete", "do": "click", "role": "button", "names": ["수상 경력 삭제", "Delete honor"]}
+      ],
+      "final": {"id": "final", "role": "button", "names": ["Delete", "삭제"], "needs_dialog": true},
+      "success": {"kind": "unlisted", "url": "/in/me/details/honors/", "param": "title"},
+      "not_kept": ["title"]
+    },
+    "education-delete": {
+      "summary": "Delete one entry by its id; the form must show the named entry",
+      "url": "/in/me/details/education/edit/forms/{id}/",
+      "params": {"id": {"is_required": true, "type": "form_id"}, "school": {"is_required": true}},
+      "steps": [
+        {"id": "expect", "do": "expect_value", "names": ["School", "학교"], "param": "school"},
+        {"id": "delete", "do": "click", "role": "button", "names": ["학력 삭제", "Delete education"]}
+      ],
+      "final": {"id": "final", "role": "button", "names": ["Delete", "삭제"], "needs_dialog": true},
+      "success": {"kind": "unlisted", "url": "/in/me/details/education/", "param": "school"},
+      "not_kept": ["school"]
+    },
+    "cert-delete": {
+      "summary": "Delete one entry by its id; the form must show the named entry",
+      "url": "/in/me/details/certifications/edit/forms/{id}/",
+      "params": {"id": {"is_required": true, "type": "form_id"}, "name": {"is_required": true}},
+      "steps": [
+        {"id": "expect", "do": "expect_value", "names": ["Name", "이름"], "param": "name"},
+        {"id": "delete", "do": "click", "role": "button", "names": ["자격증/수료증 삭제", "Delete certification"]}
+      ],
+      "final": {"id": "final", "role": "button", "names": ["Delete", "삭제"], "needs_dialog": true},
+      "success": {"kind": "unlisted", "url": "/in/me/details/certifications/", "param": "name"},
+      "not_kept": ["name"]
+    },
+    "featured-add": {
+      "summary": "Pin a link in the Featured section (labels learned on the fixture only)",
+      "is_learned": false,
+      "url": "/in/me/details/featured/edit/forms/new/",
+      "params": {"title": {"is_required": true}, "url": {"is_required": true}, "description": {}},
+      "steps": [
+        {"id": "url", "do": "fill", "names": ["Link", "링크"], "param": "url"},
+        {"id": "title", "do": "fill", "names": ["Title", "제목"], "param": "title"},
+        {"id": "description", "do": "fill", "names": ["Description", "설명"], "param": "description"}
+      ],
+      "final": {"id": "final", "role": "button", "names": ["Save", "저장"]},
+      "success": {"kind": "listed", "url": "/in/me/details/featured/", "param": "title"}
+    },
+    "photo": {
       "summary": "Change the profile photo",
       "url": "/in/me/",
       "params": {"image": {"is_required": true, "type": "file"}},

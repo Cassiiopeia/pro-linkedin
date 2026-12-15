@@ -80,6 +80,8 @@ def wait_for_confirmation(page, plan: dict, before: int) -> bool:
         elif not is_form_open or time.time() - started > 8:
             if kind == "listed" and listed_count(page, plan) > before:
                 return True
+            if kind == "unlisted" and listed_count(page, plan) < before:
+                return True
             if kind == "form_shows" and not is_form_open and form_shows_values(page, plan):
                 return True
     return False
