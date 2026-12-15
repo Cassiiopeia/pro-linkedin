@@ -49,8 +49,10 @@ def build_parser() -> JsonArgumentParser:
     login.add_argument("--account", help="name of the stored sign-in (google and password)")
     login.add_argument("--ask", action="store_true", help="ask again which account to use")
     add("status", commands.status_command, "is the window signed in")
-    add("realtest", realtest.command, "real-account test mode: baseline, one connections-only test post, comparison").add_argument(
-        "action", choices=["start", "status", "find", "finish"])
+    realtest_command = add("realtest", realtest.command, "real-account test mode: baseline, one connections-only test post, comparison")
+    realtest_command.add_argument("action", choices=["start", "status", "find", "finish"])
+    realtest_command.add_argument("--allow-text", action="append", help="start: a text file the owner chose for a real post (repeatable)")
+    realtest_command.add_argument("--allow-image", action="append", help="start: an image file the owner chose for a real post (repeatable)")
     photo = add("award-photo", certificate_photo.command, "prepare a certificate photo and the award fields (no website is touched)")
     photo.add_argument("--image", required=True)
     photo.add_argument("--title", required=True, help="read from the certificate")

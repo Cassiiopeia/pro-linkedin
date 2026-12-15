@@ -9,7 +9,7 @@ SECTIONS_SCRIPT = """() => [...document.querySelectorAll('main section')].map(s 
 })"""
 # Sections whose content moves by itself (counts, suggestions, ads) and says nothing about what the owner wrote
 VOLATILE_SECTION = re.compile(r"analytics|resources|suggested|people (also|you may)|viewers also|also viewed|more profiles|"
-                              r"you might|promoted|activity|분석|리소스|추천|광고|활동", re.IGNORECASE)
+                              r"you might|promoted|activity|분석|리소스|추천|광고|활동|좋아하실 만한|회원님을 위한 제안|아는 사람 찾기", re.IGNORECASE)
 # Follower and connection counts grow on their own
 AUDIENCE_COUNT = re.compile(r"[\d,.]+\s*[KMk만천]?\+?\s*(followers|connections)|(팔로워|1촌)\s*[\d,.]+\s*[만천]?명?\+?",
                             re.IGNORECASE)
