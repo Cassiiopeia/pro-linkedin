@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -72,9 +73,9 @@ def start() -> str:
         arguments.append("--no-sandbox")
     detached = ({"creationflags": 0x00000008 | 0x00000200} if sys.platform == "win32"
                 else {"start_new_session": True})
-    subprocess.Popen([*arguments, "about:blank"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, **detached)
-    store.write_json(_state_file(), {"port": port})
+    process = subprocess.Popen([*arguments, "about:blank"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, **detached)
+    store.write_json(_state_file(), {"port": port, "pid": process.pid})
     deadline = time.time() + 30
     while time.time() < deadline:
         address = endpoint()
@@ -104,6 +105,19 @@ def playwright_session():
     return sync_playwright()
 
 
+def _stop_started_process() -> None:
+    pid = store.read_json(_state_file(), {}).get("pid")
+    if not pid:
+        return
+    try:
+        if sys.platform == "win32":
+            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
+        else:
+            os.kill(pid, signal.SIGTERM)
+    except OSError:
+        pass
+
+
 def close() -> bool:
     """Close through the browser so that it writes its cookies"""
     if not endpoint():
@@ -118,5 +132,7 @@ def close() -> bool:
     deadline = time.time() + 10
     while endpoint() and time.time() < deadline:
         time.sleep(0.2)
+    if endpoint():  # Browser.close did not end it: stop the process we started
+        _stop_started_process()
     _state_file().unlink(missing_ok=True)
     return True
