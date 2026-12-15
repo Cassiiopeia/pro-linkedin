@@ -75,6 +75,13 @@ class EndToEnd(unittest.TestCase):
     def mode(self, *names):
         urllib.request.urlopen(f"{BASE}/__mode?" + "&".join(names)).read()
 
+    def test_0_terms_notice_until_the_first_submit(self):
+        self.assertTrue(self.call("login")["ok"])
+        self.assertEqual(self.call("doctor")["settings"]["signin_method"], "not chosen")
+        _, filled = self.fill("post", {"text": "terms notice check"})
+        self.assertIn("User Agreement", filled["terms"])
+        self.assertIn("`terms`", filled["next"])
+
     def test_1_sign_in_state(self):
         self.assertTrue(self.call("login")["ok"])
         self.assertTrue(self.call("status")["is_logged_in"])
@@ -94,6 +101,11 @@ class EndToEnd(unittest.TestCase):
                 self.assertEqual(result["code"], "ok", result)
         self.assertEqual([entry["to"] for entry in self.state() if entry["kind"] == "reply"],
                          ["Sam Lee: Agreed, very nice"])
+        # 로컬 사이트 제출은 장부에 안 남으므로, 실사이트 제출 1건이 있는 상태를 장부로 재현
+        ledger = self.home / "work" / "submits.json"
+        ledger.write_text(json.dumps([time.time()]), encoding="utf-8")
+        self.assertNotIn("terms", self.fill("post", {"text": "after a submit"})[1])
+        ledger.unlink()
 
     def test_3_safety(self):
         self.mode()

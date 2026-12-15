@@ -17,6 +17,8 @@ First release of the standalone skill.
 - Real-account test mode: baseline, one connections-only test post, delete by exact id, comparison
 
 ### Fixed
+- The first preview carries the User Agreement risk notice, and `doctor` no longer shows an unchosen sign-in method as
+  saved
 - Real-account test mode holds on the live site: inner scrolling, lazy profile sections, moving counts, the messaging
   pop-up, unsent drafts and deletion safety
 - Late Discovery numbers in post statistics and the comment audience check
