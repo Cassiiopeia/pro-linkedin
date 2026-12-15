@@ -34,6 +34,7 @@ Requirements: Python 3.9+, Chrome (or Edge/Chromium), macOS, Windows or Linux.
 - Post, comment, reply, and keep awards and certifications up to date
 - See who viewed your profile and how your posts did
 - Turn your projects and recent work into a backlog of posts, grouped into series, drafted in your voice
+- Learn from your edits and feedback on drafts, kept on your computer, so the next draft needs fewer changes
 
 ## Principles
 
