@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 from linkedin_ops import browser, chrome, creds, drafts, history, paths, realtest, recipes, signin_choice, store
@@ -141,6 +142,18 @@ def show_command(args) -> dict:
             "notes": history.notes()}
 
 
+PHOTO_BACKUP_MAX_AGE_SECONDS = 3600  # a photo change is allowed only after a copy of the current one was saved this hour
+
+
+def photo_backup_path() -> Path:
+    return paths.work_dir("photo-undo", "current.jpg")
+
+
+def has_recent_photo_backup() -> bool:
+    backup = photo_backup_path()
+    return backup.is_file() and time.time() - backup.stat().st_mtime < PHOTO_BACKUP_MAX_AGE_SECONDS
+
+
 def prepare_command(args) -> dict:
     text = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8-sig")
     values = json.loads(text)
@@ -152,6 +165,10 @@ def prepare_command(args) -> dict:
     if refusal:
         drafts.discard(draft["id"])
         return refusal
+    if args.action == "photo" and not has_recent_photo_backup():
+        drafts.discard(draft["id"])
+        return {"ok": False, "code": "photo_backup_missing", "next": "read photo-current",
+                "error": "the current photo is not saved yet: run `read photo-current` first, so the change can be undone"}
     return {"draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": drafts.confirm_code(draft),
             "summary": "draft stored; nothing was entered or sent",
             "next": f"show the preview to the user as is, then fill {draft['id']}"}
@@ -270,7 +287,13 @@ def read_command(args) -> dict:
                     return latest if not latest.get("ok") else {"ok": False, "code": "no_posts", "error": "no own post found"}
                 activity = latest["posts"][0]["activity"]
             url = url.replace("{activity}", activity)
+        if args.what == "photo-current":
+            data = {**data, "save_to": str(photo_backup_path())}
+            photo_backup_path().unlink(missing_ok=True)  # a failed read must not leave an old copy that looks fresh
         result = _run_read(args.what, data, url, args.limit)
+    if args.what == "photo-current" and result.get("ok"):
+        result["undo_image"] = str(photo_backup_path()) if result.get("has_photo") else None
+        result["next"] = "to undo later: prepare photo with this image" if result.get("has_photo") else "no photo to save; a change cannot be undone"
     if activity and result.get("ok"):
         result["activity"] = activity
     return result
