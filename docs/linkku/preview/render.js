@@ -24,7 +24,7 @@ const rowHtml = (r, mediaStyle, p) => `<div class="row"><div class="logo">${esc(
 // 추천: 수준에 따라 카드 크기가 다름 (입문 = 만든 것 앞에, 주니어 = 3칸, 시니어 = 적고 큰 것)
 function featuredHtml(p, style) {
   const big = p.level === "senior";
-  return card("featured", `<div class="featured ${big ? "featured-big" : ""}">${p.featured.map((f, i) => `<a class="feat">${artHtml(p.key, style, "thumb", i, "thumb-img")}<div class="feat-text"><b>${esc(t(f.title))}</b><span>${esc(t(f.sub))}</span></div></a>`).join("")}</div>`);
+  return card("featured", `<div class="featured ${big ? "featured-big" : ""}" style="--feat-count:${p.featured.length}">${p.featured.map((f, i) => `<a class="feat">${artHtml(p.key, style, "thumb", i, "thumb-img")}<div class="feat-text"><b>${esc(t(f.title))}</b><span>${esc(t(f.sub))}</span></div></a>`).join("")}</div>`);
 }
 
 const SECTION_BUILDERS = {

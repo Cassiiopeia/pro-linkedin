@@ -37,8 +37,9 @@ function personShapes(c, v) {
 function artSvg(pid, style, kind, variant) {
   const [bg, ac] = SET_COLORS[pid][style];
   const dims = { banner: [1584, 396], thumb: [1200, 628], post: [1200, 627] }[kind];
-  const body = style === "proof" ? proofShapes(pid, ac, variant) : style === "topic" ? topicShapes(pid, ac, variant) : personShapes(ac, variant);
-  const view = kind === "banner" ? "0 0 1584 396" : kind === "thumb" ? `${640 + (variant || 0) * 220} 0 700 366` : "700 0 700 366";
+  const sceneStyle = kind === "thumb" ? ["proof", "topic", "person"][((variant || 0) + ["proof", "topic", "person"].indexOf(style)) % 3] : style;
+  const body = sceneStyle === "proof" ? proofShapes(pid, ac, 0) : sceneStyle === "topic" ? topicShapes(pid, ac, 0) : personShapes(ac, 0);
+  const view = kind === "banner" ? "0 0 1584 396" : kind === "thumb" ? "820 0 640 335" : "700 0 700 366";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="1584" height="460" fill="${bg}"/>${kind === "banner" ? "" : ""}${body}</svg>`;
 }
 

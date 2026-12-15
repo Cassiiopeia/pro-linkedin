@@ -6,7 +6,7 @@ const PEOPLE = {
     place: { ko: "부산 · 예시대학교", en: "Busan · Example University" },
     headline: { ko: "컴퓨터공학과 3학년 | Flutter · Java | 스터디 그룹 앱 제작 | 2027 여름 인턴 지원 중", en: "CS student, 3rd year | Flutter · Java | Building a study-group app | Applying for summer 2027 internships" },
     headlineBefore: { ko: "예시대학교 컴퓨터공학과 재학", en: "Example University, Computer Science" },
-    bannerText: { proof: { ko: "직접 만든 앱 두 개", en: "Two apps I built" }, person: { ko: "박지우, 컴공 3학년", en: "Jiwoo, CS year 3" }, topic: { ko: "함께 공부하는 앱", en: "An app to study together" } },
+    bannerText: { proof: { ko: "직접 만든 앱 두 개", en: "Two apps I built" }, person: { ko: "박지우의 첫 앱 만들기", en: "Jiwoo's first apps" }, topic: { ko: "함께 공부하는 앱", en: "An app to study together" } },
     about: { ko: "스터디 그룹 앱을 친구 두 명과 만들고 있습니다. Flutter로 화면을, Firebase로 로그인과 그룹 기능을 만들었고 팀원 12명이 매주 씁니다. 2027년 여름 모바일 또는 백엔드 인턴을 찾고 있습니다.", en: "I am building a study-group app with two friends: screens in Flutter, login and groups in Firebase. 12 teammates use it every week. I am looking for a mobile or backend internship in summer 2027." },
     featured: [
       { title: { ko: "스터디 그룹 앱", en: "Study-group app" }, sub: { ko: "링크 · Flutter, Firebase, 3인 팀", en: "Link · Flutter, Firebase, team of 3" } },
@@ -25,7 +25,7 @@ const PEOPLE = {
     place: { ko: "서울 · 예시스튜디오", en: "Seoul · Example Studio" },
     headline: { ko: "백엔드 개발자 | Java · Spring · PostgreSQL | 주문 목록 응답 1.8초 → 0.2초 단축", en: "Backend developer | Java · Spring · PostgreSQL | Cut order-list response from 1.8 s to 0.2 s" },
     headlineBefore: { ko: "백엔드 개발자 · 예시스튜디오", en: "Backend developer at Example Studio" },
-    bannerText: { proof: { ko: "응답 1.8초에서 0.2초로", en: "Orders load in 0.2 s" }, person: { ko: "한민지, 백엔드 개발자", en: "Minji, backend developer" }, topic: { ko: "기다리지 않는 버스 앱", en: "Bus app, no waiting" } },
+    bannerText: { proof: { ko: "느린 쿼리를 고칩니다", en: "I fix slow queries" }, person: { ko: "한민지의 개발 노트", en: "Minji's dev notes" }, topic: { ko: "버스를 기다리지 않는 앱", en: "A bus app, no waiting" } },
     about: { ko: "학생 3,200명이 매일 쓰는 캠퍼스 버스 앱의 서버를 만듭니다. 주문 목록 쿼리를 고쳐 응답을 1.8초에서 0.2초로 줄였고, 주문 흐름 통합 테스트를 작성해 실패한 배포를 줄였습니다.", en: "I build the server of a campus bus app that 3,200 students use every day. I fixed the order-list query (1.8 s to 0.2 s) and wrote integration tests for the order flow, which cut failed deploys." },
     featured: [
       { title: { ko: "캠퍼스 버스 앱", en: "Campus bus app" }, sub: { ko: "링크 · Spring, PostgreSQL", en: "Link · Spring, PostgreSQL" } },
@@ -46,7 +46,7 @@ const PEOPLE = {
     place: { ko: "서울 · 예시페이", en: "Seoul · Example Pay" },
     headline: { ko: "결제 플랫폼 스태프 엔지니어 | 장애 대응 · 무중단 이전 | 서비스 40개를 쿠버네티스로 이전", en: "Staff engineer, payments platform | Incident response · zero-downtime migration | Moved 40 services to Kubernetes" },
     headlineBefore: { ko: "스태프 엔지니어 · 예시페이", en: "Staff engineer at Example Pay" },
-    bannerText: { proof: { ko: "서비스 40개, 무중단 이전", en: "40 services, no downtime" }, person: { ko: "오동현, 결제 플랫폼", en: "Donghyun, payments" }, topic: { ko: "멈추지 않는 결제", en: "Payments that do not stop" } },
+    bannerText: { proof: { ko: "밤새 안 깨지는 배포", en: "Deploys that let you sleep" }, person: { ko: "오동현, 장애를 막는 사람", en: "Donghyun, stops outages" }, topic: { ko: "멈추지 않는 결제", en: "Payments that do not stop" } },
     about: { ko: "결제 플랫폼 팀 9명을 이끕니다. 서비스 40개를 고객 장애 없이 쿠버네티스로 옮겼고, 분기당 결제 장애 시간을 절반으로 줄였습니다. 장애 회고와 이전 경험을 발표하고 글로 씁니다.", en: "I lead the 9-person payments platform team. We moved 40 services to Kubernetes with no customer-facing outage and halved incident minutes per quarter. I speak and write about incident reviews and migrations." },
     featured: [
       { title: { ko: "발표: 장애 회고 하는 법", en: "Talk: how to run incident reviews" }, sub: { ko: "링크 · 예시컨퍼런스 2026", en: "Link · Example Conf 2026" } },

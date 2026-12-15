@@ -31,9 +31,9 @@ Tool: codex/gpt-6.3-astra. Everything is for a PUBLIC repo: made-up people only,
 
 | person | proof | person | topic |
 |---|---|---|---|
-| jiwoo | 직접 만든 앱 두 개 | 박지우, 컴공 3학년 | 함께 공부하는 앱 |
-| minji | 응답 1.8초에서 0.2초로 | 한민지, 백엔드 개발자 | 기다리지 않는 버스 앱 |
-| donghyun | 서비스 40개, 무중단 이전 | 오동현, 결제 플랫폼 | 멈추지 않는 결제 |
+| jiwoo | 직접 만든 앱 두 개 | 박지우의 첫 앱 만들기 | 함께 공부하는 앱 |
+| minji | 느린 쿼리를 고칩니다 | 한민지의 개발 노트 | 버스를 기다리지 않는 앱 |
+| donghyun | 밤새 안 깨지는 배포 | 오동현, 장애를 막는 사람 | 멈추지 않는 결제 |
 
 ## Files to draw (48 pictures, in priority order P1 then P2 then P3)
 
