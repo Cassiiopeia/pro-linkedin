@@ -119,7 +119,7 @@ def build_parser() -> JsonArgumentParser:
     banners.add_argument("--input", default="-", help="spec JSON (template, text, ground, proof_image); - for stdin")
     banners.add_argument("--out", help="PNG path for render")
     profiler = add("profile", profile_commands.check_command, "score a profile snapshot against its own level (beginner, junior, senior)")
-    profiler.add_argument("action", choices=["check"])
+    profiler.add_argument("action", choices=["check", "text-plan", "text-check"])
     profiler.add_argument("--input", default="-", help="JSON snapshot of the profile; - for stdin")
     profiler.add_argument("--level", choices=["beginner", "junior", "senior"], help="the level the user confirmed (else detected)")
     profiler.add_argument("--lang", choices=["en", "ko"], default="en", help="language of the gaps and questions")

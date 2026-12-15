@@ -54,6 +54,7 @@ again (the window stays signed in until the user signs out there).
 | Series and calendar | `series add --name "..." --ids a,b` → `series calendar` |
 | Voice | `voice set --key tone --value "..."`, `voice set --key rules --value "..."` |
 | Announce what the user is proud of (자랑하기) | `brag plan --input -` (facts, structure, profile entry) > you write the post > `brag check --input -` > `brag card` / `brag preview` (see Writing a 자랑하기 post); nothing is published |
+| Headline and About, 3 variants | `profile text-plan --input -` (level, facts) > you write 3 variants > `profile text-check --input -` (`kind` headline\|about; see Writing the headline and About) |
 | Make a profile banner (1584x396) | `banner check --input -` / `banner render --input - --out file.png` (spec: `template` proof\|person\|topic, `text` of at most 5 words, optional `ground` picture, `proof_image` = the user's own screenshot; checks the text against the photo zone and the 375 px phone crop) |
 | Score the profile against its own level | `profile check --input - [--level beginner\|junior\|senior] [--lang ko\|en]` (JSON snapshot in; level, score of 100, gaps in plain words, questions out) |
 | Check a draft before showing it | `check --input -` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
@@ -266,6 +267,15 @@ Example 2:
 ```
 
 Card and preview: `brag card --input - --out card.png` makes the own 1200x627 card (type chip, large result line, project, date, photo or screenshot, on the same ground as the banner); `brag preview --input - --out page` writes one Korean page (`.html` and `.png`): the post with the card, the profile entry with Korean field names, what "예" does and how to undo it. Show that page, not the JSON.
+
+## Writing the headline and About
+
+`profile text-plan` gives the level's limits and structure and what to ask when proof is missing; **you write 3 variants** (angles: result first, who first, what next) in the user's voice, then `profile text-check` tests them. Show all 3; the user picks; nothing changes on the profile without the yes.
+
+- Facts only: every number, title (senior, lead, staff ...), school and company comes from the user. A level never earns a bigger title; beginners show a project, not a role they do not have.
+- Headline: 25-220 characters (the upper number is a third-party value). Role, tools, one proof; the banner line must not repeat it word for word (`banner_text` in the check).
+- About: the point in a short first sentence (only the first lines show before "see more"; length limits are level-based and third-party), short paragraphs, no "passionate", no boasting words, no list of every job (senior).
+- Examples per level, 3 variants each, tested: `references/profile-text-examples.md`.
 
 ## Writing memory
 
