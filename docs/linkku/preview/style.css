@@ -14,13 +14,14 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; line-height: 1.3; }
 .intro { padding: 0; overflow: visible; }
 .banner { position: relative; width: 100%; aspect-ratio: 1584 / 396; border-radius: 8px 8px 0 0; overflow: hidden; background: #a0b4b7; }
-.banner-default { background: linear-gradient(135deg, #9db3b6, #b7c7c9); }
+.banner-default { background: #a9bcc0; }
 .banner-art, .banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .banner-text { text-wrap: balance; word-break: keep-all; position: absolute; left: 20.8%; top: 20%; width: 33%; font-weight: 800; font-size: clamp(14px, 3.4vw, 34px); line-height: 1.25; color: #111; }
 .banner-text.on-dark, .post-card-text.on-dark { color: #fff; }
 .banner-wrap { position: relative; }
 .photo { position: absolute; left: 24px; bottom: -76px; width: 152px; height: 152px; border-radius: 50%; border: 4px solid #fff; overflow: hidden; background: #fff; }
 .photo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-bad { filter: brightness(.62) contrast(.85) saturate(.7); object-position: 50% 100%; transform: scale(1.45) translate(14%, 4%); transform-origin: 50% 100%; }
 .intro-body { padding: 84px 24px 20px; }
 .intro-body h1 { margin: 0; font-size: 24px; font-weight: 600; }
 .headline { margin: 4px 0 0; font-size: 16px; line-height: 1.4; }

@@ -12,8 +12,8 @@ const PEOPLE = {
       { title: { ko: "스터디 그룹 앱", en: "Study-group app" }, sub: { ko: "링크 · Flutter, Firebase, 3인 팀", en: "Link · Flutter, Firebase, team of 3" } },
       { title: { ko: "캠퍼스 해커톤 시간표 봇", en: "Campus hackathon timetable bot" }, sub: { ko: "링크 · 참가작", en: "Link · entry" } }],
     experience: [],
-    education: [{ title: { ko: "예시대학교", en: "Example University" }, sub: { ko: "컴퓨터공학 학사 · 2024 - 2028", en: "B.S. Computer Science · 2024 - 2028" }, lines: { ko: ["자료구조, 데이터베이스, 운영체제 수강"], en: ["Data structures, databases, operating systems"] } }],
-    awards: [{ title: { ko: "캠퍼스 해커톤 참가", en: "Campus hackathon, participant" }, sub: { ko: "예시동아리 · 2026.11", en: "Example club · Nov 2026" } }],
+    education: [{ logo: "EU", title: { ko: "예시대학교", en: "Example University" }, sub: { ko: "컴퓨터공학 학사 · 2024 - 2028", en: "B.S. Computer Science · 2024 - 2028" }, lines: { ko: ["자료구조, 데이터베이스, 운영체제 수강"], en: ["Data structures, databases, operating systems"] } }],
+    awards: [{ logo: "EC", title: { ko: "캠퍼스 해커톤 참가", en: "Campus hackathon, participant" }, sub: { ko: "예시동아리 · 2026.11", en: "Example club · Nov 2026" } }],
     certs: [],
     skills: ["Flutter", "Java", "Git", "SQL", "Firebase"],
     order: ["about", "featured", "education", "skills", "awards"],
@@ -32,10 +32,10 @@ const PEOPLE = {
       { title: { ko: "해커톤 정리 문서", en: "Hackathon write-up" }, sub: { ko: "문서 · 2위", en: "Document · 2nd place" } },
       { title: { ko: "오픈소스 패치", en: "Open-source patch" }, sub: { ko: "링크 · 병합됨", en: "Link · merged" } }],
     experience: [
-      { logo: "ES", title: { ko: "백엔드 개발자", en: "Backend developer" }, sub: { ko: "예시스튜디오 · 2025.01 - 현재", en: "Example Studio · Jan 2025 - present" }, lines: { ko: ["주문 목록 쿼리 개선: 응답 1.8초 → 0.2초", "주문 흐름 통합 테스트 작성: 실패한 배포 감소"], en: ["Order-list query: response 1.8 s to 0.2 s", "Integration tests for the order flow: fewer failed deploys"] }, media: true },
+      { logo: "ES", title: { ko: "백엔드 개발자", en: "Backend developer" }, sub: { ko: "예시스튜디오 · 2025.01 - 현재", en: "Example Studio · Jan 2025 - present" }, lines: { ko: ["주문 목록 쿼리 개선: 응답 1.8초 → 0.2초", "주문 흐름 통합 테스트 작성: 실패한 배포 감소"], en: ["Order-list query: response 1.8 s to 0.2 s", "Integration tests for the order flow: fewer failed deploys"] } },
       { logo: "EL", title: { ko: "백엔드 인턴", en: "Backend intern" }, sub: { ko: "예시랩스 · 2024.07 - 2024.12", en: "Example Labs · Jul - Dec 2024" }, lines: { ko: ["고객지원팀이 쓰는 관리자 내보내기 기능 제작"], en: ["Built the admin export used by the support team"] } }],
     education: [], awards: [],
-    certs: [{ title: { ko: "예시 SQL 자격증", en: "Example SQL certificate" }, sub: { ko: "예시기관 · 2026.03", en: "Example Institute · Mar 2026" } }],
+    certs: [{ logo: "EI", title: { ko: "예시 SQL 자격증", en: "Example SQL certificate" }, sub: { ko: "예시기관 · 2026.03", en: "Example Institute · Mar 2026" } }],
     skills: ["Java", "Spring Boot", "PostgreSQL", "Docker", "Git", "REST API", "테스트"],
     order: ["about", "featured", "experience", "certs", "skills"],
     post: { text: { ko: "주문 목록이 느렸던 이유는 조인 하나였습니다. 쿼리를 고친 과정과 전후 응답 시간을 정리했습니다.", en: "The slow order list came down to one join. Here is the fix and the before/after response times." }, card: { ko: "쿼리 하나로 0.2초", en: "0.2 s from one query" } }
