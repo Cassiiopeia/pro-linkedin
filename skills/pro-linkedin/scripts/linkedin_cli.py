@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import creds, install, memory, realtest, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import certificate_photo, creds, install, memory, realtest, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -53,6 +53,16 @@ def build_parser() -> JsonArgumentParser:
     realtest_command.add_argument("action", choices=["start", "status", "find", "finish"])
     realtest_command.add_argument("--allow-text", action="append", help="start: a text file the owner chose for a real post (repeatable)")
     realtest_command.add_argument("--allow-image", action="append", help="start: an image file the owner chose for a real post (repeatable)")
+    photo = add("award-photo", certificate_photo.command, "prepare a certificate photo and the award fields (no website is touched)")
+    photo.add_argument("--image", required=True)
+    photo.add_argument("--title", required=True, help="read from the certificate")
+    photo.add_argument("--issuer")
+    photo.add_argument("--month", type=int)
+    photo.add_argument("--year", type=int)
+    photo.add_argument("--description")
+    photo.add_argument("--rotate", type=int, default=0, help="extra turn clockwise: 0, 90, 180, 270")
+    photo.add_argument("--crop", help="x,y,w,h as fractions 0..1")
+    photo.add_argument("--mask", action="append", help="x,y,w,h fraction box to black out (birth date, number); repeatable")
     add("close", commands.close_command, "close the browser window")
     add("actions", commands.actions_command, "what can be done, and when it last worked here")
     add("show", commands.show_command, "steps and labels of one action").add_argument("action")
