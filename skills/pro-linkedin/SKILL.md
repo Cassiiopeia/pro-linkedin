@@ -22,15 +22,19 @@ Flow, always in this order, one yes at the end:
 4. **Show before and after.** Write the texts yourself, run `profile text-check`, `brag check`, `banner render`, `brag card`,
    `brag preview`; show the user the old and the new side by side, in Korean when the profile is Korean.
 5. **Apply all after one yes.** One summary of every change, one clear yes, then
-   `profile apply --plan <file>` (prints the preview and a `confirm_code`) > `profile apply --plan <file> --confirm <code>`.
+   `profile apply --plan <file>` (prints the preview and a `confirm_code`) > `profile apply --confirm <code>` (no `--plan` there: with it the command only previews again).
    If it stops halfway: `profile apply --resume`, or `--resolve N:done|retry` for the step that stopped. Do not press
    anything in the browser by hand.
 
-Command names `profile apply`, `--confirm`, `--resume`, `--resolve` come from issue #61 and are not in the released
-package until that PR merges; check `actions` before using them. Everything before step 5 works on data you pass in and
+`profile apply` needs `setup` > `doctor` > `login` done first. Everything before step 5 works on data you pass in and
 changes nothing on LinkedIn.
 
-**Not yet proven on the real site:** `profile apply` and reading the profile back; every profile entry action; the banner's
+**What `profile apply` does now (proven only on the local test site):** post, award, certificate, education and featured
+entries in one run, with a read-back per section and undo data per entry. **Refused on the real site until a learning run
+proves them:** featured (labels not learned yet). **Not applied at all, tell the user to do these by hand:** headline,
+About, banner upload, skills, experience edits and bullets (experience is not learned yet), recommendations.
+
+**Not yet proven on the real site:** `profile apply` itself and the read-back; every profile entry action; the banner's
 crop on a phone; the limits taken from third-party sources (banner 1584x396, headline 220, skills 100, Featured
 unlimited, custom URL 3-100; LinkedIn Help confirms only some); the owner's choice of picture style (proof, person, topic);
 voice memory on real edits. Say so to the user before the first real apply, and treat it as a trial.
@@ -41,7 +45,13 @@ Facts, plan and level are always JSON you build from what the user said; copy th
 - `profile text-plan`: `{"level":"junior","facts":{"role","company","skills":[...],"project","proof":["result with number"]}}`
 - `profile text-check`: the same plus `"kind":"headline"|"about"`, `"variants":[...3 texts...]`, optional `"banner_text"`
 - `profile entries`: `{"level","wanted":{"featured":[{"title","description","source"}],"experience":[...]},"current":{section:[...]},"remove":{section:[...]}}`; `wanted`, `current`, `remove` are objects keyed by section (featured, projects, skills, experience); fields per item: featured `title, url, description`; projects `name, description, url, start_date, end_date`; skills `name` (or plain text); experience `title, company, start_date, end_date, bullets` (list); every item also needs `source` (the user's own words); other fields are refused. The skill certificate goes through the `cert-add` page action, not here
-- `brag plan`: `{"type":"launch","language":"ko","facts":{"what","how","hard","solved","learned","date","link"},"card":{"headline","project"}}`; `brag check`: `{"text","facts"}` (every number and date in the text must also be written in `facts`); `brag card`: `{"card":{...}}` as in the plan's answer; `brag preview`: the plan's answer plus `"text"`
+- `brag plan`: `{"type":"launch","language":"ko","facts":{"what","how","hard","solved","learned","date","link"},"card":{"headline","project"}}`; `brag check`: `{"text","facts"}` (every number and date in the text must also be written in `facts`; use the same facts as in `brag plan`, because `brag preview` reads the plan's); `brag card`: `{"card":{...}}` as in the plan's answer; `brag preview`: the plan's answer plus `"text"`
+- Needed facts per `brag` type: award, certificate, job `what` + `organizer`; launch, talk, lesson `what`. A link in the post must be in `facts.link` at `brag plan`. Post length 120-1200 characters (Korean). Dates as `2026-11`.
+- Plan file for `profile apply`: `{"entries":[{"action":"post","values":{"text","image":"<card png path, optional>"}},{"action":"award-add","values":{"title","issuer","month":"11","year":"2026","description","image"}},{"action":"cert-add","values":{"name","organization","month","year"}},{"action":"education-add","values":{"school","degree","start_year","end_year"}},{"action":"featured-add","values":{"title","url","description"}}]}`, or `{"brag_plan":<brag plan answer>,"post_text":"..."}` (gives the post and its award or certificate entry; `issue_date` becomes month and year). A `profile entries` plan is accepted, but only its add rows for these sections run.
+- `profile text-check`: the 3 variants must start with different words and may not add a title or number the user did not give (`리드`/lead counts as a title) (`variants_too_alike`, unknown title).
+- `brag plan` `facts.what` becomes the award or certificate title in the profile entry (a separate `title` fact is dropped); put the exact name there. `brag_plan` and `entries` may be in the same plan file; `entries` come after the brag post and section entry.
+- `profile check`: `{"headline","about","experience":[{"title","company","lines":[...]}],"featured_count":0,"skills":[...],"awards":[{"title"}],"certification_count":0,"education_count":0,"post_count":0,"recommendation_count":0,"has_custom_photo":true,"has_custom_banner":false,"years_of_work":8}`; pass `--level` when the user said it (without it the level is guessed).
+- In `profile entries`, every number in an item's `description` or `bullets` must be in that item's own `source`.
 - `banner check|render`: `{"template":"topic","text":"at most 5 words","ground":null}`
 - If a command answers `bad_input`, read its `next`; do not read the source.
 
@@ -130,6 +140,8 @@ again (the window stays signed in until the user signs out there).
 ## Several entries at once: `profile apply`
 
 One plan file (entries `{action, values}`, a `brag plan` result with `post_text`, or a `profile entries` plan). `profile apply --plan FILE` prints the preview and a code and sends nothing. After the user's one yes: `profile apply --confirm CODE` runs the entries one by one through the same guarded prepare, fill and submit (account check before every write), reads each section back once, and returns undo data per entry, seconds and page loads. A stop (check, limit, unknown result) saves the plan: `profile apply --resume` goes on with the entries left; an entry whose result is unknown is never sent again (`--resolve N:done|retry` after looking at the site). Entries without a proven recipe (`featured-add` so far) are refused on the real site until a learning run proves them.
+
+**Undo one entry:** each finished entry has `undo` `{action, values}`; run exactly that with `prepare` > `fill` > `show` the user > `submit --confirm`, one yes for that entry. `profile apply` itself does not undo. Featured cannot be undone by the tool (no `featured-delete` action yet): the user removes it by hand. A post that announces an award is a separate entry: ask whether it goes too (`post-delete`). `read featured` is not available; featured is checked by the apply read-back only.
 
 ## Writing a 자랑하기 post
 

@@ -42,7 +42,7 @@ if (MODE.includes('drift')) document.querySelector('button').innerText = 'Write 
 
 FORM = """<div role=dialog style="border:2px solid;padding:8px">
   <label>Title* <input id=t></label><label>Issuer <input id=i></label>
-  <label>Month <select id=m><option value="">Month</option><option value="1">January</option><option value="12">December</option></select></label>
+  <label>Month <select id=m><option value="">Month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label>
   <label>Year <select id=y><option value="">Year</option><option value="2025">2025</option><option value="2026">2026</option></select></label>
   <label>Description <textarea id=desc></textarea></label>
   <button onclick="menu.hidden=false">Add media</button><input type=file id=stray hidden onchange="preview(stray,sheet)">

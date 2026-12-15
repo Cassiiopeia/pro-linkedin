@@ -54,6 +54,16 @@ class ProfileCheck(unittest.TestCase):
         self.assertEqual([p["title"] for p in problems], ["캠퍼스 해커톤 참가", "Hackathon participant"])
         self.assertIn("프로젝트", problems[0]["message"])
 
+    def test_dates_and_versions_are_not_result_numbers(self):
+        # 날짜·버전만 있는 줄은 숫자 없는 줄과 같은 점수
+        def score(line):
+            return check({**DECORATED_JUNIOR, "experience": [{"lines": [line]}, {"lines": []}]})["score"]
+        no_number = score("주문 흐름 통합 테스트 작성")
+        for line in ("Moved the service to JDK 25 and Spring 7 (Oct 2026)", "2026년 3월에 Elasticsearch 9 적용", "Released v2.1 on 2026-11"):
+            self.assertEqual(score(line), no_number, line)
+        for line in ("Cut response time from 1.8 s to 0.2 s", "Used by 2000 users", "Led 9 people since 2026", "배포 시간 40% 단축"):
+            self.assertGreater(score(line), no_number, line)
+
 
 if __name__ == "__main__":
     unittest.main()
