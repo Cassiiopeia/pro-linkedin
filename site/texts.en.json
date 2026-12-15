@@ -11,8 +11,8 @@
   "other_lang": "ko",
   "other_name": "한국어",
   "early": "Early stage · open source",
-  "hero_title": "Let your AI agent write and manage your LinkedIn",
-  "hero_lead": "Find things to post about, get drafts in your own voice, see how your posts did. It shows you what it will do first and publishes only when you say yes.",
+  "hero_title": "링꾸: let your AI agent decorate your LinkedIn profile",
+  "hero_lead": "Say what you made or won, see your profile before and after, and approve once. It also drafts posts in your own voice and shows you what it will do first; nothing is published without your yes.",
   "install_label": "Run this in your computer's terminal",
   "hero_note": "It works in Chrome on your own computer, signed in to your own account. LinkedIn's User Agreement restricts automation, so use it at your own risk.",
   "copy": "Copy",
@@ -140,5 +140,13 @@
   "disclaimer": "Independent project, not affiliated with LinkedIn. LinkedIn is a trademark of LinkedIn Corporation.",
   "source": "Source code",
   "issues": "Report a problem",
-  "milestones": "Milestones"
+  "milestones": "Milestones",
+  "nav_linkku": "링꾸",
+  "linkku_title": "링꾸 (Linkku): a profile that looks finished",
+  "linkku_text": "Sign in once, tell your agent what you made or won, and see your profile before and after. It plans the banner, headline, About, featured and experience for your level. Applying it all after one yes comes with the next release.",
+  "linkku_image": "linkku-before-after.en.jpg",
+  "linkku_alt": "A made-up profile before (plain banner, one-line headline, two jobs) and after (banner, headline with a number, About, featured, experience with results)",
+  "linkku_caption": "Illustrated example. The person, photo and numbers are made up.",
+  "linkku_unproven_title": "Not yet proven on the real site:",
+  "linkku_unproven_text": "applying the plan and reading the profile back, the banner on a phone, the limits taken from third-party sources, and your choice of picture style. Treat the first real run as a trial."
 }

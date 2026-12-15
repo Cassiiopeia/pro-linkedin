@@ -48,11 +48,19 @@ def entries_from_brag(brag_plan: dict, post_text: str, post_image: str | None = 
     return [post, {"action": action, "values": {**{renames.get(k, k): v for k, v in fields.items()}, **date}}]
 
 
+def entry_from_profile_entries(item: dict) -> dict:
+    """`profile entries` row (section, action add|edit|reorder|delete, fields) > native entry; only add has a recipe"""
+    return {"action": f"{item['section']}-{item['action']}", "values": item.get("fields", {}),
+            "is_proven": item.get("proven_on_real_site", False)}
+
+
 def load_plan(path: str) -> list[dict]:
+    """One plan format in, three ways to write it: native entries, a `brag plan` result, or a `profile entries` plan"""
     raw = json.loads(sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8-sig"))
+    entries = [entry_from_profile_entries(item) if "section" in item and "values" not in item else item for item in raw.get("entries", [])]
     if "brag_plan" in raw:
-        return entries_from_brag(raw["brag_plan"], raw["post_text"], raw.get("post_image")) + raw.get("entries", [])
-    return raw["entries"]
+        return entries_from_brag(raw["brag_plan"], raw["post_text"], raw.get("post_image")) + entries
+    return entries
 
 
 def plan_code(entries: list[dict]) -> str:
@@ -66,7 +74,7 @@ def problem_of(entry: dict) -> str | None:
     if entry["action"] not in ENTRY_KINDS:
         return f"{entry['action']}: no recipe yet for this entry; supported: {', '.join(ENTRY_KINDS)}"
     recipe = recipes.load(entry["action"])
-    if recipe.get("is_learned") is False and not recipes.is_local_site():
+    if (recipe.get("is_learned") is False or entry.get("is_proven") is False) and not recipes.is_local_site():
         return f"{entry['action']}: labels not learned on the real site yet (learning run first)"
     try:
         drafts.discard(drafts.build(entry["action"], entry["values"])["id"])

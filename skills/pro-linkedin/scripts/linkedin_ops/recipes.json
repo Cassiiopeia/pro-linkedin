@@ -14,21 +14,21 @@
         {"id": "open", "do": "click", "role": "button", "names": ["Start a post", "글 올리기", "업데이트 작성"]},
         {"id": "clean", "do": "check", "without_buttons": true, "names": ["Remove media", "Remove", "미디어 삭제", "삭제"]},
         {"id": "visibility", "do": "choose", "param": "visibility",
-         "openers": ["Post to Anyone", "Post to Connections only", "전체 공개로 게시", "1촌에게만 게시"],
-         "options": {"anyone": ["Anyone", "전체 공개"], "connections": ["Connections only", "1촌만"]},
-         "chosen": {"anyone": ["Post to Anyone", "전체 공개로 게시"], "connections": ["Post to Connections only", "1촌에게만 게시"]},
+         "openers": ["Post to Anyone", "Post to Connections only", "전체 공개로 게시", "1촌에게만 게시", "공개범위: 전체공개", "공개범위: 1촌만"],
+         "options": {"anyone": ["Anyone", "전체 공개", "전체공개"], "connections": ["Connections only", "1촌만"]},
+         "chosen": {"anyone": ["Post to Anyone", "전체 공개로 게시", "공개범위: 전체공개"], "connections": ["Post to Connections only", "1촌에게만 게시", "공개범위: 1촌만"]},
          "done": ["Done", "Save", "완료", "저장"]},
         {"id": "comments", "do": "choose", "param": "comments",
-         "openers": ["Comments: Anyone", "Comments: Connections only", "Comments: Off", "댓글: 누구나", "댓글: 1촌만", "댓글: 끄기"],
-         "options": {"anyone": ["Anyone", "누구나"], "connections": ["Connections only", "1촌만"], "off": ["Off", "No one", "끄기"]},
-         "chosen": {"anyone": ["Comments: Anyone", "댓글: 누구나"], "connections": ["Comments: Connections only", "댓글: 1촌만"], "off": ["Comments: Off", "댓글: 끄기"]},
+         "openers": ["Comments: Anyone", "Comments: Connections only", "Comments: Off", "댓글: 누구나", "댓글: 1촌만", "댓글: 끄기", "댓글: 모든 사람", "댓글: 해제"],
+         "options": {"anyone": ["Anyone", "누구나", "전체공개"], "connections": ["Connections only", "1촌만"], "off": ["Off", "No one", "끄기", "해제"]},
+         "chosen": {"anyone": ["Comments: Anyone", "댓글: 누구나", "댓글: 모든 사람"], "connections": ["Comments: Connections only", "댓글: 1촌만"], "off": ["Comments: Off", "댓글: 끄기", "댓글: 해제"]},
          "done": ["Done", "Save", "완료", "저장"]},
         {"id": "media", "do": "click", "role": "button", "names": ["Media", "Add media", "Add a photo", "미디어", "미디어 추가", "사진 추가"], "if_param": "image"},
         {"id": "upload", "do": "upload", "if_param": "image"},
         {"id": "next", "do": "click", "role": "button", "names": ["Next", "Done", "다음", "완료"], "if_param": "image"},
-        {"id": "text", "do": "fill_editor", "role": "textbox", "names": ["Share your thoughts", "Text editor for creating content", "What do you want to talk about?", "콘텐츠를 만들기 위한 텍스트 편집기", "나누고 싶은 생각이 있으세요?"], "param": "text", "must_be_empty": true}
+        {"id": "text", "do": "fill_editor", "role": "textbox", "names": ["Share your thoughts", "Text editor for creating content", "What do you want to talk about?", "콘텐츠를 만들기 위한 텍스트 편집기", "나누고 싶은 생각이 있으세요?", "생각 나누기"], "param": "text", "must_be_empty": true}
       ],
-      "final": {"id": "final", "role": "button", "names": ["Post", "게시"]},
+      "final": {"id": "final", "role": "button", "names": ["Post", "게시", "게시물"]},
       "success": {"kind": "new_text", "param": "text"}
     },
     "comment": {
@@ -70,8 +70,8 @@
         "quote": {"is_required": true}
       },
       "steps": [
-        {"id": "menu", "do": "open_post_menu", "names": ["control menu", "컨트롤 메뉴", "옵션 더보기"]},
-        {"id": "delete", "do": "click", "role": "menuitem", "names": ["Delete post", "게시물 삭제", "업데이트 삭제"]}
+        {"id": "menu", "do": "open_post_menu", "names": ["control menu", "컨트롤 메뉴", "옵션 더보기", "게시물에 대한 관리 메뉴 열기"]},
+        {"id": "delete", "do": "click", "role": "menuitem", "names": ["Delete post", "게시물 삭제", "업데이트 삭제", "글 삭제"]}
       ],
       "final": {"id": "final", "role": "button", "names": ["Delete", "삭제"], "needs_dialog": true},
       "success": {"kind": "gone_post"},
@@ -242,6 +242,7 @@
   },
   "reads": {
     "honors": {"url": "/in/me/details/honors/"},
+    "photo-current": {"url": "/in/me/"},
     "certifications": {"url": "/in/me/details/certifications/"},
     "education": {"url": "/in/me/details/education/"}, "featured": {"url": "/in/me/details/featured/"},
     "comments": {"url": "", "selectors": ["[componentkey*=':li:comment:']", "article.comments-comment-entity", "article.comments-comment-item", "[data-id^='urn:li:comment']"]},

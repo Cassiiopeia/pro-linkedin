@@ -1,0 +1,18 @@
+{
+  "_note": "Featured, projects, skills, experience as plan entries (issue 63). Nothing is proven on the real site yet; every entry says so until a recipe is proven.",
+  "sections": {
+    "featured": {"key": ["title"], "fields": ["title", "url", "description"], "label": {"ko": "추천", "en": "Featured"}},
+    "projects": {"key": ["name"], "fields": ["name", "description", "url", "start_date", "end_date"], "label": {"ko": "프로젝트", "en": "Projects"}},
+    "skills": {"key": ["name"], "fields": ["name"], "label": {"ko": "스킬", "en": "Skills"}},
+    "experience": {"key": ["title", "company"], "fields": ["title", "company", "start_date", "end_date", "bullets"], "label": {"ko": "경력", "en": "Experience"}}
+  },
+  "senior_experience_max_bullets": 3,
+  "section_proof_status": {"featured": "unproven", "projects": "unproven", "skills": "unproven", "experience": "unproven"},
+  "unproven_note": {"ko": "아직 실제 사이트에서 확인되지 않은 항목이라, 하나씩 확인하며 진행합니다.", "en": "Not yet proven on the real site; it is done step by step with a read-back."},
+  "reasons": {
+    "over_senior_limit": {"ko": "시니어는 가장 중요한 것만 보여 주기 위해 줄였습니다", "en": "senior shows only what matters most"},
+    "over_skills_limit": {"ko": "스킬은 많을수록 흐려지므로 상한을 넘은 것은 뺐습니다", "en": "skills above the limit are left out"},
+    "number_not_in_source": {"ko": "숫자가 사용자가 말한 내용(source)에 없습니다", "en": "a number is not in what the user said (source)"},
+    "source_missing": {"ko": "설명에는 사용자가 말한 내용(source)이 필요합니다", "en": "a description needs what the user said (source)"}
+  }
+}

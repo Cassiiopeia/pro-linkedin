@@ -190,5 +190,26 @@ def probe(page, plan: dict) -> dict:
     return {"ok": True, "checks": rows}
 
 
-ACCOUNT_READS = {"posts": read_posts, "post-stats": read_post_stats, "viewers": read_viewers,
+PHOTO_IMAGE_SELECTOR = ("a[aria-label*='Profile photo'] img, a[aria-label*='프로필 사진'] img, "
+                        "img[alt*='Profile photo'], img[alt*='프로필 사진']")
+
+
+def read_photo_current(page, plan: dict) -> dict:
+    """Current profile photo > file (undo copy); no photo image on the page answers has_photo false and saves nothing"""
+    check_login(page)
+    page.wait_for_timeout(1500)
+    image = page.locator(PHOTO_IMAGE_SELECTOR)
+    if not image.count():
+        return {"ok": True, "has_photo": False}
+    source = urljoin(page.url, image.first.get_attribute("src") or "")
+    answer = page.request.get(source)
+    if not answer.ok:
+        return {"ok": False, "code": "photo_unreadable", "error": f"the photo address answered {answer.status}"}
+    content = answer.body()
+    Path(plan["save_to"]).parent.mkdir(parents=True, exist_ok=True)
+    Path(plan["save_to"]).write_bytes(content)
+    return {"ok": True, "has_photo": True, "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
+
+
+ACCOUNT_READS = {"photo-current": read_photo_current, "posts": read_posts, "post-stats": read_post_stats, "viewers": read_viewers,
                  "notifications": read_notifications}

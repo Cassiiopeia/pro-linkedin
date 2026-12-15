@@ -10,7 +10,8 @@ import json
 import random
 import re
 import time
-from urllib.parse import urlsplit
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 
 FIELD_ATTRIBUTE = "data-pl-field"
 UPLOAD_ATTRIBUTE = "data-pl-upload"
@@ -54,9 +55,8 @@ class StepFailed(Exception):
 
 def scope_of(page):
     """The topmost visible dialog, else the whole page"""
-    dialogs = page.locator(DIALOG_SELECTOR)
-    count = dialogs.count()
-    return dialogs.nth(count - 1) if count else page
+    shown = visible(page.locator(DIALOG_SELECTOR))  # the live feed keeps empty hidden dialogs after the open one (#42)
+    return shown[-1] if shown else page
 
 
 def names_pattern(name: str):

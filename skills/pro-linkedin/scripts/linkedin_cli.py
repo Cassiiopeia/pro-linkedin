@@ -49,8 +49,10 @@ def build_parser() -> JsonArgumentParser:
     login.add_argument("--account", help="name of the stored sign-in (google and password)")
     login.add_argument("--ask", action="store_true", help="ask again which account to use")
     add("status", commands.status_command, "is the window signed in")
-    add("realtest", realtest.command, "real-account test mode: baseline, one connections-only test post, comparison").add_argument(
-        "action", choices=["start", "status", "find", "finish"])
+    realtest_command = add("realtest", realtest.command, "real-account test mode: baseline, one connections-only test post, comparison")
+    realtest_command.add_argument("action", choices=["start", "status", "find", "finish"])
+    realtest_command.add_argument("--allow-text", action="append", help="start: a text file the owner chose for a real post (repeatable)")
+    realtest_command.add_argument("--allow-image", action="append", help="start: an image file the owner chose for a real post (repeatable)")
     photo = add("award-photo", certificate_photo.command, "prepare a certificate photo and the award fields (no website is touched)")
     photo.add_argument("--image", required=True)
     photo.add_argument("--title", required=True, help="read from the certificate")
@@ -72,7 +74,8 @@ def build_parser() -> JsonArgumentParser:
     submit.add_argument("draft")
     submit.add_argument("--confirm", required=True, help="confirm_code of the content the user approved")
     read = add("read", commands.read_command, "read your own pages; nothing is pressed")
-    read.add_argument("what", choices=["honors", "certifications", "education", "comments", "posts", "post-stats", "viewers",
+    read.add_argument("what", choices=["honors", "certifications", "education", "photo-current", "comments", "posts", "post-stats",
+                                       "viewers",
                                        "notifications"])
     read.add_argument("--url", help="post address or number (comments, post-stats)")
     read.add_argument("--limit", type=int, default=20, help="rows of posts or notifications (1-100)")
@@ -119,8 +122,8 @@ def build_parser() -> JsonArgumentParser:
     banners.add_argument("--input", default="-", help="spec JSON (template, text, ground, proof_image); - for stdin")
     banners.add_argument("--out", help="PNG path for render")
     profiler = add("profile", profile_commands.profile_command, "score a profile snapshot against its own level (beginner, junior, senior)")
-    profiler.add_argument("action", choices=["check", "apply"])
-    profiler.add_argument("--plan", help="apply: plan file (JSON entries, or a `brag plan` result with post_text); prints the preview and its code")
+    profiler.add_argument("action", choices=["check", "text-plan", "text-check", "entries", "apply"])
+    profiler.add_argument("--plan", help="apply: plan file (JSON entries, a `brag plan` result with post_text, or a `profile entries` plan); prints the preview and its code")
     profiler.add_argument("--confirm", help="apply: confirm_code of the plan the user approved")
     profiler.add_argument("--resume", action="store_true", help="apply: go on from the saved plan after a stop")
     profiler.add_argument("--resolve", help="apply: N:done or N:retry for an entry whose result was unknown")

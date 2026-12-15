@@ -1,4 +1,14 @@
-# pro-linkedin
+# pro-linkedin · 링꾸
+
+![Before and after: a made-up test profile](site/img/linkku-before-after.en.jpg)
+
+**링꾸 (Linkku)** decorates **your own** LinkedIn profile by conversation: banner, headline, About, featured, experience
+and a post to announce what you are proud of. You sign in once, say what you made or won, see the profile before and
+after, and the plan is applied after one yes (the apply step is not in a release yet, see below). Posts, comments and reads are helpers. (The package keeps the name
+`pro-linkedin`; the example above is made-up.)
+
+**Not yet proven on the real site:** applying the plan and reading the profile back, the banner on a phone, the limits
+taken from third-party sources, your choice of picture style. Treat the first real run as a trial.
 
 Write and manage **your own** LinkedIn by talking to your AI agent. It drafts, shows you exactly what it will do, and
 publishes only after you say yes.

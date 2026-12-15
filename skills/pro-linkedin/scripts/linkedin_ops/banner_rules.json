@@ -7,17 +7,84 @@
   "font_size": 52,
   "min_font_size": 36,
   "line_height": 1.25,
-  "text_region": {"x": 330, "y": 56, "width": 400, "height": 138},
-  "desktop_photo_zone": {"x": 0, "y": 200, "width": 300, "height": 196},
-  "phone_crop": {"x": 238, "width": 1108},
-  "phone_photo_zone": {"x": 238, "y": 196, "width": 300, "height": 200},
+  "text_region": {
+    "x": 330,
+    "y": 56,
+    "width": 400,
+    "height": 138
+  },
+  "desktop_photo_zone": {
+    "x": 0,
+    "y": 200,
+    "width": 300,
+    "height": 196
+  },
+  "phone_crop": {
+    "x": 238,
+    "width": 1108
+  },
+  "phone_photo_zone": {
+    "x": 238,
+    "y": 196,
+    "width": 300,
+    "height": 200
+  },
   "phone_width_px": 375,
   "min_phone_font_px": 11,
-  "proof_box": {"x": 880, "y": 40, "width": 450, "height": 316},
+  "proof_box": {
+    "x": 880,
+    "y": 40,
+    "width": 450,
+    "height": 316
+  },
   "tone_dark_ground_below": 0.5,
   "templates": {
     "proof": "the user's own screenshot sits on the right as proof; text on the left",
     "person": "calm ground, text only; the profile photo carries the person",
     "topic": "one theme: a ground picture with the text between photo and motif"
+  },
+  "line_break": {
+    "never_end_line_with": [
+      "안",
+      "못"
+    ],
+    "counting_numerals": [
+      "한",
+      "두",
+      "세",
+      "네",
+      "다섯",
+      "여섯",
+      "일곱",
+      "여덟",
+      "아홉",
+      "열"
+    ],
+    "units": [
+      "개",
+      "명",
+      "초",
+      "번",
+      "곳",
+      "시간",
+      "분",
+      "일",
+      "달",
+      "배",
+      "원",
+      "건",
+      "대",
+      "장",
+      "주",
+      "년",
+      "월"
+    ],
+    "orphan_max_characters": 2,
+    "punctuation_bonus": 100,
+    "orphan_penalty": 10,
+    "_note": "Break by meaning: after a comma if there is one; never end a line on 안 or 못; never split a number from its unit; avoid a lone short word on the last line; never start a line on 않(는)",
+    "never_start_line_with_prefix": [
+      "않"
+    ]
   }
 }

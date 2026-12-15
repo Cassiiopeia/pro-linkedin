@@ -1,12 +1,49 @@
 ---
 name: pro-linkedin
-description: Manage the user's own LinkedIn by conversation - post, comment, reply, awards, certifications, photo, delete own posts and comments, read viewers, post numbers and notifications, plan and draft posts in their voice. Nothing is published without the user's confirmation. Use for anything about the user's LinkedIn (링크드인 글, 댓글, 수상 등록, 게시글 추천).
+description: 링꾸 (Linkku): decorate the user's own LinkedIn profile by conversation (banner, headline, About, featured, experience, 자랑하기 post). Also manage their LinkedIn - post, comment, reply, awards, certifications, photo, delete own posts and comments, read viewers, post numbers and notifications, plan and draft posts in their voice. Nothing is published without the user's confirmation. Use for anything about the user's LinkedIn (링꾸, 링크드인 꾸며줘, 프로필 꾸며줘, decorate my LinkedIn, 링크드인 글, 댓글, 수상 등록, 게시글 추천).
 ---
 
 # pro-linkedin
 
 Run `python3 <this folder>/scripts/linkedin_cli.py <command>` (`setup` and `doctor` print the full ready-to-paste `cli` command; after `npx skills add` there is no `pro-linkedin` command on PATH). Every command prints JSON:
 `ok`, `code`, `summary`, `next`. Follow `next`.
+
+## 링꾸 (Linkku): decorating the user's own profile
+
+This skill is for making the user's own LinkedIn profile look finished. Posts, comments and reads are helpers.
+Flow, always in this order, one yes at the end:
+
+1. **Sign in once.** `setup` > `doctor` > `login` (see First run). Never ask again while `login` says signed in.
+2. **Ask what to add.** One short question: what did you make, win, learn lately (project, award, certificate, number)?
+   Ask for the level (beginner, junior, senior) only if it is not clear from the profile; never invent facts.
+   If the user did not give the scene, the difficulty or what they learned, ask once; with no answer write a short post from the facts alone (skip those paragraphs).
+3. **Plan.** `profile check --input -` (score and gaps by level) > `profile text-plan` (headline, About facts) >
+   `profile entries` (featured, projects, skills, experience) > `banner check` > `brag plan` for the 자랑하기 post.
+4. **Show before and after.** Write the texts yourself, run `profile text-check`, `brag check`, `banner render`, `brag card`,
+   `brag preview`; show the user the old and the new side by side, in Korean when the profile is Korean.
+5. **Apply all after one yes.** One summary of every change, one clear yes, then
+   `profile apply --plan <file>` (prints the preview and a `confirm_code`) > `profile apply --plan <file> --confirm <code>`.
+   If it stops halfway: `profile apply --resume`, or `--resolve N:done|retry` for the step that stopped. Do not press
+   anything in the browser by hand.
+
+Command names `profile apply`, `--confirm`, `--resume`, `--resolve` come from issue #61 and are not in the released
+package until that PR merges; check `actions` before using them. Everything before step 5 works on data you pass in and
+changes nothing on LinkedIn.
+
+**Not yet proven on the real site:** `profile apply` and reading the profile back; every profile entry action; the banner's
+crop on a phone; the limits taken from third-party sources (banner 1584x396, headline 220, skills 100, Featured
+unlimited, custom URL 3-100; LinkedIn Help confirms only some); the owner's choice of picture style (proof, person, topic);
+voice memory on real edits. Say so to the user before the first real apply, and treat it as a trial.
+
+### Input shapes (JSON on stdin, `--input -`)
+
+Facts, plan and level are always JSON you build from what the user said; copy the shape, never add facts.
+- `profile text-plan`: `{"level":"junior","facts":{"role","company","skills":[...],"project","proof":["result with number"]}}`
+- `profile text-check`: the same plus `"kind":"headline"|"about"`, `"variants":[...3 texts...]`, optional `"banner_text"`
+- `profile entries`: `{"level","wanted":{"featured":[{"title","description","source"}],"experience":[...]},"current":{section:[...]},"remove":{section:[...]}}`; `wanted`, `current`, `remove` are objects keyed by section (featured, projects, skills, experience); fields per item: featured `title, url, description`; projects `name, description, url, start_date, end_date`; skills `name` (or plain text); experience `title, company, start_date, end_date, bullets` (list); every item also needs `source` (the user's own words); other fields are refused. The skill certificate goes through the `cert-add` page action, not here
+- `brag plan`: `{"type":"launch","language":"ko","facts":{"what","how","hard","solved","learned","date","link"},"card":{"headline","project"}}`; `brag check`: `{"text","facts"}` (every number and date in the text must also be written in `facts`); `brag card`: `{"card":{...}}` as in the plan's answer; `brag preview`: the plan's answer plus `"text"`
+- `banner check|render`: `{"template":"topic","text":"at most 5 words","ground":null}`
+- If a command answers `bad_input`, read its `next`; do not read the source.
 
 ## Rules
 
@@ -41,7 +78,7 @@ again (the window stays signed in until the user signs out there).
 
 | Task | Commands |
 |---|---|
-| What can be done | `actions`, `show <action>` |
+| What can be done | `actions`, `show <page action>` (post, cert-add ...; not for `profile` or `brag`) |
 | Publish or change | `prepare <action> --input -` (JSON on stdin) → `fill <draft>` → show preview and screenshot → `submit <draft> --confirm <code>` |
 | Read | `read honors` · `read certifications` · `read comments --url <post>` |
 | Own account | `read posts` · `read post-stats [--url <post>]` (latest post without it) · `read viewers` · `read notifications [--limit 20]` |
@@ -54,7 +91,9 @@ again (the window stays signed in until the user signs out there).
 | Series and calendar | `series add --name "..." --ids a,b` → `series calendar` |
 | Voice | `voice set --key tone --value "..."`, `voice set --key rules --value "..."` |
 | Announce what the user is proud of (자랑하기) | `brag plan --input -` (facts, structure, profile entry) > you write the post > `brag check --input -` > `brag card` / `brag preview` (see Writing a 자랑하기 post); nothing is published |
-| Make a profile banner (1584x396) | `banner check --input -` / `banner render --input - --out file.png` (spec: `template` proof\|person\|topic, `text` of at most 5 words, optional `ground` picture, `proof_image` = the user's own screenshot; checks the text against the photo zone and the 375 px phone crop) |
+| Headline and About, 3 variants | `profile text-plan --input -` (level, facts) > you write 3 variants > `profile text-check --input -` (`kind` headline\|about; see Writing the headline and About) |
+| Plan featured, projects, skills, experience entries | `profile entries --input -` (JSON: `level`, `wanted`, `current`, `remove`; gives add / edit / reorder / delete entries with undo data, what the level left out, what was refused, questions for a thin section; every entry says it is not yet proven on the real site) |
+| Make a profile banner (1584x396) | `banner check --input -` / `banner render --input - --out file.png` (spec: `template` proof (needs `proof_image`; without a screenshot use person or topic) \|person\|topic, `text` of at most 5 words (broken into 2 lines by meaning; or give `lines`), optional `ground` picture, `proof_image` = the user's own screenshot; checks the text against the photo zone and the 375 px phone crop) |
 | Score the profile against its own level | `profile check --input - [--level beginner\|junior\|senior] [--lang ko\|en]` (JSON snapshot in; level, score of 100, gaps in plain words, questions out) |
 | Check a draft before showing it | `check --input -` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
 | Lessons from the user's edits | `memory recall` · `memory learn` · `memory forget --id` · `memory tidy` (see Writing memory) |
@@ -266,6 +305,15 @@ Example 2:
 ```
 
 Card and preview: `brag card --input - --out card.png` makes the own 1200x627 card (type chip, large result line, project, date, photo or screenshot, on the same ground as the banner); `brag preview --input - --out page` writes one Korean page (`.html` and `.png`): the post with the card, the profile entry with Korean field names, what "예" does and how to undo it. Show that page, not the JSON.
+
+## Writing the headline and About
+
+`profile text-plan` gives the level's limits and structure and what to ask when proof is missing; **you write 3 variants** (angles: result first, who first, what next) in the user's voice, then `profile text-check` tests them. Show all 3; the user picks; nothing changes on the profile without the yes.
+
+- Facts only: every number, title (senior, lead, staff ...), school and company comes from the user. A level never earns a bigger title; beginners show a project, not a role they do not have.
+- Headline: 25-220 characters (the upper number is a third-party value). Role, tools, one proof; the banner line must not repeat it word for word (`banner_text` in the check).
+- About: the point in a short first sentence (only the first lines show before "see more"; length limits are level-based and third-party), short paragraphs, no "passionate", no boasting words, no list of every job (senior).
+- Examples per level, 3 variants each, tested: `references/profile-text-examples.md`.
 
 ## Writing memory
 

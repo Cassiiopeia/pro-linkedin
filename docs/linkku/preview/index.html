@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>링꾸 미리보기 2차: LinkedIn 모양 그대로, 바뀌는 것만 다르게</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="tools" id="tools"></div>
+<main class="profile" id="profile"></main>
+<script src="data.js"></script><script src="art.js"></script><script src="render.js"></script>
+<script>
+// 쿼리: person=jiwoo|minji|donghyun, style=proof|person|topic, mode=after|before, lang=ko|en, bare=1 (도구 막대 숨김)
+const query = new URLSearchParams(location.search);
+const state = { person: query.get("person") || "minji", style: query.get("style") || "proof", mode: query.get("mode") || "after", lang: query.get("lang") || "ko" };
+LANG = state.lang;
+function paint() {
+  LANG = state.lang;
+  document.documentElement.lang = LANG;
+  document.getElementById("profile").innerHTML = renderProfile(state.person, state.style, state.mode);
+  const btn = (key, val, label) => `<button data-k="${key}" data-v="${val}" aria-pressed="${state[key] === val}">${label}</button>`;
+  document.getElementById("tools").innerHTML =
+    `<div class="group">${Object.keys(PEOPLE).map((id) => btn("person", id, PEOPLE[id].name[LANG] + " · " + PEOPLE[id].level)).join("")}</div>` +
+    `<div class="group">${Object.keys(STYLES).map((id) => btn("style", id, STYLES[id][LANG])).join("")}</div>` +
+    `<div class="group">${btn("mode", "before", UI.before[LANG])}${btn("mode", "after", UI.after[LANG])}</div>` +
+    `<div class="group">${btn("lang", "ko", "한국어")}${btn("lang", "en", "English")}</div><span class="note">${UI.note[LANG]}</span>`;
+  if (query.get("bare")) document.getElementById("tools").style.display = "none";
+}
+document.getElementById("tools").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { state[b.dataset.k] = b.dataset.v; paint(); } });
+paint();
+</script></body></html>

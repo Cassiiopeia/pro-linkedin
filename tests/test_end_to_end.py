@@ -229,6 +229,15 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(self.call("read", "viewers")["code"], "needs_premium")
         self.mode()
 
+    def test_7a_photo_change_needs_a_saved_copy_first(self):
+        self.mode()
+        values = json.dumps({"image": self.image})
+        self.assertEqual(self.call("prepare", "photo", "--input", "-", stdin=values)["code"], "photo_backup_missing")
+        saved = self.call("read", "photo-current")
+        self.assertTrue(saved.get("has_photo"), saved)
+        self.assertEqual(Path(saved["undo_image"]).read_bytes()[:4], b"\x89PNG")
+        self.assertIn("draft", self.call("prepare", "photo", "--input", "-", stdin=values))
+
     def test_7b_post_stats_waits_for_late_discovery(self):
         self.mode("late_discovery")
         late = self.call("read", "post-stats")

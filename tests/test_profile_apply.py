@@ -94,6 +94,23 @@ class ProfileApply(unittest.TestCase):
         self.assertEqual(undo, {1: "post-delete", 2: "award-delete", 3: "cert-delete", 4: "education-delete", 5: "featured-delete"})
         self.assertGreater(again["page_loads_24h"], 5)
 
+    def test_3_the_other_two_plan_formats_become_the_same_entries(self):
+        entries_plan = self.home / "entries.json"
+        entries_plan.write_text(json.dumps({"entries": [
+            {"section": "featured", "action": "add", "fields": {"title": "From Entries", "url": "https://example.org/a"}, "proven_on_real_site": False},
+            {"section": "skills", "action": "add", "fields": {"name": "Python"}, "proven_on_real_site": False}]}), encoding="utf-8")
+        refused = self.call("profile", "apply", "--plan", str(entries_plan))
+        self.assertEqual(refused["code"], "bad_plan", refused)  # a skill has no recipe yet
+        self.assertEqual(len(refused["problems"]), 1)
+        entries_plan.write_text(json.dumps({"entries": [PLAN["entries"][4]]}), encoding="utf-8")
+        brag_plan = self.home / "brag.json"
+        brag_plan.write_text(json.dumps({"brag_plan": {"section_entry": {"section": "licenses_certifications", "action": "add", "fields": {
+            "name": "Brag Certificate", "issuer": "Brag Org", "issue_date": "2026-11"}}}, "post_text": "A brag post"}), encoding="utf-8")
+        preview = self.call("profile", "apply", "--plan", str(brag_plan))
+        self.assertTrue(preview["ok"], preview)
+        self.assertEqual([(e["action"], e["values"].get("month"), e["values"].get("year")) for e in preview["entries"]],
+                         [("post", None, None), ("cert-add", "11", "2026")])
+
 
 if __name__ == "__main__":
     unittest.main()

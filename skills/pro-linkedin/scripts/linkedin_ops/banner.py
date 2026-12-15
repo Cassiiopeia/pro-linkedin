@@ -11,7 +11,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from linkedin_ops import chrome
+from linkedin_ops import banner_lines, chrome
 
 RULES_FILE = Path(__file__).with_name("banner_rules.json")
 MEASURE_BUDGET_MILLISECONDS = 4000
@@ -43,10 +43,19 @@ def validate_spec(spec: dict, rules: dict) -> list[str]:
         problems.append(f"text has {count_words(text)} words; at most {rules['max_words']}")
     if spec.get("template") == "proof" and not spec.get("proof_image"):
         problems.append("template proof needs proof_image (the user's own screenshot)")
+    if spec.get("lines"):
+        if " ".join(spec["lines"]).split() != text.split():
+            problems.append("lines must be exactly the text, only broken differently")
+        problems += banner_lines.bad_breaks([str(line) for line in spec["lines"]], rules)
     for key in ("ground", "proof_image"):
         if spec.get(key) and not Path(spec[key]).is_file():
             problems.append(f"{key} file not found")
     return problems
+
+
+def _lines_of(spec: dict, rules: dict) -> list[str]:
+    """Given lines (checked) or the best break by meaning"""
+    return [str(line) for line in spec["lines"]] if spec.get("lines") else banner_lines.choose_lines(str(spec["text"]).strip(), rules)
 
 
 def _html(spec: dict, rules: dict) -> str:
@@ -54,13 +63,13 @@ def _html(spec: dict, rules: dict) -> str:
     ground = image_data_uri(spec["ground"]) if spec.get("ground") else ""
     proof_image = image_data_uri(spec["proof_image"]) if spec.get("proof_image") and spec["template"] == "proof" else ""
     fallback_color = spec.get("ground_color", "#eef1f4")
-    lines = [line for line in str(spec.get("lines_hint", "")).split("|") if line] or [str(spec["text"])]
+    lines = _lines_of(spec, rules)
     text_html = "<br>".join(line.replace("&", "&amp;").replace("<", "&lt;") for line in lines)
     config = json.dumps({"rules": rules, "tone": spec.get("tone", "auto")})
     return f"""<!doctype html><meta charset="utf-8"><style>
 html,body{{margin:0;width:{rules['width']}px;height:{rules['height']}px;overflow:hidden;background:{fallback_color}}}
 #banner{{position:relative;width:{rules['width']}px;height:{rules['height']}px;background:{fallback_color} url({ground!r}) center/cover no-repeat;overflow:hidden}}
-#text{{position:absolute;left:{region['x']}px;top:{region['y']}px;width:{region['width']}px;font:800 {rules['font_size']}px/{rules['line_height']} {rules['font_family']};text-wrap:balance;word-break:keep-all;color:#111}}
+#text{{position:absolute;left:{region['x']}px;top:{region['y']}px;width:{region['width']}px;font:800 {rules['font_size']}px/{rules['line_height']} {rules['font_family']};white-space:nowrap;color:#111}}
 #text.light{{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}}
 #proof{{position:absolute;left:{proof['x']}px;top:{proof['y']}px;width:{proof['width']}px;height:{proof['height']}px;object-fit:cover;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}}
 </style><div id="banner"><div id="text">{text_html}</div>{f'<img id="proof" src="{proof_image}">' if proof_image else ''}</div>
