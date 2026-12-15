@@ -42,6 +42,12 @@ class ProfileCheck(unittest.TestCase):
         self.assertEqual({gap["section"] for gap in result["gaps"]} & {"about", "featured", "skills"}, {"about", "featured", "skills"})
         self.assertEqual(check(STUDENT, "--level", "junior")["level_source"], "given")
 
+    def test_a_picture_used_twice_is_reported(self):
+        twice = {**DECORATED_JUNIOR, "pictures": [{"entry": "featured: bus app", "image_id": "a"}, {"entry": "experience: backend", "image_id": "a"}, {"entry": "featured: patch", "image_id": "b"}]}
+        problems = check(twice, "--lang", "ko")["picture_problems"]
+        self.assertEqual([p["entries"] for p in problems], [["featured: bus app", "experience: backend"]])
+        self.assertEqual(check(DECORATED_JUNIOR)["picture_problems"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

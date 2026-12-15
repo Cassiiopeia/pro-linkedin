@@ -87,6 +87,14 @@ SECTION_SCORERS = {
 }
 
 
+def find_reused_pictures(profile: dict) -> dict[str, list[str]]:
+    """pictures: [{entry, image_id}] > image_id used by more than one entry"""
+    users: dict[str, list[str]] = {}
+    for picture in profile.get("pictures", []):
+        users.setdefault(str(picture.get("image_id", "")), []).append(str(picture.get("entry", "")))
+    return {image_id: entries for image_id, entries in users.items() if image_id and len(entries) > 1}
+
+
 def check_profile(profile: dict, language: str = "en", given_level: str | None = None) -> dict:
     """profile snapshot > level (given or detected) > points per section > gaps (largest first) in plain words"""
     rules = load_rules()
@@ -100,6 +108,9 @@ def check_profile(profile: dict, language: str = "en", given_level: str | None =
             gaps.append({"section": section, "points_missing": round(weight * (1 - fraction), 1),
                          "message": rules["messages"][section][language]})
     gaps.sort(key=lambda gap: -gap["points_missing"])
+    # 같은 그림 두 번 사용 (점수와 별개로 알림)
+    picture_problems = [{"image_id": image_id, "entries": entries, "message": rules["picture_rules"]["messages"]["reused"][language].format(entries=", ".join(entries))}
+                        for image_id, entries in find_reused_pictures(profile).items()]
     return {"level": level, "level_source": "given" if given_level else "detected", "score": round(earned),
             "gaps": gaps, "section_order": rules["levels"][level]["section_order"],
-            "questions": rules["levels"][level]["questions"][language]}
+            "questions": rules["levels"][level]["questions"][language], "picture_problems": picture_problems}
