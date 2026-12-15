@@ -53,6 +53,7 @@ again (the window stays signed in until the user signs out there).
 | Tell a fact | `topics add --title "..." --category milestone` |
 | Series and calendar | `series add --name "..." --ids a,b` → `series calendar` |
 | Voice | `voice set --key tone --value "..."`, `voice set --key rules --value "..."` |
+| Score the profile against its own level | `profile check --input - [--level beginner\|junior\|senior] [--lang ko\|en]` (JSON snapshot in; level, score of 100, gaps in plain words, questions out) |
 | Check a draft before showing it | `check --input -` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
 | Lessons from the user's edits | `memory recall` · `memory learn` · `memory forget --id` · `memory tidy` (see Writing memory) |
 
