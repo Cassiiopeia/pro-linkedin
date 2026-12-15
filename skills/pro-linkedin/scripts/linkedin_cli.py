@@ -62,7 +62,7 @@ def build_parser() -> JsonArgumentParser:
     submit.add_argument("draft")
     submit.add_argument("--confirm", required=True, help="confirm_code of the content the user approved")
     read = add("read", commands.read_command, "read your own pages; nothing is pressed")
-    read.add_argument("what", choices=["honors", "certifications", "comments", "posts", "post-stats", "viewers",
+    read.add_argument("what", choices=["honors", "certifications", "education", "comments", "posts", "post-stats", "viewers",
                                        "notifications"])
     read.add_argument("--url", help="post address or number (comments, post-stats)")
     read.add_argument("--limit", type=int, default=20, help="rows of posts or notifications (1-100)")
