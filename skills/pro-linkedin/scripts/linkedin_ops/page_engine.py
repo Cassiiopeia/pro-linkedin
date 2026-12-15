@@ -20,6 +20,9 @@ EVIDENCE_CHARS = 80
 STEP_WAIT_SECONDS = 12
 SUCCESS_WAIT_SECONDS = 20
 LOGIN_PATHS = ("/login", "/authwall", "/checkpoint", "/uas/", "/signup")
+# LinkedIn's own security check of the browser: the page address is on the protection host or a challenge path
+PROTECTION_HOST_SUFFIXES = ("protechts.net",)
+PROTECTION_PATHS = ("/checkpoint/challenge",)
 # The messaging pop-up at the bottom is a dialog too and never belongs to an action
 DIALOG_SELECTOR = ("[role=dialog]:not(.msg-overlay-container *):visible, "
                    "dialog[open]:not(.msg-overlay-container *):visible")
@@ -85,6 +88,7 @@ def find_one(page, step: dict, wait: float = STEP_WAIT_SECONDS):
     """(element, the name that matched) — exactly one visible match for the first name that matches anything"""
     deadline = time.time() + wait
     while True:
+        check_protection(page)  # (every pass while waiting)
         place = scope_of(page)
         for name in step["names"]:
             found = matches(place, step, names_pattern(name))
@@ -228,7 +232,17 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
     mark(element, param)
 
 
+def check_protection(page) -> None:
+    """Stop at once on LinkedIn's security check; never retried, never worked around"""
+    address = urlsplit(page.url)
+    if (address.hostname or "").endswith(PROTECTION_HOST_SUFFIXES) or address.path.startswith(PROTECTION_PATHS):
+        raise StepFailed("protection_check", "LinkedIn is checking this browser; nothing was sent and nothing is "
+                         "retried. Look at the window yourself, wait some hours before trying again",
+                         url_path=address.path)
+
+
 def check_login(page) -> None:
+    check_protection(page)
     path = urlsplit(page.url).path
     if any(path.startswith(prefix) for prefix in LOGIN_PATHS):
         raise StepFailed("not_logged_in", "LinkedIn is asking to sign in", url_path=path)

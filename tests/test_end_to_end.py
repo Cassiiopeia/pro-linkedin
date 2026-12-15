@@ -120,6 +120,16 @@ class EndToEnd(unittest.TestCase):
         self.mode()
         self.assertNotIn("refused", [entry.get("text") for entry in self.state()])
 
+    def test_3b_protection_check_stops_and_is_not_retried(self):
+        # LinkedIn's security check: stop with a plain answer, no sign-in retry, nothing sent
+        sent_before = len(self.state())
+        self.mode("protection")
+        _, filled = self.fill("post", {"text": "must not be sent"})
+        self.mode()
+        self.assertEqual(filled["code"], "protection_check")
+        self.assertIn("nothing was sent", filled["error"])
+        self.assertEqual(len(self.state()), sent_before)
+
     def test_4_reads_and_writing(self):
         self.mode()
         self.assertTrue(self.call("read", "comments", "--url", POST)["comments"])
