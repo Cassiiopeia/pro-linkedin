@@ -53,7 +53,12 @@ again (the window stays signed in until the user signs out there).
 | Tell a fact | `topics add --title "..." --category milestone` |
 | Series and calendar | `series add --name "..." --ids a,b` → `series calendar` |
 | Voice | `voice set --key tone --value "..."`, `voice set --key rules --value "..."` |
-| Check a draft before showing it | `check --input -` (its `learned` lists the lessons from memory) |
+| Announce what the user is proud of (자랑하기) | `brag plan --input -` (facts, structure, profile entry) > you write the post > `brag check --input -` > `brag card` / `brag preview` (see Writing a 자랑하기 post); nothing is published |
+| Headline and About, 3 variants | `profile text-plan --input -` (level, facts) > you write 3 variants > `profile text-check --input -` (`kind` headline\|about; see Writing the headline and About) |
+| Plan featured, projects, skills, experience entries | `profile entries --input -` (JSON: `level`, `wanted`, `current`, `remove`; gives add / edit / reorder / delete entries with undo data, what the level left out, what was refused, questions for a thin section; every entry says it is not yet proven on the real site) |
+| Make a profile banner (1584x396) | `banner check --input -` / `banner render --input - --out file.png` (spec: `template` proof\|person\|topic, `text` of at most 5 words (broken into 2 lines by meaning; or give `lines`), optional `ground` picture, `proof_image` = the user's own screenshot; checks the text against the photo zone and the 375 px phone crop) |
+| Score the profile against its own level | `profile check --input - [--level beginner\|junior\|senior] [--lang ko\|en]` (JSON snapshot in; level, score of 100, gaps in plain words, questions out) |
+| Check a draft before showing it | `check --input -` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
 | Lessons from the user's edits | `memory recall` · `memory learn` · `memory forget --id` · `memory tidy` (see Writing memory) |
 
 ## When something fails
@@ -82,6 +87,196 @@ again (the window stays signed in until the user signs out there).
 | `too_soon` · `daily_limit_reached` | Wait; do not change the limits to get around it |
 | `result_unknown` | Stop. The user checks the site. Photo changes always end this way |
 | `memory_full` | `memory tidy`, show the user its `similar` and `stale` lessons, `memory forget --id` what they drop |
+
+## Writing a 자랑하기 post
+
+`brag plan` gives the checked facts and the structure; **you write the post**, in the user's own voice when `memory recall` knows it (tone, endings, words they use). Then `brag check`, then `brag preview`. Nothing is published before the user's yes.
+
+Rules for every type:
+- First line: one concrete moment (a scene, not the news). Short: it is all LinkedIn shows before "see more".
+- Short paragraphs, one blank line between. Plain sentences, never "label: value" lines.
+- One honest difficulty, told once (not in the first line and again later), with how it was solved, then what was learned. Thanks only to people the user named; tag nobody else.
+- Every number, date, name and link comes from the facts. Never add a detail the user did not give (a time of day, a count, a feeling they did not say); `brag check` catches digits, names and links, **you** keep the rest honest.
+- No emoji pile (at most 2), no boasting words (최고, 대박, 엄청난 ...), no sales tone. Ask the user for the missing moment, difficulty or lesson (`ask_for_better_post`) rather than inventing one.
+
+Per type (made-up examples; each passes `brag check` with its facts, tested):
+
+### Award
+Open with the moment you heard the result or the night before the deadline; say what the work was, one honest difficulty, what you learned, thank the team.
+
+Example 1:
+```text
+마감 전날 밤, 로그인이 또 안 됐습니다.
+
+예시 캠퍼스 해커톤에서 3인 팀으로 스터디 그룹 앱을 만들어 냈고, 우수상을 받았습니다.
+
+그 오류의 원인은 토큰 만료 시간 설정이었습니다. 그 부분을 찾아 고쳐서 제출했습니다.
+
+작게 나눠서 먼저 보여주는 편이 빠르다는 걸 배웠습니다.
+
+같이 밤을 새운 팀원 두 명에게 고맙습니다.
+```
+
+Example 2:
+```text
+결과 메일을 받고 한참 화면만 봤습니다.
+
+예시 오픈소스 콘테스트에서 장려상을 받았습니다. 문서 번역 도구를 혼자 만들어 냈습니다.
+
+처음 해 보는 오픈소스라 규칙을 몰라 제출이 두 번 반려됐습니다. 세 번째에는 무엇을 왜 고쳤는지 길게 적었고, 그제야 받아들여졌습니다.
+
+작은 수정이라도 이유를 길게 쓰는 게 도움이 된다는 걸 배웠습니다.
+
+읽어 주신 모든 분께 감사합니다.
+```
+
+### Launch
+Open with the first real person who used it or the moment you pressed publish; what it does in one plain sentence, one honest difficulty, what you learned, link last.
+
+Example 1:
+```text
+공개한 날, 친구가 처음으로 모임을 만들었습니다.
+
+스터디 그룹 앱을 공개했습니다. 그룹을 만들어 함께 공부하는 앱이고, 화면은 Flutter로, 로그인과 그룹 기능은 Firebase로 만들었습니다.
+
+가장 어려웠던 건 알림이 늦게 오는 문제였습니다.
+
+써 보는 사람 한 명이 직접 만든 테스트 열 개보다 많은 걸 알려 준다는 걸 배웠습니다.
+
+https://example.org/study-app
+```
+
+Example 2:
+```text
+배포한 아침, 관리자 화면이 열리는 걸 가만히 지켜봤습니다.
+
+주문 목록 개선을 마쳤습니다. 느린 쿼리를 찾아 고치고, 같은 문제가 다시 생기지 않도록 통합 테스트를 더했습니다.
+
+어려웠던 건 운영 환경과 같은 상황을 테스트에서 만드는 일이었습니다.
+
+먼저 재고, 그다음에 고친다는 순서를 다시 배웠습니다.
+
+2026년 12월의 기록으로 남겨 둡니다.
+```
+
+### Certificate
+Open with why you took it, not the name; how you prepared, what was hardest, what you will use it for, thanks to whoever helped.
+
+Example 1:
+```text
+인턴 면접에서 쿼리 질문에 막혔던 게 시작이었습니다.
+
+예시기관의 예시 SQL 자격증을 취득했습니다. 두 달 동안 매일 문제를 풀며 준비했습니다.
+
+가장 어려웠던 건 실행 계획을 읽는 부분이었습니다.
+
+틀린 문제를 다시 푸는 게 가장 많이 남는다는 걸 배웠습니다.
+```
+
+Example 2:
+```text
+팀 서버 비용이 왜 나오는지 몰라 답답했던 적이 있습니다.
+
+예시 클라우드의 클라우드 기초 자격을 취득했습니다. 공식 문서를 읽고 실습을 하며 준비했습니다.
+
+네트워크 개념이 가장 어려웠습니다. 그림으로 직접 그려 보고서야 흐름이 보였습니다.
+
+그림으로 그려 보면 이해가 빨라진다는 걸 배웠습니다.
+
+같이 공부한 스터디원들에게 고맙습니다.
+```
+
+### New job
+Open with the moment you got the offer or the last day of the old chapter; what you will work on, one honest worry, thanks to who helped on the way.
+
+Example 1:
+```text
+합격 전화를 받고 버스에서 내려 한참 걸었습니다.
+
+2027년 1월부터 예시스튜디오에서 백엔드 개발자로 일합니다. 주문과 결제 서버를 맡게 됩니다.
+
+솔직히 걱정이 큽니다. 이미 돌아가는 서비스를 처음부터 이해해야 한다는 부담이 있습니다. 모르는 걸 바로 묻는 연습부터 하려 합니다.
+
+면접을 같이 연습해 준 친구들에게 고맙습니다.
+```
+
+Example 2:
+```text
+마지막 출근날, 이전 팀이 손글씨 카드를 건넸습니다.
+
+2027년 2월부터 예시페이에서 결제 플랫폼 스태프 엔지니어로 일합니다. 결제 장애 대응과 무중단 이전을 이끌 예정입니다.
+
+걱정되는 건 새 팀의 방식을 배우면서 제 방식을 강요하지 않는 일입니다. 처음 석 달은 듣는 데 쓰려 합니다.
+
+지난 시간을 함께한 이전 팀 동료들에게 고맙습니다.
+```
+
+### Talk
+Open with the minute before you went on stage; the one idea of the talk, one honest difficulty, what the questions taught you, thanks to the hosts, link last.
+
+Example 1:
+```text
+무대에 오르기 직전, 손에 땀이 났습니다.
+
+예시 밋업에서 '느린 쿼리 고치기'를 발표했습니다. 실제 서비스에서 쿼리를 재고 고친 과정을 이야기했습니다.
+
+20분 안에 한 가지 생각만 남기는 게 가장 어려웠습니다.
+
+발표보다 질문이 더 많이 가르쳐 줬습니다.
+
+불러 주신 예시 밋업 운영진께 감사합니다.
+
+https://example.org/talk
+```
+
+Example 2:
+```text
+첫 질문이 나온 순간, 숨을 한 번 크게 쉬었습니다.
+
+예시 학생 컨퍼런스에서 '신입이 처음 배포하던 날'을 발표했습니다. 첫 배포에서 겪은 실수를 이야기했습니다.
+
+부끄러운 실수를 숨기지 않고 말하는 게 어려웠습니다. 그런데 말하고 나니 오히려 마음이 편해졌습니다.
+
+실수를 말하면 편해진다는 걸 배웠습니다.
+```
+
+### Lesson learned
+Open with the mistake or the moment it became clear; what you changed, what stays hard, one sentence you would tell your earlier self.
+
+Example 1:
+```text
+금요일 저녁 배포 뒤, 로그인이 막혔습니다.
+
+그날 이후 배포 전 확인 목록을 만들었습니다. 항목을 매번 같은 순서로 확인합니다.
+
+아직도 급할 때는 목록을 건너뛰고 싶어집니다. 그럴 때마다 그날 저녁을 떠올립니다.
+
+목록은 내 기억을 믿지 않으려고 만든다는 걸 배웠습니다.
+```
+
+Example 2:
+```text
+첫 리뷰에서 댓글이 가득 달린 화면을 보고 얼어붙었습니다.
+
+그다음부터는 댓글마다 이유를 물어서 이해한 뒤에 고쳤습니다. 시간은 더 걸리지만 같은 지적을 다시 받지 않습니다.
+
+지금도 어려운 건 댓글을 저에 대한 평가로 받아들이는 마음입니다.
+
+리뷰는 코드에 대한 말이라는 걸 배웠습니다.
+
+끝까지 설명해 준 리뷰어 선배에게 고맙습니다.
+```
+
+Card and preview: `brag card --input - --out card.png` makes the own 1200x627 card (type chip, large result line, project, date, photo or screenshot, on the same ground as the banner); `brag preview --input - --out page` writes one Korean page (`.html` and `.png`): the post with the card, the profile entry with Korean field names, what "예" does and how to undo it. Show that page, not the JSON.
+
+## Writing the headline and About
+
+`profile text-plan` gives the level's limits and structure and what to ask when proof is missing; **you write 3 variants** (angles: result first, who first, what next) in the user's voice, then `profile text-check` tests them. Show all 3; the user picks; nothing changes on the profile without the yes.
+
+- Facts only: every number, title (senior, lead, staff ...), school and company comes from the user. A level never earns a bigger title; beginners show a project, not a role they do not have.
+- Headline: 25-220 characters (the upper number is a third-party value). Role, tools, one proof; the banner line must not repeat it word for word (`banner_text` in the check).
+- About: the point in a short first sentence (only the first lines show before "see more"; length limits are level-based and third-party), short paragraphs, no "passionate", no boasting words, no list of every job (senior).
+- Examples per level, 3 variants each, tested: `references/profile-text-examples.md`.
 
 ## Writing memory
 

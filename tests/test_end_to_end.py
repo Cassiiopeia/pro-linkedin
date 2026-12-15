@@ -98,10 +98,16 @@ class EndToEnd(unittest.TestCase):
                 ("award-add", {"title": "Best Paper", "issuer": "IEEE", "month": 12, "year": 2026, "image": self.image,
                                "media_title": "Certificate"}),
                 ("award-edit", {"id": "100", "description": "updated"}),
-                ("cert-add", {"name": "AWS SAA", "organization": "AWS", "month": 3, "year": 2026})):
+                ("cert-add", {"name": "AWS SAA", "organization": "AWS", "month": 3, "year": 2026}),
+                ("education-add", {"school": "Example University", "degree": "BSc", "field_of_study": "Computing",
+                                   "start_month": 9, "start_year": 2018, "end_month": 6, "end_year": 2022}),
+                ("education-edit", {"id": "100", "degree": "MSc"})):
             with self.subTest(action):
                 result = self.publish(action, fields)
                 self.assertEqual(result["code"], "ok", result)
+        education = [entry for entry in self.state() if entry["kind"] == "education"][0]
+        self.assertEqual((education["school"], education["degree"], education["field_of_study"]),
+                         ("Example University", "MSc", "Computing"))  # edit changed only the degree
         self.assertEqual([entry["to"] for entry in self.state() if entry["kind"] == "reply"],
                          ["Sam Lee: Agreed, very nice"])
         # 로컬 사이트 제출은 장부에 안 남으므로, 실사이트 제출 1건이 있는 상태를 장부로 재현
@@ -216,6 +222,15 @@ class EndToEnd(unittest.TestCase):
         self.mode("premium")
         self.assertEqual(self.call("read", "viewers")["code"], "needs_premium")
         self.mode()
+
+    def test_7a_photo_change_needs_a_saved_copy_first(self):
+        self.mode()
+        values = json.dumps({"image": self.image})
+        self.assertEqual(self.call("prepare", "photo", "--input", "-", stdin=values)["code"], "photo_backup_missing")
+        saved = self.call("read", "photo-current")
+        self.assertTrue(saved.get("has_photo"), saved)
+        self.assertEqual(Path(saved["undo_image"]).read_bytes()[:4], b"\x89PNG")
+        self.assertIn("draft", self.call("prepare", "photo", "--input", "-", stdin=values))
 
     def test_7b_post_stats_waits_for_late_discovery(self):
         self.mode("late_discovery")

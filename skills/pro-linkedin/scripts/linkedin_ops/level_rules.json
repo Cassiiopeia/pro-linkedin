@@ -1,0 +1,212 @@
+{
+  "_note": "Static level rules (issue 56, design 54). Level found from the read profile and confirmed by the user. A profile is scored only against its own level. Never inflate: no invented number, title or role.",
+  "detect": {
+    "senior_if_experience_entries_at_least": 3,
+    "senior_if_years_at_least": 8,
+    "beginner_if_experience_entries_at_most": 1,
+    "beginner_if_years_below": 1
+  },
+  "limits": {
+    "headline_min_characters": 25,
+    "about_min_characters": 80,
+    "senior_about_max_characters": 900,
+    "skills_min_count": 3,
+    "skills_max_count": 15,
+    "senior_featured_max_count": 4
+  },
+  "weak_about_openers": [
+    "i am a passionate",
+    "passionate",
+    "저는 열정",
+    "열정적인"
+  ],
+  "levels": {
+    "beginner": {
+      "section_order": [
+        "about",
+        "featured",
+        "education",
+        "skills",
+        "awards"
+      ],
+      "weights": {
+        "headline": 20,
+        "about": 15,
+        "featured": 20,
+        "education": 15,
+        "skills": 10,
+        "photo": 10,
+        "banner": 10
+      },
+      "featured_min_count": 1,
+      "questions": {
+        "en": [
+          "What do you want to be doing next year?",
+          "Which project, hackathon, course, club or award can you show (a link helps)?",
+          "Which tools did you actually use in it?"
+        ],
+        "ko": [
+          "내년에 어떤 일을 하고 싶은가요?",
+          "보여줄 수 있는 프로젝트, 해커톤, 수업, 동아리, 수상이 있나요? (링크가 있으면 좋습니다)",
+          "그 안에서 실제로 쓴 도구는 무엇인가요?"
+        ]
+      }
+    },
+    "junior": {
+      "section_order": [
+        "about",
+        "featured",
+        "experience",
+        "certs",
+        "skills"
+      ],
+      "weights": {
+        "headline": 15,
+        "about": 10,
+        "experience": 25,
+        "featured": 15,
+        "skills": 10,
+        "certs": 10,
+        "photo": 5,
+        "banner": 5,
+        "posts": 5
+      },
+      "featured_min_count": 2,
+      "questions": {
+        "en": [
+          "What changed because of your work (time, users, errors, money)? Only numbers you can stand behind.",
+          "Which 3 skills should show first?",
+          "Which certificate or project proves the stack?"
+        ],
+        "ko": [
+          "내 작업으로 무엇이 바뀌었나요(시간, 사용자, 오류, 비용)? 근거가 있는 숫자만 쓰세요.",
+          "가장 먼저 보여줄 스킬 3개는 무엇인가요?",
+          "그 기술을 증명하는 자격증이나 프로젝트는 무엇인가요?"
+        ]
+      }
+    },
+    "senior": {
+      "section_order": [
+        "about",
+        "featured",
+        "experience",
+        "skills"
+      ],
+      "weights": {
+        "headline": 15,
+        "about": 15,
+        "experience": 25,
+        "featured": 20,
+        "skills": 5,
+        "photo": 5,
+        "banner": 5,
+        "recommendations": 10
+      },
+      "featured_min_count": 2,
+      "questions": {
+        "en": [
+          "Which 2 roles matter for what you want next?",
+          "Which talk, open-source work or article should be featured?",
+          "Which skills do you want to be found for (at most 6)?"
+        ],
+        "ko": [
+          "다음 일에 중요한 경력 2개는 무엇인가요?",
+          "추천에 올릴 발표, 오픈소스, 글은 무엇인가요?",
+          "어떤 스킬로 검색되고 싶은가요(최대 6개)?"
+        ]
+      }
+    }
+  },
+  "messages": {
+    "headline": {
+      "en": "Headline: say role + field or stack + one proof or direction (not only title and company).",
+      "ko": "헤드라인: 직무 + 분야·기술 + 근거 하나(또는 방향)를 쓰세요. 직함과 회사만 쓰면 약합니다."
+    },
+    "about": {
+      "en": "About: open with a concrete result or named work, keep it a few sentences; no 'passionate' openers.",
+      "ko": "소개: 구체적인 결과나 작업으로 시작하고 몇 문장으로 쓰세요. '열정적인' 같은 시작은 피하세요."
+    },
+    "featured": {
+      "en": "Featured: show your best work first (project, talk, article, link); senior profiles keep 2 to 4 chosen items.",
+      "ko": "추천: 가장 좋은 작업(프로젝트, 발표, 글, 링크)을 앞에 두세요. 시니어는 고른 2~4개만."
+    },
+    "education": {
+      "en": "Education: add your school and what you studied.",
+      "ko": "학력: 학교와 전공을 넣으세요."
+    },
+    "experience": {
+      "en": "Experience: write results (what changed, with a number you can stand behind), not duties.",
+      "ko": "경력: 담당 업무가 아니라 결과(바뀐 것, 근거 있는 숫자)를 쓰세요."
+    },
+    "skills": {
+      "en": "Skills: put the 3 that matter first; keep the list between 3 and 15.",
+      "ko": "스킬: 중요한 3개를 앞에 두고 3~15개로 유지하세요."
+    },
+    "certs": {
+      "en": "Certifications: add the ones that prove your stack, with the issuer.",
+      "ko": "자격증: 기술을 증명하는 것을 발급 기관과 함께 넣으세요."
+    },
+    "photo": {
+      "en": "Photo: a plain background and a face that fills the frame.",
+      "ko": "사진: 배경은 단순하게, 얼굴이 크게 보이도록."
+    },
+    "banner": {
+      "en": "Banner: replace the default banner with one line that says what you do.",
+      "ko": "배너: 기본 배너 대신 하는 일을 한 줄로 보여주세요."
+    },
+    "posts": {
+      "en": "Posts: one post about real work shows that the profile is alive.",
+      "ko": "게시물: 실제 작업에 대한 글 하나가 프로필이 살아 있음을 보여줍니다."
+    },
+    "recommendations": {
+      "en": "Recommendations: ask one colleague who worked with you.",
+      "ko": "추천서: 함께 일한 동료 한 명에게 부탁하세요."
+    }
+  },
+  "picture_rules": {
+    "never_used_twice": true,
+    "messages": {
+      "reused": {
+        "en": "The same picture is used in more than one place ({entries}); every picture must be used once.",
+        "ko": "같은 그림이 여러 곳({entries})에 쓰였습니다. 그림은 프로필에서 한 번만 씁니다."
+      }
+    },
+    "must_show_what_the_entry_says": "A picture belongs to an entry only if it shows what that entry says (a chart for a response-time result, not a stock scene); otherwise leave the picture out."
+  },
+  "award_rules": {
+    "participation_words": {
+      "ko": [
+        "참가",
+        "참여",
+        "수강",
+        "이수",
+        "출전"
+      ],
+      "en": [
+        "participant",
+        "participation",
+        "attended",
+        "completed",
+        "entrant"
+      ]
+    },
+    "prize_words": [
+      "상",
+      "prize",
+      "award",
+      "winner",
+      "1위",
+      "2위",
+      "3위",
+      "우승",
+      "입상",
+      "장학"
+    ],
+    "messages": {
+      "participation_is_not_an_award": {
+        "en": "'{title}' is taking part, not an award; move it to Projects or Activities and keep only things with a prize or a rank under Honors & awards.",
+        "ko": "'{title}'은(는) 참가이지 수상이 아닙니다. 프로젝트나 활동으로 옮기고, 상이나 순위가 있는 것만 수상 경력에 두세요."
+      }
+    }
+  }
+}

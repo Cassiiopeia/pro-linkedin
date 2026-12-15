@@ -1,0 +1,11 @@
+{
+  "width": 1200,
+  "height": 627,
+  "font_family": "'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic','Helvetica Neue',Arial,sans-serif",
+  "text_column": {"x": 64, "y": 64, "width": 600, "height": 499},
+  "image_box": {"x": 740, "y": 120, "width": 396, "height": 396},
+  "headline_font_size": 76,
+  "min_headline_font_size": 56,
+  "max_headline_lines": 3,
+  "tone_dark_ground_below": 0.5
+}
