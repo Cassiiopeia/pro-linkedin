@@ -143,10 +143,10 @@
   "milestones": "Milestones",
   "nav_linkku": "링꾸",
   "linkku_title": "링꾸 (Linkku): a profile that looks finished",
-  "linkku_text": "Sign in once, tell your agent what you made or won, and see your profile before and after. It plans the banner, headline, About, featured and experience for your level. Applying it all after one yes comes with the next release.",
+  "linkku_text": "Sign in once, tell your agent what you made or won, and see your profile before and after. It plans the banner, headline, About, featured and experience for your level. One yes applies post, award, certificate and education entries.",
   "linkku_image": "linkku-before-after.en.jpg",
   "linkku_alt": "A made-up profile before (plain banner, one-line headline, two jobs) and after (banner, headline with a number, About, featured, experience with results)",
   "linkku_caption": "Illustrated example. The person, photo and numbers are made up.",
   "linkku_unproven_title": "Not yet proven on the real site:",
-  "linkku_unproven_text": "applying the plan and reading the profile back, the banner on a phone, the limits taken from third-party sources, and your choice of picture style. Treat the first real run as a trial."
+  "linkku_unproven_text": "Works now, only on a local test site: post, award, certificate, education. Refused on the real site: featured. Do by hand: headline, About, banner upload, experience, skills. Not yet proven on the real site: applying and reading back, the banner on a phone, the limits taken from third-party sources, and your choice of picture style. Treat the first real run as a trial."
 }
