@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import certificate_photo, creds, install, memory, profile_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, certificate_photo, creds, install, memory, profile_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -110,6 +110,10 @@ def build_parser() -> JsonArgumentParser:
         if name == "series":
             command.add_argument("--weeks", type=int, default=4)
             command.add_argument("--per-week", type=int)
+    banners = add("banner", banner.banner_command, "make a 1584x396 profile banner from a template and check its text safe zones")
+    banners.add_argument("action", choices=["check", "render"])
+    banners.add_argument("--input", default="-", help="spec JSON (template, text, ground, proof_image); - for stdin")
+    banners.add_argument("--out", help="PNG path for render")
     profiler = add("profile", profile_commands.check_command, "score a profile snapshot against its own level (beginner, junior, senior)")
     profiler.add_argument("action", choices=["check"])
     profiler.add_argument("--input", default="-", help="JSON snapshot of the profile; - for stdin")

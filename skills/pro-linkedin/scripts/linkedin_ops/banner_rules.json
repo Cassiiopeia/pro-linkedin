@@ -1,0 +1,23 @@
+{
+  "width": 1584,
+  "height": 396,
+  "max_words": 5,
+  "max_lines": 2,
+  "font_family": "'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic','Helvetica Neue',Arial,sans-serif",
+  "font_size": 52,
+  "min_font_size": 36,
+  "line_height": 1.25,
+  "text_region": {"x": 330, "y": 56, "width": 400, "height": 138},
+  "desktop_photo_zone": {"x": 0, "y": 200, "width": 300, "height": 196},
+  "phone_crop": {"x": 238, "width": 1108},
+  "phone_photo_zone": {"x": 238, "y": 196, "width": 300, "height": 200},
+  "phone_width_px": 375,
+  "min_phone_font_px": 11,
+  "proof_box": {"x": 880, "y": 40, "width": 450, "height": 316},
+  "tone_dark_ground_below": 0.5,
+  "templates": {
+    "proof": "the user's own screenshot sits on the right as proof; text on the left",
+    "person": "calm ground, text only; the profile photo carries the person",
+    "topic": "one theme: a ground picture with the text between photo and motif"
+  }
+}
