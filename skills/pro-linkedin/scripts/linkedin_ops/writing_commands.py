@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 
-from linkedin_ops import audience, backlog, memory, sources, store, writing
+from linkedin_ops import adcheck, audience, backlog, memory, sources, store, writing
 
 LIST_OPTIONS = ("sources", "note_folders", "blocked_words", "company_folders", "disclosure")
 
@@ -84,5 +84,8 @@ def voice(args) -> dict:
 def draft_check(args) -> dict:
     text = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
     flags = writing.check(text)
-    return {"flags": flags, "characters": len(text), "rules": writing.voice()["rules"], "learned": memory.recall(limit=10),
+    ad_check = adcheck.check_text(text)
+    if ad_check["is_ad_like"]:
+        flags.append({"rule": "sounds_like_an_ad", "found": ", ".join(hit["rule"] for hit in ad_check["hits"])})
+    return {"flags": flags, "ad_check": ad_check, "characters": len(text), "rules": writing.voice()["rules"], "learned": memory.recall(limit=10),
             "summary": "no rule broken" if not flags else f"{len(flags)} point(s) to fix before showing"}
