@@ -1,0 +1,175 @@
+{
+  "types": {
+    "award": {
+      "required": [
+        "what",
+        "organizer"
+      ],
+      "optional": [
+        "how",
+        "hard",
+        "thanks",
+        "date",
+        "link"
+      ],
+      "section": {
+        "name": "honors_awards",
+        "fields": {
+          "title": "what",
+          "issuer": "organizer",
+          "issue_date": "date",
+          "description": "how"
+        }
+      },
+      "opening": {
+        "ko": "수상했습니다. {organizer} · {what}",
+        "en": "I received {what} from {organizer}."
+      }
+    },
+    "launch": {
+      "required": [
+        "what"
+      ],
+      "optional": [
+        "how",
+        "hard",
+        "thanks",
+        "link",
+        "date"
+      ],
+      "section": {
+        "name": "featured",
+        "fields": {
+          "title": "what",
+          "url": "link",
+          "description": "how"
+        }
+      },
+      "opening": {
+        "ko": "새로 공개했습니다: {what}",
+        "en": "I launched {what}."
+      }
+    },
+    "certificate": {
+      "required": [
+        "what",
+        "organizer"
+      ],
+      "optional": [
+        "how",
+        "hard",
+        "thanks",
+        "date",
+        "link"
+      ],
+      "section": {
+        "name": "licenses_certifications",
+        "fields": {
+          "name": "what",
+          "issuer": "organizer",
+          "issue_date": "date",
+          "url": "link"
+        }
+      },
+      "opening": {
+        "ko": "자격을 취득했습니다. {organizer} · {what}",
+        "en": "I earned the {what} certification from {organizer}."
+      }
+    },
+    "job": {
+      "required": [
+        "what",
+        "organizer"
+      ],
+      "optional": [
+        "how",
+        "hard",
+        "thanks",
+        "date"
+      ],
+      "section": {
+        "name": "experience",
+        "fields": {
+          "title": "what",
+          "company": "organizer",
+          "start_date": "date",
+          "description": "how"
+        }
+      },
+      "opening": {
+        "ko": "새 일을 시작합니다. {organizer} · {what}",
+        "en": "I am starting as {what} at {organizer}."
+      }
+    },
+    "talk": {
+      "required": [
+        "what"
+      ],
+      "optional": [
+        "organizer",
+        "how",
+        "hard",
+        "thanks",
+        "date",
+        "link"
+      ],
+      "section": {
+        "name": "featured",
+        "fields": {
+          "title": "what",
+          "url": "link",
+          "description": "how"
+        }
+      },
+      "opening": {
+        "ko": "발표했습니다: {what}",
+        "en": "I gave the talk {what}."
+      }
+    },
+    "lesson": {
+      "required": [
+        "what"
+      ],
+      "optional": [
+        "how",
+        "hard",
+        "thanks",
+        "link"
+      ],
+      "section": null,
+      "opening": {
+        "ko": "배운 점을 정리했습니다: {what}",
+        "en": "What I learned about {what}."
+      }
+    }
+  },
+  "line_labels": {
+    "how": {
+      "ko": "한 일: {how}",
+      "en": "What I did: {how}"
+    },
+    "hard": {
+      "ko": "어려웠던 점: {hard}",
+      "en": "What was hard: {hard}"
+    },
+    "thanks": {
+      "ko": "함께한 분들께 감사합니다: {thanks}",
+      "en": "Thanks to {thanks}."
+    },
+    "link": {
+      "ko": "{link}",
+      "en": "{link}"
+    }
+  },
+  "questions": {
+    "what": {
+      "ko": "무엇인가요? (상 이름, 서비스 이름, 자격 이름, 직함 등)",
+      "en": "What is it? (award, product, certificate or job title)"
+    },
+    "organizer": {
+      "ko": "어디에서(누가) 주었나요 / 어느 회사인가요?",
+      "en": "Who gave it, or which company?"
+    }
+  },
+  "card_max_words": 5
+}
