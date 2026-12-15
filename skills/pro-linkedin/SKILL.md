@@ -1,12 +1,38 @@
 ---
 name: pro-linkedin
-description: Manage the user's own LinkedIn by conversation - post, comment, reply, awards, certifications, photo, delete own posts and comments, read viewers, post numbers and notifications, plan and draft posts in their voice. Nothing is published without the user's confirmation. Use for anything about the user's LinkedIn (링크드인 글, 댓글, 수상 등록, 게시글 추천).
+description: 링꾸 (Linkku): decorate the user's own LinkedIn profile by conversation (banner, headline, About, featured, experience, 자랑하기 post). Also manage their LinkedIn - post, comment, reply, awards, certifications, photo, delete own posts and comments, read viewers, post numbers and notifications, plan and draft posts in their voice. Nothing is published without the user's confirmation. Use for anything about the user's LinkedIn (링꾸, 링크드인 꾸며줘, 프로필 꾸며줘, decorate my LinkedIn, 링크드인 글, 댓글, 수상 등록, 게시글 추천).
 ---
 
 # pro-linkedin
 
 Run `python3 <this folder>/scripts/linkedin_cli.py <command>` (`setup` and `doctor` print the full ready-to-paste `cli` command; after `npx skills add` there is no `pro-linkedin` command on PATH). Every command prints JSON:
 `ok`, `code`, `summary`, `next`. Follow `next`.
+
+## 링꾸 (Linkku): decorating the user's own profile
+
+This skill is for making the user's own LinkedIn profile look finished. Posts, comments and reads are helpers.
+Flow, always in this order, one yes at the end:
+
+1. **Sign in once.** `setup` > `doctor` > `login` (see First run). Never ask again while `login` says signed in.
+2. **Ask what to add.** One short question: what did you make, win, learn lately (project, award, certificate, number)?
+   Ask for the level (beginner, junior, senior) only if it is not clear from the profile; never invent facts.
+3. **Plan.** `profile check --input -` (score and gaps by level) > `profile text-plan` (headline, About facts) >
+   `profile entries` (featured, projects, skills, experience) > `banner check` > `brag plan` for the 자랑하기 post.
+4. **Show before and after.** Write the texts yourself, run `profile text-check`, `brag check`, `banner render`, `brag card`,
+   `brag preview`; show the user the old and the new side by side, in Korean when the profile is Korean.
+5. **Apply all after one yes.** One summary of every change, one clear yes, then
+   `profile apply --plan <file>` (prints the preview and a `confirm_code`) > `profile apply --plan <file> --confirm <code>`.
+   If it stops halfway: `profile apply --resume`, or `--resolve N:done|retry` for the step that stopped. Do not press
+   anything in the browser by hand.
+
+Command names `profile apply`, `--confirm`, `--resume`, `--resolve` come from issue #61 and are not in the released
+package until that PR merges; check `actions` before using them. Everything before step 5 works on data you pass in and
+changes nothing on LinkedIn.
+
+**Not yet proven on the real site:** `profile apply` and reading the profile back; every profile entry action; the banner's
+crop on a phone; the limits taken from third-party sources (banner 1584x396, headline 220, skills 100, Featured
+unlimited, custom URL 3-100; LinkedIn Help confirms only some); the owner's choice of picture style (proof, person, topic);
+voice memory on real edits. Say so to the user before the first real apply, and treat it as a trial.
 
 ## Rules
 

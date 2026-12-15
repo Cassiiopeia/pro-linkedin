@@ -11,8 +11,8 @@
   "other_lang": "en",
   "other_name": "English",
   "early": "초기 단계 · 오픈소스",
-  "hero_title": "LinkedIn 글쓰기와 관리를 AI 에이전트에게 맡기세요",
-  "hero_lead": "글감을 찾고, 내 말투로 초안을 쓰고, 반응을 확인하세요. 무엇을 할지 먼저 보여 주고, 좋다고 할 때만 올립니다.",
+  "hero_title": "링꾸: AI 에이전트가 내 LinkedIn 프로필을 꾸며 줍니다",
+  "hero_lead": "만들거나 받은 것을 말하면 프로필의 전과 후를 보여 주고, 한 번 승인하면 적용합니다. 내 말투로 글도 써 주며, 무엇을 할지 먼저 보여 주고 좋다고 할 때만 올립니다.",
   "install_label": "컴퓨터의 터미널에서 실행하세요",
   "hero_note": "내 컴퓨터의 Chrome에서 내 계정으로 동작합니다. LinkedIn 이용약관은 자동화를 제한하니, 본인 책임 아래 사용하세요.",
   "copy": "복사",
@@ -140,5 +140,13 @@
   "disclaimer": "LinkedIn과 관련 없는 독립 프로젝트입니다. LinkedIn은 LinkedIn Corporation의 상표입니다.",
   "source": "소스 코드",
   "issues": "문제 알리기",
-  "milestones": "마일스톤"
+  "milestones": "마일스톤",
+  "nav_linkku": "링꾸",
+  "linkku_title": "링꾸: 완성돼 보이는 프로필",
+  "linkku_text": "로그인은 한 번만 하고, 만들거나 받은 것을 에이전트에게 말하세요. 전과 후를 보여 주고, 내 수준에 맞는 배너·헤드라인·소개·추천·경력을 짭니다. 한 번의 확인으로 전부 적용하는 단계는 다음 릴리스에서 함께 나옵니다.",
+  "linkku_image": "linkku-before-after.ko.jpg",
+  "linkku_alt": "가상의 프로필 전(밋밋한 배너, 한 줄 헤드라인, 경력 두 개)과 후(배너, 숫자가 든 헤드라인, 소개, 추천, 성과가 있는 경력)",
+  "linkku_caption": "예시 그림입니다. 사람·사진·숫자는 모두 가상입니다.",
+  "linkku_unproven_title": "실제 사이트에서 아직 확인하지 못한 것:",
+  "linkku_unproven_text": "계획을 적용하고 프로필을 다시 읽어 확인하는 단계, 휴대폰에서의 배너 모양, 제3자 자료로 잡은 글자 수 제한, 그림 스타일 선택. 첫 실제 사용은 시험으로 보세요."
 }

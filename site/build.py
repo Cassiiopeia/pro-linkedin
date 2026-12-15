@@ -41,6 +41,7 @@ def main() -> None:
     for language, page_name in PAGE_NAMES.items():
         (output / page_name).write_text(render(language), encoding="utf-8", newline="\n")
     shutil.copy2(SITE / "style.css", output)
+    shutil.copytree(SITE / "img", output / "img", dirs_exist_ok=True)  # 압축본 그림만
     (output / ".nojekyll").write_text("", encoding="utf-8")
 
 
