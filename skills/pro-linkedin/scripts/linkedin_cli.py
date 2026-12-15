@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, brag, certificate_photo, creds, install, memory, profile_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, brag, certificate_photo, creds, install, memory, profile_commands, projects_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -137,6 +137,19 @@ def build_parser() -> JsonArgumentParser:
     secret.add_argument("action", choices=["set", "check", "remove"])
     secret.add_argument("name")
     secret.add_argument("--from-file", help='JSON {"user": ..., "password": ...}; deleted after reading')
+    hub = add("github", projects_commands.github_command, "connect the user's own GitHub sign-in (read only)")
+    hub.add_argument("action", choices=["connect"])
+    hub.add_argument("--token", action="store_true", help="the user types a token, hidden, in their own terminal")
+    projects = add("projects", projects_commands.projects_command, "facts about the user's repositories: scan, rank, exclude")
+    projects.add_argument("action", choices=["scan", "rank", "exclude"])
+    projects.add_argument("pattern", nargs="?", help="exclude: repository name or owner/name pattern")
+    projects.add_argument("--out", help="folder for scan.json and projects.json")
+    projects.add_argument("--scan", help="rank: the scan.json to rank")
+    projects.add_argument("--user", help="scan: GitHub account name (public data when there is no sign-in)")
+    projects.add_argument("--clones", help="scan: a folder of local git clones the user named")
+    projects.add_argument("--fresh", action="store_true", help="scan: do not use the one-hour cache")
+    projects.add_argument("--lang", choices=["en", "ko"], default="en", help="rank: language of the reasons")
+    projects.add_argument("--top", type=int, default=15, help="rank: rows in the answer")
     reset = add("signin", install.reset_signin, "forget a failed automatic sign-in after fixing the credential")
     reset.add_argument("action", choices=["reset"])
     return parser

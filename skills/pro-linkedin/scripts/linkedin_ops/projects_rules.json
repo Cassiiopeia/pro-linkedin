@@ -1,0 +1,26 @@
+{
+  "_note": "projects scan and rank: what is left out, what earns points. Change the numbers here, not in code.",
+  "coursework": "(?i)homework|assignment|coursework|lecture|tutorial|bootcamp|practice|study|playground|과제|실습|강의|연습|스터디|백준|algorithm-?(study|practice)",
+  "award_line": "(?i)(수상|대상\\b|최우수|우수상|금상|은상|장려상|\\bawarded\\b|\\bwinner\\b|\\bwon\\b|\\b(1st|2nd|3rd) (place|prize))",
+  "store_hosts": ["apps.apple.com", "play.google.com", "npmjs.com/package", "pypi.org/project", "marketplace.visualstudio.com", "chromewebstore.google.com", "microsoft.com/store"],
+  "badge_hosts": ["shields.io", "badge", "travis-ci", "codecov", "star-history", "contrib.rocks", "komarev", "capsule-render"],
+  "points": {"store_live": 30, "site_live": 18, "release": 10, "award": 25, "tests": 8, "ci": 6, "readme": 4, "picture": 4,
+             "own_share_max": 15, "recent_max": 10, "stars_max": 8, "own_commits_max": 10},
+  "skills": {
+    "minimum_own_commits": 3, "maximum_suggestions": 15, "old_after_days": 730,
+    "languages": {"Jupyter Notebook": "Python", "Dockerfile": "Docker", "Shell": "Shell scripting", "HTML": "HTML", "CSS": "CSS", "PLpgSQL": "PostgreSQL"},
+    "skip": ["HTML", "CSS", "CMake", "Makefile", "Batchfile", "PowerShell", "Ruby", "Objective-C", "C++", "Swift", "Kotlin"],
+    "manifests": {
+      "package.json": {"react": "React", "next": "Next.js", "vue": "Vue.js", "express": "Express.js", "@nestjs/core": "NestJS", "typescript": "TypeScript", "react-native": "React Native", "tailwindcss": "Tailwind CSS", "electron": "Electron", "svelte": "Svelte"},
+      "pubspec.yaml": {"flutter": "Flutter", "firebase_core": "Firebase", "flutter_riverpod": "Riverpod"},
+      "build.gradle": {"org.springframework.boot": "Spring Boot", "spring-boot": "Spring Boot", "querydsl": "QueryDSL", "com.android": "Android"},
+      "build.gradle.kts": {"org.springframework.boot": "Spring Boot", "spring-boot": "Spring Boot", "com.android": "Android"},
+      "pom.xml": {"spring-boot": "Spring Boot", "mybatis": "MyBatis"},
+      "pyproject.toml": {"fastapi": "FastAPI", "django": "Django", "flask": "Flask", "torch": "PyTorch", "tensorflow": "TensorFlow", "playwright": "Playwright"},
+      "requirements.txt": {"fastapi": "FastAPI", "django": "Django", "flask": "Flask", "torch": "PyTorch", "tensorflow": "TensorFlow", "playwright": "Playwright", "pandas": "pandas"},
+      "go.mod": {"gin-gonic": "Gin"},
+      "docker-compose.yml": {"postgres": "PostgreSQL", "mysql": "MySQL", "redis": "Redis", "mongo": "MongoDB"}
+    },
+    "aliases": {"스프링 부트": "Spring Boot", "스프링부트": "Spring Boot", "스프링 프레임워크": "Spring Boot", "spring framework": "Spring Boot", "플러터": "Flutter", "파이썬": "Python", "자바": "Java", "자바스크립트": "JavaScript", "타입스크립트": "TypeScript", "도커": "Docker", "리액트": "React"}
+  }
+}
