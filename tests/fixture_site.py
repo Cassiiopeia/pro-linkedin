@@ -61,6 +61,15 @@ CERT = """<div role=dialog><label>Name* <input id=n></label><label>Issuing organ
   <label>Credential ID <input id=cid></label><label>Credential URL <input id=curl></label>
   <button onclick="send('cert',{name:n.value,org:o.value,month:m1.value,year:y1.value,em:m2.value,ey:y2.value,cid:cid.value,url:curl.value}).then(()=>location.href='/in/me/details/certifications/')">Save</button></div>"""
 
+EDUCATION = """<div role=dialog><label>School* <input id=sc></label><label>Degree <input id=dg></label><label>Field of study <input id=fs></label>
+  <fieldset>Start <label>Month <select id=m1><option value="">Month</option><option value="9">September</option></select></label>
+  <label>Year <select id=y1><option value="">Year</option><option>2018</option></select></label></fieldset>
+  <fieldset>End <label>Month <select id=m2><option value="">Month</option><option value="6">June</option></select></label>
+  <label>Year <select id=y2><option value="">Year</option><option>2022</option></select></label></fieldset>
+  <label>Description <textarea id=desc></textarea></label>
+  <button onclick="send(window.EDIT?'education-edit':'education',{id:window.EDIT,school:sc.value,degree:dg.value,field_of_study:fs.value,sm:m1.value,sy:y1.value,em:m2.value,ey:y2.value,description:desc.value}).then(()=>location.href='/in/me/details/education/')">Save</button></div>
+<script>if (window.ROW) { sc.value=ROW.school; dg.value=ROW.degree; fs.value=ROW.field_of_study; m1.value=ROW.sm; y1.value=ROW.sy; m2.value=ROW.em; y2.value=ROW.ey; desc.value=ROW.description || ''; }</script>"""
+
 POST = """<article id=post><p>A post</p>
   <button onclick="document.querySelector('#top [role=textbox]').focus()">Comment</button>
   <div id=top><div role=textbox contenteditable=true aria-label="Text editor for creating comment" style="border:1px solid"></div>
@@ -210,6 +219,13 @@ def honors_list():
         for n, r in enumerate(rows)) + "</ul>"
 
 
+def education_list():
+    rows = [s for s in STATE if s["kind"] == "education"]
+    return "<ul>" + "".join(
+        f'<li><span style="display:block">{r["school"]}</span> <a href="/in/me/details/education/edit/forms/{100 + n}/">edit</a></li>'
+        for n, r in enumerate(rows)) + "</ul>"
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -235,6 +251,9 @@ class Handler(BaseHTTPRequestHandler):
         if entry["kind"] == "award-edit":
             rows = [s for s in STATE if s["kind"] == "award"]
             rows[int(entry["id"]) - 100].update({k: v for k, v in entry.items() if k not in ("kind", "id", "media")})
+        if entry["kind"] == "education-edit":
+            rows = [s for s in STATE if s["kind"] == "education"]
+            rows[int(entry["id"]) - 100].update({k: v for k, v in entry.items() if k not in ("kind", "id")})
         STATE.append(entry)
         self._send("{}", "application/json")
 
@@ -267,7 +286,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/__state":
             return self._send(json.dumps(STATE), "application/json")
-        pages = {"/feed/": feed_page(), "/in/me/": PHOTO.replace("@@SECTIONS@@", profile_sections()), "/in/me/details/honors/": honors_list(),
+        pages = {"/feed/": feed_page(), "/in/me/": PHOTO.replace("@@SECTIONS@@", profile_sections()), "/in/me/details/honors/": honors_list(), "/in/me/details/education/": education_list(),
                  "/in/me/details/certifications/": "<ul>" + "".join(
                      f'<li>{s["name"]}</li>' for s in STATE if s["kind"] == "cert") + "</ul>"}
         if path == "/analytics/profile-views/" and "premium" in MODE:
@@ -289,6 +308,12 @@ class Handler(BaseHTTPRequestHandler):
             rows = [s for s in STATE if s["kind"] == "award"]
             if number.isdigit() and int(number) - 100 < len(rows):
                 body = f"<script>window.EDIT='{number}';window.ROW={json.dumps(rows[int(number) - 100])}</script>" + FORM
+        elif path.startswith("/in/me/details/education/edit/forms/"):
+            body = EDUCATION
+            number = path.rstrip("/").rsplit("/", 1)[1]
+            rows = [s for s in STATE if s["kind"] == "education"]
+            if number.isdigit() and int(number) - 100 < len(rows):
+                body = f"<script>window.EDIT='{number}';window.ROW={json.dumps(rows[int(number) - 100])}</script>" + EDUCATION
         elif path.startswith("/in/me/details/certifications/edit/forms/"):
             body = CERT
         elif path.startswith("/feed/update/"):
