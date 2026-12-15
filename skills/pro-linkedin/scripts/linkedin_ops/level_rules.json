@@ -14,6 +14,7 @@
     "skills_max_count": 15,
     "senior_featured_max_count": 4
   },
+  "versioned_names": ["JDK", "Java", "Spring Boot", "Spring", "Elasticsearch", "PostgreSQL", "MySQL", "Python", "Node.js", "Node", "React", "Angular", "Vue", "Kotlin", "Swift", "Go", "iOS", "Android", "Kubernetes", "Flutter", "Dart", "TypeScript"],
   "weak_about_openers": [
     "i am a passionate",
     "passionate",

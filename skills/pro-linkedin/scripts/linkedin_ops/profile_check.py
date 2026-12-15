@@ -6,10 +6,25 @@ from pathlib import Path
 RULES_PATH = Path(__file__).with_name("level_rules.json")
 HEADLINE_SEPARATORS = ("|", "·", "—", "•")
 PROOF_PATTERN = re.compile(r"\d|→|->")
+MONTH_WORD = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?"
+# 결과 숫자가 아닌 것: 날짜(월+연도, 연-월, 한글 날짜, 홀로 선 연도), 버전(v1, 1.2.3)
+DATE_OR_VERSION_PATTERN = re.compile(
+    rf"\b{MONTH_WORD}\s*(?:\d{{1,2}},\s*)?(?:19|20)\d\d\b"
+    r"|\b(?:19|20)\d\d[-./](?:0?[1-9]|1[0-2])(?:[-./]\d{1,2})?\b"
+    r"|(?:(?:19|20)\d\d\s*년\s*)?\d{1,2}\s*월(?:\s*\d{1,2}\s*일)?|(?:19|20)\d\d\s*년"
+    r"|\b(?:19|20)\d\d\b(?!\s*(?:명|건|개|원|회|users|people|requests|%))"
+    r"|\bv\d+(?:\.\d+)*\b|\b\d+\.\d+\.\d+\b", re.IGNORECASE)
 
 
 def load_rules() -> dict:
     return json.loads(RULES_PATH.read_text(encoding="utf-8"))
+
+
+def has_result_number(text: str, rules: dict) -> bool:
+    """날짜와 버전 번호를 지운 뒤에도 숫자나 화살표가 남는지"""
+    names = "|".join(re.escape(name) for name in sorted(rules["versioned_names"], key=len, reverse=True))
+    without_versions = re.sub(rf"\b(?:{names})\s*\d+(?:\.\d+)*\b", " ", text, flags=re.IGNORECASE)
+    return bool(PROOF_PATTERN.search(DATE_OR_VERSION_PATTERN.sub(" ", without_versions)))
 
 
 def detect_level(profile: dict, rules: dict) -> str:
@@ -29,7 +44,7 @@ def score_headline(profile: dict, level: str, rules: dict) -> float:
     if len(headline) < rules["limits"]["headline_min_characters"]:
         return 0.0 if not headline else 0.3
     has_separator = any(separator in headline for separator in HEADLINE_SEPARATORS)
-    has_proof = bool(PROOF_PATTERN.search(headline))
+    has_proof = has_result_number(headline, rules)
     return 1.0 if has_separator and has_proof else 0.7 if has_separator else 0.5
 
 
@@ -60,7 +75,7 @@ def score_experience(profile: dict, level: str, rules: dict) -> float:
     if not entries:
         return 0.0
     # 결과(숫자가 있는 줄)가 하나라도 있어야 만점
-    has_result = any(PROOF_PATTERN.search(line) for entry in entries for line in entry.get("lines", []))
+    has_result = any(has_result_number(line, rules) for entry in entries for line in entry.get("lines", []))
     return 1.0 if has_result else 0.5
 
 
