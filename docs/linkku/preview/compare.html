@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>수정 전 · 수정 후</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<!-- 같은 폭의 iframe 두 개: 폭에 맞춰 모바일/데스크톱 레이아웃이 실제로 적용됨 -->
+<div class="compare" id="c"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const w = q.get("w") || "375", h = q.get("h") || "1500";
+const base = `index.html?bare=1&person=${q.get("person") || "minji"}&style=${q.get("style") || "proof"}&lang=${q.get("lang") || "ko"}`;
+const cap = { before: q.get("lang") === "en" ? "Before" : "수정 전", after: q.get("lang") === "en" ? "After" : "수정 후" };
+document.getElementById("c").innerHTML = ["before", "after"].map((m) => `<figure><figcaption>${cap[m]}</figcaption><iframe src="${base}&mode=${m}" width="${w}" height="${h}"></iframe></figure>`).join("");
+</script></body></html>
