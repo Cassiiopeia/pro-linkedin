@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import creds, install, memory, realtest, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import creds, install, memory, profile_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -100,6 +100,11 @@ def build_parser() -> JsonArgumentParser:
         if name == "series":
             command.add_argument("--weeks", type=int, default=4)
             command.add_argument("--per-week", type=int)
+    profiler = add("profile", profile_commands.check_command, "score a profile snapshot against its own level (beginner, junior, senior)")
+    profiler.add_argument("action", choices=["check"])
+    profiler.add_argument("--input", default="-", help="JSON snapshot of the profile; - for stdin")
+    profiler.add_argument("--level", choices=["beginner", "junior", "senior"], help="the level the user confirmed (else detected)")
+    profiler.add_argument("--lang", choices=["en", "ko"], default="en", help="language of the gaps and questions")
     checker = add("check", writing_commands.draft_check, "flag a draft that breaks the writing rules")
     checker.add_argument("--input", default="-")
     add("setup", install.command, "create the environment with Playwright and the keychain library (once)")
