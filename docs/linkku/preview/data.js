@@ -25,7 +25,7 @@ const PEOPLE = {
     place: { ko: "서울 · 예시스튜디오", en: "Seoul · Example Studio" },
     headline: { ko: "백엔드 개발자 | Java · Spring · PostgreSQL | 주문 목록 응답 1.8초 → 0.2초 단축", en: "Backend developer | Java · Spring · PostgreSQL | Cut order-list response from 1.8 s to 0.2 s" },
     headlineBefore: { ko: "백엔드 개발자 · 예시스튜디오", en: "Backend developer at Example Studio" },
-    bannerText: { proof: { ko: "느린 쿼리를 고칩니다", en: "I fix slow queries" }, person: { ko: "한민지의 개발 노트", en: "Minji's dev notes" }, topic: { ko: "버스를 기다리지 않는 앱", en: "A bus app, no waiting" } },
+    bannerText: { proof: { ko: "느린 쿼리를 고칩니다", en: "I fix slow queries" }, person: { ko: "한민지의 개발 노트", en: "Minji's dev notes" }, topic: { ko: "버스, 기다리지 마세요", en: "Bus: stop waiting" } },
     about: { ko: "학생 3,200명이 매일 쓰는 캠퍼스 버스 앱의 서버를 만듭니다. 주문 목록 쿼리를 고쳐 응답을 1.8초에서 0.2초로 줄였고, 주문 흐름 통합 테스트를 작성해 실패한 배포를 줄였습니다.", en: "I build the server of a campus bus app that 3,200 students use every day. I fixed the order-list query (1.8 s to 0.2 s) and wrote integration tests for the order flow, which cut failed deploys." },
     featured: [
       { title: { ko: "캠퍼스 버스 앱", en: "Campus bus app" }, sub: { ko: "링크 · Spring, PostgreSQL", en: "Link · Spring, PostgreSQL" } },
