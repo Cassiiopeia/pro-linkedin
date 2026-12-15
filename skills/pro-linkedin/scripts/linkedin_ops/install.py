@@ -7,7 +7,7 @@ import venv
 
 from linkedin_ops import paths
 
-PACKAGES = ["playwright>=1.40", "keyring>=24"]
+PACKAGES = ["playwright>=1.40", "keyring>=24", "Pillow>=10"]
 
 
 def command(args) -> dict:
