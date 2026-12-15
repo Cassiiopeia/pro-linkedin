@@ -61,7 +61,8 @@ def scope_of(page):
 
 def names_pattern(name: str):
     """A label matches in full, ignoring a trailing required mark, ellipsis or full stop"""
-    return re.compile(rf"^\s*{re.escape(name)}\s*(\*|…|\.\.\.|\.)?\s*$", re.IGNORECASE)
+    escaped = re.escape(name).replace("/", "\\/")  # a bare slash ends the pattern when Playwright writes it as /.../
+    return re.compile(rf"^\s*{escaped}\s*(\*|…|\.\.\.|\.)?\s*$", re.IGNORECASE)
 
 
 def visible(locator) -> list:
@@ -208,10 +209,17 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
     if action == "open_comment_menu":
         open_comment_menu(page, step, values)
         return
+    if action == "set_switch":
+        set_switch_off(page, step)
+        return
     if action == "fill_editor" and state.get("editor") is not None:
         element = state["editor"]
     else:
         element, state["matched"][step["id"]] = find_one(page, step)
+    if action == "expect_value":  # the form must show the entry the user named (before anything is deleted)
+        if normalize(read_value(element)) != normalize(values[param]):
+            raise StepFailed("entry_mismatch", "the form shows another entry than the one named; nothing was pressed", step=step["id"])
+        return
     if action == "click":
         element.click()
         page.wait_for_timeout(500)
@@ -230,6 +238,22 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
             if normalize(read_value(element)) != normalize(values[param]):
                 raise StepFailed("values_differ", "the box does not hold the approved value", fields=[param])
     mark(element, param)
+
+
+def set_switch_off(page, step: dict) -> None:
+    """Share-with-network style switch: always ends unchecked; a form without it is left alone (step optional)"""
+    try:
+        switch, _ = find_one(page, step, wait=2)
+    except StepFailed:
+        if step.get("optional"):
+            return
+        raise
+    if switch.is_checked():
+        switch.click()
+        page.wait_for_timeout(400)
+        if switch.is_checked():
+            raise StepFailed("switch_not_off", "the share-with-network switch could not be turned off; nothing was pressed",
+                             step=step["id"])
 
 
 def check_protection(page) -> None:
@@ -331,7 +355,7 @@ def submit(page, plan: dict) -> dict:
         if dialog is None or dialog.get_attribute(DIALOG_STAMP_ATTRIBUTE) != plan["stamp"]:
             raise StepFailed("page_changed", "the confirmation window of this draft is gone; nothing was pressed")
     kind = plan["success"]["kind"]
-    before = listed_count(page, plan) if kind == "listed" else evidence_count(page, plan) if kind == "new_text" else 0
+    before = listed_count(page, plan) if kind in ("listed", "unlisted") else evidence_count(page, plan) if kind == "new_text" else 0
     button, _ = final_button(page, plan)
     if not button.is_enabled():
         raise StepFailed("button_disabled", "the send button is disabled; nothing was pressed")

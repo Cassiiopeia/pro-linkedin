@@ -62,16 +62,45 @@ CERT = """<div role=dialog><label>Name* <input id=n></label><label>Issuing organ
   <fieldset>Expiry <label>Month <select id=m2><option value="">Month</option><option value="3">March</option></select></label>
   <label>Year <select id=y2><option value="">Year</option><option>2029</option></select></label></fieldset>
   <label>Credential ID <input id=cid></label><label>Credential URL <input id=curl></label>
-  <button onclick="send('cert',{name:n.value,org:o.value,month:m1.value,year:y1.value,em:m2.value,ey:y2.value,cid:cid.value,url:curl.value}).then(()=>location.href='/in/me/details/certifications/')">Save</button></div>"""
+  <button onclick="send('cert',{name:n.value,org:o.value,month:m1.value,year:y1.value,em:m2.value,ey:y2.value,cid:cid.value,url:curl.value}).then(()=>location.href='/in/me/details/certifications/')">Save</button></div>
+<script>if (window.ROW) { n.value=ROW.name; o.value=ROW.org; }</script>"""
 
-EDUCATION = """<div role=dialog><label>School* <input id=sc></label><label>Degree <input id=dg></label><label>Field of study <input id=fs></label>
+EDUCATION = """<div role=dialog><label><input type=checkbox id=notify checked> Notify network</label><label>School* <input id=sc></label><label>Degree <input id=dg></label><label>Field of study <input id=fs></label>
   <fieldset>Start <label>Month <select id=m1><option value="">Month</option><option value="9">September</option></select></label>
   <label>Year <select id=y1><option value="">Year</option><option>2018</option></select></label></fieldset>
   <fieldset>End <label>Month <select id=m2><option value="">Month</option><option value="6">June</option></select></label>
   <label>Year <select id=y2><option value="">Year</option><option>2022</option></select></label></fieldset>
   <label>Description <textarea id=desc></textarea></label>
-  <button onclick="send(window.EDIT?'education-edit':'education',{id:window.EDIT,school:sc.value,degree:dg.value,field_of_study:fs.value,sm:m1.value,sy:y1.value,em:m2.value,ey:y2.value,description:desc.value}).then(()=>location.href='/in/me/details/education/')">Save</button></div>
+  <button onclick="send(window.EDIT?'education-edit':'education',{id:window.EDIT,notify:notify.checked,school:sc.value,degree:dg.value,field_of_study:fs.value,sm:m1.value,sy:y1.value,em:m2.value,ey:y2.value,description:desc.value}).then(()=>location.href='/in/me/details/education/')">Save</button></div>
 <script>if (window.ROW) { sc.value=ROW.school; dg.value=ROW.degree; fs.value=ROW.field_of_study; m1.value=ROW.sm; y1.value=ROW.sy; m2.value=ROW.em; y2.value=ROW.ey; desc.value=ROW.description || ''; }</script>"""
+
+def delete_controls(kind: str, list_path: str, label: str) -> str:
+    """Edit form of the real site: the delete button sits inside the form window; it opens a confirmation window"""
+    confirm = (f'<dialog id=ask><p>Delete this entry?</p><button onclick="send(\'{kind}-delete\',{{id:window.EDIT}})'
+               f'.then(()=>location.href=\'{list_path}\')">Delete</button></dialog>')
+    return ("<script>document.querySelector('[role=dialog]').insertAdjacentHTML('beforeend', "
+            + json.dumps(f'<button onclick="ask.showModal()">{label}</button>') + ");document.body.insertAdjacentHTML('beforeend', "
+            + json.dumps(confirm) + ");</script>")
+
+
+# Korean screen texts as on the real forms: longest first, so a long label is not cut by a shorter one
+KOREAN = [("Delete certification", "자격증/수료증 삭제"), ("Delete education", "학력 삭제"), ("Delete honor", "수상 경력 삭제"),
+          ("Notify network", "입사기념일 등 프로필 변경 사항을 인맥들에게 알리려면 설정하세요."),
+          ("Issuing organization", "발행기관"), ("Credential URL", "관련 URL"), ("Credential ID", "식별번호"),
+          ("Field of study", "전공"), ("Issuer", "발행 기관"), ("School", "학교"), ("Degree", "학위"), ("Title", "제목"),
+          ("Name", "이름"), ("Month", "월"), ("Year", "연도"), ("Description", "설명, 최대 1,000자"), (">Delete<", ">삭제<"),
+          (">Save<", ">저장<")]
+
+
+def localized(body: str) -> str:
+    """Form texts only: the stored entry (the script that sets window.ROW) stays as the user typed it"""
+    if body.startswith("<script>window.EDIT"):
+        data, _, form = body.partition("</script>")
+        return data + "</script>" + localized(form)
+    for english, korean in KOREAN:
+        body = body.replace(english, korean)
+    return body
+
 
 POST = """<article id=post><p>A post</p>
   <button onclick="document.querySelector('#top [role=textbox]').focus()">Comment</button>
@@ -251,6 +280,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send("{}", "application/json")
         if entry["kind"] == "post":
             AUDIENCE.update(vis=entry["visibility"].replace("Post to ", ""), com=entry["comments"].replace("Comments: ", ""))
+        if entry["kind"].endswith("-delete"):
+            rows = [s for s in STATE if s["kind"] == entry["kind"].removesuffix("-delete")]
+            STATE.remove(rows[int(entry["id"]) - 100])
+            return self._send("{}", "application/json")
         if entry["kind"] == "award-edit":
             rows = [s for s in STATE if s["kind"] == "award"]
             rows[int(entry["id"]) - 100].update({k: v for k, v in entry.items() if k not in ("kind", "id", "media")})
@@ -297,7 +330,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(json.dumps(STATE), "application/json")
         pages = {"/feed/": feed_page(), "/in/me/": PHOTO.replace("@@SECTIONS@@", profile_sections()), "/in/me/details/honors/": honors_list(), "/in/me/details/education/": education_list(),
                  "/in/me/details/certifications/": "<ul>" + "".join(
-                     f'<li>{s["name"]}</li>' for s in STATE if s["kind"] == "cert") + "</ul>"}
+                     f'<li><span style="display:block">{s["name"]}</span> <a href="/in/me/details/certifications/edit/forms/{100 + n}/">edit</a></li>'
+                     for n, s in enumerate(x for x in STATE if x["kind"] == "cert")) + "</ul>"}
         if path == "/analytics/profile-views/" and "premium" in MODE:
             self.send_response(302)
             self.send_header("Location", "/premium/products/")
@@ -316,20 +350,28 @@ class Handler(BaseHTTPRequestHandler):
             number = path.rstrip("/").rsplit("/", 1)[1]
             rows = [s for s in STATE if s["kind"] == "award"]
             if number.isdigit() and int(number) - 100 < len(rows):
-                body = f"<script>window.EDIT='{number}';window.ROW={json.dumps(rows[int(number) - 100])}</script>" + FORM
+                body = (f"<script>window.EDIT='{number}';window.ROW={json.dumps(rows[int(number) - 100])}</script>" + FORM
+                        + delete_controls("award", "/in/me/details/honors/", "Delete honor"))
         elif path.startswith("/in/me/details/education/edit/forms/"):
             body = EDUCATION
             number = path.rstrip("/").rsplit("/", 1)[1]
             rows = [s for s in STATE if s["kind"] == "education"]
             if number.isdigit() and int(number) - 100 < len(rows):
-                body = f"<script>window.EDIT='{number}';window.ROW={json.dumps(rows[int(number) - 100])}</script>" + EDUCATION
+                body = (f"<script>window.EDIT='{number}';window.ROW={json.dumps(rows[int(number) - 100])}</script>" + EDUCATION
+                        + delete_controls("education", "/in/me/details/education/", "Delete education"))
         elif path.startswith("/in/me/details/certifications/edit/forms/"):
             body = CERT
+            number = path.rstrip("/").rsplit("/", 1)[1]
+            rows = [s for s in STATE if s["kind"] == "cert"]
+            if number.isdigit() and int(number) - 100 < len(rows):
+                body = (f"<script>window.EDIT='{number}';window.ROW={json.dumps(rows[int(number) - 100])}</script>" + CERT
+                        + delete_controls("cert", "/in/me/details/certifications/", "Delete certification"))
         elif path.startswith("/feed/update/"):
             body = POST
         else:
             body = pages.get(path, "not found")
-        self._send("<!doctype html><meta charset=utf-8>" + f"<script>const MODE={json.dumps(sorted(MODE))};</script>" + COMMON + body)
+        self._send("<!doctype html><meta charset=utf-8>" + f"<script>const MODE={json.dumps(sorted(MODE))};</script>" + COMMON
+                   + (localized(body) if "ko" in MODE and "/edit/forms/" in path else body))
 
 
 ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()
