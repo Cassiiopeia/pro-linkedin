@@ -110,9 +110,10 @@ def build_parser() -> JsonArgumentParser:
         if name == "series":
             command.add_argument("--weeks", type=int, default=4)
             command.add_argument("--per-week", type=int)
-    bragging = add("brag", brag.brag_command, "plan a 'proud of it' news: post text, card and the matching profile section as one plan")
-    bragging.add_argument("action", choices=["plan"])
-    bragging.add_argument("--input", default="-", help="JSON: type, language, facts, optional card; - for stdin")
+    bragging = add("brag", brag.brag_command, "plan, check, card and preview of a 'proud of it' news (post, card, matching profile section)")
+    bragging.add_argument("action", choices=["plan", "check", "card", "preview"])
+    bragging.add_argument("--input", default="-", help="JSON: type, language, facts, text, card; - for stdin")
+    bragging.add_argument("--out", help="card: PNG path; preview: file base (writes .html and .png)")
     banners = add("banner", banner.banner_command, "make a 1584x396 profile banner from a template and check its text safe zones")
     banners.add_argument("action", choices=["check", "render"])
     banners.add_argument("--input", default="-", help="spec JSON (template, text, ground, proof_image); - for stdin")

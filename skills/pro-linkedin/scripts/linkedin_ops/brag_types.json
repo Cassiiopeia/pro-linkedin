@@ -1,175 +1,265 @@
 {
-  "types": {
-    "award": {
-      "required": [
-        "what",
-        "organizer"
-      ],
-      "optional": [
-        "how",
-        "hard",
-        "thanks",
-        "date",
-        "link"
-      ],
-      "section": {
-        "name": "honors_awards",
-        "fields": {
-          "title": "what",
-          "issuer": "organizer",
-          "issue_date": "date",
-          "description": "how"
-        }
-      },
-      "opening": {
-        "ko": "수상했습니다. {organizer} · {what}",
-        "en": "I received {what} from {organizer}."
-      }
-    },
-    "launch": {
-      "required": [
-        "what"
-      ],
-      "optional": [
-        "how",
-        "hard",
-        "thanks",
-        "link",
-        "date"
-      ],
-      "section": {
-        "name": "featured",
-        "fields": {
-          "title": "what",
-          "url": "link",
-          "description": "how"
-        }
-      },
-      "opening": {
-        "ko": "새로 공개했습니다: {what}",
-        "en": "I launched {what}."
-      }
-    },
-    "certificate": {
-      "required": [
-        "what",
-        "organizer"
-      ],
-      "optional": [
-        "how",
-        "hard",
-        "thanks",
-        "date",
-        "link"
-      ],
-      "section": {
-        "name": "licenses_certifications",
-        "fields": {
-          "name": "what",
-          "issuer": "organizer",
-          "issue_date": "date",
-          "url": "link"
-        }
-      },
-      "opening": {
-        "ko": "자격을 취득했습니다. {organizer} · {what}",
-        "en": "I earned the {what} certification from {organizer}."
-      }
-    },
-    "job": {
-      "required": [
-        "what",
-        "organizer"
-      ],
-      "optional": [
-        "how",
-        "hard",
-        "thanks",
-        "date"
-      ],
-      "section": {
-        "name": "experience",
-        "fields": {
-          "title": "what",
-          "company": "organizer",
-          "start_date": "date",
-          "description": "how"
-        }
-      },
-      "opening": {
-        "ko": "새 일을 시작합니다. {organizer} · {what}",
-        "en": "I am starting as {what} at {organizer}."
-      }
-    },
-    "talk": {
-      "required": [
-        "what"
-      ],
-      "optional": [
-        "organizer",
-        "how",
-        "hard",
-        "thanks",
-        "date",
-        "link"
-      ],
-      "section": {
-        "name": "featured",
-        "fields": {
-          "title": "what",
-          "url": "link",
-          "description": "how"
-        }
-      },
-      "opening": {
-        "ko": "발표했습니다: {what}",
-        "en": "I gave the talk {what}."
-      }
-    },
-    "lesson": {
-      "required": [
-        "what"
-      ],
-      "optional": [
-        "how",
-        "hard",
-        "thanks",
-        "link"
-      ],
-      "section": null,
-      "opening": {
-        "ko": "배운 점을 정리했습니다: {what}",
-        "en": "What I learned about {what}."
-      }
+ "types": {
+  "award": {
+   "required": [
+    "what",
+    "organizer"
+   ],
+   "optional": [
+    "moment",
+    "how",
+    "hard",
+    "learned",
+    "thanks",
+    "date",
+    "link"
+   ],
+   "section": {
+    "name": "honors_awards",
+    "fields": {
+     "title": "what",
+     "issuer": "organizer",
+     "issue_date": "date",
+     "description": "how"
     }
+   },
+   "chip": "수상",
+   "rule": "Open with the moment you heard the result or the night before the deadline; say what the work was, one honest difficulty, what you learned, thank the team.",
+   "structure_parts": [
+    "first line: one concrete moment",
+    "short paragraph: what it is / what you did",
+    "one honest difficulty",
+    "what you learned",
+    "thanks (only people the user named)"
+   ]
   },
-  "line_labels": {
-    "how": {
-      "ko": "한 일: {how}",
-      "en": "What I did: {how}"
-    },
-    "hard": {
-      "ko": "어려웠던 점: {hard}",
-      "en": "What was hard: {hard}"
-    },
-    "thanks": {
-      "ko": "함께한 분들께 감사합니다: {thanks}",
-      "en": "Thanks to {thanks}."
-    },
-    "link": {
-      "ko": "{link}",
-      "en": "{link}"
+  "launch": {
+   "required": [
+    "what"
+   ],
+   "optional": [
+    "moment",
+    "how",
+    "hard",
+    "learned",
+    "thanks",
+    "link",
+    "date"
+   ],
+   "section": {
+    "name": "featured",
+    "fields": {
+     "title": "what",
+     "url": "link",
+     "description": "how"
     }
+   },
+   "chip": "공개",
+   "rule": "Open with the first real person who used it or the moment you pressed publish; what it does in one plain sentence, one honest difficulty, what you learned, link last.",
+   "structure_parts": [
+    "first line: one concrete moment",
+    "short paragraph: what it is / what you did",
+    "one honest difficulty",
+    "what you learned",
+    "thanks (only people the user named)"
+   ]
   },
-  "questions": {
-    "what": {
-      "ko": "무엇인가요? (상 이름, 서비스 이름, 자격 이름, 직함 등)",
-      "en": "What is it? (award, product, certificate or job title)"
-    },
-    "organizer": {
-      "ko": "어디에서(누가) 주었나요 / 어느 회사인가요?",
-      "en": "Who gave it, or which company?"
+  "certificate": {
+   "required": [
+    "what",
+    "organizer"
+   ],
+   "optional": [
+    "moment",
+    "how",
+    "hard",
+    "learned",
+    "thanks",
+    "date",
+    "link"
+   ],
+   "section": {
+    "name": "licenses_certifications",
+    "fields": {
+     "name": "what",
+     "issuer": "organizer",
+     "issue_date": "date",
+     "url": "link"
     }
+   },
+   "chip": "자격",
+   "rule": "Open with why you took it, not the name; how you prepared, what was hardest, what you will use it for, thanks to whoever helped.",
+   "structure_parts": [
+    "first line: one concrete moment",
+    "short paragraph: what it is / what you did",
+    "one honest difficulty",
+    "what you learned",
+    "thanks (only people the user named)"
+   ]
   },
-  "card_max_words": 5
+  "job": {
+   "required": [
+    "what",
+    "organizer"
+   ],
+   "optional": [
+    "moment",
+    "how",
+    "hard",
+    "learned",
+    "thanks",
+    "date"
+   ],
+   "section": {
+    "name": "experience",
+    "fields": {
+     "title": "what",
+     "company": "organizer",
+     "start_date": "date",
+     "description": "how"
+    }
+   },
+   "chip": "입사",
+   "rule": "Open with the moment you got the offer or the last day of the old chapter; what you will work on, one honest worry, thanks to who helped on the way.",
+   "structure_parts": [
+    "first line: one concrete moment",
+    "short paragraph: what it is / what you did",
+    "one honest difficulty",
+    "what you learned",
+    "thanks (only people the user named)"
+   ]
+  },
+  "talk": {
+   "required": [
+    "what"
+   ],
+   "optional": [
+    "organizer",
+    "moment",
+    "how",
+    "hard",
+    "learned",
+    "thanks",
+    "date",
+    "link"
+   ],
+   "section": {
+    "name": "featured",
+    "fields": {
+     "title": "what",
+     "url": "link",
+     "description": "how"
+    }
+   },
+   "chip": "발표",
+   "rule": "Open with the minute before you went on stage; the one idea of the talk, one honest difficulty, what the questions taught you, thanks to the hosts, link last.",
+   "structure_parts": [
+    "first line: one concrete moment",
+    "short paragraph: what it is / what you did",
+    "one honest difficulty",
+    "what you learned",
+    "thanks (only people the user named)"
+   ]
+  },
+  "lesson": {
+   "required": [
+    "what"
+   ],
+   "optional": [
+    "moment",
+    "how",
+    "hard",
+    "learned",
+    "thanks",
+    "link"
+   ],
+   "section": null,
+   "chip": "배운 점",
+   "rule": "Open with the mistake or the moment it became clear; what you changed, what stays hard, one sentence you would tell your earlier self.",
+   "structure_parts": [
+    "first line: one concrete moment",
+    "short paragraph: what it is / what you did",
+    "one honest difficulty",
+    "what you learned",
+    "thanks (only people the user named)"
+   ]
+  }
+ },
+ "section_labels_ko": {
+  "honors_awards": "수상 경력",
+  "featured": "추천",
+  "licenses_certifications": "자격증",
+  "experience": "경력"
+ },
+ "field_labels_ko": {
+  "title": "제목",
+  "issuer": "발행처",
+  "issue_date": "날짜",
+  "description": "설명",
+  "url": "링크",
+  "name": "이름",
+  "company": "회사",
+  "start_date": "시작일"
+ },
+ "questions": {
+  "what": {
+   "ko": "무엇인가요? (상 이름, 서비스 이름, 자격 이름, 직함 등)",
+   "en": "What is it? (award, product, certificate or job title)"
+  },
+  "organizer": {
+   "ko": "어디에서(누가) 주었나요 / 어느 회사인가요?",
+   "en": "Who gave it, or which company?"
+  },
+  "moment": {
+   "ko": "그 순간이 어땠나요? (결과를 들은 순간, 공개 버튼을 누른 순간 등 한 장면)",
+   "en": "Which one moment do you remember?"
+  },
+  "hard": {
+   "ko": "가장 어려웠던 점은 무엇이었나요?",
+   "en": "What was the hardest part?"
+  },
+  "learned": {
+   "ko": "무엇을 배웠나요?",
+   "en": "What did you learn?"
+  },
+  "thanks": {
+   "ko": "감사할 분이 있나요? (이름을 말씀해 주신 분만 적습니다)",
+   "en": "Whom do you thank? (only people you name are written)"
+  }
+ },
+ "check": {
+  "min_characters": {
+   "ko": 120,
+   "en": 300
+  },
+  "max_characters": {
+   "ko": 1200,
+   "en": 1800
+  },
+  "max_emoji": 2,
+  "max_first_line_characters": 70,
+  "boasting_words": {
+   "ko": [
+    "최고",
+    "대박",
+    "엄청난",
+    "놀라운",
+    "혁신적",
+    "독보적",
+    "완벽한",
+    "압도적"
+   ],
+   "en": [
+    "amazing",
+    "incredible",
+    "game-changing",
+    "world-class",
+    "best ever",
+    "revolutionary"
+   ]
+  },
+  "form_label_pattern": "^[가-힣A-Za-z ]{2,10}: ",
+  "name_suffix_pattern": "([가-힣A-Za-z]{2,12})님"
+ },
+ "card_max_words": 6
 }

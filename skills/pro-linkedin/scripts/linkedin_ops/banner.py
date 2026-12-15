@@ -21,7 +21,7 @@ def load_rules() -> dict:
     return json.loads(RULES_FILE.read_text(encoding="utf-8"))
 
 
-def _image_data_uri(path: str) -> str:
+def image_data_uri(path: str) -> str:
     """Picture as a data URI (a file:// picture blocks reading pixels for the tone)"""
     mime = mimetypes.guess_type(path)[0] or "image/png"
     return f"data:{mime};base64,{base64.b64encode(Path(path).read_bytes()).decode()}"
@@ -51,8 +51,8 @@ def validate_spec(spec: dict, rules: dict) -> list[str]:
 
 def _html(spec: dict, rules: dict) -> str:
     region, proof = rules["text_region"], rules["proof_box"]
-    ground = _image_data_uri(spec["ground"]) if spec.get("ground") else ""
-    proof_image = _image_data_uri(spec["proof_image"]) if spec.get("proof_image") and spec["template"] == "proof" else ""
+    ground = image_data_uri(spec["ground"]) if spec.get("ground") else ""
+    proof_image = image_data_uri(spec["proof_image"]) if spec.get("proof_image") and spec["template"] == "proof" else ""
     fallback_color = spec.get("ground_color", "#eef1f4")
     lines = [line for line in str(spec.get("lines_hint", "")).split("|") if line] or [str(spec["text"])]
     text_html = "<br>".join(line.replace("&", "&amp;").replace("<", "&lt;") for line in lines)
@@ -93,7 +93,7 @@ toneOf((tone) => {{
 </script>"""
 
 
-def _chrome_run(arguments: list[str], profile: Path, timeout: int = 60) -> subprocess.CompletedProcess:
+def chrome_run(arguments: list[str], profile: Path, timeout: int = 60) -> subprocess.CompletedProcess:
     """Own headless Chrome with a throw-away profile (never the signed-in window)"""
     command = [chrome.executable(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
                f"--user-data-dir={profile}", *arguments]
@@ -102,7 +102,7 @@ def _chrome_run(arguments: list[str], profile: Path, timeout: int = 60) -> subpr
 
 def measure(html_path: Path, profile: Path) -> dict:
     """Text box and tone as the browser lays it out"""
-    done = _chrome_run([f"--virtual-time-budget={MEASURE_BUDGET_MILLISECONDS}", "--dump-dom", html_path.as_uri()], profile)
+    done = chrome_run([f"--virtual-time-budget={MEASURE_BUDGET_MILLISECONDS}", "--dump-dom", html_path.as_uri()], profile)
     found = re.search(r'<pre id="measure"[^>]*>(.*?)</pre>', done.stdout, re.S)
     if not found or not found.group(1).strip():
         raise RuntimeError("the page was not measured (Chrome returned no result)")
@@ -157,7 +157,7 @@ def build(spec: dict, out_path: str | None) -> dict:
         if out_path and not failed:
             target = Path(out_path)
             target.parent.mkdir(parents=True, exist_ok=True)
-            _chrome_run([f"--window-size={rules['width']},{rules['height']}", f"--virtual-time-budget={MEASURE_BUDGET_MILLISECONDS}",
+            chrome_run([f"--window-size={rules['width']},{rules['height']}", f"--virtual-time-budget={MEASURE_BUDGET_MILLISECONDS}",
                          f"--screenshot={target}", html_path.as_uri()], work / "profile")
             width, height = png_size(target)
             if (width, height) != (rules["width"], rules["height"]):
