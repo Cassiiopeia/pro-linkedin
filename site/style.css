@@ -216,3 +216,5 @@ footer p + p { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; 
   .start li h3 + p { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+.linkku img { display: block; width: 100%; height: auto; border: 1px solid var(--line, #d8dde3); border-radius: 12px; margin: 20px 0 8px; }
