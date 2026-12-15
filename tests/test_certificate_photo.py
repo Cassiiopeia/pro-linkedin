@@ -1,15 +1,18 @@
 """Certificate photo: a masked box must really be black in the prepared file, and the original must stay as it was"""
 import hashlib
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
 
 try:
     from PIL import Image
 except ImportError:  # Pillow comes with `setup`; without it the test cannot run
     Image = None
 
-from linkedin_ops import certificate_photo  # noqa: E402 (tests/ is put on the path by tools/check.py)
+from linkedin_ops import certificate_photo  # noqa: E402
 
 
 @unittest.skipIf(Image is None, "Pillow missing")
