@@ -48,8 +48,14 @@ def doctor_command(args) -> dict:
     missing = missing_credential()
     if missing:
         return {**missing, "checks": checks}
-    return {"checks": checks, "cli": paths.cli_command(), "settings": store.settings(), "home": str(paths.home()), "base_url": recipes.base_url(),
+    return {"checks": checks, "cli": paths.cli_command(), "settings": _shown_settings(), "home": str(paths.home()), "base_url": recipes.base_url(),
             "submits_last_24h": len(history.submit_times()), "terms": TERMS_NOTICE, "next": "login"}
+
+
+def _shown_settings() -> dict:
+    """저장된 설정 값; 로그인 방식을 고른 적이 없으면 기본값 대신 not chosen"""
+    settings = store.settings()
+    return settings if store.is_signin_chosen() else {**settings, "signin_method": "not chosen"}
 
 
 def missing_credential() -> dict | None:
@@ -168,9 +174,12 @@ def fill_command(args) -> dict:
     if not recipes.is_local_site():
         history.record_worked(draft["action"], "fill", result["url_path"], result["matched"])
     code = drafts.confirm_code(draft)
-    return {**result, "draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": code,
+    after_yes = f"after the user says yes: submit {draft['id']} --confirm {code}"
+    # 첫 게시 전에는 약관 위험 고지를 미리보기와 함께 전달
+    first_use = {} if history.submit_times() else {"terms": TERMS_NOTICE}
+    return {**result, **first_use, "draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": code,
             "summary": "form filled; nothing saved or sent yet",
-            "next": f"after the user says yes: submit {draft['id']} --confirm {code}"}
+            "next": f"tell the user `terms` with the preview; {after_yes}" if first_use else after_yes}
 
 
 def submit_command(args) -> dict:
