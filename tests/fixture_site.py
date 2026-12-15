@@ -5,6 +5,9 @@ import re
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import base64
+
+PHOTO_PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")  # 1x1 png
 STATE = []
 AUDIENCE = {"vis": "Anyone", "com": "Anyone"}  # the composer remembers the last audience, as the real site does
 MODE = set()
@@ -121,7 +124,7 @@ def profile_sections():
             + f"setTimeout(() => main.insertAdjacentHTML('beforeend', {json.dumps(lazy)}), 300); }});</script>")
 
 
-PHOTO = """<main style="height:600px;overflow:auto"><a href="#" aria-label="Profile photo" onclick="a.showModal();return false">me</a>@@SECTIONS@@</main>
+PHOTO = """<main style="height:600px;overflow:auto"><a href="#" aria-label="Profile photo" onclick="a.showModal();return false"><img src="/__photo.png" width=40 height=40 alt="me"></a>@@SECTIONS@@</main>
 <dialog id=a><a tabindex=0 onclick="c.hidden=false">Update</a>
 <div id=c hidden><button onclick="f.hidden=false">Upload photo</button></div>
 <input type=file id=f hidden onchange="preview(f,a);s.hidden=false">
@@ -283,6 +286,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(302)
             self.send_header("Location", "/login/")
             self.end_headers()
+            return
+        if path == "/__photo.png":
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.end_headers()
+            self.wfile.write(PHOTO_PNG)
             return
         if path == "/__state":
             return self._send(json.dumps(STATE), "application/json")

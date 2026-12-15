@@ -242,6 +242,7 @@
   },
   "reads": {
     "honors": {"url": "/in/me/details/honors/"},
+    "photo-current": {"url": "/in/me/"},
     "certifications": {"url": "/in/me/details/certifications/"},
     "education": {"url": "/in/me/details/education/"},
     "comments": {"url": "", "selectors": ["[componentkey*=':li:comment:']", "article.comments-comment-entity", "article.comments-comment-item", "[data-id^='urn:li:comment']"]},
