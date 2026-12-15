@@ -31,6 +31,10 @@ npx skills add Cassiiopeia/pro-linkedin -g -a claude-code    # 또는 -a codex; 
 
 필요한 것: Python 3.9+, Chrome(또는 Edge/Chromium), macOS·Windows·Linux.
 
+알려진 한계(초기 버전): `pro-linkedin --version` 은 아직 지원하지 않습니다([#34](https://github.com/Cassiiopeia/pro-linkedin/issues/34)). `HOME` 을 빈 폴더로 바꾸면 스킬의 브라우저가 동작하지 않으므로([#31](https://github.com/Cassiiopeia/pro-linkedin/issues/31)) 실제 `HOME` 으로 실행하세요.
+
+사이트: <https://cassiiopeia.github.io/pro-linkedin/> · 도움말: [SUPPORT.md](SUPPORT.md)
+
 ## 할 수 있게 하려는 것
 
 - 글·댓글·답글 작성, 수상·자격증 관리

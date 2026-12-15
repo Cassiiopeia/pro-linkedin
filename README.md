@@ -31,6 +31,10 @@ By hand (the skill folder is under your agent's skills directory; every command 
 
 Requirements: Python 3.9+, Chrome (or Edge/Chromium), macOS, Windows or Linux.
 
+Known limits (early release): `pro-linkedin --version` is not supported yet ([#34](https://github.com/Cassiiopeia/pro-linkedin/issues/34)); the skill's browser does not work when `HOME` is redirected to an empty folder ([#31](https://github.com/Cassiiopeia/pro-linkedin/issues/31)), so run it with your real `HOME`.
+
+Site: <https://cassiiopeia.github.io/pro-linkedin/> · Help: [SUPPORT.md](SUPPORT.md)
+
 ## What it is for
 
 - Post, comment, reply, and keep awards and certifications up to date
