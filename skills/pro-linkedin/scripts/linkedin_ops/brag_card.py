@@ -5,7 +5,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from linkedin_ops import banner
+from linkedin_ops import banner, brag
 
 RULES_FILE = Path(__file__).with_name("brag_card.json")
 
@@ -23,12 +23,13 @@ def card_html(card: dict, rules: dict) -> str:
     ground = banner.image_data_uri(card["ground"]) if card.get("ground") else ""
     image = banner.image_data_uri(card["image"]) if card.get("image") else ""
     config = json.dumps({"rules": rules, "tone": card.get("tone", "auto"), "ground": ground})
-    meta = "".join(f'<div class="{cls}">{_escape(card[key])}</div>' for key, cls in (("project", "project"), ("date", "date")) if card.get(key))
+    date = brag.format_date_ko(card.get("date", "")) if card.get("language", "ko") == "ko" else card.get("date", "")
+    meta = "".join(f'<div class="{cls}">{_escape(value)}</div>' for value, cls in ((card.get("project", ""), "project"), (date, "date")) if value)
     return f"""<!doctype html><meta charset="utf-8"><style>
 html,body{{margin:0;width:{rules['width']}px;height:{rules['height']}px;overflow:hidden}}
 #card{{position:relative;width:{rules['width']}px;height:{rules['height']}px;background:#eef1f4 url({ground!r}) center/cover no-repeat;font-family:{rules['font_family']};color:#111;overflow:hidden}}
-#scrim{{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.82) 0,rgba(255,255,255,.55) 58%,rgba(255,255,255,0) 100%)}}
-#card.light #scrim{{background:linear-gradient(90deg,rgba(8,14,40,.78) 0,rgba(8,14,40,.5) 58%,rgba(8,14,40,0) 100%)}}
+#scrim{{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.94) 0,rgba(255,255,255,.9) 52%,rgba(255,255,255,.5) 62%,rgba(255,255,255,0) 72%)}}
+#card.light #scrim{{background:linear-gradient(90deg,rgba(8,14,40,.92) 0,rgba(8,14,40,.88) 52%,rgba(8,14,40,.5) 62%,rgba(8,14,40,0) 72%)}}
 #card.light{{color:#fff}}
 #column{{position:absolute;left:{column['x']}px;top:{column['y']}px;width:{column['width']}px;height:{column['height']}px;display:flex;flex-direction:column;justify-content:center;gap:20px}}
 .chip{{align-self:flex-start;font-size:28px;font-weight:800;padding:6px 20px;border-radius:999px;background:#0a66c2;color:#fff}}

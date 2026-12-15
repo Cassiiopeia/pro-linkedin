@@ -9,6 +9,7 @@
     "moment",
     "how",
     "hard",
+    "solved",
     "learned",
     "thanks",
     "date",
@@ -24,7 +25,7 @@
     }
    },
    "chip": "수상",
-   "rule": "Open with the moment you heard the result or the night before the deadline; say what the work was, one honest difficulty, what you learned, thank the team.",
+   "rule": "Open with the moment you heard the result or the night before the deadline; say what the work was, one honest difficulty, what you learned, thank the team. Tell the difficulty once, and say how it was solved.",
    "structure_parts": [
     "first line: one concrete moment",
     "short paragraph: what it is / what you did",
@@ -41,6 +42,7 @@
     "moment",
     "how",
     "hard",
+    "solved",
     "learned",
     "thanks",
     "link",
@@ -73,6 +75,7 @@
     "moment",
     "how",
     "hard",
+    "solved",
     "learned",
     "thanks",
     "date",
@@ -106,6 +109,7 @@
     "moment",
     "how",
     "hard",
+    "solved",
     "learned",
     "thanks",
     "date"
@@ -138,6 +142,7 @@
     "moment",
     "how",
     "hard",
+    "solved",
     "learned",
     "thanks",
     "date",
@@ -169,6 +174,7 @@
     "moment",
     "how",
     "hard",
+    "solved",
     "learned",
     "thanks",
     "link"
@@ -225,6 +231,10 @@
   "thanks": {
    "ko": "감사할 분이 있나요? (이름을 말씀해 주신 분만 적습니다)",
    "en": "Whom do you thank? (only people you name are written)"
+  },
+  "solved": {
+   "ko": "어떻게 해결했나요?",
+   "en": "How did you solve it?"
   }
  },
  "check": {

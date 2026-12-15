@@ -93,7 +93,7 @@ again (the window stays signed in until the user signs out there).
 Rules for every type:
 - First line: one concrete moment (a scene, not the news). Short: it is all LinkedIn shows before "see more".
 - Short paragraphs, one blank line between. Plain sentences, never "label: value" lines.
-- One honest difficulty, then what was learned. Thanks only to people the user named; tag nobody else.
+- One honest difficulty, told once (not in the first line and again later), with how it was solved, then what was learned. Thanks only to people the user named; tag nobody else.
 - Every number, date, name and link comes from the facts. Never add a detail the user did not give (a time of day, a count, a feeling they did not say); `brag check` catches digits, names and links, **you** keep the rest honest.
 - No emoji pile (at most 2), no boasting words (최고, 대박, 엄청난 ...), no sales tone. Ask the user for the missing moment, difficulty or lesson (`ask_for_better_post`) rather than inventing one.
 
@@ -108,7 +108,7 @@ Example 1:
 
 예시 캠퍼스 해커톤에서 3인 팀으로 스터디 그룹 앱을 만들어 냈고, 우수상을 받았습니다.
 
-가장 어려웠던 건 마감 전날 밤에 터진 로그인 오류였습니다.
+그 오류의 원인은 토큰 만료 시간 설정이었습니다. 그 부분을 찾아 고쳐서 제출했습니다.
 
 작게 나눠서 먼저 보여주는 편이 빠르다는 걸 배웠습니다.
 
