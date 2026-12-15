@@ -9,13 +9,15 @@ publishes only after you say yes.
 > automated access. pro-linkedin runs in your own browser, on your own account, one confirmed action at a time and at
 > a human pace, and it is read-mostly by default. Your account can still be restricted.
 
-**Status: early.** The first release (v0.1.0) is being built; see the [milestones](https://github.com/Cassiiopeia/pro-linkedin/milestones).
+**Status: early.** The first release (v0.1.0) is out on npm; see the [milestones](https://github.com/Cassiiopeia/pro-linkedin/milestones) for what comes next.
 
 ## Install
 
 ```bash
 npx skills add Cassiiopeia/pro-linkedin -g -a claude-code    # or -a codex; adds the skill to your agent
 ```
+
+Or install the command from npm: `npm install -g pro-linkedin` (needs Node 18+ and Python 3.9+).
 
 Then ask your agent to use pro-linkedin; it runs the steps below and tells you the one thing only you can do.
 By hand (the skill folder is under your agent's skills directory; every command prints the exact `cli` command to paste):

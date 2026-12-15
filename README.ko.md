@@ -9,13 +9,15 @@ AI 에이전트와 대화해서 **내** LinkedIn 을 쓰고 관리합니다. 초
 > 자동화를 제한합니다. 본인 브라우저에서 본인 계정으로, 한 번에 한 건씩 확인을 받고 사람 속도로 동작하며 기본은
 > 읽기 위주지만, 그래도 계정이 제한될 수 있습니다.
 
-**상태: 초기 단계.** 첫 릴리스(v0.1.0)를 만드는 중입니다. [마일스톤](https://github.com/Cassiiopeia/pro-linkedin/milestones)을 보세요.
+**상태: 초기 단계.** 첫 릴리스(v0.1.0)가 npm 에 올라갔습니다. 다음 계획은 [마일스톤](https://github.com/Cassiiopeia/pro-linkedin/milestones)을 보세요.
 
 ## 설치
 
 ```bash
 npx skills add Cassiiopeia/pro-linkedin -g -a claude-code    # 또는 -a codex; 에이전트에 스킬을 추가합니다
 ```
+
+또는 npm 으로 명령만 설치합니다: `npm install -g pro-linkedin` (Node 18+ 와 Python 3.9+ 필요).
 
 그다음 에이전트에게 pro-linkedin 을 쓰라고 하면 아래 단계를 알아서 진행하고, 사람만 할 수 있는 한 가지만 알려 줍니다.
 직접 하려면(모든 명령이 붙여넣을 수 있는 전체 `cli` 명령을 출력합니다):
