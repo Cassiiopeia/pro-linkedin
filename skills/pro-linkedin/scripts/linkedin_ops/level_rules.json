@@ -172,5 +172,41 @@
       }
     },
     "must_show_what_the_entry_says": "A picture belongs to an entry only if it shows what that entry says (a chart for a response-time result, not a stock scene); otherwise leave the picture out."
+  },
+  "award_rules": {
+    "participation_words": {
+      "ko": [
+        "참가",
+        "참여",
+        "수강",
+        "이수",
+        "출전"
+      ],
+      "en": [
+        "participant",
+        "participation",
+        "attended",
+        "completed",
+        "entrant"
+      ]
+    },
+    "prize_words": [
+      "상",
+      "prize",
+      "award",
+      "winner",
+      "1위",
+      "2위",
+      "3위",
+      "우승",
+      "입상",
+      "장학"
+    ],
+    "messages": {
+      "participation_is_not_an_award": {
+        "en": "'{title}' is taking part, not an award; move it to Projects or Activities and keep only things with a prize or a rank under Honors & awards.",
+        "ko": "'{title}'은(는) 참가이지 수상이 아닙니다. 프로젝트나 활동으로 옮기고, 상이나 순위가 있는 것만 수상 경력에 두세요."
+      }
+    }
   }
 }

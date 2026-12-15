@@ -95,6 +95,18 @@ def find_reused_pictures(profile: dict) -> dict[str, list[str]]:
     return {image_id: entries for image_id, entries in users.items() if image_id and len(entries) > 1}
 
 
+def find_participation_awards(profile: dict, rules: dict) -> list[str]:
+    """awards titles that only say 'took part' (no prize or rank word) > titles"""
+    award_rules, found = rules["award_rules"], []
+    for award in profile.get("awards", []):
+        title = str(award.get("title", "") if isinstance(award, dict) else award)
+        lowered = title.lower()
+        words = award_rules["participation_words"]["ko"] + award_rules["participation_words"]["en"]
+        if any(word in lowered for word in words) and not any(word in lowered for word in award_rules["prize_words"]):
+            found.append(title)
+    return found
+
+
 def check_profile(profile: dict, language: str = "en", given_level: str | None = None) -> dict:
     """profile snapshot > level (given or detected) > points per section > gaps (largest first) in plain words"""
     rules = load_rules()
@@ -111,6 +123,8 @@ def check_profile(profile: dict, language: str = "en", given_level: str | None =
     # 같은 그림 두 번 사용 (점수와 별개로 알림)
     picture_problems = [{"image_id": image_id, "entries": entries, "message": rules["picture_rules"]["messages"]["reused"][language].format(entries=", ".join(entries))}
                         for image_id, entries in find_reused_pictures(profile).items()]
+    award_problems = [{"title": title, "message": rules["award_rules"]["messages"]["participation_is_not_an_award"][language].format(title=title)}
+                      for title in find_participation_awards(profile, rules)]
     return {"level": level, "level_source": "given" if given_level else "detected", "score": round(earned),
             "gaps": gaps, "section_order": rules["levels"][level]["section_order"],
-            "questions": rules["levels"][level]["questions"][language], "picture_problems": picture_problems}
+            "questions": rules["levels"][level]["questions"][language], "picture_problems": picture_problems, "award_problems": award_problems}

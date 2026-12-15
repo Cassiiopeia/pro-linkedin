@@ -48,6 +48,12 @@ class ProfileCheck(unittest.TestCase):
         self.assertEqual([p["entries"] for p in problems], [["featured: bus app", "experience: backend"]])
         self.assertEqual(check(DECORATED_JUNIOR)["picture_problems"], [])
 
+    def test_taking_part_is_not_an_award_but_a_prize_is(self):
+        profile = {**DECORATED_JUNIOR, "awards": [{"title": "캠퍼스 해커톤 참가"}, {"title": "해커톤 우수상"}, {"title": "Hackathon participant"}, {"title": "해커톤 참가상"}]}
+        problems = check(profile, "--lang", "ko")["award_problems"]
+        self.assertEqual([p["title"] for p in problems], ["캠퍼스 해커톤 참가", "Hackathon participant"])
+        self.assertIn("프로젝트", problems[0]["message"])
+
 
 if __name__ == "__main__":
     unittest.main()
