@@ -5,7 +5,7 @@ import getpass
 import json
 from pathlib import Path
 
-from linkedin_ops import paths
+from linkedin_ops import paths, store
 
 SERVICE = "pro-linkedin"
 
@@ -47,6 +47,7 @@ def load(name: str) -> dict:
 def command(args) -> dict:
     if args.action == "remove":
         _keyring().delete_password(SERVICE, args.name)
+        store.remember_account(args.name, is_removed=True)
         return {"summary": f"{args.name} removed"}
     if args.action == "check":
         load(args.name)
@@ -55,6 +56,7 @@ def command(args) -> dict:
         path = Path(args.from_file)
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         save(args.name, data.get("user", ""), data.get("password", ""))
+        store.remember_account(args.name)
         path.unlink()
         return {"summary": f"{args.name} stored; the input file was deleted"}
     try:
@@ -63,4 +65,5 @@ def command(args) -> dict:
     except EOFError as error:
         raise CredentialError("no terminal to type into; the user runs this command, or passes --from-file") from error
     save(args.name, user, password)
+    store.remember_account(args.name)
     return {"summary": f"{args.name} stored"}

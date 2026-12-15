@@ -67,6 +67,24 @@ def settings() -> dict:
     return values
 
 
+def is_signin_chosen() -> bool:
+    """False until the user said how to sign in; the default is only a placeholder"""
+    return "signin_method" in _read_config()
+
+
+def known_accounts() -> list[str]:
+    """Names of stored sign-ins (never the address or password)"""
+    names = _read_config().get("accounts", [])
+    return [name for name in names if isinstance(name, str)] if isinstance(names, list) else []
+
+
+def remember_account(name: str, is_removed: bool = False) -> None:
+    data = _read_config()
+    names = [known for known in known_accounts() if known != name]
+    data["accounts"] = names if is_removed else [*names, name]
+    save_config(data)
+
+
 def parse_setting(key: str, raw: str):
     if key in NUMBER_SETTINGS:
         _, low, high = NUMBER_SETTINGS[key]

@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import creds, install, memory, realtest, signin, writing_commands  # noqa: E402
+from linkedin_ops import creds, install, memory, realtest, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -42,12 +42,15 @@ def build_parser() -> JsonArgumentParser:
     config.add_argument("--value")
     add("doctor", commands.doctor_command, "check the browser, packages, settings and the terms notice").add_argument(
         "--site", action="store_true", help="also look for each page's first control on the live site")
-    add("login", commands.login_command, "open the browser window and sign in").add_argument(
-        "--wait", type=int, default=signin.DEFAULT_WAIT_SECONDS,
-        help="seconds to wait for a phone or app approval (0: answer at once)")
+    login = add("login", commands.login_command, "open the browser window and sign in")
+    login.add_argument("--wait", type=int, default=signin.DEFAULT_WAIT_SECONDS,
+                       help="seconds to wait for a phone or app approval (0: answer at once)")
+    login.add_argument("--method", choices=signin_choice.METHODS, help="save how to sign in, then sign in")
+    login.add_argument("--account", help="name of the stored sign-in (google and password)")
+    login.add_argument("--ask", action="store_true", help="ask again which account to use")
     add("status", commands.status_command, "is the window signed in")
     add("realtest", realtest.command, "real-account test mode: baseline, one connections-only test post, comparison").add_argument(
-        "action", choices=["start", "status", "finish"])
+        "action", choices=["start", "status", "find", "finish"])
     add("close", commands.close_command, "close the browser window")
     add("actions", commands.actions_command, "what can be done, and when it last worked here")
     add("show", commands.show_command, "steps and labels of one action").add_argument("action")

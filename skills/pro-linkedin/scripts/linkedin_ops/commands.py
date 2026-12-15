@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, paths, realtest, recipes, store
+from linkedin_ops import browser, chrome, creds, drafts, history, paths, realtest, recipes, signin_choice, store
 
 TERMS_NOTICE = ("LinkedIn's User Agreement forbids automated access and posting. This skill works one confirmed action "
                 "at a time, at low frequency; using it is at the user's own risk and can lead to account restriction.")
@@ -92,12 +92,19 @@ def site_check() -> dict:
 
 
 def login_command(args) -> dict:
-    """Open the window and sign in with the chosen method; with `manual` the user signs in by hand"""
+    """Open the window and sign in with the chosen method; asks first when nothing was chosen"""
+    if args.ask:
+        return signin_choice.question()
+    if args.method:
+        refused = signin_choice.apply(args.method, args.account) or missing_credential()
+        if refused:
+            return refused
+    elif args.account:
+        return {"ok": False, "code": "bad_args", "error": "--account needs --method google or password"}
     result = browser.sign_in(args.wait)
     if result["ok"]:
         return {"summary": "signed in", "terms": TERMS_NOTICE, "next": "actions"}
-    return {**result, "terms": TERMS_NOTICE, "next": "status",
-            "ask_user": result["error"]}
+    return {"next": "status", "ask_user": result["error"], **result, "terms": TERMS_NOTICE}
 
 
 def status_command(args) -> dict:
@@ -178,7 +185,7 @@ def submit_command(args) -> dict:
         return {"ok": False, "code": "confirm_mismatch", "error": "the code does not match the content the user saw",
                 "next": "show the preview again and use its confirm_code"}
     with store.single_action_lock():
-        refusal = history.pacing_refusal(store.settings(), recipes.is_local_site())
+        refusal = None if realtest.is_cleanup(draft) else history.pacing_refusal(store.settings(), recipes.is_local_site())
         if refusal:
             return refusal
         if drafts.load(draft["id"])["status"] != "filled":
@@ -186,10 +193,12 @@ def submit_command(args) -> dict:
         # Recorded as used before the click: if this process dies, the draft is never sent twice
         draft["status"] = "unknown"
         drafts.save(draft)
+        realtest.remember_pending(draft)
         try:
             result = browser.run_engine(_engine_plan(draft, "submit"))
         except browser.BrowserError as error:
             if error.code == "browser_not_open":
+                realtest.forget_pending()
                 draft["status"] = "filled"
                 drafts.save(draft)
             elif not recipes.is_local_site():
@@ -207,15 +216,16 @@ def submit_command(args) -> dict:
     history.log_run({"action": draft["action"], "stage": "submit", "draft": draft["id"], "status": draft["status"],
                      "code": result.get("code")})
     if not result.get("pressed"):
+        realtest.forget_pending()
         return {**result, "next": f"fill {draft['id']} again"}
+    # A real-account test saves the new post's id even when the page showed no proof: it may be there
+    with store.single_action_lock():
+        unknown = realtest.record_created() if draft["action"] == "post" else None
     if not result.get("confirmed"):
         return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"),
                 "error": "the button was pressed but the page shows no proof of the result",
                 "next": "do not send again; ask the user to check the site"}
-    unknown = None
-    if realtest.load() and draft["action"] == "post":
-        unknown = realtest.record_created(draft)  # the new post's id is saved so that only it can be deleted
-    elif realtest.load() and draft["action"] == "post-delete":
+    if realtest.load() and draft["action"] == "post-delete":
         realtest.record_deleted(draft)
     if unknown:
         return unknown

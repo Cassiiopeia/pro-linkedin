@@ -25,6 +25,16 @@ POSTS_SCRIPT = """items => items.map(e => {
   const text = (e.querySelector('[data-testid="expandable-text-box"]') || {}).innerText || '';
   return id && {activity: id, text: text.replace(/\\s+/g, ' ').trim().slice(0, 200)};
 }).filter(Boolean)"""
+# The live site scrolls <main>, not the window: a mouse wheel at the corner moves nothing
+SCROLL_DOWN_SCRIPT = """() => {
+  const main = document.querySelector('main');
+  const box = main && main.scrollHeight > main.clientHeight && /(auto|scroll)/.test(getComputedStyle(main).overflowY)
+    ? main : document.scrollingElement;
+  box.scrollTop += box.clientHeight;
+  return box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+}"""
+MORE_BUTTONS = ["Show more results", "Show more", "결과 더보기", "더보기", "더 보기"]
+SCROLL_PAUSE_MILLISECONDS = 1200
 PREMIUM_MARKS = ("unlock all", "try premium", "browse up to", "premium으로", "premium 무료", "프리미엄")
 
 
@@ -56,6 +66,29 @@ POSTS_SCROLL_ROUNDS = 40
 POSTS_STABLE_ROUNDS = 3
 
 
+def scroll_down(page) -> bool:
+    """One screen further; True at the bottom"""
+    is_at_bottom = page.evaluate(SCROLL_DOWN_SCRIPT)
+    page.wait_for_timeout(SCROLL_PAUSE_MILLISECONDS)
+    return is_at_bottom
+
+
+def scroll_to_end(page) -> None:
+    """Lazy parts load on the way down"""
+    for _ in range(POSTS_SCROLL_ROUNDS):
+        if scroll_down(page):
+            return
+
+
+def press_show_more(page) -> bool:
+    for name in MORE_BUTTONS:
+        found = visible(page.locator("main").get_by_role("button", name=names_pattern(name)))
+        if len(found) == 1:
+            found[0].click()
+            return True
+    return False
+
+
 def read_posts(page, plan: dict) -> dict:
     """Own posts, scrolled until the list stops growing; is_complete says the end was reached before the cap"""
     open_read(page, plan, "[role=listitem] a[href*='urn:li:activity:']")
@@ -66,8 +99,8 @@ def read_posts(page, plan: dict) -> dict:
         rows = latest
         if stable >= POSTS_STABLE_ROUNDS or len(rows) >= plan.get("limit", 20) and not plan.get("want_all"):
             break
-        page.mouse.wheel(0, 2500)
-        page.wait_for_timeout(1200)
+        if scroll_down(page) and press_show_more(page):
+            stable = 0
     for row in rows:
         row["url"] = f"https://www.linkedin.com/feed/update/urn:li:activity:{row['activity']}/"
     is_complete = stable >= POSTS_STABLE_ROUNDS

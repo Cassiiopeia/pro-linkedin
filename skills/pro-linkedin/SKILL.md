@@ -19,14 +19,21 @@ Run `python3 <this folder>/scripts/linkedin_cli.py <command>` (`setup` and `doct
 
 Only with the user's approval, and only through the test mode: `realtest start` (read-only baseline) → one post whose text
 starts with `pro-linkedin test `, visibility and comments `connections` → `post-delete` of that exact id →
-`realtest finish`, which puts the composer's audience back and compares posts (first 200 characters), profile sections,
-awards, certifications and the audience with the baseline. Any difference answers `baseline_differs`: stop, do not repair
-by guessing. `realtest status` shows where the test stands. Profile actions and images are refused while it runs.
+`realtest finish`, which puts the composer's audience back and compares posts (first 200 characters), profile sections
+(without viewer, follower and reaction counts), awards, certifications and the audience with the baseline. Any
+difference answers `baseline_differs`: stop, do not repair by guessing. Run `start` and `finish` once without a post
+first: it must answer `identical` before anything is posted. If the new post's id could not be read, `realtest find`
+reads it again; nothing is deleted by guess. Deleting the test's own post is always allowed, without the pacing wait.
+`realtest status` shows where the test stands. Profile actions and images are refused while it runs. A composer that
+holds an unsent draft is left as it is (`leftover_text`).
 
 ## First run
 
-`setup` (once) → `doctor` → `config set --key signin_method --value manual|google|password` → for google/password:
-the user runs the `cred set <name>` command that `doctor` printed (it names the full path) in their own terminal (hidden input), then `config set --key credential --value <name>` → `login`.
+`setup` (once) → `doctor` → `login`. With nothing chosen yet, `login` answers `account_not_chosen` with `ask_user` and
+the exact command per choice: ask the user which account and how, never pick for them. Then
+`login --method google|password --account <name>` or `login --method manual`; the answer is saved. For google/password the
+user first runs the `cred set <name>` command that is printed, in their own terminal (hidden input). `login --ask` asks
+again (the window stays signed in until the user signs out there).
 
 ## Actions
 
@@ -54,6 +61,7 @@ the user runs the `cred set <name>` command that `doctor` printed (it names the 
 | `setup_needed` · `chrome_not_found` | `setup`, or install Chrome |
 | `sign_in_yourself` | Ask the user to sign in in the window, then `status` |
 | `needs_phone_approval` · `needs_linkedin_app_approval` · `needs_verification` | Tell the user what to approve (phone prompt: tap Yes; LinkedIn app: approve); `login --wait` waits for it. Do not start another login meanwhile |
+| `account_not_chosen` | Ask the user with `ask_user`; run the chosen command from `choices` |
 | `credential_not_chosen` · `credential_missing` | Ask the user which account and method; they run the printed `cred set` command in their terminal; then `login` |
 | `stats_incomplete` | Discovery numbers did not load in time; read again later |
 | `choice_mismatch` | The audience label and the checked option disagree; nothing was sent. Look at the window |
@@ -100,7 +108,7 @@ Deletion cannot be undone: show the preview, and get a yes for that exact post o
 
 ## Not yet verified on the real site
 
-Completing any publish or delete action, choosing an audience with this engine, the delete confirmation window, the
-comment options button, the media window after upload, the comment send button, video and document attachments, and
-the Korean interface. Who reacted to a post is not read yet.
+A text post to connections and its deletion were run once on the real site (2026-12-15, English interface). Not yet run:
+an image post, comment, reply, comment deletion, the profile actions, the media window after upload, video and document
+attachments, and the Korean interface. Who reacted to a post is not read yet.
 Treat the first real use of an action as a trial.
