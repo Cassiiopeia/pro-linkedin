@@ -2,12 +2,21 @@
 import json
 import sys
 
-from linkedin_ops import profile_check
+from linkedin_ops import profile_check, profile_text
 
 
 def check_command(args) -> dict:
-    """profile check: score a profile snapshot (JSON) against its own level; the snapshot comes from `profile read` later"""
+    """profile check: score a profile snapshot (JSON) against its own level; text-plan and text-check go to profile_text"""
+    if args.action in ("text-plan", "text-check"):
+        return text_command(args, args.action)
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
     result = profile_check.check_profile(json.loads(raw), args.lang, args.level)
     top_gap = result["gaps"][0]["section"] if result["gaps"] else "none"
     return {**result, "summary": f"{result['level']} profile, score {result['score']} of 100, biggest gap: {top_gap}"}
+
+
+def text_command(args, action: str) -> dict:
+    """profile text-plan | text-check: facts and level in; limits and structure, or the verdict on the three variants out"""
+    raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
+    data = json.loads(raw)
+    return profile_text.build_plan(data) if action == "text-plan" else profile_text.check_variants(data)
