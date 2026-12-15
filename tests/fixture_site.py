@@ -1,6 +1,7 @@
 """Throwaway LinkedIn-shaped fixture site. Every accepted change is appended to STATE and listed at /__state"""
 import html
 import json
+import re
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -239,6 +240,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        # like the real site: /in/me/ answers with the member's own address; modes: member_other, member_hidden
+        if path == "/in/me/" and "member_hidden" not in MODE:
+            self.send_response(302)
+            self.send_header("Location", "/in/" + ("other-member" if "member_other" in MODE else "fixture-member") + "/")
+            self.end_headers()
+            return
+        slug_match = re.match(r"^/in/(?!me/)[^/]+/(.*)$", path)
+        if slug_match:
+            path = "/in/me/" + slug_match.group(1)
         if path == "/__mode":
             MODE.clear()
             MODE.update(filter(None, self.path.partition("?")[2].split("&")))

@@ -10,7 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "pro-linkedin" / "scripts"))
-PORT = 8766
+from free_port import free_port
+
+PORT = free_port()
 BASE = f"http://127.0.0.1:{PORT}"
 SECRET = {"user": "sam.example@example.invalid", "password": "not-a-real-password"}
 

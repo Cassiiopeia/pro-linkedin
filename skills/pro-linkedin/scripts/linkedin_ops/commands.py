@@ -21,7 +21,8 @@ def _engine_plan(draft: dict, mode: str) -> dict:
             "success": recipe["success"], "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
             "screenshot": str(shot), "stamp": f"{draft['id']}:{drafts.confirm_code(draft)}",
-            "filled_path": draft.get("filled_path", "")}
+            "filled_path": draft.get("filled_path", ""),
+            "expected_account": store.settings()["expected_account"] if mode == "fill" else None}
 
 
 def config_command(args) -> dict:
@@ -168,7 +169,7 @@ def fill_command(args) -> dict:
     history.log_run({"action": draft["action"], "stage": "fill", "draft": draft["id"], "ok": result.get("ok"),
                      "code": result.get("code"), "step": result.get("step"), "matched": result.get("matched")})
     if not result.get("ok"):
-        return {**result, "next": "record the new label with `override`, then fill again"}
+        return {**result, "next": result.get("next") or "record the new label with `override`, then fill again"}
     draft["status"], draft["filled_path"] = "filled", result["url_path"]
     drafts.save(draft)
     if not recipes.is_local_site():

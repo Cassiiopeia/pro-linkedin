@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Repository checks: Python compiles, JSON parses, files stay small, no secrets or home paths, tests pass"""
+import importlib.util
 import json
 import os
 import pathlib
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import venv
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SECRET = re.compile(r"(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|"
@@ -71,11 +73,23 @@ def stop_browsers_under(folder: str) -> None:
         time.sleep(1)
 
 
+def python_with_playwright(scratch: str) -> str:
+    """This Python when it has Playwright; else a throwaway environment inside the scratch folder (plain checkout)"""
+    if importlib.util.find_spec("playwright") and importlib.util.find_spec("keyring"):
+        return sys.executable
+    print("playwright or keyring is missing: preparing a throwaway test environment", flush=True)
+    environment = pathlib.Path(scratch) / "test-venv"
+    venv.create(environment, with_pip=True)
+    python = environment / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    subprocess.run([str(python), "-m", "pip", "install", "-q", "playwright>=1.40", "keyring>=24"], check=True)
+    return str(python)
+
+
 def run_tests() -> int:
     # every test home is made under this folder, so one sweep covers them all (also on timeout, Ctrl-C, SIGTERM)
     scratch = tempfile.mkdtemp(prefix="pro-linkedin-tests-")
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
-    tests = subprocess.Popen([sys.executable, "-m", "unittest", "discover", "-s", str(ROOT / "tests")],
+    tests = subprocess.Popen([python_with_playwright(scratch), "-m", "unittest", "discover", "-s", str(ROOT / "tests")],
                              env={**os.environ, "TMPDIR": scratch, "TEMP": scratch, "TMP": scratch})
     try:
         return tests.wait()
