@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import certificate_photo, creds, install, memory, realtest, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, brag, certificate_photo, creds, install, memory, profile_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -72,7 +72,8 @@ def build_parser() -> JsonArgumentParser:
     submit.add_argument("draft")
     submit.add_argument("--confirm", required=True, help="confirm_code of the content the user approved")
     read = add("read", commands.read_command, "read your own pages; nothing is pressed")
-    read.add_argument("what", choices=["honors", "certifications", "photo-current", "comments", "posts", "post-stats", "viewers",
+    read.add_argument("what", choices=["honors", "certifications", "education", "photo-current", "comments", "posts", "post-stats",
+                                       "viewers",
                                        "notifications"])
     read.add_argument("--url", help="post address or number (comments, post-stats)")
     read.add_argument("--limit", type=int, default=20, help="rows of posts or notifications (1-100)")
@@ -110,6 +111,19 @@ def build_parser() -> JsonArgumentParser:
         if name == "series":
             command.add_argument("--weeks", type=int, default=4)
             command.add_argument("--per-week", type=int)
+    bragging = add("brag", brag.brag_command, "plan, check, card and preview of a 'proud of it' news (post, card, matching profile section)")
+    bragging.add_argument("action", choices=["plan", "check", "card", "preview"])
+    bragging.add_argument("--input", default="-", help="JSON: type, language, facts, text, card; - for stdin")
+    bragging.add_argument("--out", help="card: PNG path; preview: file base (writes .html and .png)")
+    banners = add("banner", banner.banner_command, "make a 1584x396 profile banner from a template and check its text safe zones")
+    banners.add_argument("action", choices=["check", "render"])
+    banners.add_argument("--input", default="-", help="spec JSON (template, text, ground, proof_image); - for stdin")
+    banners.add_argument("--out", help="PNG path for render")
+    profiler = add("profile", profile_commands.check_command, "score a profile snapshot against its own level (beginner, junior, senior)")
+    profiler.add_argument("action", choices=["check"])
+    profiler.add_argument("--input", default="-", help="JSON snapshot of the profile; - for stdin")
+    profiler.add_argument("--level", choices=["beginner", "junior", "senior"], help="the level the user confirmed (else detected)")
+    profiler.add_argument("--lang", choices=["en", "ko"], default="en", help="language of the gaps and questions")
     checker = add("check", writing_commands.draft_check, "flag a draft that breaks the writing rules")
     checker.add_argument("--input", default="-")
     add("setup", install.command, "create the environment with Playwright and the keychain library (once)")

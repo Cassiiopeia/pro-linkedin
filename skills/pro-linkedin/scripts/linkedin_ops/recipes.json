@@ -182,6 +182,50 @@
       "needs_one_of": ["name", "organization", "month", "year", "expiry_month", "expiry_year", "credential_id", "credential_url"],
       "success": {"kind": "form_shows"}
     },
+    "education-add": {
+      "summary": "Add an education entry",
+      "url": "/in/me/details/education/edit/forms/new/",
+      "params": {
+        "school": {"is_required": true},
+        "degree": {},
+        "field_of_study": {},
+        "start_month": {"type": "month"},
+        "start_year": {"type": "year"},
+        "end_month": {"type": "month"},
+        "end_year": {"type": "year"},
+        "description": {"is_multiline": true, "max": 2000}
+      },
+      "steps": [
+        {"id": "school", "do": "fill", "names": ["School", "학교"], "param": "school"},
+        {"id": "degree", "do": "fill", "names": ["Degree", "학위"], "param": "degree"},
+        {"id": "field_of_study", "do": "fill", "names": ["Field of study", "전공"], "param": "field_of_study"},
+        {"id": "start_month", "do": "select", "names": ["Month", "월"], "index": 0, "param": "start_month"},
+        {"id": "start_year", "do": "select", "names": ["Year", "연도", "년"], "index": 0, "param": "start_year"},
+        {"id": "end_month", "do": "select", "names": ["Month", "월"], "index": 1, "param": "end_month"},
+        {"id": "end_year", "do": "select", "names": ["Year", "연도", "년"], "index": 1, "param": "end_year"},
+        {"id": "description", "do": "fill", "names": ["Description", "설명", "내용"], "param": "description"}
+      ],
+      "final": {"id": "final", "role": "button", "names": ["Save", "저장"]},
+      "success": {"kind": "listed", "url": "/in/me/details/education/", "param": "school"}
+    },
+    "education-edit": {
+      "same_as": "education-add",
+      "summary": "Edit an education entry (only the given fields change)",
+      "url": "/in/me/details/education/edit/forms/{id}/",
+      "params": {
+        "id": {"is_required": true, "type": "form_id"},
+        "school": {},
+        "degree": {},
+        "field_of_study": {},
+        "start_month": {"type": "month"},
+        "start_year": {"type": "year"},
+        "end_month": {"type": "month"},
+        "end_year": {"type": "year"},
+        "description": {"is_multiline": true, "max": 2000}
+      },
+      "needs_one_of": ["school", "degree", "field_of_study", "start_month", "start_year", "end_month", "end_year", "description"],
+      "success": {"kind": "form_shows"}
+    },
     "photo": {
       "summary": "Change the profile photo",
       "url": "/in/me/",
@@ -200,6 +244,7 @@
     "honors": {"url": "/in/me/details/honors/"},
     "photo-current": {"url": "/in/me/"},
     "certifications": {"url": "/in/me/details/certifications/"},
+    "education": {"url": "/in/me/details/education/"},
     "comments": {"url": "", "selectors": ["[componentkey*=':li:comment:']", "article.comments-comment-entity", "article.comments-comment-item", "[data-id^='urn:li:comment']"]},
     "posts": {"url": "/in/me/recent-activity/all/"},
     "post-stats": {
