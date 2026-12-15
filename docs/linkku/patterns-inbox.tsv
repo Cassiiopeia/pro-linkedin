@@ -1,0 +1,3 @@
+id	type	level	language	banner	photo	headline_shape	about_first_2_lines_shape	section_order	proof_shown	tone	works	avoid	source_note
+# one row per owner capture, tab-separated, patterns only: no name, no photo, no copied sentence. Example (made up):
+# c001	builder	junior	ko	plain dark with one line	plain background	role | stack | one result	result first then topic	about,featured,experience	links and numbers	plain	result in the headline	adjectives only	owner capture 2026-12-16

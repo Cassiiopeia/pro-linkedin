@@ -1,0 +1,63 @@
+/* 미리보기 페이지: 스타일 3종은 body[data-style] 토큰만 바꿔 같은 구조에 적용 */
+:root { --bar-h: 52px; --photo: clamp(72px, 12.5vw, 152px); }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; background: #f3f2ef; color: #191919; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-bottom: 1px solid #ddd; min-height: var(--bar-h); }
+.bar .note { color: #666; font-size: 13px; }
+#level-tabs, #style-tabs { display: flex; gap: 6px; }
+#level-tabs { margin-left: auto; }
+#level-tabs button, #style-tabs button { border: 1px solid #bbb; background: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; transition: background .18s ease, color .18s ease; }
+#level-tabs button[aria-pressed="true"], #style-tabs button[aria-pressed="true"] { background: #191919; color: #fff; border-color: #191919; }
+.toggle { font-size: 13px; color: #444; }
+
+/* 스타일 토큰 */
+body[data-style="1"] { --accent: #0fb5a6; --ink: #0b1d2e; --soft: #e8f6f4; --radius: 8px; --head-font: "SF Mono", Menlo, Consolas, monospace; --chip-bg: #0b1d2e; --chip-ink: #bff5ee; }
+body[data-style="2"] { --accent: #e0674a; --ink: #3a2318; --soft: #fdf1e6; --radius: 22px; --head-font: Georgia, "Times New Roman", serif; --chip-bg: #fbd9c4; --chip-ink: #5a2a16; }
+body[data-style="3"] { --accent: #ffd400; --ink: #111; --soft: #fff9cc; --radius: 0px; --head-font: "Arial Black", Impact, sans-serif; --chip-bg: #111; --chip-ink: #ffd400; }
+
+#stage { max-width: 1128px; margin: 16px auto; padding: 0 12px 40px; }
+.card { background: #fff; border: 1px solid #e0dfdc; border-radius: var(--radius); overflow: hidden; margin-bottom: 8px; }
+.profile-top { position: relative; }
+.banner { display: block; width: 100%; aspect-ratio: 1584 / 396; position: relative; background: var(--ink); }
+.banner svg { width: 100%; height: 100%; display: block; }
+/* 안전 영역: 데스크톱 사진이 가리는 왼쪽 아래 + 모바일에서 잘리는 좌우 가장자리 */
+.safe-overlay { position: absolute; inset: 0; pointer-events: none; display: none; }
+body.show-safe .safe-overlay { display: block; }
+.safe-overlay .photo-zone { position: absolute; left: 3%; top: calc(100% - var(--photo) / 2); width: var(--photo); aspect-ratio: 1; border: 2px dashed #ff3b30; border-radius: 50%; }
+.safe-overlay .crop-l, .safe-overlay .crop-r { position: absolute; top: 0; bottom: 0; width: 15%; background: rgba(255,59,48,.22); }
+.safe-overlay .crop-l { left: 0; } .safe-overlay .crop-r { right: 0; }
+.photo { position: absolute; left: 3%; top: calc(100% - var(--photo) / 2); width: var(--photo); height: var(--photo); border-radius: 50%; border: 4px solid #fff; background: var(--accent); color: var(--ink); display: grid; place-items: center; font: 700 calc(var(--photo) * .38) var(--head-font); }
+.info { padding: calc(var(--photo) / 2 + 12px) 24px 20px; }
+.info h1 { margin: 0; font-size: 24px; font-family: var(--head-font); }
+.headline { margin: 4px 0 0; font-size: 16px; line-height: 1.4; }
+.meta { color: #666; font-size: 14px; margin-top: 6px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip { background: var(--chip-bg); color: var(--chip-ink); font-size: 13px; padding: 4px 10px; border-radius: calc(var(--radius) * .6 + 4px); }
+.section { padding: 18px 24px; }
+.section h2 { margin: 0 0 10px; font-size: 18px; font-family: var(--head-font); border-left: 4px solid var(--accent); padding-left: 10px; }
+.about p { margin: 0 0 8px; line-height: 1.5; }
+.about .fold { background: var(--soft); border-radius: calc(var(--radius) / 2); padding: 8px 12px; margin-bottom: 8px; font-size: 13px; color: #444; }
+.featured { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.feat { background: var(--soft); border-radius: var(--radius); padding: 14px; min-height: 120px; display: flex; flex-direction: column; gap: 6px; }
+.feat .thumb { height: 64px; border-radius: calc(var(--radius) / 2); background: var(--ink); display: grid; place-items: center; color: var(--accent); font: 700 20px var(--head-font); }
+.feat b { font-size: 14px; } .feat span { font-size: 12px; color: #555; }
+.row { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 8px 0; }
+.logo { width: 44px; height: 44px; border-radius: calc(var(--radius) / 2); background: var(--accent); display: grid; place-items: center; font: 700 16px var(--head-font); color: var(--ink); }
+.row b { display: block; } .row span { display: block; font-size: 13px; color: #555; } .row ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+.skills { display: flex; flex-wrap: wrap; gap: 8px; }
+.skills .chip { font-size: 14px; }
+.skills .top { outline: 2px solid var(--accent); }
+.hint { font-size: 12px; color: #777; margin-top: 8px; }
+
+/* 모바일 폭 */
+@media (max-width: 640px) {
+  .bar .note { display: none; }
+  #level-tabs { margin-left: 0; }
+  .info { padding-inline: 16px; } .section { padding-inline: 16px; }
+  .info h1 { font-size: 20px; } .headline { font-size: 14px; }
+  .featured { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.row .earlier { color: #666; font-size: 13px; }
+.senior-note { font-size: 12px; color: #777; margin-top: 6px; }
