@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 import time
+from pathlib import Path
 
 from linkedin_ops import browser, paths, recipes, store
 
@@ -70,6 +71,13 @@ def snapshot() -> dict:
             "composer": {name: composer[name] for name in CHOICE_PARAMS}}
 
 
+def _owner_approved(args) -> dict:
+    """Texts and images the owner chose for real posts (hashes only): exactly these may be posted besides the test prefix"""
+    texts = [_hash(Path(name).expanduser().read_text(encoding="utf-8")) for name in (getattr(args, "allow_text", None) or [])]
+    images = [hashlib.sha256(Path(name).expanduser().read_bytes()).hexdigest() for name in (getattr(args, "allow_image", None) or [])]
+    return {"texts": texts, "images": images}
+
+
 def start(args) -> dict:
     if load() and load()["status"] != "finished":
         return _fail("realtest_active", "a test is already running", next="realtest status")
@@ -78,7 +86,7 @@ def start(args) -> dict:
     if not base.get("ok"):
         return {**base, "next": "no test post is allowed without a complete baseline"}
     _save({"status": "active", "taken": time.time(), "baseline": {k: v for k, v in base.items() if k != "ok"},
-           "created": [], "deleted": []})
+           "created": [], "deleted": [], "approved": _owner_approved(args)})
     return {"summary": "baseline saved; test posts are now limited to one connections-only post at a time",
             "posts": len(base["posts"]), "sections": len(base["sections"]), "composer": base["composer"],
             "next": f"prepare a post whose text starts with {TEST_TEXT_PREFIX!r}; after the tests run `realtest finish`"}
@@ -105,8 +113,13 @@ def refusal_for(draft: dict) -> dict | None:
     if action == "post":
         if values.get("visibility") != "connections" or values.get("comments") != "connections":
             return _fail("realtest_refused", "a test post is connections only (visibility and comments)")
-        if draft.get("image") or "@" in values["text"] or not values["text"].startswith(TEST_TEXT_PREFIX):
-            return _fail("realtest_refused", f"a test post is text only, has no mention, and starts with {TEST_TEXT_PREFIX!r}")
+        approved = state.get("approved", {})
+        is_approved_text = _hash(values["text"]) in approved.get("texts", [])
+        if draft.get("image") and draft.get("image_hash") not in approved.get("images", []):
+            return _fail("realtest_refused", "an image is posted only when its file was named with --allow-image at start")
+        if "@" in values["text"] or not (is_approved_text or values["text"].startswith(TEST_TEXT_PREFIX)):
+            return _fail("realtest_refused", f"a test post has no mention and starts with {TEST_TEXT_PREFIX!r} "
+                                             "or is a text named with --allow-text at start")
         if state.get("pending"):
             return _fail("realtest_refused", "the last test post has no saved id yet", next="realtest find")
         if open_posts:

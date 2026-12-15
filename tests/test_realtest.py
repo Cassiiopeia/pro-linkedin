@@ -113,6 +113,20 @@ class RealTestMode(unittest.TestCase):
         left = self.call("realtest", "status")["created"][-1]  # blocked, but the test's own post can still go
         self.assertEqual(self.publish("post-delete", {"activity": left, "quote": TEST_TEXT})["code"], "ok")
 
+    def test_2b_only_a_text_and_image_named_at_start_may_leave_the_test_prefix(self):
+        self.reset()
+        chosen = Path(self.home) / "chosen.txt"
+        chosen.write_text("An owner chosen text\n\nwith a second paragraph", encoding="utf-8")
+        named_image, other_image = Path(self.home) / "named.png", Path(self.home) / "other.png"
+        named_image.write_bytes(b"\x89PNG\r\n\x1a\n" + b"named")
+        other_image.write_bytes(b"\x89PNG\r\n\x1a\n" + b"other")
+        self.assertTrue(self.call("realtest", "start", "--allow-text", str(chosen), "--allow-image", str(named_image))["ok"])
+        both = {"visibility": "connections", "comments": "connections"}
+        self.assertEqual(self.prepare("post", {"text": "Another text", **both})["code"], "realtest_refused")
+        self.assertEqual(self.prepare("post", {"text": chosen.read_text(encoding="utf-8"), "image": str(other_image), **both})["code"],
+                         "realtest_refused")
+        self.assertIn("draft", self.prepare("post", {"text": chosen.read_text(encoding="utf-8"), "image": str(named_image), **both}))
+
     def test_3_an_unsent_draft_stops_the_test_and_is_kept(self):
         self.reset()
         self.mode("draft")

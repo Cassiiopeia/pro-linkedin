@@ -1,11 +1,16 @@
 """Member check before any write: the signed-in member must be the one saved with `config set --key expected_account`"""
 
 OWN_PROFILE_PATH = "/in/me/"  # the site answers with the member's own address /in/<name>/
+REDIRECT_WAIT_SECONDS = 8
 
 
 def signed_in_member(page, base: str) -> str | None:
     """Address name of the member the window is signed in as; None when the site does not show it"""
     page.goto(base + OWN_PROFILE_PATH, wait_until="domcontentloaded")
+    for _ in range(REDIRECT_WAIT_SECONDS):  # the live site swaps /in/me/ for the member's address a moment after load
+        if urlsplit(page.url).path.rstrip("/") != OWN_PROFILE_PATH.rstrip("/"):
+            break
+        page.wait_for_timeout(1000)
     match = re.match(r"^/in/([^/]+)", urlsplit(page.url).path)
     name = match.group(1).lower() if match else ""
     return None if name in ("", "me") else name
