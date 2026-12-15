@@ -249,14 +249,15 @@ def submit_command(args) -> dict:
     with store.single_action_lock():
         unknown = realtest.record_created() if draft["action"] == "post" else None
     if not result.get("confirmed"):
-        return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"),
+        return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"), "page_loads": result.get("page_loads", 0),
                 "error": "the button was pressed but the page shows no proof of the result",
                 "next": "do not send again; ask the user to check the site"}
     if realtest.load() and draft["action"] == "post-delete":
         realtest.record_deleted(draft)
     if unknown:
         return unknown
-    return {"summary": "done and confirmed on the page", "screenshot": result.get("screenshot"), "draft": draft["id"]}
+    return {"summary": "done and confirmed on the page", "screenshot": result.get("screenshot"), "draft": draft["id"],
+            "page_loads": result.get("page_loads", 0)}
 
 
 def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:

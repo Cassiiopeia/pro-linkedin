@@ -263,6 +263,19 @@
       "success": {"kind": "unlisted", "url": "/in/me/details/certifications/", "param": "name"},
       "not_kept": ["name"]
     },
+    "featured-add": {
+      "summary": "Pin a link in the Featured section (labels learned on the fixture only)",
+      "is_learned": false,
+      "url": "/in/me/details/featured/edit/forms/new/",
+      "params": {"title": {"is_required": true}, "url": {"is_required": true}, "description": {}},
+      "steps": [
+        {"id": "url", "do": "fill", "names": ["Link", "링크"], "param": "url"},
+        {"id": "title", "do": "fill", "names": ["Title", "제목"], "param": "title"},
+        {"id": "description", "do": "fill", "names": ["Description", "설명"], "param": "description"}
+      ],
+      "final": {"id": "final", "role": "button", "names": ["Save", "저장"]},
+      "success": {"kind": "listed", "url": "/in/me/details/featured/", "param": "title"}
+    },
     "photo": {
       "summary": "Change the profile photo",
       "url": "/in/me/",
@@ -281,7 +294,7 @@
     "honors": {"url": "/in/me/details/honors/"},
     "photo-current": {"url": "/in/me/"},
     "certifications": {"url": "/in/me/details/certifications/"},
-    "education": {"url": "/in/me/details/education/"},
+    "education": {"url": "/in/me/details/education/"}, "featured": {"url": "/in/me/details/featured/"},
     "comments": {"url": "", "selectors": ["[componentkey*=':li:comment:']", "article.comments-comment-entity", "article.comments-comment-item", "[data-id^='urn:li:comment']"]},
     "posts": {"url": "/in/me/recent-activity/all/"},
     "post-stats": {

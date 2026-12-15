@@ -122,8 +122,14 @@ again (the window stays signed in until the user signs out there).
 | `comment_not_unique` · `comment_not_found` | Ask which comment; use the exact author name and words |
 | `page_changed` · `values_differ` | Fill the draft again |
 | `too_soon` · `daily_limit_reached` | Wait; do not change the limits to get around it |
+| `protection_check` · `paused_after_check` | LinkedIn showed a security check: stop, tell the user to answer it in the window themselves; the tool stays off the site for a day, then `profile apply --resume` goes on |
+| `page_load_ceiling` | 150 page loads in 24 hours: stop for today, resume tomorrow |
 | `result_unknown` | Stop. The user checks the site. Photo changes always end this way |
 | `memory_full` | `memory tidy`, show the user its `similar` and `stale` lessons, `memory forget --id` what they drop |
+
+## Several entries at once: `profile apply`
+
+One plan file (entries `{action, values}`, a `brag plan` result with `post_text`, or a `profile entries` plan). `profile apply --plan FILE` prints the preview and a code and sends nothing. After the user's one yes: `profile apply --confirm CODE` runs the entries one by one through the same guarded prepare, fill and submit (account check before every write), reads each section back once, and returns undo data per entry, seconds and page loads. A stop (check, limit, unknown result) saves the plan: `profile apply --resume` goes on with the entries left; an entry whose result is unknown is never sent again (`--resolve N:done|retry` after looking at the site). Entries without a proven recipe (`featured-add` so far) are refused on the real site until a learning run proves them.
 
 ## Writing a 자랑하기 post
 
