@@ -13,7 +13,7 @@ const PEOPLE = {
       { title: { ko: "캠퍼스 해커톤 시간표 봇", en: "Campus hackathon timetable bot" }, sub: { ko: "링크 · 참가작", en: "Link · entry" } }],
     experience: [],
     education: [{ logo: "EU", title: { ko: "예시대학교", en: "Example University" }, sub: { ko: "컴퓨터공학 학사 · 2024 - 2028", en: "B.S. Computer Science · 2024 - 2028" }, lines: { ko: ["자료구조, 데이터베이스, 운영체제 수강"], en: ["Data structures, databases, operating systems"] } }],
-    awards: [], projects: [{ logo: "EC", title: { ko: "캠퍼스 해커톤 참가", en: "Campus hackathon, participant" }, sub: { ko: "예시동아리 · 2026.11", en: "Example club · Nov 2026" } }],
+    awards: [], projects: [{ logo: "EC", title: { ko: "캠퍼스 해커톤 시간표 봇", en: "Campus hackathon timetable bot" }, sub: { ko: "예시동아리 · 2026.11", en: "Example club · Nov 2026" } }],
     certs: [],
     skills: ["Flutter", "Java", "Git", "SQL", "Firebase"],
     order: ["about", "featured", "education", "projects", "skills"],

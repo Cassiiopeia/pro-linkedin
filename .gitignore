@@ -3,3 +3,6 @@ __pycache__/
 node_modules/
 .env
 *.log
+
+# 2x originals stay out of the repository (size)
+docs/linkku/art/*@2x.png
