@@ -243,6 +243,13 @@ class Handler(BaseHTTPRequestHandler):
             MODE.clear()
             MODE.update(filter(None, self.path.partition("?")[2].split("&")))
             return self._send("{}", "application/json")
+        if path == "/feed/" and "protection" in MODE:
+            self.send_response(302)
+            self.send_header("Location", "/checkpoint/challenge/")
+            self.end_headers()
+            return
+        if path.startswith("/checkpoint/challenge"):
+            return self._send("<h1>Let's do a quick security check</h1>")
         if path == "/feed/" and "signed_out" in MODE:
             self.send_response(302)
             self.send_header("Location", "/login/")
