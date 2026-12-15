@@ -54,3 +54,17 @@ function renderProfile(pid, style, mode) {
   const body = p.order.map((k) => SECTION_BUILDERS[k](p, style)).join("");
   return head + body + activityHtml(p, style);
 }
+
+// 글자 색: 그림 위 글자 자리의 평균 밝기로 정함 (어두우면 흰 글자). 그림이 없는 대체 SVG는 건드리지 않음
+document.addEventListener("load", (event) => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement) || !img.src.includes("/art/")) return;
+  const holder = img.closest(".banner, .post-image");
+  const label = holder && holder.querySelector(".banner-text, .post-card-text");
+  if (!label) return;
+  const canvas = document.createElement("canvas"); canvas.width = 120; canvas.height = 60;
+  const context = canvas.getContext("2d"); context.drawImage(img, 0, 0, 120, 60);
+  const pixels = context.getImageData(25, 8, 35, 30).data; let sum = 0;
+  for (let i = 0; i < pixels.length; i += 4) sum += (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]) / 255;
+  label.classList.toggle("on-dark", sum / (pixels.length / 4) < 0.5);
+}, true);

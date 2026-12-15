@@ -53,12 +53,12 @@ function portraitSvg(p, isBefore, style) {
 
 // 파일 우선, 없으면 대체 SVG: <img> 가 오류 나면 SVG 로 바꾼다
 function artHtml(pid, style, kind, variant, cssClass) {
-  const file = `art/${pid}-${kind === "banner" ? "banner-" + style : kind === "post" ? "post-" + style : "thumb-" + style + "-" + ((variant || 0) + 1)}.png`;
+  const file = `../art/${pid}-${kind === "banner" ? "banner-" + style : kind === "post" ? "post-" + style : "thumb-" + style + "-" + ((variant || 0) + 1)}.png`;
   const svg = artSvg(pid, style, kind, variant);
   return `<img class="${cssClass}" src="${file}" alt="" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,${encodeURIComponent(svg)}'">`;
 }
 function portraitHtml(p, isBefore, style) {
-  const file = isBefore ? `art/${p.key}-before-photo.png` : `art/${p.key}-portrait.png`;
+  const file = isBefore ? `../art/${p.key}-before-photo.png` : `../art/${p.key}-portrait.png`;
   const svg = portraitSvg(p, isBefore, style);
   return `<img class="photo-img" src="${file}" alt="" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,${encodeURIComponent(svg)}'">`;
 }
