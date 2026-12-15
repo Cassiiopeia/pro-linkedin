@@ -280,7 +280,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send("{}", "application/json")
         if entry["kind"] == "post":
             AUDIENCE.update(vis=entry["visibility"].replace("Post to ", ""), com=entry["comments"].replace("Comments: ", ""))
-        if entry["kind"].endswith("-delete"):
+        if entry["kind"] in ("award-delete", "education-delete", "cert-delete"):  # post-delete is handled with the post list
             rows = [s for s in STATE if s["kind"] == entry["kind"].removesuffix("-delete")]
             STATE.remove(rows[int(entry["id"]) - 100])
             return self._send("{}", "application/json")
