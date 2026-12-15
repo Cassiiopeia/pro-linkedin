@@ -12,7 +12,8 @@ from linkedin_ops import paths
 # key > (default, lowest, highest); pacing limits are clamped so they cannot be switched off
 NUMBER_SETTINGS = {"min_gap_seconds": (120, 60, 3600), "daily_limit": (10, 1, 25)}
 TEXT_SETTINGS = {"browser_profile": "default", "signin_method": "manual", "credential": "", "github_credential": "",
-                 "post_visibility": "connections", "post_comments": "connections"}
+                 "post_visibility": "connections", "post_comments": "connections",
+                 "expected_account": ""}  # address name of the member that writes go to (/in/<name>/)
 CHOICES = {"signin_method": ("manual", "google", "password"), "post_visibility": ("anyone", "connections"),
            "post_comments": ("anyone", "connections", "off")}
 BOOL_SETTINGS = {"headed": True, "audience": False}

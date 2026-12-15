@@ -22,6 +22,9 @@ class BrowserError(RuntimeError):
 
 def executable() -> str:
     explicit = os.environ.get("PRO_LINKEDIN_CHROME")
+    if explicit and not os.path.exists(explicit):  # a path the user set is never replaced by another browser
+        raise BrowserError("chrome_path_invalid", "PRO_LINKEDIN_CHROME points to a file that does not exist",
+                           "fix the path, or unset PRO_LINKEDIN_CHROME to use the browser found on this computer")
     names = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "chrome"]
     places = [explicit] if explicit else []
     for root in (os.environ.get("PROGRAMFILES"), os.environ.get("PROGRAMFILES(X86)"), os.environ.get("LOCALAPPDATA")):

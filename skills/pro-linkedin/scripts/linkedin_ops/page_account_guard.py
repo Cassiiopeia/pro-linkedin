@@ -1,0 +1,34 @@
+"""Member check before any write: the signed-in member must be the one saved with `config set --key expected_account`"""
+
+OWN_PROFILE_PATH = "/in/me/"  # the site answers with the member's own address /in/<name>/
+
+
+def signed_in_member(page, base: str) -> str | None:
+    """Address name of the member the window is signed in as; None when the site does not show it"""
+    page.goto(base + OWN_PROFILE_PATH, wait_until="domcontentloaded")
+    match = re.match(r"^/in/([^/]+)", urlsplit(page.url).path)
+    name = match.group(1).lower() if match else ""
+    return None if name in ("", "me") else name
+
+
+def member_refusal(page, plan: dict) -> dict | None:
+    """None when the write may go on; else a refusal with a code and the next step"""
+    expected = plan["expected_account"].strip().lower()
+    member = signed_in_member(page, plan["base"])
+    check_protection(page)
+    if member is None:
+        if any(urlsplit(page.url).path.startswith(prefix) for prefix in LOGIN_PATHS):
+            return None  # not signed in: the normal sign-in answer comes from the form step
+        return {"ok": False, "code": "account_unreadable", "pressed": False,
+                "error": "the signed-in member could not be read; nothing was done",
+                "next": "look at the window; run `status`; do not write until the account is clear"}
+    if not expected:
+        return {"ok": False, "code": "account_not_saved", "pressed": False, "signed_in_as": member,
+                "error": "no account is saved for writing yet; nothing was done",
+                "ask_user": f"Is {member} the LinkedIn account this tool may write to?",
+                "next": f"after the user says yes: config set --key expected_account --value {member}"}
+    if member != expected:
+        return {"ok": False, "code": "wrong_account", "pressed": False, "signed_in_as": member,
+                "error": f"signed in as {member}, but the saved account is {expected}; nothing was done",
+                "next": "tell the user; sign in to the saved account, or change the saved one only if the user asks"}
+    return None

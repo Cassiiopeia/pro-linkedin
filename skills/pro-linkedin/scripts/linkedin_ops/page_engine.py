@@ -384,6 +384,10 @@ def status(page, plan: dict) -> dict:
 
 def run(page, plan: dict) -> dict:
     try:
+        if plan["mode"] == "fill" and "expected_account" in plan:  # every write starts here (also the dry run)
+            refusal = member_refusal(page, plan)
+            if refusal:
+                return refusal
         modes = {"fill": fill, "submit": submit, "read": read, "status": status, "collect": globals().get("collect"),
                  "probe": globals().get("probe")}
         return modes[plan["mode"]](page, plan)

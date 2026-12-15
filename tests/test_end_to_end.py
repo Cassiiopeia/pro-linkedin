@@ -14,7 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "skills" / "pro-linkedin" / "scripts" / "linkedin_cli.py"
-PORT = 8765
+from free_port import free_port
+
+PORT = free_port()
 BASE = f"http://127.0.0.1:{PORT}"
 POST = "https://www.linkedin.com/feed/update/urn:li:activity:1/"
 
@@ -42,6 +44,7 @@ class EndToEnd(unittest.TestCase):
             except OSError:
                 time.sleep(0.2)
         cls.call("config", "set", "--key", "headed", "--value", "off")
+        cls.call("config", "set", "--key", "expected_account", "--value", "fixture-member")
         cls.image = png(cls.home / "shot.png")
 
     @classmethod
@@ -128,6 +131,25 @@ class EndToEnd(unittest.TestCase):
         self.mode()
         self.assertEqual(filled["code"], "protection_check")
         self.assertIn("nothing was sent", filled["error"])
+        self.assertEqual(len(self.state()), sent_before)
+
+    def test_3c_a_write_needs_the_saved_account(self):
+        # dry run (fill) included: nothing is entered when the member is wrong, unreadable or not saved yet
+        sent_before = len(self.state())
+        for mode, saved, code in (("member_other", "fixture-member", "wrong_account"),
+                                  ("member_hidden", "fixture-member", "account_unreadable"),
+                                  ("", "", "account_not_saved")):
+            with self.subTest(code):
+                self.mode(*filter(None, [mode]))
+                if saved:
+                    self.call("config", "set", "--key", "expected_account", "--value", saved)
+                else:
+                    self.call("config", "unset", "--key", "expected_account")
+                answer = self.fill("post", {"text": "must not be entered"})[1]
+                self.assertEqual(answer["code"], code, answer)
+        self.assertIn("config set --key expected_account --value fixture-member", answer["next"])
+        self.mode()
+        self.call("config", "set", "--key", "expected_account", "--value", "fixture-member")
         self.assertEqual(len(self.state()), sent_before)
 
     def test_4_reads_and_writing(self):

@@ -12,7 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "skills" / "pro-linkedin" / "scripts" / "linkedin_cli.py"
-PORT = 8769
+from free_port import free_port
+
+PORT = free_port()
 BASE = f"http://127.0.0.1:{PORT}"
 
 
