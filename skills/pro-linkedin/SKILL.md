@@ -53,6 +53,7 @@ again (the window stays signed in until the user signs out there).
 | Tell a fact | `topics add --title "..." --category milestone` |
 | Series and calendar | `series add --name "..." --ids a,b` → `series calendar` |
 | Voice | `voice set --key tone --value "..."`, `voice set --key rules --value "..."` |
+| Plan a 'proud of it' news (자랑하기) | `brag plan --input -` (JSON: `type` award\|launch\|certificate\|job\|talk\|lesson, `language`, `facts`, optional `card`; gives post text, card spec and the matching profile section entry as one plan; missing facts come back as questions; nothing is published) |
 | Make a profile banner (1584x396) | `banner check --input -` / `banner render --input - --out file.png` (spec: `template` proof\|person\|topic, `text` of at most 5 words, optional `ground` picture, `proof_image` = the user's own screenshot; checks the text against the photo zone and the 375 px phone crop) |
 | Score the profile against its own level | `profile check --input - [--level beginner\|junior\|senior] [--lang ko\|en]` (JSON snapshot in; level, score of 100, gaps in plain words, questions out) |
 | Check a draft before showing it | `check --input -` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
