@@ -138,6 +138,12 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(filled["code"], "protection_check")
         self.assertIn("nothing was sent", filled["error"])
         self.assertEqual(len(self.state()), sent_before)
+        # one day off the site after a check: the next run is refused before any page opens, with what the user does
+        again = self.call("read", "posts")
+        self.assertEqual(again["code"], "paused_after_check", again)
+        self.assertIn("security check", again["next"])
+        for pause in self.home.rglob("paused-until.json"):
+            pause.unlink()
 
     def test_3c_a_write_needs_the_saved_account(self):
         # dry run (fill) included: nothing is entered when the member is wrong, unreadable or not saved yet

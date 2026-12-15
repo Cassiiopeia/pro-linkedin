@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from linkedin_ops import chrome, recipes, signin
+from linkedin_ops import chrome, load_guard, recipes, signin
 from linkedin_ops.chrome import BrowserError  # noqa: F401 — the error other modules catch
 
 ENGINE_PATHS = [Path(__file__).with_name(name) for name in (
@@ -44,17 +44,30 @@ def sign_in(wait_seconds: int = signin.DEFAULT_WAIT_SECONDS) -> dict:
 
 
 def run_engine(plan: dict, timeout: int = 120) -> dict:
-    """The window opens by itself; an expired session signs in again when a stored method allows it"""
+    """The window opens by itself; an expired session signs in again when a stored method allows it.
+    Every run counts its page loads (result.page_loads); a pause after a check or the daily ceiling stops it first"""
     plan = {**plan, "base": recipes.base_url()}
+    if plan["mode"] != "status":
+        refused = load_guard.refusal()
+        if refused:
+            return refused
     chrome.start()
     with chrome.playwright_session() as playwright:
         page = chrome.current_page(chrome.connect(playwright))
         page.set_default_timeout(30_000)
         engine = _engine()
-        result = engine["run"](page, plan)
-        if result.get("code") == "not_logged_in" and plan["mode"] != "submit":
-            signed = signin.run(page, plan["base"], wait_seconds=0)  # a read never waits for a person
-            if not signed.get("is_logged_in"):
-                return {**signed, "ok": False, "pressed": False}
+        counter, stop_counting = load_guard.count_navigations(page)
+        try:
             result = engine["run"](page, plan)
-    return result
+            if result.get("code") == "not_logged_in" and plan["mode"] != "submit":
+                signed = signin.run(page, plan["base"], wait_seconds=0)  # a read never waits for a person
+                if not signed.get("is_logged_in"):
+                    return {**signed, "ok": False, "pressed": False, "page_loads": counter["loads"]}
+                result = engine["run"](page, plan)
+        finally:
+            stop_counting()
+            load_guard.record_loads(counter["loads"])
+    if result.get("code") == "protection_check":  # (성공·실패 공통) one day off the site, nothing retried
+        load_guard.start_pause()
+        result = {**result, "next": load_guard.WHAT_THE_USER_DOES}
+    return {**result, "page_loads": counter["loads"]}

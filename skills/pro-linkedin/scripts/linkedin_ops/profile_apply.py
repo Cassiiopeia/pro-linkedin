@@ -1,0 +1,210 @@
+"""profile apply: one saved plan, one yes, entries one by one, read-back per section, resume after a stop
+Plan: {"entries": [{"action", "values"}]} or a `brag plan` result with the written post ("brag_plan", "post_text")"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from linkedin_ops import browser, commands, drafts, history, load_guard, paths, recipes, store
+
+CODE_LENGTH = 8
+PACE_WAIT_CAP_SECONDS = 600
+# action > (read kind, value that names the entry, undo action); the read-back finds the entry by that value
+ENTRY_KINDS = {
+    "post": ("posts", "text", "post-delete"),
+    "award-add": ("honors", "title", "award-delete"),
+    "cert-add": ("certifications", "name", "cert-delete"),
+    "education-add": ("education", "school", "education-delete"),
+    "featured-add": ("featured", "title", "featured-delete"),
+}
+# brag section name > action; month and year come from the section's `issue_date`
+SECTION_ACTIONS = {"honors_awards": "award-add", "licenses_certifications": "cert-add", "featured": "featured-add"}
+DATE_PATTERN = re.compile(r"^(\d{4})(?:-(\d{1,2}))?")
+
+
+def _state_path() -> Path:
+    folder = store.work_folder() / "apply"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "current.json"
+
+
+def entries_from_brag(brag_plan: dict, post_text: str, post_image: str | None = None) -> list[dict]:
+    """`brag plan` > post entry + the matching section entry (a section without a recipe is refused by the caller)"""
+    post = {"action": "post", "values": {"text": post_text, **({"image": post_image} if post_image else {})}}
+    section = brag_plan.get("section_entry")
+    if not section:
+        return [post]
+    fields = dict(section["fields"])
+    action = SECTION_ACTIONS.get(section["section"], section["section"])
+    found = DATE_PATTERN.match(fields.pop("issue_date", ""))
+    date = {"year": found.group(1), **({"month": str(int(found.group(2)))} if found.group(2) else {})} if found else {}
+    renames = {"issuer": "organization"} if action == "cert-add" else {}
+    return [post, {"action": action, "values": {**{renames.get(k, k): v for k, v in fields.items()}, **date}}]
+
+
+def load_plan(path: str) -> list[dict]:
+    raw = json.loads(sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8-sig"))
+    if "brag_plan" in raw:
+        return entries_from_brag(raw["brag_plan"], raw["post_text"], raw.get("post_image")) + raw.get("entries", [])
+    return raw["entries"]
+
+
+def plan_code(entries: list[dict]) -> str:
+    """Changes with any action or value: the one yes covers exactly this list"""
+    content = json.dumps([{"action": e["action"], "values": e["values"]} for e in entries], sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(content.encode()).hexdigest()[:CODE_LENGTH]
+
+
+def problem_of(entry: dict) -> str | None:
+    """Why an entry cannot run at all (checked before anything is entered)"""
+    if entry["action"] not in ENTRY_KINDS:
+        return f"{entry['action']}: no recipe yet for this entry; supported: {', '.join(ENTRY_KINDS)}"
+    recipe = recipes.load(entry["action"])
+    if recipe.get("is_learned") is False and not recipes.is_local_site():
+        return f"{entry['action']}: labels not learned on the real site yet (learning run first)"
+    try:
+        drafts.discard(drafts.build(entry["action"], entry["values"])["id"])
+    except (drafts.DraftError, ValueError) as error:
+        return f"{entry['action']}: {error}"
+    return None
+
+
+def preview(entries: list[dict]) -> dict:
+    problems = [p for p in (problem_of(e) for e in entries) if p]
+    if problems:
+        return {"ok": False, "code": "bad_plan", "problems": problems, "summary": f"{len(problems)} problem(s) in the plan",
+                "next": "fix the plan; nothing was entered or sent"}
+    code = plan_code(entries)
+    state = {"code": code, "entries": [{"n": n, "action": e["action"], "values": e["values"], "status": "pending"}
+                                       for n, e in enumerate(entries, 1)], "page_loads": 0, "seconds": 0.0}
+    store.write_json(_state_path(), state)
+    return {"ok": True, "code": "ok", "confirm_code": code, "entries": [{"n": s["n"], "action": s["action"], "values": {
+        k: ("(file)" if k == "image" else v) for k, v in s["values"].items()}} for s in state["entries"]],
+        "summary": f"{len(entries)} entries planned; nothing was entered or sent",
+        "next": f"show the entries to the user; after one yes: profile apply --confirm {code}"}
+
+
+def _wait_for_pace() -> dict | None:
+    """Real site: wait out the gap between two final presses; stop for the day at the daily limit"""
+    if recipes.is_local_site():
+        return None
+    refusal = history.pacing_refusal(store.settings(), False)
+    if refusal and refusal["code"] == "too_soon" and refusal["wait_seconds"] <= PACE_WAIT_CAP_SECONDS:
+        time.sleep(refusal["wait_seconds"] + 1)
+        return None
+    return refusal
+
+
+def _run_entry(entry: dict) -> dict:
+    """prepare > fill > submit through the same guarded commands as one-by-one use; returns the failing result or None"""
+    stopped = _wait_for_pace()
+    if stopped:
+        return stopped
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
+        json.dump(entry["values"], handle, ensure_ascii=False)
+    try:
+        prepared = commands.prepare_command(argparse.Namespace(action=entry["action"], input=handle.name))
+    finally:
+        Path(handle.name).unlink(missing_ok=True)
+    if not prepared.get("draft"):
+        return prepared
+    loads = 0
+    filled = commands.fill_command(argparse.Namespace(draft=prepared["draft"]))
+    loads += filled.get("page_loads", 0)
+    entry["page_loads"] = loads
+    if not filled.get("ok", True):
+        return filled
+    submitted = commands.submit_command(argparse.Namespace(draft=prepared["draft"], confirm=filled["confirm_code"]))
+    entry["page_loads"] = loads + submitted.get("page_loads", 0)
+    if submitted.get("code") == "result_unknown":
+        entry["status"] = "unknown"
+    return submitted if not submitted.get("ok", True) else None
+
+
+def _read_back(state: dict) -> None:
+    """One read per section (not per entry): each finished entry must be listed; its id feeds the undo data"""
+    done = [e for e in state["entries"] if e["status"] == "done" and "created_id" not in e]
+    for kind in dict.fromkeys(ENTRY_KINDS[e["action"]][0] for e in done):
+        read = commands.read_command(argparse.Namespace(what=kind, url=None, limit=20))
+        state["page_loads"] += read.get("page_loads", 0)
+        rows = read.get("posts") if kind == "posts" else read.get("entries")
+        for entry in (e for e in done if ENTRY_KINDS[e["action"]][0] == kind):
+            wanted = " ".join(str(entry["values"][ENTRY_KINDS[entry["action"]][1]]).split())[:60]
+            matches = [r for r in rows or [] if wanted in " ".join(str(r.get("text", "")).split())]
+            entry["is_read_back"] = bool(matches)
+            if matches:
+                row = matches[0] if kind == "posts" else matches[-1]
+                entry["created_id"] = row.get("activity") or row.get("id")
+                undo_action = ENTRY_KINDS[entry["action"]][2]
+                entry["undo"] = {"action": undo_action, "values": (
+                    {"activity": entry["created_id"], "quote": wanted} if kind == "posts"
+                    else {"id": entry["created_id"], ENTRY_KINDS[entry["action"]][1]: entry["values"][ENTRY_KINDS[entry["action"]][1]]})}
+
+
+def _summary(state: dict, stop: dict | None) -> dict:
+    left = [e["n"] for e in state["entries"] if e["status"] != "done"]
+    rows = [{k: e.get(k) for k in ("n", "action", "status", "seconds", "page_loads", "is_read_back", "created_id", "undo")}
+            for e in state["entries"]]
+    base = {"entries": rows, "page_loads": state["page_loads"], "seconds": round(state["seconds"], 1), "left": left,
+            "page_loads_24h": len(load_guard.loads_last_day())}
+    if not stop and not left:
+        return {"ok": True, "code": "ok", **base, "summary": f"{len(rows)} of {len(rows)} entries done and read back, "
+                f"{state['page_loads']} page loads, {round(state['seconds'])} s"}
+    why = (stop or {}).get("code", "stopped")
+    return {"ok": False, "code": why, **base, "summary": f"stopped at entry {left[0]}: {why}; entries left: {left}",
+            "error": (stop or {}).get("error"), "next": (stop or {}).get("next") or "profile apply --resume"}
+
+
+def apply(confirm: str | None, is_resume: bool, resolved: str | None) -> dict:
+    state = store.read_json(_state_path(), None)
+    if not state:
+        return {"ok": False, "code": "no_plan", "summary": "no saved plan", "next": "profile apply --plan FILE"}
+    if not is_resume and confirm != state["code"]:
+        return {"ok": False, "code": "confirm_mismatch", "error": "the code does not match the plan the user saw",
+                "next": "show the plan again and use its confirm_code"}
+    if resolved:  # the user looked at the site: `N:done` or `N:retry` for an entry whose result was unknown
+        number, _, outcome = resolved.partition(":")
+        for entry in state["entries"]:
+            if str(entry["n"]) == number and entry["status"] == "unknown" and outcome in ("done", "retry"):
+                entry["status"] = "done" if outcome == "done" else "pending"
+    stop = None
+    for entry in state["entries"]:
+        if entry["status"] == "unknown":
+            stop = {"code": "entry_unknown", "error": f"entry {entry['n']} was pressed but not proven; check the site",
+                    "next": f"profile apply --resume --resolve {entry['n']}:done (it is there) or {entry['n']}:retry"}
+            break
+        if entry["status"] == "done":
+            continue
+        started = time.time()
+        try:
+            failed = _run_entry(entry)
+        except browser.BrowserError as error:
+            failed = {"ok": False, "code": error.code, "error": str(error), "next": error.next_step}
+        entry["seconds"] = round(time.time() - started, 1)
+        state["page_loads"] += entry.get("page_loads", 0)
+        state["seconds"] += entry["seconds"]
+        if failed:
+            stop = failed
+            break
+        entry["status"] = "done"
+        store.write_json(_state_path(), state)  # saved after every entry: a stop never loses what is done
+    started = time.time()
+    _read_back(state)
+    state["seconds"] += time.time() - started
+    store.write_json(_state_path(), state)
+    history.log_run({"action": "profile-apply", "stage": "apply", "ok": not stop, "code": (stop or {}).get("code"),
+                     "done": [e["n"] for e in state["entries"] if e["status"] == "done"]})
+    return _summary(state, stop)
+
+
+def apply_command(args) -> dict:
+    """profile apply --plan F (preview) | --confirm CODE (run) | --resume [--resolve N:done|retry]"""
+    if args.plan:
+        return preview(load_plan(args.plan))
+    return apply(args.confirm, args.resume, args.resolve)

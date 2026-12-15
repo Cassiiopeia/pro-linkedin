@@ -2,7 +2,7 @@
 import json
 import sys
 
-from linkedin_ops import profile_check
+from linkedin_ops import profile_apply, profile_check
 
 
 def check_command(args) -> dict:
@@ -11,3 +11,8 @@ def check_command(args) -> dict:
     result = profile_check.check_profile(json.loads(raw), args.lang, args.level)
     top_gap = result["gaps"][0]["section"] if result["gaps"] else "none"
     return {**result, "summary": f"{result['level']} profile, score {result['score']} of 100, biggest gap: {top_gap}"}
+
+
+def profile_command(args) -> dict:
+    """profile check | apply"""
+    return profile_apply.apply_command(args) if args.action == "apply" else check_command(args)

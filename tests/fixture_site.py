@@ -70,6 +70,9 @@ EDUCATION = """<div role=dialog><label>School* <input id=sc></label><label>Degre
   <button onclick="send(window.EDIT?'education-edit':'education',{id:window.EDIT,school:sc.value,degree:dg.value,field_of_study:fs.value,sm:m1.value,sy:y1.value,em:m2.value,ey:y2.value,description:desc.value}).then(()=>location.href='/in/me/details/education/')">Save</button></div>
 <script>if (window.ROW) { sc.value=ROW.school; dg.value=ROW.degree; fs.value=ROW.field_of_study; m1.value=ROW.sm; y1.value=ROW.sy; m2.value=ROW.em; y2.value=ROW.ey; desc.value=ROW.description || ''; }</script>"""
 
+FEATURED = """<div role=dialog><label>Link <input id=u></label><label>Title <input id=t></label><label>Description <textarea id=desc></textarea></label>
+  <button onclick="send('featured',{title:t.value,url:u.value,description:desc.value}).then(()=>location.href='/in/me/details/featured/')">Save</button></div>"""
+
 POST = """<article id=post><p>A post</p>
   <button onclick="document.querySelector('#top [role=textbox]').focus()">Comment</button>
   <div id=top><div role=textbox contenteditable=true aria-label="Text editor for creating comment" style="border:1px solid"></div>
@@ -219,6 +222,13 @@ def honors_list():
         for n, r in enumerate(rows)) + "</ul>"
 
 
+def featured_list():
+    rows = [s for s in STATE if s["kind"] == "featured"]
+    return "<ul>" + "".join(
+        f'<li><span style="display:block">{r["title"]}</span> <a href="/in/me/details/featured/edit/forms/{100 + n}/">edit</a></li>'
+        for n, r in enumerate(rows)) + "</ul>"
+
+
 def education_list():
     rows = [s for s in STATE if s["kind"] == "education"]
     return "<ul>" + "".join(
@@ -288,7 +298,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(json.dumps(STATE), "application/json")
         pages = {"/feed/": feed_page(), "/in/me/": PHOTO.replace("@@SECTIONS@@", profile_sections()), "/in/me/details/honors/": honors_list(), "/in/me/details/education/": education_list(),
                  "/in/me/details/certifications/": "<ul>" + "".join(
-                     f'<li>{s["name"]}</li>' for s in STATE if s["kind"] == "cert") + "</ul>"}
+                     f'<li><span style="display:block">{s["name"]}</span> <a href="/in/me/details/certifications/edit/forms/{100 + n}/">edit</a></li>'
+                     for n, s in enumerate(x for x in STATE if x["kind"] == "cert")) + "</ul>",
+                 "/in/me/details/featured/": featured_list()}
         if path == "/analytics/profile-views/" and "premium" in MODE:
             self.send_response(302)
             self.send_header("Location", "/premium/products/")
@@ -316,6 +328,8 @@ class Handler(BaseHTTPRequestHandler):
                 body = f"<script>window.EDIT='{number}';window.ROW={json.dumps(rows[int(number) - 100])}</script>" + EDUCATION
         elif path.startswith("/in/me/details/certifications/edit/forms/"):
             body = CERT
+        elif path.startswith("/in/me/details/featured/edit/forms/"):
+            body = FEATURED
         elif path.startswith("/feed/update/"):
             body = POST
         else:
