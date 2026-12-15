@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from linkedin_ops import banner, chrome  # noqa: E402
+from linkedin_ops import banner, banner_lines, chrome  # noqa: E402
 from png_fixture import write_plain_png  # noqa: E402
 
 
@@ -38,6 +38,17 @@ class BannerTemplates(unittest.TestCase):
         failed = {c["name"] for c in banner.check_safe_zones(on_photo, rules) if not c["passed"]}
         self.assertIn("clear_of_desktop_photo", failed)
         self.assertIn("inside_phone_crop", failed)
+
+    def test_lines_break_by_meaning_and_bad_breaks_are_refused(self):
+        rules = banner.load_rules()
+        self.assertEqual(banner_lines.choose_lines("밤새 안 깨지는 배포", rules), ["밤새", "안 깨지는 배포"])
+        self.assertEqual(banner_lines.choose_lines("직접 만든 앱 두 개", rules), ["직접 만든", "앱 두 개"])
+        self.assertEqual(banner_lines.choose_lines("버스, 기다리지 마세요", rules), ["버스,", "기다리지 마세요"])
+        self.assertTrue(banner_lines.bad_breaks(["밤새 안", "깨지는 배포"], rules))  # a line ends on 안
+        self.assertTrue(banner_lines.bad_breaks(["앱 두", "개"], rules))  # number cut from its unit
+        self.assertTrue(banner_lines.bad_breaks(["서비스 40", "개를 이전"], rules))
+        refused = banner.build({"template": "topic", "text": "밤새 안 깨지는 배포", "lines": ["밤새 안", "깨지는 배포"]}, None)
+        self.assertEqual(refused["code"], "bad_banner_spec")
 
 
 if __name__ == "__main__":
