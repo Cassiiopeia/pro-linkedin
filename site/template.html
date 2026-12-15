@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<link rel="alternate" hreflang="en" href="https://cassiiopeia.github.io/pro-linkedin/">
+<link rel="alternate" hreflang="ko" href="https://cassiiopeia.github.io/pro-linkedin/ko.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='7' fill='%231a5fb4'/%3E%3Cpath d='M10 16.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#top">{{skip}}</a>
+<header><div class="wrap top">
+  <a class="name" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7"/><path d="M10 16.5l4 4 8-9"/></svg>pro-linkedin</a>
+  <nav class="sections" aria-label="{{nav_label}}"><a href="#use">{{nav_use}}</a><a href="#safety">{{nav_safety}}</a><a href="#start">{{nav_start}}</a></nav>
+  <nav class="links" aria-label="{{nav_links}}"><a href="{{other_page}}" lang="{{other_lang}}" hreflang="{{other_lang}}">{{other_name}}</a><a href="https://github.com/Cassiiopeia/pro-linkedin">GitHub</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+  <div class="promise">
+    <p class="early">{{early}}</p>
+    <h1>{{hero_title}}</h1>
+    <p class="lead">{{hero_lead}}</p>
+    <p class="label">{{install_label}}</p>
+    <div class="copy dark"><code>npx skills add <span>Cassiiopeia/pro-linkedin</span> <span>-g -a claude-code</span></code><button type="button" data-copy="npx skills add Cassiiopeia/pro-linkedin -g -a claude-code" aria-label="{{copy_install}}">{{copy}}</button></div>
+    <p class="small">{{hero_note}}</p>
+  </div>
+  <div class="stage">
+    <div class="scene" data-scene id="hero-scene" role="img" aria-label="{{stage_label}}">
+      <div class="agent" aria-hidden="true">
+        <div class="bar">{{agent_name}}</div>
+        <p class="say opening" data-at="200"><span class="typed">{{stage_ask}}</span></p>
+        <p class="run opening" data-at="1100">linkedin_cli.py topics list</p>
+        <p class="answer opening" data-at="1500">{{stage_answer}}</p>
+        <p class="run" data-at="2600">linkedin_cli.py prepare post</p>
+        <div class="confirm" data-at="3100"><small>{{confirm_question}} · {{code_label}} 4f2a9c</small><b>{{post_first}}</b><span class="audience">{{audience_line}}</span></div>
+        <p class="say" data-at="4500">{{yes}}</p>
+        <p class="run" data-at="5000">linkedin_cli.py submit d7 <span>--confirm 4f2a9c</span></p>
+      </div>
+      <div class="feed" aria-hidden="true">
+        <div class="win-dots"><i></i><i></i><i></i></div>
+        <div class="composer">
+          <div class="who"><span class="face me">{{me_initial}}</span><div><b>{{me_name}}</b><span class="pick">{{audience_who}}</span></div></div>
+          <div class="field"><span class="hint">{{composer_hint}}</span><span class="draft" data-at="3100" data-until="5600"><b>{{post_first}}</b> {{post_rest}}</span></div>
+          <div class="foot"><span class="pick">{{audience_comments}}</span><span class="publish">{{publish}}<span data-at="5300" data-until="5700">{{publish}}</span></span></div>
+        </div>
+        <div class="post" data-at="5700">
+          <div class="who"><span class="face me">{{me_initial}}</span><div><b>{{me_name}}</b><small>{{just_now}}</small></div></div>
+          <p><b>{{post_first}}</b> {{post_rest}}</p>
+        </div>
+        <div class="post earlier">
+          <div class="who"><span class="face other">{{other_initial}}</span><div><b>{{other_name_person}}</b><small>{{other_time}}</small></div></div>
+          <p>{{other_post}}</p>
+        </div>
+      </div>
+    </div>
+    <p class="made-up">{{made_up}} <button type="button" id="replay" hidden>{{pause}}</button></p>
+  </div>
+</div></section>
+
+<section class="wrap" id="use">
+  <h2>{{use_title}}</h2>
+  <p class="intro">{{use_intro}}</p>
+
+  <article class="case">
+    <div class="words">
+      <h3>{{post_title}}</h3>
+      <p>{{post_text}}</p>
+      <div class="copy"><q>{{post_say}}</q><button type="button" data-copy="{{post_say}}" aria-label="{{copy_request}}">{{copy}}</button></div>
+      <p class="systems"><span class="state works">{{chip_text_post}}</span><span class="state trial">{{chip_image_post}}</span></p>
+    </div>
+    <div class="scene" data-scene role="img" aria-label="{{post_picture}}">
+      <div class="agent" aria-hidden="true">
+        <div class="bar">{{agent_name}}</div>
+        <p class="say">{{post_say}}</p>
+        <div class="confirm old" data-at="400"><small>{{confirm_question}} · {{code_label}} 4f2a9c</small><b>{{post_first}}</b><span class="audience">{{audience_line}}</span></div>
+        <p class="say" data-at="1300">{{post_change}}</p>
+        <div class="confirm" data-at="2000"><small>{{confirm_question}} · {{code_label}} b81e07</small><b>{{post_first_changed}}</b><span class="audience">{{audience_line}}</span></div>
+        <p class="answer" data-at="2700">{{post_code_note}}</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="case flip">
+    <div class="words">
+      <h3>{{topics_title}}</h3>
+      <p>{{topics_text}}</p>
+      <div class="copy"><q>{{topics_say}}</q><button type="button" data-copy="{{topics_say}}" aria-label="{{copy_request}}">{{copy}}</button></div>
+      <p class="systems"><span class="state local">{{chip_local}}</span></p>
+    </div>
+    <div class="scene" data-scene role="img" aria-label="{{topics_picture}}">
+      <div class="agent" aria-hidden="true">
+        <div class="bar">{{agent_name}}</div>
+        <p class="say">{{topics_say}}</p>
+        <p class="run" data-at="300">linkedin_cli.py topics refresh</p>
+        <div class="answer backlog"><b data-at="700">{{series_name}}</b><ol><li data-at="1000">{{topic_1}}</li><li data-at="1300">{{topic_2}}</li><li data-at="1600">{{topic_3}}</li></ol><b data-at="2000">{{calendar_title}}</b><p class="days" data-at="2300"><span>{{day_1}}</span><span>{{day_2}}</span><span>{{day_3}}</span></p></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="case">
+    <div class="words">
+      <h3>{{stats_title}}</h3>
+      <p>{{stats_text}}</p>
+      <div class="copy"><q>{{stats_say}}</q><button type="button" data-copy="{{stats_say}}" aria-label="{{copy_request}}">{{copy}}</button></div>
+    </div>
+    <div class="scene pair" data-scene role="img" aria-label="{{stats_picture}}">
+      <div class="numbers" aria-hidden="true">
+        <p class="numbers-head">{{stats_post}}</p>
+        <div class="figures"><div data-at="500"><b>1,284</b><small>{{stats_impressions}}</small></div><div data-at="800"><b>37</b><small>{{stats_reactions}}</small></div><div data-at="1100"><b>6</b><small>{{stats_comments}}</small></div></div>
+        <p class="viewers" data-at="1500"><span class="face other">{{other_initial}}</span><span class="face third">{{third_initial}}</span><span class="face fourth">{{fourth_initial}}</span>{{stats_viewers}}</p>
+      </div>
+      <div class="agent" aria-hidden="true">
+        <div class="bar">{{agent_name}}</div>
+        <p class="say">{{stats_say}}</p>
+        <p class="run" data-at="300">linkedin_cli.py read post-stats</p>
+        <p class="answer" data-at="1900">{{stats_answer}}</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="case flip">
+    <div class="words">
+      <h3>{{voice_title}}</h3>
+      <p>{{voice_text}}</p>
+      <div class="copy"><q>{{voice_say}}</q><button type="button" data-copy="{{voice_say}}" aria-label="{{copy_request}}">{{copy}}</button></div>
+      <p class="systems"><span class="state local">{{chip_local}}</span></p>
+    </div>
+    <div class="scene" data-scene role="img" aria-label="{{voice_picture}}">
+      <div class="agent" aria-hidden="true">
+        <div class="bar">{{agent_name}}</div>
+        <p class="say">{{voice_say}}</p>
+        <p class="run" data-at="300">linkedin_cli.py voice set <span>--key rules</span></p>
+        <p class="run" data-at="900">linkedin_cli.py check</p>
+        <p class="answer" data-at="1400">{{voice_flag_before}} <mark data-at="1400">{{voice_flag_word}}</mark>{{voice_flag_after}}</p>
+        <p class="say" data-at="2300">{{voice_yes}}</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="band" id="safety">
+  <div class="wrap">
+    <h2>{{safety_title}}</h2>
+    <p class="intro">{{safety_intro}}</p>
+    <ol class="gates" data-scene>
+      <li><span class="tick" data-at="200"></span><h3>{{gate_1_title}}</h3><p>{{gate_1_text}}</p></li>
+      <li><span class="tick" data-at="800"></span><h3>{{gate_2_title}}</h3><p>{{gate_2_text}}</p></li>
+      <li><span class="tick" data-at="1400"></span><h3>{{gate_3_title}}</h3><p>{{gate_3_text}}</p></li>
+    </ol>
+    <p class="know"><b>{{know_title}}</b> {{know_text}}</p>
+  </div>
+</section>
+
+<section class="wrap start" id="start">
+  <h2>{{start_title}}</h2>
+  <p class="intro">{{start_intro}}</p>
+  <ol>
+    <li><h3>{{start_1}}</h3><p>{{start_1_text}}</p><div class="copy dark"><code>npx skills add <span>Cassiiopeia/pro-linkedin</span> <span>-g -a claude-code</span></code><button type="button" data-copy="npx skills add Cassiiopeia/pro-linkedin -g -a claude-code" aria-label="{{copy_install}}">{{copy}}</button></div></li>
+    <li><h3>{{start_2}}</h3><p>{{start_2_text}}</p><div class="copy"><q>{{start_say}}</q><button type="button" data-copy="{{start_say}}" aria-label="{{copy_request}}">{{copy}}</button></div></li>
+    <li><h3>{{start_3}}</h3><p>{{start_3_text}}</p></li>
+  </ol>
+</section>
+
+<section class="wrap" id="status">
+  <h2>{{status_title}}</h2>
+  <p class="intro">{{status_intro}}</p>
+  <table>
+    <thead><tr><th scope="col">{{status_action}}</th><th scope="col">{{status_state}}</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">{{row_text_post}}</th><td><span class="state works">{{state_works}}</span></td></tr>
+      <tr><th scope="row">{{row_post_delete}}</th><td><span class="state works">{{state_works}}</span></td></tr>
+      <tr><th scope="row">{{row_image_post}}</th><td><span class="state trial">{{state_trial}}</span></td></tr>
+      <tr><th scope="row">{{row_comment}}</th><td><span class="state trial">{{state_trial}}</span></td></tr>
+      <tr><th scope="row">{{row_profile}}</th><td><span class="state trial">{{state_trial}}</span></td></tr>
+      <tr><th scope="row">{{row_photo}}</th><td><span class="state trial">{{state_check_yourself}}</span></td></tr>
+      <tr><th scope="row">{{row_korean}}</th><td><span class="state trial">{{state_trial}}</span></td></tr>
+      <tr><th scope="row">{{row_media}}</th><td><span class="state none">{{state_none}}</span></td></tr>
+      <tr><th scope="row">{{row_reactors}}</th><td><span class="state none">{{state_none}}</span></td></tr>
+    </tbody>
+  </table>
+  <p class="reads"><b>{{reads_title}}</b> {{reads_text}}</p>
+</section>
+
+<section class="wrap" id="questions">
+  <h2>{{questions_title}}</h2>
+  <details><summary>{{question_1}}</summary><p>{{answer_1}}</p></details>
+  <details><summary>{{question_2}}</summary><p>{{answer_2}}</p></details>
+  <details><summary>{{question_3}}</summary><p>{{answer_3}}</p></details>
+  <details><summary>{{question_4}}</summary><p>{{answer_4}}</p></details>
+  <details><summary>{{question_5}}</summary><p>{{answer_5}}</p></details>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>{{disclaimer}}</p>
+  <p><a href="https://github.com/Cassiiopeia/pro-linkedin">{{source}}</a><a href="https://github.com/Cassiiopeia/pro-linkedin/issues">{{issues}}</a><a href="https://github.com/Cassiiopeia/pro-linkedin/milestones">{{milestones}}</a><span>MIT</span></p>
+</div></footer>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script>
+const status = document.getElementById("toast");
+for (const button of document.querySelectorAll("[data-copy]")) {
+  const label = button.textContent;
+  let timer;
+  button.addEventListener("click", async () => {
+    let isCopied = true;
+    try { await navigator.clipboard.writeText(button.dataset.copy); } catch { isCopied = false; }
+    status.textContent = isCopied ? {{js:copied}} : {{js:copy_failed}};
+    status.classList.toggle("on", !isCopied);
+    button.classList.toggle("done", isCopied);
+    button.textContent = isCopied ? {{js:copied}} : label;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      button.textContent = label;
+      button.classList.remove("done");
+      status.classList.remove("on");
+      status.textContent = "";
+    }, 3000);
+  });
+}
+
+// A scene is complete as written. With scripts and motion allowed, it plays once when it comes into view:
+// data-at shows an element at that time (ms), data-until hides it again. The first scene repeats until it is paused.
+const heroScene = document.getElementById("hero-scene");
+const replay = document.getElementById("replay");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const scenes = [...document.querySelectorAll("[data-scene]")];
+const timers = new Map();
+const HERO_REST = 5000;
+function stop(scene) {
+  (timers.get(scene) ?? []).forEach(clearTimeout);
+  scene.classList.remove("waiting", "playing");
+  for (const element of scene.querySelectorAll(".shown")) element.classList.remove("shown");
+}
+function play(scene) {
+  stop(scene);
+  scene.classList.add("playing");
+  const steps = [...scene.querySelectorAll("[data-at]")];
+  const times = steps.flatMap((step) => [
+    setTimeout(() => step.classList.add("shown"), +step.dataset.at),
+    ...(step.dataset.until ? [setTimeout(() => step.classList.remove("shown"), +step.dataset.until)] : []),
+  ]);
+  const end = Math.max(...steps.map((step) => +step.dataset.at)) + 600;
+  timers.set(scene, [...times, setTimeout(() => {
+    stop(scene);
+    if (scene === heroScene) timers.set(scene, [setTimeout(() => play(scene), HERO_REST)]);
+  }, end)]);
+}
+const observer = new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    observer.unobserve(target);
+    play(target);
+  }
+}, { threshold: 0.35 });
+function applyMotion() {
+  replay.hidden = reducedMotion.matches;
+  if (reducedMotion.matches) {
+    observer.disconnect();
+    scenes.forEach(stop);
+  }
+}
+if (!reducedMotion.matches) {
+  for (const target of scenes) {
+    target.classList.add("waiting");
+    observer.observe(target);
+  }
+}
+applyMotion();
+reducedMotion.addEventListener("change", applyMotion);
+let isHeroPaused = false;
+replay.addEventListener("click", () => {
+  isHeroPaused = !isHeroPaused;
+  replay.textContent = isHeroPaused ? {{js:replay}} : {{js:pause}};
+  if (isHeroPaused) stop(heroScene);
+  else play(heroScene);
+});
+</script>
+</body>
+</html>
