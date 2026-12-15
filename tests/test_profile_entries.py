@@ -58,6 +58,23 @@ class ProfileEntries(unittest.TestCase):
         self.assertEqual(len(actions_of(plan, "add")), 15)
         self.assertEqual(len(plan["left_out"]), 3)
 
+    def test_list_instead_of_section_object_answers_bad_input(self):
+        # 입력 모양이 틀리면 트레이스백 대신 안내 (#66)
+        import argparse, json, os, tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
+            json.dump({"level": "junior", "remove": []}, handle)
+        try:
+            answer = profile_entries.entries_command(argparse.Namespace(input=handle.name))
+        finally:
+            os.unlink(handle.name)
+        self.assertEqual(answer["code"], "bad_input")
+
+    def test_unknown_field_is_refused_not_dropped(self):
+        # 모르는 칸(lines 등)을 조용히 버리지 않음 (#66)
+        plan = profile_entries.build_plan({"level": "junior", "wanted": {"experience": [{"title": "a", "company": "b", "lines": ["x"], "source": "s"}]}})
+        self.assertEqual(len(plan["refused"]), 1)
+        self.assertIn("unknown field lines", plan["refused"][0]["reason"])
+
 
 if __name__ == "__main__":
     unittest.main()
