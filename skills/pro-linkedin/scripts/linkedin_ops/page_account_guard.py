@@ -16,9 +16,22 @@ def signed_in_member(page, base: str) -> str | None:
     return None if name in ("", "me") else name
 
 
+MEMBER_CHECK_SECONDS = 1800
+
+
+def session_key(page, base: str) -> str:
+    """Hash of the signed-in session cookie; empty when there is none"""
+    values = [cookie["value"] for cookie in page.context.cookies(base) if cookie["name"] == "li_at"]
+    return hashlib.sha256((base + values[0]).encode("utf-8")).hexdigest()[:16] if values else ""
+
+
 def member_refusal(page, plan: dict) -> dict | None:
     """None when the write may go on; else a refusal with a code and the next step"""
     expected = plan["expected_account"].strip().lower()
+    known = plan.get("member_check")  # only set in a capped run: same session as a check minutes ago
+    if known is not None and expected and known.get("key") and known.get("key") == session_key(page, plan["base"]) \
+            and known.get("member") == expected and time.time() - known.get("at", 0) < MEMBER_CHECK_SECONDS:
+        return None
     member = signed_in_member(page, plan["base"])
     check_protection(page)
     if member is None:
@@ -36,4 +49,6 @@ def member_refusal(page, plan: dict) -> dict | None:
         return {"ok": False, "code": "wrong_account", "pressed": False, "signed_in_as": member,
                 "error": f"signed in as {member}, but the saved account is {expected}; nothing was done",
                 "next": "tell the user; sign in to the saved account, or change the saved one only if the user asks"}
+    if known is not None:
+        known.update(key=session_key(page, plan["base"]), member=member, at=time.time())
     return None

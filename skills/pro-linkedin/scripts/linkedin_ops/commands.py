@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -13,6 +14,12 @@ TERMS_NOTICE = ("LinkedIn's User Agreement forbids automated access and posting.
                 "at a time, at low frequency; using it is at the user's own risk and can lead to account restriction.")
 
 
+def _mask_words() -> list[str] | None:
+    """PRO_LINKEDIN_MASK="word,word": captures hide pictures and these words (evidence for a public place)"""
+    raw = os.environ.get("PRO_LINKEDIN_MASK")
+    return None if raw is None else [word.strip() for word in raw.split(",") if word.strip()]
+
+
 def _engine_plan(draft: dict, mode: str) -> dict:
     recipe = recipes.load(draft["action"])
     editor = next((s["param"] for s in recipe["steps"] if s["do"] == "fill_editor"), None)
@@ -21,7 +28,7 @@ def _engine_plan(draft: dict, mode: str) -> dict:
     return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": recipe["final"],
             "success": recipe["success"], "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
-            "screenshot": str(shot), "stamp": f"{draft['id']}:{drafts.confirm_code(draft)}",
+            "screenshot": str(shot), "mask_words": _mask_words(), "stamp": f"{draft['id']}:{drafts.confirm_code(draft)}",
             "filled_path": draft.get("filled_path", ""),
             "expected_account": store.settings()["expected_account"] if mode == "fill" else None}
 
