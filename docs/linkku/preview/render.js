@@ -9,7 +9,7 @@ const defaultBannerHtml = () => `<div class="banner banner-default"></div>`;
 function bannerHtml(p, style) {
   const text = t(p.bannerText[style]);
   const dark = style === "topic";
-  return `<div class="banner"><div class="banner-art">${artHtml(p.key, style, "banner", 0, "banner-img")}</div><div class="banner-text ${dark ? "on-dark" : ""}">${esc(text)}</div></div>`;
+  return `<div class="banner"><div class="banner-art">${artHtml(p.key, style, "banner", 0, "banner-img")}</div><div class="banner-text ${dark ? "on-dark" : ""}">${esc(text).replace(/\|/g, "<br>")}</div></div>`;
 }
 
 function introHtml(p, mode, style) {
@@ -34,6 +34,7 @@ const SECTION_BUILDERS = {
   education: (p) => card("education", p.education.map((r) => rowHtml(r)).join("")),
   certs: (p) => card("certs", p.certs.map((r) => rowHtml(r)).join("")),
   awards: (p) => card("awards", p.awards.map((r) => rowHtml(r)).join("")),
+  projects: (p) => card("projects", p.projects.map((r) => rowHtml(r)).join("")),
   skills: (p) => card("skills", p.skills.map((s, i) => `<div class="skill ${i < 3 ? "skill-top" : ""}">${esc(s)}</div>`).join(""))
 };
 

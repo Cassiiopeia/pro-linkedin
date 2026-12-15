@@ -16,7 +16,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .banner { position: relative; width: 100%; aspect-ratio: 1584 / 396; border-radius: 8px 8px 0 0; overflow: hidden; background: #a0b4b7; }
 .banner-default { background: #a9bcc0; }
 .banner-art, .banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.banner-text { text-wrap: balance; word-break: keep-all; position: absolute; left: 20.8%; top: 20%; width: 33%; font-weight: 800; font-size: clamp(14px, 3.4vw, 34px); line-height: 1.25; color: #111; }
+.banner-text { white-space: nowrap; position: absolute; left: 20.8%; top: 20%; width: 33%; font-weight: 800; font-size: clamp(14px, 3.4vw, 34px); line-height: 1.25; color: #111; }
 .banner-text.on-dark, .post-card-text.on-dark { color: #fff; }
 .banner-wrap { position: relative; }
 .photo { position: absolute; left: 24px; bottom: -76px; width: 152px; height: 152px; border-radius: 50%; border: 4px solid #fff; overflow: hidden; background: #fff; }
