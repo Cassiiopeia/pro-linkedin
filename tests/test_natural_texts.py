@@ -79,7 +79,9 @@ class NaturalTexts(unittest.TestCase):
         machine = "Flutter · Java. 성능에 대한 고민을 직접 했고 속도가 아니라 방향을 배웠어요. 어떠셨나요?"
         self.assertEqual(names(machine), {"symbol", "about_something", "word_directly", "not_a_but_b", "lesson_not_given", "closing_question"})
         self.assertEqual(names(machine, said=machine), set())
-        self.assertIn("same_ending", names("버그를 모두 고쳤어요. 시험도 새로 붙였어요. 배포도 오늘 마쳤어요."))
+        self.assertIn("same_ending", names("버그를 모두 고쳤습니다. 시험도 새로 붙였습니다. 배포도 오늘 마쳤습니다."))
+        said = "백엔드로 옮기고 싶어"
+        self.assertIn("wish_to_leave", names("백엔드 개발로 옮기고 싶어요.", said=said, kind="about"))
         self.assertIn("two_ui", names("우리 팀의 서비스의 속도를 봤어요"))
         self.assertNotIn("two_ui", names("회의 주의 사항을 적었어요"))
 

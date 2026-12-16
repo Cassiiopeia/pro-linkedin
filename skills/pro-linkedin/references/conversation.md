@@ -52,6 +52,7 @@ The person often does not know what a profile can hold. You find out and propose
 3. Writing needs one clear yes to that exact list. Without it nothing is written. An old yes never covers changed text.
 4. After applying: read back, show the result in the chat, offer to undo ("되돌릴 것 있으면 말해 주세요").
 - A section the tool cannot put in yet: the sentence and the phone steps are in `profile.md`, under "손으로 넣을 것".
+- Before a public text: the job-search question and the one question about inside numbers (`profile.md`).
 - A number the person did not say carries its source ("가입자 1,200명, README에서 봤어요").
 - Facts from different places are joined only after the person confirmed they are the same project.
 - A lost connection or a long pause loses nothing: go on with `profile apply --resume`, and show the list again if anything changed.

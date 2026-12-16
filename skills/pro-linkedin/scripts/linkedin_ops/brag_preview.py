@@ -64,7 +64,7 @@ ol,ul{{margin:0 0 10px;padding-left:20px}} .no{{margin:0;color:rgba(0,0,0,.6)}}
 def build_preview(plan_input: dict, out_path: str | None) -> dict:
     """post + card + section entry > one Korean page (HTML, and PNG next to it); refused if the post fails the check"""
     types = brag.load_types()
-    verdict = brag.check_text(plan_input.get("text", ""), brag.clean_facts(plan_input.get("facts", {})), plan_input.get("language", "ko"), str(plan_input.get("said", "")))
+    verdict = brag.check_text(plan_input.get("text", ""), brag.clean_facts(plan_input.get("facts", {})), plan_input.get("language", "ko"), str(plan_input.get("said", "")), plan_input.get("is_wish_public") is True)
     if not verdict["ok"]:
         return {**verdict, "summary": "no preview: " + verdict["summary"]}
     work = Path(tempfile.mkdtemp(prefix="pro-linkedin-preview-"))
