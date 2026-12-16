@@ -8,9 +8,9 @@ Facts: {"role": "컴퓨터공학과 3학년", "school": "예시대학교", "skil
 
 ### Headline (3 variants)
 
-1. 스터디 그룹 앱을 만들어 팀원 12명이 매주 씁니다 | Flutter, Java | 컴퓨터공학과 3학년
-2. 컴퓨터공학과 3학년 | Flutter, Java, Firebase | 스터디 그룹 앱 제작
-3. 2027 여름 모바일 또는 백엔드 인턴을 찾는 컴퓨터공학과 3학년 | Flutter, Java
+1. 스터디 그룹 앱을 만들어 팀원 12명이 매주 씁니다 | Flutter · Java | 컴퓨터공학과 3학년
+2. 컴퓨터공학과 3학년 | Flutter · Java · Firebase | 스터디 그룹 앱 제작
+3. 2027 여름 모바일 또는 백엔드 인턴을 찾는 컴퓨터공학과 3학년 | Flutter · Java
 
 ### About (3 variants)
 
@@ -45,9 +45,9 @@ Facts: {"role": "백엔드 개발자", "company": "예시스튜디오", "skills"
 
 ### Headline (3 variants)
 
-1. 주문 목록 응답을 1.8초에서 0.2초로 줄인 백엔드 개발자 | Java, Spring, PostgreSQL
-2. 백엔드 개발자 | Java, Spring, PostgreSQL | 예시스튜디오
-3. 결제와 주문 서버를 더 깊이 다루고 싶은 백엔드 개발자 | Java, Spring
+1. 주문 목록 응답을 1.8초에서 0.2초로 줄인 백엔드 개발자 | Java · Spring · PostgreSQL
+2. 백엔드 개발자 | Java · Spring · PostgreSQL | 예시스튜디오
+3. 결제와 주문 서버를 더 깊이 다루고 싶은 백엔드 개발자 | Java · Spring
 
 ### About (3 variants)
 
@@ -81,8 +81,8 @@ Facts: {"role": "결제 플랫폼 스태프 엔지니어", "company": "예시페
 ### Headline (3 variants)
 
 1. 결제 서비스 40개를 고객이 느낄 장애 없이 쿠버네티스로 옮긴 스태프 엔지니어 | 예시페이
-2. 결제 플랫폼 스태프 엔지니어 | 장애 대응, 쿠버네티스 | 예시페이
-3. 멈추면 안 되는 결제 시스템을 맡는 스태프 엔지니어 | 장애 대응, 쿠버네티스
+2. 결제 플랫폼 스태프 엔지니어 | 장애 대응 · 쿠버네티스 | 예시페이
+3. 멈추면 안 되는 결제 시스템을 맡는 스태프 엔지니어 | 장애 대응 · 쿠버네티스
 
 ### About (3 variants)
 

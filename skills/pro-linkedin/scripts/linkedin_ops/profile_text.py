@@ -11,9 +11,6 @@ SENTENCE_END = re.compile(r"[.!?。]|\n")
 PUNCTUATION = re.compile(r"[\s.,!?·|:;\-—'\"]+")
 
 
-MIDDLE_DOTS = set("\u00b7\u2022\u2027\u318d\u30fb")  # 가운뎃점 모양 글자
-
-
 def load_rules() -> dict:
     return json.loads(RULES_PATH.read_text(encoding="utf-8"))
 
@@ -76,8 +73,6 @@ def _check_one(kind: str, text: str, level: str, facts: dict, banner_text: str, 
         low, high = limits["about_min_characters"], min(limits["about_max_characters"][level], limits["about_hard_max_characters"])
     if not low <= length <= high:
         flag("length", f"{length} characters; between {low} and {high}")
-    if MIDDLE_DOTS & set(text):
-        flag("middle_dot", "use a comma, not a middle dot")
     known_numbers = {int(run) for run in brag.DIGIT_RUN.findall(source)}
     for run in sorted({run for run in brag.DIGIT_RUN.findall(text) if int(run) not in known_numbers}):
         flag("number_not_in_facts", f"{run} is not in the facts")

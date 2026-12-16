@@ -7,6 +7,7 @@ from linkedin_ops import writing
 
 NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
 BASIS_WORD = "근거"
+MIDDLE_DOTS = set("\u00b7\u2022\u2027\u318d\u30fb")  # 새 글에 넣지 않는 가운뎃점 모양
 SHORT_TEXT_CHARACTERS = 40
 
 

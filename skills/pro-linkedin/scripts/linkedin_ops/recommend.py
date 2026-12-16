@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from linkedin_ops import approvals, profile_check, profile_text, recommend_items, store
+from linkedin_ops import approvals, profile_check, recommend_items, store
 from linkedin_ops import recommend_talk as talk
 
 LIST_FILE = "recommend.json"
@@ -105,7 +105,7 @@ def _refuse_draft(item: dict, values: list[str], decision: dict, rules: dict, sa
         if talk.are_alike(values[0], values[1], rules):
             return {"ok": False, "code": "too_alike", "error": "the same facts in another order; use two angles (what was built / who uses it, "
                                                                "or what the person said they want next)"}
-    if any(profile_text.MIDDLE_DOTS & set(value) for value in values):
+    if any(talk.MIDDLE_DOTS & set(value) for value in values):
         return {"ok": False, "code": "middle_dot", "error": "use a comma, not a middle dot"}
     unsourced = sorted({n for value in values for n in talk.unsourced_numbers(item, value, said)})
     if unsourced:
