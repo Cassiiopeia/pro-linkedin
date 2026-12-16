@@ -53,7 +53,7 @@ class BragPlanAndCheck(unittest.TestCase):
     def test_check_catches_made_up_numbers_names_form_labels_and_ads(self):
         def problems(text):
             return {p["check"] for p in brag.check_text(text, brag.clean_facts(AWARD_FACTS))["problems"]}
-        body = "마감 전날 밤, 로그인이 또 안 됐습니다.\n\n예시 캠퍼스 해커톤에서 우수상을 받았습니다. 어려운 점은 로그인이었고, 그래서 작은 단위로 나눠 확인하는 법을 많이 배웠습니다. 끝까지 함께한 분들께 감사합니다. 앞으로도 천천히 하나씩 만들어 보겠습니다."
+        body = "마감 전날 밤, 로그인이 또 안 됐습니다.\n\n예시 캠퍼스 해커톤에서 우수상을 받았습니다. 어려운 점은 로그인이었고, 작은 단위로 나눠 확인하는 법을 많이 배웠습니다. 끝까지 함께한 분들께 감사합니다. 앞으로도 천천히 하나씩 만들어 보겠습니다."
         self.assertEqual(problems(body), set())
         self.assertIn("number_not_in_facts", problems(body + " 참가팀 200곳 중 받았습니다."))
         self.assertIn("person_not_named", problems(body + " 김가상님 덕분입니다."))
@@ -62,6 +62,8 @@ class BragPlanAndCheck(unittest.TestCase):
         self.assertIn("too_many_emoji", problems(body + " 🎉🎉🎉"))
         self.assertIn("sounds_like_an_ad", problems(body + " Free masterclass, DM me 'START'. Comment YES below, #1 mentor, 10X your career."))
         self.assertIn("length", problems("짧음"))
+        self.assertIn("link_word_not_given", problems(body + " 그래서 가능했습니다."))
+        self.assertIn("call_to_action_not_given", problems(body + " 여러분의 이야기도 알려 주세요."))
 
 
 @unittest.skipUnless(has_chrome(), "no Chrome on this computer")

@@ -240,14 +240,11 @@
    ],
    "optional": [
     "moment",
-    "hard",
-    "learned",
-    "thanks",
     "date"
    ],
    "section": null,
    "chip": "요즘 드는 생각",
-   "rule": "Open with the thing you noticed in your own work; the thought in the user's own words; one sentence on the other side. Never an opinion the user did not say.",
+   "rule": "Open with the thing you noticed in your own work; the thought in the user's own words; one sentence on the other side. Never an opinion the user did not say. facts.what is the theme in a few words, the episode goes in facts.moment, own_words stays exactly as said (their ending too).",
    "structure_parts": [
     "first line: one own episode or thing noticed",
     "the thought, in the user's own words",
@@ -262,14 +259,11 @@
    ],
    "optional": [
     "moment",
-    "hard",
-    "learned",
-    "thanks",
     "date"
    ],
    "section": null,
    "chip": "개발자로서의 생각",
-   "rule": "Open with one own episode; then what it made you believe, in the user's own words. No preaching, no 'every developer should'.",
+   "rule": "Open with one own episode; then what it made you believe, in the user's own words. No preaching, no 'every developer should'. facts.what is the theme in a few words, the episode goes in facts.moment, own_words stays exactly as said (their ending too).",
    "structure_parts": [
     "first line: one own episode or thing noticed",
     "the thought, in the user's own words",
@@ -360,7 +354,27 @@
    ]
   },
   "form_label_pattern": "^[가-힣A-Za-z ]{2,10}: ",
-  "name_suffix_pattern": "([가-힣A-Za-z]{2,12})님"
+  "name_suffix_pattern": "([가-힣A-Za-z]{2,12})님",
+  "connector_words": [
+   "그래서",
+   "그 뒤로",
+   "그 이후",
+   "이후로",
+   "때문에",
+   "덕분에",
+   "그러다",
+   "결국"
+  ],
+  "call_to_action_words": [
+   "알려 주세요",
+   "알려주세요",
+   "댓글",
+   "공유해",
+   "팔로우",
+   "함께해요",
+   "어떻게 생각",
+   "여러분"
+  ]
  },
  "card_max_words": 6
 }

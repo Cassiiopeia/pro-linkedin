@@ -37,3 +37,10 @@
   (`why_back`: `new_facts` or `waited_long_enough`). Say its `reason` and `missing`: "지난번에 출시 전이라 미뤘어요. 이제 v1.3이 나왔는데 이걸로 써 볼까요?"
 - `topics list` always carries `later` (all kept items, with `reason`, `missing`, `since`). When they ask "내 목록", "뭐 올리지?", show it.
 - "나중에" again restarts the 14 days. "다시는 제안하지 마" is a separate, explicit choice: `topics set --id <id> --status skipped`; it never returns. Do not turn one into the other.
+
+## Gaps found in real talks (fresh agents, 2026-12-16)
+- **Length**: one rule. 40 to 1200 characters (`brag check`); a kind's `length` is only the usual size. Never pad. Faithful text under 40 characters = the post is thin: say so and offer "나중에", or ask ONE question that gives one more real fact.
+- **One fact only** (news with just `what`): ask one thing ("직접 맡은 부분이 뭐였어요?"). "몰라" > write the short plain post from what exists, or offer "나중에". Do not look for a scene that is not there.
+- **No past posts and no facts in the topic**: ask one question about what happened first; the two samples then use only what the person said.
+- **Closing lines**: no invitations ("알려 주세요", "댓글", "여러분") and no link words ("그래서", "그 뒤로", "때문에") unless the person said them; `brag check` flags both.
+- **thought / belief**: `facts.what` = the theme in a few words; the episode goes in `facts.moment`; `facts.own_words` exactly as said, ending included. The person's words win over the default ~해요 tone. No picture or card for these; the post is text only.

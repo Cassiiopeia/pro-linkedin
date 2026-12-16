@@ -135,6 +135,13 @@ def check_text(text: str, facts: dict, language: str = "ko") -> dict:
     for word in rules["boasting_words"][language]:
         if word in text.lower():
             flag("boasting_word", word)
+    # 말하지 않은 연결어(원인·시간 순서)와 행동 유도 문구: 사실에 없으면 지어낸 것
+    for word in rules["connector_words"]:
+        if word in text and word not in source:
+            flag("link_word_not_given", f"'{word}' says a cause or order the user did not state")
+    for word in rules["call_to_action_words"]:
+        if word in text and word not in source:
+            flag("call_to_action_not_given", f"'{word}': do not invite or ask readers unless the user said so")
     ad = adcheck.check_text(text)
     if ad["is_ad_like"]:
         flag("sounds_like_an_ad", ", ".join(hit["rule"] for hit in ad["hits"]))
