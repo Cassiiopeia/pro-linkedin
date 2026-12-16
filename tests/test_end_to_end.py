@@ -132,8 +132,9 @@ class EndToEnd(unittest.TestCase):
     def test_3b_protection_check_stops_and_is_not_retried(self):
         # LinkedIn's security check: stop with a plain answer, no sign-in retry, nothing sent
         sent_before = len(self.state())
+        draft = self.call("prepare", "post", "--input", "-", stdin=json.dumps({"text": "must not be sent"}))
         self.mode("protection")
-        _, filled = self.fill("post", {"text": "must not be sent"})
+        filled = self.call("fill", draft["draft"])
         self.mode()
         self.assertEqual(filled["code"], "protection_check")
         self.assertIn("nothing was sent", filled["error"])

@@ -66,7 +66,7 @@ def build_parser() -> JsonArgumentParser:
     add("close", commands.close_command, "close the browser window")
     add("actions", commands.actions_command, "what can be done, and when it last worked here")
     add("show", commands.show_command, "steps and labels of one action").add_argument("action")
-    prepare = add("prepare", commands.prepare_command, "store a draft and print what the user must approve")
+    prepare = add("prepare", commands.prepare_for_approval, "store a draft and print what the user must approve")
     prepare.add_argument("action")
     prepare.add_argument("--input", required=True, help="JSON file of fields, or - for standard input")
     add("fill", commands.fill_command, "fill the form; saves and sends nothing").add_argument("draft")

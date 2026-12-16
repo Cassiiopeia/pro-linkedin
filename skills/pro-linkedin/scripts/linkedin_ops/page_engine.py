@@ -423,13 +423,6 @@ def read(page, plan: dict) -> dict:
     return {"ok": True, "entries": rows}
 
 
-def status(page, plan: dict) -> dict:
-    path = urlsplit(page.url).path
-    on_site = page.url.startswith(plan["base"])
-    return {"ok": True, "url_path": path, "is_on_site": on_site,
-            "is_logged_in": on_site and path != "/" and not any(path.startswith(p) for p in LOGIN_PATHS)}
-
-
 def run(page, plan: dict) -> dict:
     try:
         if plan["mode"] == "fill" and "expected_account" in plan:  # every write starts here (also the dry run)
