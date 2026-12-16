@@ -153,7 +153,11 @@ def check_text(text: str, facts: dict, language: str = "ko") -> dict:
 def brag_command(args) -> dict:
     """brag plan|check|card|preview: facts in; plan, check result, card PNG or one Korean preview page out"""
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
-    data = json.loads(raw)
+    try:
+        data = json.loads(raw)
+    except ValueError as error:
+        return {"ok": False, "code": "bad_input", "error": f"input is not valid JSON: {error}",
+                "next": "write the JSON to a file (a quoted heredoc keeps line breaks) and run again with --input FILE"}
     if args.action == "card":
         from linkedin_ops import brag_card
         return brag_card.render_card(data["card"], args.out)

@@ -66,6 +66,21 @@ class BragPlanAndCheck(unittest.TestCase):
         self.assertIn("call_to_action_not_given", problems(body + " 여러분의 이야기도 알려 주세요."))
 
 
+class BragBadInput(unittest.TestCase):
+    def test_invalid_json_answers_with_a_next_step(self):
+        class Args:
+            action, input, out = "check", "-", None
+        import io
+        real = sys.stdin
+        sys.stdin = io.StringIO('{"text": "a\nb"')  # 닫히지 않은 JSON
+        try:
+            result = brag.brag_command(Args())
+        finally:
+            sys.stdin = real
+        self.assertEqual(result["code"], "bad_input")
+        self.assertIn("--input FILE", result["next"])
+
+
 @unittest.skipUnless(has_chrome(), "no Chrome on this computer")
 class BragCardAndPreview(unittest.TestCase):
     def test_card_is_exact_size_and_long_line_is_refused(self):
