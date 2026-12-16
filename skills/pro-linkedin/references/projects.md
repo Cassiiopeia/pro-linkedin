@@ -1,0 +1,21 @@
+# Find the user's work and offer the next gap
+
+## Commands
+| Goal | Command |
+|---|---|
+| See which GitHub sign-in is used (read only) | `github connect` (`--token` is typed by the user in their own terminal) |
+| Look at the user's repositories, own and organizations | `projects scan --out DIR [--user NAME] [--fresh]` |
+| Order them, with reasons | `projects rank --scan DIR/scan.json [--lang ko] [--top N]` > `DIR/projects.json` |
+| Never look at some repositories | `projects exclude PATTERN` |
+| What is new since the last look | `projects new --scan DIR/scan.json` |
+| Look at work on this computer | `local connect FOLDER [--include NAME]` · `local list` · `local forget FOLDER` |
+| The one thing to add next | `next --input profile.json --facts DIR/projects.json [--lang ko]` |
+| Remember the answer | `next --answer done\|skip\|later\|none --id "ID"` |
+
+## Rules for the agent
+- Look first, ask second: run scan or local connect before asking what the user can do.
+- `next` gives one item: say `why`, then `found`, then `question` in your own short words. One item per message. `item: null` = nothing left.
+- `skip` and `none` are never asked again; `later` comes back after 7 days. `score_now` > `score_after` is the progress to show.
+- `needs_ok: true` (private): name it to the user only, propose nothing of it without a yes.
+- `local connect` only for a folder the user named. Tell them what was read (`read`). For `ask_first`, ask whether it is an employer's work; add `--include` only on a yes. Nothing leaves the computer.
+- `projects new`: the first look only remembers. Later, offer one new thing; on a yes start `brag plan` with its `brag_type` and `facts`.
