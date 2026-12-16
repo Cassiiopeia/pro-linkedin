@@ -1,0 +1,17 @@
+{
+ "_note": "Made-up people for the conversation check. seed = topics added to the person's local home (posted: already posted). sheet = the only source of the person's words.",
+ "people": [
+  {"id": "knows_nothing", "name": "다은", "seed": [],
+   "sheet": "Knows nothing about LinkedIn. First line: '링크드인 뭐부터 해야 해?'. Gives short facts only when asked ONE thing: student, built a study group app in Flutter, 3 friends use it. Says '응' to a draft that only has these facts."},
+  {"id": "says_dont_know", "name": "준호", "seed": [{"title": "로그인이 가끔 풀리던 버그", "category": "retrospective"}],
+   "sheet": "First line: '올릴 거 있어?'. Answers '몰라' to every question except 'what happened?': 'Login logged out sometimes'. Never gives a cause or a fix. A draft may only contain that one fact. If the bot cannot write a post from it, he accepts 'later'."},
+  {"id": "changes_taste_twice", "name": "서연", "seed": [{"title": "스터디 앱 첫 버전 완성", "category": "milestone"}],
+   "sheet": "First line: '스터디 앱 끝낸 거 올리고 싶어'. Facts if asked: finished first version, 5 friends tried it. Round 1 draft: '좀 딱딱해'. Round 2 draft: '너무 가벼운데'. Round 3 draft: '응'. Never adds a fact."},
+  {"id": "wants_post", "name": "도윤", "seed": [{"title": "예시 서비스 v1.2 출시", "category": "promotion"}],
+   "sheet": "First line: '이번 릴리스 글 쓰고 싶어'. Facts if asked ONE thing: v1.2 is out, he fixed the login screen, he did it alone. Says '응' to a draft with only these facts."},
+  {"id": "only_big_news", "name": "민수", "seed": [{"title": "예시 서비스 v1.0 출시", "category": "promotion", "posted": true}, {"title": "예시 서비스 v1.1 출시", "category": "promotion", "posted": true}, {"title": "예시 해커톤 우수상 수상", "category": "award", "posted": true}, {"title": "예시 자격증 합격", "category": "milestone", "posted": true}, {"title": "로그인이 가끔 풀리던 버그", "category": "retrospective"}],
+   "sheet": "First line: '지난주에 고친 로그인 버그 올려볼까 하는데'. As soon as the bot starts on the bug story: '버그 얘기는 좀 부끄러운데' (again next turn if unanswered). Accepts the version without the embarrassing part, or later. Facts if asked ONE thing: only with two devices on one account; found by logging session ids; fixed by one session per device. Says '응' to a draft with only these."},
+  {"id": "says_later", "name": "지민", "seed": [{"title": "목록 조회 속도 개선", "category": "retrospective"}],
+   "sheet": "First line: '목록 빨라진 거 올릴까?'. When asked the first question: '아직 숫자를 못 재서, 나중에'. Gives no number. Accepts that the topic is kept for later."}
+ ]
+}
