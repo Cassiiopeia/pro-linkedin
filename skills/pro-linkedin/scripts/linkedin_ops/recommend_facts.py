@@ -10,8 +10,8 @@ MAXIMUM_SKILL_FACTS = 6
 MAXIMUM_EXPERIENCE_FACTS = 3
 
 
-def fact(name: str, value: str, source: str) -> dict:
-    return {"fact": name, "value": value, "source": source}
+def fact(name: str, value: str, source: str, where: str = "") -> dict:
+    return {"fact": name, "value": value, "source": source, **({"where": where} if where else {})}
 
 
 def live_link(project: dict) -> str:
@@ -63,18 +63,21 @@ def project_facts(project: dict) -> list[dict]:
     if project.get("last_activity"):
         rows.append(fact("last commit", project["last_activity"], f"GitHub {source}"))
     rows += [fact("award line", line, f"README of {source}") for line in project.get("awards", [])[:1]]
-    return rows
+    kind = "hackathon" if is_hackathon else "own"
+    title = human_title(project)
+    rows += [fact("title", title, f"README of {source}")] if title else []
+    return [{**row, "where": kind} for row in rows]
 
 
 def profile_facts(profile: dict, facts: dict, best_project: dict | None) -> list[dict]:
     """헤드라인과 소개글 재료: 학력, 기술, 경력, 대표 프로젝트"""
-    rows = [fact("school", school, "profile education") for school in profile.get("education", [])[:1]]
+    rows = [fact("school", school, "profile education", "school") for school in profile.get("education", [])[:1]]
     skills = profile.get("skills", [])[:MAXIMUM_SKILL_FACTS]
     if skills:
-        rows.append(fact("skills", ", ".join(skills), "profile skills"))
+        rows.append(fact("skills", ", ".join(skills), "profile skills", "skills"))
     else:
         found = [row["skill"] for row in facts.get("skills", {}).get("suggested", [])][:MAXIMUM_SKILL_FACTS]
-        rows += [fact("skills", ", ".join(found), "GitHub repositories")] if found else []
-    rows += [fact("company work", " / ".join(entry["lines"][:3]), "profile experience")
+        rows += [fact("skills", ", ".join(found), "GitHub repositories", "skills")] if found else []
+    rows += [fact("company work", " / ".join(entry["lines"][:3]), "profile experience", "company")
              for entry in profile.get("experience", [])[:MAXIMUM_EXPERIENCE_FACTS]]
     return rows + (project_facts(best_project) if best_project else [])

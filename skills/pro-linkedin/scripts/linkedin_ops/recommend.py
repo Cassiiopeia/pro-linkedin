@@ -105,8 +105,11 @@ def _refuse_draft(item: dict, values: list[str], decision: dict, rules: dict, sa
         if talk.are_alike(values[0], values[1], rules):
             return {"ok": False, "code": "too_alike", "error": "the same facts in another order; use two angles (what was built / who uses it, "
                                                                "or what the person said they want next)"}
+    # 우리가 쓰는 글에만 거부 (본인이 쓴 글은 알려만 줌)
     if any(talk.MIDDLE_DOTS & set(value) for value in values):
         return {"ok": False, "code": "middle_dot", "error": "use a comma, not a middle dot"}
+    if item["section"] == "headline" and any(value.rstrip(" .!").endswith("니다") for value in values):
+        return {"ok": False, "code": "headline_sentence", "error": "a headline is a noun phrase; it never ends in a sentence (~습니다)"}
     unsourced = sorted({n for value in values for n in talk.unsourced_numbers(item, value, said)})
     if unsourced:
         return {"ok": False, "code": "no_source", "error": f"no fact has these numbers: {', '.join(unsourced)}"}

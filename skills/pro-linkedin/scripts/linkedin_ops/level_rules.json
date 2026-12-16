@@ -121,7 +121,7 @@
   "messages": {
     "headline": {
       "en": "Headline: say role + field or stack + one proof or direction (not only title and company).",
-      "ko": "헤드라인: 직무 + 분야·기술 + 근거 하나(또는 방향)를 쓰세요. 직함과 회사만 쓰면 약합니다."
+      "ko": "헤드라인: 직무 + 분야와 기술 + 근거 하나(또는 방향)를 쓰세요. 직함과 회사만 쓰면 약합니다."
     },
     "about": {
       "en": "About: open with a concrete result or named work, keep it a few sentences; no 'passionate' openers.",

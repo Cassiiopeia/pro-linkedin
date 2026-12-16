@@ -138,7 +138,7 @@ def _recommend(rows: list[dict], writer: dict) -> dict:
         if len(others) < MAX_OTHER_CHOICES and row["id"] != first["id"]:
             others.append({"id": row["id"], "title": row["title"], "kind": kind_of(row)})
     first_kind = kind_of(first)
-    reason = f"점수 {first.get('score', 0)}" + (" · 지난번에 고르신 종류" if first_kind in writer["liked"] else "")
+    reason = f"점수 {first.get('score', 0)}" + (", 지난번에 고르신 종류" if first_kind in writer["liked"] else "")
     alternative = SAMPLE_PAIR[first_kind]
     is_always_same_kind = writer["mostly"] == first_kind
     return {"first": {"id": first["id"], "title": first["title"], "kind": first_kind, "label": kinds()[first_kind]["label"],

@@ -23,7 +23,7 @@ def _escape(text: str) -> str:
 def _section_html(entry: dict, types: dict) -> str:
     rows = "".join(f"<div class='row'><span>{_escape(types['field_labels_ko'].get(field, field))}</span><b>{_escape(brag.format_date_ko(value) if field.endswith('date') else value)}</b></div>"
                    for field, value in entry["fields"].items())
-    return (f"<div class='card'><h3>프로필에 추가될 항목 · {_escape(types['section_labels_ko'][entry['section']])}</h3>{rows}</div>")
+    return (f"<div class='card'><h3>프로필에 추가될 항목: {_escape(types['section_labels_ko'][entry['section']])}</h3>{rows}</div>")
 
 
 def _consequence_html(entry: dict | None, types: dict) -> str:
@@ -34,7 +34,7 @@ def _consequence_html(entry: dict | None, types: dict) -> str:
     elif entry:
         undo.append("추가한 항목은 다시 제거할 수 있습니다.")
     settings = store.settings()
-    audience = (f"<p class='no'>공개 범위: {AUDIENCE_LABELS_KO[settings['post_visibility']]} · "
+    audience = (f"<p class='no'>공개 범위: {AUDIENCE_LABELS_KO[settings['post_visibility']]}, "
                 f"댓글: {AUDIENCE_LABELS_KO[settings['post_comments']]}</p>")
     items = lambda lines: "".join(f"<li>{_escape(line)}</li>" for line in lines)
     return (f"<div class='card plain'>{audience}<h3>'예'를 누르면</h3><ol>{items(steps)}</ol><h3>되돌리려면</h3><ul>{items(undo)}</ul>"

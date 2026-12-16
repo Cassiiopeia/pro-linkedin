@@ -79,7 +79,7 @@ class RecommendTest(unittest.TestCase):
             project_id = "project:made-up-maker-0000/campus-bus"
             self.assertEqual(first["items"], [])  # nothing is shown without its text
             self.assertEqual([item["id"] for item in first["to_write"]], ["headline", "about", project_id], first)
-            self.assertIn({"fact": "school", "value": "Made-up University", "source": "profile education"}, first["to_write"][0]["facts"])
+            self.assertIn({"fact": "school", "value": "Made-up University", "source": "profile education", "where": "school"}, first["to_write"][0]["facts"])
             self.assertTrue(all(row["source"] for item in first["to_write"] for row in item["facts"]))
             self.assertIn("notes", first["left_out"])
             decide = lambda answer, *more: self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", answer, *more)
@@ -124,6 +124,7 @@ class RecommendTest(unittest.TestCase):
             public = draft("Booking errors from 30 to 0 a month", "Keeps meeting rooms bookable")["card"]
             self.assertEqual(len(public["new"]), 2)  # already on the profile: not asked
             self.assertEqual(draft("Developer · Java", "Keeps meeting rooms bookable")["code"], "middle_dot")
+            self.assertEqual(draft("회의실 서버를 만들었습니다", "Keeps meeting rooms bookable")["code"], "headline_sentence")
             said = ["--said", "월 45건에서 2건으로 줄였어"]
             card = self.run_cli(home, "recommend", "draft", "--id", "headline", "--value", "예약 오류를 월 45건에서 2건으로 줄인 개발자",
                                 "--value", "Keeps meeting rooms bookable", *said)["card"]
@@ -138,6 +139,9 @@ class RecommendTest(unittest.TestCase):
             final = self.run_cli(home, "recommend", "final")
             self.assertIn("새로 > Meeting room developer", final["say"])
             self.assertIn("올릴까요?", final["say"])
+            self.assertIn("이 줄의 근거: 적어 주신 글", final["say"])
+            card = self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", "고칠래", "--value", "Developer · rooms")["card"]
+            self.assertTrue(any("가운뎃점" in line for line in card["remarks"]))
 
     def test_a_skill_from_one_side_project_is_not_proposed_and_an_untitled_project_is_asked(self):
         found = {**facts(self.base), "ranked": [project("campus-bus", readme_title="", links=[])]}
@@ -147,6 +151,13 @@ class RecommendTest(unittest.TestCase):
         asked = next(item for item in items if item["section"] == "projects")
         self.assertEqual(asked["kind"], "question")
         self.assertIn("뭐라고 부를까요", asked["why"])
+
+    def test_each_line_names_where_it_comes_from(self):
+        rules = recommend_items.load_rules()
+        facts_rows = [{"fact": "company work", "value": "백엔드 개발자 / 누리소프트 / 예약 중복 오류를 줄임", "source": "profile experience", "where": "company"},
+                      {"fact": "hackathon project", "value": "빈 회의실 예약 서비스", "source": "README of a/roomly", "where": "hackathon"}]
+        found = recommend_talk.line_sources("누리소프트 백엔드 개발자 | 해커톤에서 빈 회의실 예약 서비스 개발", facts_rows, rules, "ko")
+        self.assertEqual([where for _, where in found], ["회사", "해커톤"])
 
     def test_no_korean_sentence_leaves_the_particle_open(self):
         pattern = re.compile(r"(은|는|이|가|을|를|와|과)\((은|는|이|가|을|를|와|과)\)")

@@ -102,7 +102,8 @@ def _remarks(options: list[str], rules: dict, language: str) -> list[str]:
     """사람이 고친 글은 다시 쓰지 않고, 걸리는 점만 한 줄"""
     found = [flag for text in options for flag in writing.check(text, [])][:1]
     say = rules["say"][language]
-    return [say.get(flag["rule"], say["other"]).format(found=flag["found"]) for flag in found]
+    lines = [say.get(flag["rule"], say["other"]).format(found=flag["found"]) for flag in found]
+    return lines + ([say["middle_dot"]] if any(MIDDLE_DOTS & set(text) for text in options) else [])
 
 
 def card(item: dict, decision: dict, rules: dict, language: str) -> dict:
@@ -149,6 +150,30 @@ def _short(text: str) -> str:
     return text if len(text) <= SHORT_TEXT_CHARACTERS else text[:SHORT_TEXT_CHARACTERS] + "…"
 
 
+LINE_PATTERN = re.compile(r"\n+|\s*\|\s*|(?<=\.)\s+")
+SOURCED_SECTIONS = ("headline", "about", "experience")  # 여러 곳의 일이 한 글에 섞일 수 있는 칸
+
+
+def _words(text: str) -> set[str]:
+    words = {re.sub(r"(?<=..)(에서|으로|을|를|은|는|이|가|의|로|에|와|과|도)$", "", w) for w in re.findall(r"\w+", text.lower())}
+    return {w for w in words if len(w) > 1}
+
+
+def line_sources(text: str, facts: list[dict], rules: dict, language: str) -> list[tuple[str, str]]:
+    """글의 줄마다 가장 많이 겹치는 근거의 자리 (비기면 둘 다): 섞였는지 사람이 볼 수 있게"""
+    known: dict[str, set[str]] = {}
+    for row in facts:
+        if row.get("where"):
+            known.setdefault(row["where"], set()).update(_words(row["value"]))
+    rows = []
+    for line in filter(None, (part.strip() for part in LINE_PATTERN.split(text))):
+        shared = {where: len(_words(line) & words) for where, words in known.items()}
+        best = max(shared.values(), default=0)
+        names = [rules["where"][language][where] for where, count in shared.items() if best and count == best]
+        rows.append((line, " / ".join(names) or rules["where"][language]["unknown"]))
+    return rows
+
+
 def closing(chosen: list[dict], items: dict, left: int, rules: dict, language: str) -> str:
     """고른 것 지금 > 새 글, 남은 개수, 질문 하나"""
     say = rules["say"][language]
@@ -162,4 +187,8 @@ def closing(chosen: list[dict], items: dict, left: int, rules: dict, language: s
         else:
             before = _short(row["before"]) if row["before"] else say["added"]
             lines.append(f"{what}: {before} > {_short(row['after'])}")
+            if row["section"] in SOURCED_SECTIONS:
+                where = rules["where"][language]
+                own = [(row["after"], where["user"])] if row["answer"] == "change" else line_sources(row["after"], items[row["id"]]["facts"], rules, language)
+                lines += [part for text, source in own for part in (f"  {_short(text)}", f"  {say['line_source'].format(source=source)}")]
     return "\n".join([*lines, "", say["more"].format(left=left) if left else say["only"]])
