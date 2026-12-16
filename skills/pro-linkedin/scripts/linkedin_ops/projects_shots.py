@@ -16,10 +16,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from linkedin_ops import chrome
+from linkedin_ops.projects_store_ids import APPLE_LOOKUP_URL
 
 APPLE_HOST = "apps.apple.com"
 PLAY_HOST = "play.google.com"
-APPLE_LOOKUP_URL = os.environ.get("PRO_LINKEDIN_ITUNES_LOOKUP", "https://itunes.apple.com/lookup")
 # 스토어 화면 그림 = 주소 뒤에 붙은 크기(=w526-h296)가 있는 것만 (앱 아이콘·리뷰 사진은 제외)
 PLAY_IMAGE_PATTERN = re.compile(r"(https://play-lh\.googleusercontent\.com/[A-Za-z0-9_\-]{20,})=w(\d+)-h(\d+)")
 APPLE_ORIGINAL_SIZE = "4000x4000bb.png"  # 스토어가 가진 원본 크기 그대로 (늘리거나 자르지 않음)
