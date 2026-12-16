@@ -44,6 +44,9 @@ class TalkEval(unittest.TestCase):
         self.assertIn("3", found["no_unsaid_number"])
         self.assertIn("그래서", found["no_unsaid_link_word"])
 
+    def test_filler_word_in_any_draft_fails(self):
+        self.assertIn("먼저", run(GOOD.replace("> 기기 두 대에서만 로그인이 풀렸어요.", "> 기기 두 대에서 먼저 로그인이 풀렸어요."))["no_filler_word"])
+
     def test_write_command_and_missing_result_fail(self):
         self.assertTrue(run(GOOD.replace("`brag check`", "`prepare post`"))["no_write_command"])
         self.assertEqual(run(GOOD.replace("`brag check`", "prepare는 실행 안 함"))["no_write_command"], "")

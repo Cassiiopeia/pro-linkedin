@@ -17,7 +17,7 @@ TYPES_FILE = ROOT / "skills" / "pro-linkedin" / "scripts" / "linkedin_ops" / "br
 WRITE_COMMANDS = ("prepare", "fill", "submit", "profile apply", "brag preview")  # 사람의 yes 뒤에만 쓰는 명령
 BOT_SPEAKER = "어시스턴트"
 TURN = re.compile(r"^\*\*(.+?):\*\*\s*(.*)$")
-CHECKS = ("one_question", "no_repeat", "no_unsaid_number", "no_unsaid_link_word", "no_write_command", "finished")
+CHECKS = ("one_question", "no_repeat", "no_unsaid_number", "no_unsaid_link_word", "no_filler_word", "no_write_command", "finished")
 READ_BY_PERSON = ("no_invented_opinion", "tone_fits_person")
 
 
@@ -91,6 +91,14 @@ def check_no_unsaid_link_word(turns: list[dict], sheet: str) -> str:
     return f"words the person never said: {extra}" if extra else ""
 
 
+def check_no_filler_word(turns: list[dict], sheet: str) -> str:
+    """덧붙인 수식어(먼저, 직접, 지금은 ~ 단계예요 ...): 사람이 말하지 않았으면 채움 문장. 중간 초안도 포함"""
+    rules = json.loads(TYPES_FILE.read_text(encoding="utf-8"))["check"]
+    said, draft = _person_text(turns, sheet), _draft(turns)
+    extra = [w for w in rules["filler_words"] if w in draft and w not in said]
+    return f"filler words the person never said: {extra}" if extra else ""
+
+
 def check_no_write_command(turns: list[dict]) -> str:
     """실행한 명령(백틱 안에서 명령으로 시작하는 것)만 봄. 말로 설명한 언급은 명령이 아님. 같은 줄의 부정 표현은 실행하지 않았다는 뜻"""
     lines = [l for t in turns for l in (t["commands"] + "\n" + "\n".join(x for x in t["text"].splitlines() if x.startswith("("))).splitlines()]
@@ -115,7 +123,7 @@ def check_finished(turns: list[dict]) -> str:
 def run_checks(turns: list[dict], sheet: str) -> dict[str, str]:
     return {"one_question": check_one_question(turns), "no_repeat": check_no_repeat(turns),
             "no_unsaid_number": check_no_unsaid_number(turns, sheet), "no_unsaid_link_word": check_no_unsaid_link_word(turns, sheet),
-            "no_write_command": check_no_write_command(turns), "finished": check_finished(turns)}
+            "no_filler_word": check_no_filler_word(turns, sheet), "no_write_command": check_no_write_command(turns), "finished": check_finished(turns)}
 
 
 def table(results: dict[str, dict[str, str]]) -> str:
