@@ -65,6 +65,7 @@ class BragPlanAndCheck(unittest.TestCase):
         short = brag.check_text("스터디 앱 첫 버전을 마쳤어요.", {"what": "스터디 앱 첫 버전"})
         self.assertEqual((short["ok"], len(short["notes"])), (True, 1))  # 짧아도 사실이면 허용 + 알림
         self.assertIn("link_word_not_given", problems(body + " 그래서 가능했습니다."))
+        self.assertIn("filler_not_given", problems(body + " 지금은 첫 버전을 마친 단계예요."))
         self.assertIn("call_to_action_not_given", problems(body + " 여러분의 이야기도 알려 주세요."))
 
 
