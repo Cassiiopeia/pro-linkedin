@@ -72,16 +72,22 @@ QUESTION_BY_FACT = {
 }
 
 
+FIRST_FACT_QUESTION_BY_KIND = {"news": "직접 맡은 부분이 뭐였어요?", "story": "어떤 때 생겼어요?", "learned": "원인이 뭐였어요?",
+                               "brag": "무엇을 끝냈어요?", "thought": "그 생각이 든 장면이 있어요?", "belief": "그 생각이 든 장면이 있어요?"}
+
+
 def thin_post_help(row: dict) -> dict | None:
-    """얇은 글감 > 찾은 사실로 만든 구체 질문 1개. 사실이 없으면 질문을 지어내지 않고 '나중에' 제안"""
-    if row.get("score", 0) >= THIN_SCORE:
+    """얇은 글감 > 찾은 사실로 만든 구체 질문 1개. 찾은 사실이 아예 없으면 종류별 첫 질문 1개(몰라 > 나중에). 충분하면 None"""
+    facts = found_facts(row)
+    if row.get("score", 0) >= THIN_SCORE and facts:
         return None
     project = row.get("detail", {}).get("project") or row.get("title", "")
-    for fact in sorted(found_facts(row), key=lambda f: list(QUESTION_BY_FACT).index(f["kind"])):
+    for fact in sorted(facts, key=lambda f: list(QUESTION_BY_FACT).index(f["kind"])):
         return {"is_thin": True, "question": QUESTION_BY_FACT[fact["kind"]].format(project=project, value=fact["value"]),
                 "based_on": fact, "offer_later": False}
-    return {"is_thin": True, "question": None, "based_on": None, "offer_later": True,
-            "say": "아직 글로 쓰기엔 얇아요. 나중에 할 일에 두고, 더 모이면 다시 꺼낼까요?"}
+    first_question = FIRST_FACT_QUESTION_BY_KIND[kind_of(row)]
+    return {"is_thin": True, "question": first_question, "based_on": None, "offer_later": False,
+            "if_dont_know": "아직 글로 쓰기엔 얇아요. 나중에 할 일에 두고, 더 모이면 다시 꺼낼까요?  (topics set --status later)"}
 
 
 def later_items(rows: list[dict]) -> list[dict]:

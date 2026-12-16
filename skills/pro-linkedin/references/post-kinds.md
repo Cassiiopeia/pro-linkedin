@@ -39,7 +39,7 @@
 - "나중에" again restarts the 14 days. "다시는 제안하지 마" is a separate, explicit choice: `topics set --id <id> --status skipped`; it never returns. Do not turn one into the other.
 
 ## Gaps found in real talks (fresh agents, 2026-12-16)
-- **Length**: one rule. 40 to 1200 characters (`brag check`); a kind's `length` is only the usual size. Never pad. Faithful text under 40 characters = the post is thin: say so and offer "나중에", or ask ONE question that gives one more real fact.
+- **Length**: one rule. 30 to 1200 characters (`brag check`); a kind's `length` is only the usual size. Never pad. Faithful text under 30 characters = the post is thin: say so and offer "나중에", or ask ONE question that gives one more real fact.
 - **One fact only** (news with just `what`): ask one thing ("직접 맡은 부분이 뭐였어요?"). "몰라" > write the short plain post from what exists, or offer "나중에". Do not look for a scene that is not there.
 - **No past posts and no facts in the topic**: ask one question about what happened first; the two samples then use only what the person said.
 - **Closing lines**: no invitations ("알려 주세요", "댓글", "여러분") and no link words ("그래서", "그 뒤로", "때문에") unless the person said them; `brag check` flags both.
@@ -68,3 +68,15 @@
 2. Only after "응" to the shown draft: `topics set --id ID --status draft`, then `memory learn --kind preference --tags liked-kind:<kind>` (tell them in one line). Never before.
 3. Story facts: how it was found goes in `solved` together with the fix; the scene in `moment`; `hard` only if the person named a difficulty. `ask_for_better_post` questions are optional: skip them once the post stands (3 questions before the first draft is the ceiling).
 4. JSON for `brag` goes through a file or a quoted heredoc (`cat <<'EOF' > in.json`), never `echo "...\n..."` (the shell breaks the line breaks; the error `bad_input` says so).
+
+## From the six-people run (2026-12-16): decisions
+- **A fresh beginner, nothing found yet** (login not done, no topic): first message = one plain sentence of what you can do + ONE question ("요즘 만든 게 있어요?"). Do not start with the profile or with a recommendation.
+- **A named post vs `conversation.md` "bring the recommendation first"**: a named post wins. Skip `recommendation.first`, the writer observation and the kind suggestion.
+- **Categories for `topics add --category`**: `promotion` (release, launch), `award`, `milestone` (number, finished thing), `retrospective` (bug, fix, what happened), `learning`, `opinion`, `career`, `review`.
+- **Thin topic** (`recommendation.thin`): when there are no found facts it carries `question` = the first fact question of its kind; ask it. On "몰라" say `if_dont_know` and keep it for later. A topic with real facts and a good score has `thin: null`.
+- **Repeating a question is allowed only when the person did not answer it** (they said "부끄러운데", "몰라"): answer what they said first, then ask it once more.
+- **"너무 가벼운데" / "딱딱해"**: change wording, order or ending only; weight never comes from new sentences. If they want more weight, ask ONE more real fact, else say that this is all there is and keep it short.
+- **The risk notice** (automation terms) is said once at sign-in, before the first real write. A local draft talk does not need it.
+- **Numbers in a "got faster / better" post**: a story about a fix asks "얼마나 빨라졌어요?" only when the person said it improved something; `brag` news with no result number stays without one.
+- **Quote shell arguments one by one** (`topics add --title "..." --category retrospective`); one quoted string with everything gives `bad_args`.
+- **Memory**: `memory learn` only after the person said yes to the draft (also for a kind they named).
