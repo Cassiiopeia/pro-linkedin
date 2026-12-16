@@ -6,10 +6,14 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from linkedin_ops import banner, brag, brag_card
+from linkedin_ops import banner, brag, brag_card, store
 
 PREVIEW_WIDTH = 760
 DEFAULT_PERSON_NAME = "(내 이름)"
+# 공개 범위·댓글 설정값 > 화면 표시
+AUDIENCE_LABELS_KO = {"anyone": "누구나", "connections": "1촌", "off": "끔"}
+# 도구에 삭제 동작이 없는 항목 (사용자가 직접 지움)
+SECTIONS_WITHOUT_DELETE = {"featured"}
 
 
 def _escape(text: str) -> str:
@@ -24,14 +28,22 @@ def _section_html(entry: dict, types: dict) -> str:
 
 def _consequence_html(entry: dict | None, types: dict) -> str:
     steps = ["위 글을 올립니다."] + ([f"프로필 '{types['section_labels_ko'][entry['section']]}'에 위 항목을 추가합니다."] if entry else []) + ["올라간 것을 다시 읽어 확인해 알려드립니다."]
-    undo = ["올린 글은 삭제할 수 있습니다."] + (["추가한 항목은 다시 제거할 수 있습니다."] if entry else []) + ["되돌리고 싶으면 말씀만 하세요."]
+    undo = ["올린 글은 삭제할 수 있습니다."]
+    if entry and entry["section"] in SECTIONS_WITHOUT_DELETE:
+        undo.append(f"'{types['section_labels_ko'][entry['section']]}' 항목은 도구로 지울 수 없어 직접 지우셔야 합니다.")
+    elif entry:
+        undo.append("추가한 항목은 다시 제거할 수 있습니다.")
+    settings = store.settings()
+    audience = (f"<p class='no'>공개 범위: {AUDIENCE_LABELS_KO[settings['post_visibility']]} · "
+                f"댓글: {AUDIENCE_LABELS_KO[settings['post_comments']]}</p>")
     items = lambda lines: "".join(f"<li>{_escape(line)}</li>" for line in lines)
-    return (f"<div class='card plain'><h3>'예'를 누르면</h3><ol>{items(steps)}</ol><h3>되돌리려면</h3><ul>{items(undo)}</ul>"
+    return (f"<div class='card plain'>{audience}<h3>'예'를 누르면</h3><ol>{items(steps)}</ol><h3>되돌리려면</h3><ul>{items(undo)}</ul>"
             "<p class='no'>'아니오'를 누르면 아무것도 올라가지 않습니다.</p></div>")
 
 
 def _html(plan_input: dict, card_png: str | None, types: dict) -> str:
-    entry = brag.section_entry(types["types"][plan_input["type"]], brag.clean_facts(plan_input["facts"]))
+    # 글만 올리는 요청이면 프로필 항목 제외
+    entry = None if plan_input.get("is_post_only") else brag.section_entry(types["types"][plan_input["type"]], brag.clean_facts(plan_input["facts"]))
     person = plan_input.get("person", {})
     photo = f"<img class='avatar' src='{banner.image_data_uri(person['photo'])}'>" if person.get("photo") else "<div class='avatar'></div>"
     card = f"<img class='postcard' src='data:image/png;base64,{base64.b64encode(Path(card_png).read_bytes()).decode()}'>" if card_png else ""

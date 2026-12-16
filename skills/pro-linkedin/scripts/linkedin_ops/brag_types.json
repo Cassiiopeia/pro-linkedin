@@ -193,7 +193,7 @@
  },
  "section_labels_ko": {
   "honors_awards": "수상 경력",
-  "featured": "추천",
+  "featured": "대표 작업(추천)",
   "licenses_certifications": "자격증",
   "experience": "경력"
  },
@@ -239,8 +239,8 @@
  },
  "check": {
   "min_characters": {
-   "ko": 120,
-   "en": 300
+   "ko": 40,
+   "en": 100
   },
   "max_characters": {
    "ko": 1200,
