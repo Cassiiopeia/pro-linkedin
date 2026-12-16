@@ -3,6 +3,7 @@ import html
 import json
 import re
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import base64
@@ -147,6 +148,8 @@ def profile_sections():
     PROFILE_SECTIONS["Analytics"] = f"viewers {99 if moved else 12}"
     inner = "".join(f"<section><h2>{n}</h2><p>{t + (' edited' if n == 'About' and 'profile_changed' in MODE else '')}</p></section>"
                     for n, t in PROFILE_SECTIONS.items())
+    # sections with more than the first page shows, as the real page marks them
+    inner += "".join(f"<section><h2>{n}</h2><a href='#'>Show all {n.lower()}</a></section>" for n in ("Education", "Licenses &amp; certifications"))
     followers = 1200 if moved else 900
     impressions, age = (340, "1h \u2022 ") if moved else (334, "2mo \u2022 ")
     lazy = "<section><h2>Honors &amp; awards</h2><p>Best paper" + (" edited" if "late_changed" in MODE else "") + "</p></section>"
@@ -157,6 +160,10 @@ def profile_sections():
             + f"setTimeout(() => main.insertAdjacentHTML('beforeend', {json.dumps(lazy)}), 300); }});</script>")
 
 
+# 연락처 창: 저장하면 안 되는 값과 웹 링크가 함께 있음
+CONTACT_INFO = """<main>x</main><div role=dialog><a href="mailto:secret.person@example.com">secret.person@example.com</a>
+<span>010-0000-9999</span><span>March 7</span><span>12 Hidden Street</span><a href="tel:01000009999">call</a>
+<a href="https://maps.example.com/12-hidden-street">12 Hidden Street</a><a href="https://site.example.com/me">site</a></div>"""
 PHOTO = """<nav><a href="/in/me/edit/forms/intro/new/">Edit intro</a><a href="/in/me/edit/forms/summary/new/">Edit about</a><a href="/in/me/details/featured/">Featured</a></nav><main style="height:600px;overflow:auto"><a href="#" aria-label="Profile photo" onclick="a.showModal();return false"><img src="/__photo.png" width=40 height=40 alt="me"></a>@@SECTIONS@@</main>
 <dialog id=a><a tabindex=0 onclick="c.hidden=false">Update</a>
 <div id=c hidden><button onclick="f.hidden=false">Upload photo</button></div>
@@ -214,7 +221,7 @@ def head(extra=""):
 
 def posts_page():
     gone = {s["id"] for s in STATE if s["kind"] == "post-delete"}
-    posts = [(str(1000000 + n), s["text"]) for n, s in enumerate(x for x in STATE if x["kind"] == "post")][::-1]
+    posts = [(str(1000000 + n), (THUMB if s.get("file") else "") + s["text"]) for n, s in enumerate(x for x in STATE if x["kind"] == "post")][::-1]
     old, far = ("999999", "An older post stays"), [("999998", "The oldest post")]
 
     def item(i, t):
@@ -250,10 +257,13 @@ NOTIFICATIONS = """<main><div><div><p>Jamie Park reacted to your post</p><span>2
 <div><div><p>Your post was viewed 10 times</p><span>1d</span><a href="/feed/">open</a></div></div></main>"""
 
 
+THUMB = '<img src="/__photo.png" width=200 height=100 alt="">'  # 첨부한 사진의 목록 미리보기
+
+
 def honors_list():
     rows = [s for s in STATE if s["kind"] == "award"]
     return "<ul>" + "".join(
-        f'<li><span style="display:block">{r["title"]}</span> <a href="/in/me/details/honors/edit/forms/{100 + n}/">edit</a></li>'
+        f'<li>{THUMB if r.get("media") else ""}<span style="display:block">{r["title"]}</span> <a href="/in/me/details/honors/edit/forms/{100 + n}/">edit</a></li>'
         for n, r in enumerate(rows)) + "</ul>"
 
 
@@ -305,6 +315,8 @@ class Handler(BaseHTTPRequestHandler):
             rows = [s for s in STATE if s["kind"] == "education"]
             rows[int(entry["id"]) - 100].update({k: v for k, v in entry.items() if k not in ("kind", "id")})
         STATE.append(entry)
+        if "hang_after_save" in MODE:  # 저장은 됐는데 화면에 답이 안 오는 상태 (누른 직후 끊김 재현)
+            time.sleep(60)
         self._send("{}", "application/json")
 
     def do_GET(self):
@@ -342,7 +354,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/__state":
             return self._send(json.dumps(STATE), "application/json")
-        pages = {"/feed/": feed_page(), "/in/me/": PHOTO.replace("@@SECTIONS@@", profile_sections()), "/in/me/details/honors/": honors_list(), "/in/me/details/education/": education_list(),
+        pages = {"/in/me/overlay/contact-info/": CONTACT_INFO, "/feed/": feed_page(), "/in/me/": PHOTO.replace("@@SECTIONS@@", profile_sections()), "/in/me/details/honors/": honors_list(), "/in/me/details/education/": education_list(),
                  "/in/me/details/certifications/": "<ul>" + "".join(
                      f'<li><span style="display:block">{s["name"]}</span> <a href="/in/me/details/certifications/edit/forms/{100 + n}/">edit</a></li>'
                      for n, s in enumerate(x for x in STATE if x["kind"] == "cert")) + "</ul>",

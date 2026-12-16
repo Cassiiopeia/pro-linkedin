@@ -32,7 +32,8 @@
 - Solved problem others meet too > `learned`; something surprising during work > `story`; never `launch`.
 
 ## Later is a to-do, not a bin
-`topics set --id <id> --status later --reason "<why it waits>" --missing "<what is missing>"` keeps the item, never deletes it.
+`topics set --id <id> --status later --reason "<why it waits>" --missing "<what is missing>"` keeps the item, never deletes it. A draft already shown goes with it:
+  add `--draft <draft id>` so its text and picture are kept (`later` then carries `text` and `image`; use them, do not rewrite).
 - Not the first recommendation right away. It returns as `recommendation.later_item`, one per call and one per talk, when new facts
   for it turn up (a release, a number: `new_facts`, found by `topics refresh`, `projects new` or project work) or after 14 days
   (`why_back`: `new_facts` or `waited_long_enough`). Say its `reason` and `missing`: "지난번에 출시 전이라 미뤘어요. 이제 v1.3이 나왔는데 이걸로 써 볼까요?"

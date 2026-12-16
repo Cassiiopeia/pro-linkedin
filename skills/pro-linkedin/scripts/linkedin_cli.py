@@ -20,11 +20,11 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, brag, certificate_photo, creds, install, local_projects, memory, next_gap, profile_commands, projects_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, brag, certificate_photo, creds, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
-BRIEF_KEYS = ("ok", "code", "summary", "next", "error", "draft", "preview", "confirm_code", "ask_user")
+BRIEF_KEYS = ("ok", "code", "summary", "next", "error", "draft", "preview", "confirm_code", "ask_user", "attach", "attach_note")
 
 
 def build_parser() -> JsonArgumentParser:
@@ -53,6 +53,9 @@ def build_parser() -> JsonArgumentParser:
     realtest_command.add_argument("action", choices=["start", "status", "find", "finish"])
     realtest_command.add_argument("--allow-text", action="append", help="start: a text file the owner chose for a real post (repeatable)")
     realtest_command.add_argument("--allow-image", action="append", help="start: an image file the owner chose for a real post (repeatable)")
+    window = add("browser", phone.shot, "masked picture of the present window, to attach to the chat")
+    window.add_argument("action", choices=["shot"])
+    window.add_argument("--out")
     photo = add("award-photo", certificate_photo.command, "prepare a certificate photo and the award fields (no website is touched)")
     photo.add_argument("--image", required=True)
     photo.add_argument("--title", required=True, help="read from the certificate")
@@ -66,7 +69,7 @@ def build_parser() -> JsonArgumentParser:
     add("close", commands.close_command, "close the browser window")
     add("actions", commands.actions_command, "what can be done, and when it last worked here")
     add("show", commands.show_command, "steps and labels of one action").add_argument("action")
-    prepare = add("prepare", commands.prepare_command, "store a draft and print what the user must approve")
+    prepare = add("prepare", commands.prepare_for_approval, "store a draft and print what the user must approve")
     prepare.add_argument("action")
     prepare.add_argument("--input", required=True, help="JSON file of fields, or - for standard input")
     add("fill", commands.fill_command, "fill the form; saves and sends nothing").add_argument("draft")
@@ -96,7 +99,7 @@ def build_parser() -> JsonArgumentParser:
             ("writing", writing_commands.setup, ["show", "set", "unset"], ["key", "value"],
              "choose sources, themes and disclosure rules"),
             ("topics", writing_commands.topics, ["list", "refresh", "add", "set", "nudge"],
-             ["sources", "title", "date", "category", "theme", "series", "status", "id", "reason", "missing", "repo", "session"], "the backlog of things to post"),
+             ["sources", "title", "date", "category", "theme", "series", "status", "id", "reason", "missing", "repo", "session", "draft"], "the backlog of things to post"),
             ("series", writing_commands.series, ["add", "calendar"], ["name", "ids"], "group topics and plan dates"),
             ("voice", writing_commands.voice, ["show", "set", "unset"], ["key", "value"], "the user's tone and rules"),
             ("memory", memory.command, ["recall", "learn", "forget", "tidy"],
@@ -145,6 +148,19 @@ def build_parser() -> JsonArgumentParser:
     guide.add_argument("--id")
     guide.add_argument("--level", choices=["beginner", "junior", "senior"])
     guide.add_argument("--lang", choices=["en", "ko"], default="en")
+    advice = add("recommend", recommend.recommend_command, "recommendations for the whole profile; the user decides each; nothing is written")
+    advice.add_argument("action", nargs="?", choices=["draft", "decide", "more", "final"])
+    advice.add_argument("--input", default="-", help="profile.json from `profile read` (or a snapshot); - for stdin")
+    advice.add_argument("--facts", help="projects.json from `projects rank`")
+    advice.add_argument("--id")
+    advice.add_argument("--answer", help="the person's words: 네, 네 2, 고칠래, 빼, 그대로, 나중에 / yes, change, no, later")
+    advice.add_argument("--value", action="append", help="draft or change: the new text; repeat for a second version")
+    advice.add_argument("--level", choices=["beginner", "junior", "senior"])
+    advice.add_argument("--lang", choices=["en", "ko"], default="en")
+    advice.add_argument("--source", action="append", help="draft: where a claim without a number comes from, shown to the person")
+    opener = add("links", links_check.links_command, "open each proposed link without sign-in: title and status")
+    opener.add_argument("action", choices=["check"])
+    opener.add_argument("--url", action="append", required=True)
     checker = add("check", writing_commands.draft_check, "flag a draft that breaks the writing rules")
     checker.add_argument("--input", default="-")
     checker.add_argument("--said", help="the person's own words; what they wrote is never flagged")
@@ -184,7 +200,10 @@ def run(argv: list) -> dict:
         return {"ok": False, "code": "busy", "error": str(error), "next": "wait for the other action to finish"}
     except browser.BrowserError as error:
         return {"ok": False, "code": error.code, "error": str(error), "next": error.next_step}
-    except (OSError, json.JSONDecodeError) as error:
+    except json.JSONDecodeError as error:
+        return {"ok": False, "code": "bad_input", "error": f"not a JSON object: {error}",
+                "next": "pipe one JSON object to stdin (`--input -`); shapes: references/profile.md and posts.md"}
+    except OSError as error:
         return {"ok": False, "code": "bad_input", "error": str(error)}
 
 
@@ -196,6 +215,7 @@ def main(argv: list | None = None) -> int:
         payload = run(argv)
     except BadArgumentsExit as error:
         payload = bad_args_response(error)
+    payload = phone.with_attachments(argv[0] if argv else "", payload)
     payload.setdefault("ok", True)
     payload.setdefault("code", "ok" if payload["ok"] else "error")
     payload["summary"] = payload.get("summary") or payload.get("error") or "done"

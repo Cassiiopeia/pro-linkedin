@@ -105,6 +105,7 @@ class EndToEnd(unittest.TestCase):
             with self.subTest(action):
                 result = self.publish(action, fields)
                 self.assertEqual(result["code"], "ok", result)
+                self.assertEqual(result.get("picture"), "seen" if "image" in fields else None, result)
         education = [entry for entry in self.state() if entry["kind"] == "education"][0]
         self.assertEqual((education["school"], education["degree"], education["field_of_study"]),
                          ("Example University", "MSc", "Computing"))  # edit changed only the degree
@@ -132,8 +133,9 @@ class EndToEnd(unittest.TestCase):
     def test_3b_protection_check_stops_and_is_not_retried(self):
         # LinkedIn's security check: stop with a plain answer, no sign-in retry, nothing sent
         sent_before = len(self.state())
+        draft = self.call("prepare", "post", "--input", "-", stdin=json.dumps({"text": "must not be sent"}))
         self.mode("protection")
-        _, filled = self.fill("post", {"text": "must not be sent"})
+        filled = self.call("fill", draft["draft"])
         self.mode()
         self.assertEqual(filled["code"], "protection_check")
         self.assertIn("nothing was sent", filled["error"])

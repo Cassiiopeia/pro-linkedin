@@ -55,6 +55,29 @@ def form_shows_values(page, plan: dict) -> bool:
         other.close()
 
 
+# 글 목록의 작성자 사진(48px)보다 큰 그림만 첨부로 판단
+PICTURE_MIN_WIDTH_PIXELS = 100
+ACTIVITY_PATH = "/in/me/recent-activity/all/"
+
+
+def picture_state(page, plan: dict) -> str:
+    """Read the new entry back: "seen" or "not_seen" (not proof that it is missing)"""
+    is_post = plan["success"]["kind"] == "new_text"
+    other = page.context.new_page()
+    try:
+        other.goto(plan["base"] + (ACTIVITY_PATH if is_post else plan["success"]["url"]), wait_until="domcontentloaded")
+        other.wait_for_timeout(1500)
+        check_login(other)
+        value = plan["values"][plan["editor_param"] if is_post else plan["success"]["param"]]
+        wanted = value.strip().splitlines()[0]
+        rows = other.locator("li, article, [role=listitem]").filter(has_text=wanted)
+        widths = rows.first.locator("img").evaluate_all("(all) => all.map(i => i.getBoundingClientRect().width)") \
+            if rows.count() else []
+        return "seen" if any(width >= PICTURE_MIN_WIDTH_PIXELS for width in widths) else "not_seen"
+    finally:
+        other.close()
+
+
 def wait_for_confirmation(page, plan: dict, before: int) -> bool:
     """Only new, visible proof counts. Anything unclear is reported as unconfirmed"""
     kind = plan["success"]["kind"]

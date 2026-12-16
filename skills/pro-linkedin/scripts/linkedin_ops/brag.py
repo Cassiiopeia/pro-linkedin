@@ -88,14 +88,22 @@ def build_plan(plan_input: dict) -> dict:
     # 사실이 하나뿐일 때 도움이 되는 것만 묻는다 (배운 점·감사는 캐묻지 않음)
     ask_for_better_post = [types["questions"][key][language] for key in ("how", "solved")
                            if key in post_type["optional"] and key not in facts]
+    # 이야기 하나뿐인 글: 쓰기 전에 질문 1개 더
+    is_one_fact = not any(key in facts for key in EXTRA_FACT_KEYS)
+    one_more_question = ask_for_better_post[0] if is_one_fact and ask_for_better_post else None
     section = section_entry(post_type, facts)
     card = card_spec(plan_input, post_type, facts, types["card_max_words"])
     steps = [{"step": "post", "undo": "delete the post"}] + ([{"step": "profile_section", "undo": "remove the entry again"}] if section else [])
     return {"ok": not (card and card["problem"]), "code": "ok" if not (card and card["problem"]) else "brag_plan_needs_changes",
             "type": type_name, "language": language, "facts": facts, "structure": post_type["structure_parts"],
-            "writing_rule": post_type["rule"], "ask_for_better_post": ask_for_better_post, "section_entry": section, "card": card,
+            "writing_rule": post_type["rule"], "ask_for_better_post": ask_for_better_post, "one_more_question": one_more_question, "section_entry": section, "card": card,
             "steps": steps, "summary": f"{type_name}: facts checked, " + (f"section {section['section']}" if section else "no profile section"),
-            "next": "write the post in the user's voice (SKILL.md, Writing a 자랑하기 post), run `brag check`, then show the preview"}
+            "next": ("first ask `one_more_question` once (no answer: go on without it), then " if one_more_question else "")
+            + "write the post in the user's voice (SKILL.md, Writing a 자랑하기 post), run `brag check`, then show the preview"}
+
+
+# 이야기(what, hard, solved) 말고 글에 더해지는 사실
+EXTRA_FACT_KEYS = ("moment", "how", "learned", "thanks", "date", "link", "organizer", "team")
 
 
 def _first_line(text: str) -> str:

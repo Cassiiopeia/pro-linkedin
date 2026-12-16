@@ -206,7 +206,7 @@
     "messages": {
       "participation_is_not_an_award": {
         "en": "'{title}' is taking part, not an award; move it to Projects or Activities and keep only things with a prize or a rank under Honors & awards.",
-        "ko": "'{title}'은(는) 참가이지 수상이 아닙니다. 프로젝트나 활동으로 옮기고, 상이나 순위가 있는 것만 수상 경력에 두세요."
+        "ko": "'{title}': 참가이지 수상이 아닙니다. 프로젝트나 활동으로 옮기고, 상이나 순위가 있는 것만 수상 경력에 두세요."
       }
     }
   }

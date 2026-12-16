@@ -12,7 +12,8 @@ def check_command(args) -> dict:
     if args.action in ("text-plan", "text-check"):
         return text_command(args, args.action)
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
-    result = profile_check.check_profile(json.loads(raw), args.lang, args.level)
+    data = json.loads(raw)
+    result = profile_check.check_profile(data.get("snapshot", data), args.lang, args.level)
     top_gap = result["gaps"][0]["section"] if result["gaps"] else "none"
     return {**result, "summary": f"{result['level']} profile, score {result['score']} of 100, biggest gap: {top_gap}"}
 
