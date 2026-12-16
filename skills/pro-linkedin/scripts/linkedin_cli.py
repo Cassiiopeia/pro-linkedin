@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, brag, certificate_photo, creds, install, memory, profile_commands, projects_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, brag, certificate_photo, creds, install, memory, next_gap, profile_commands, projects_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -130,6 +130,13 @@ def build_parser() -> JsonArgumentParser:
     profiler.add_argument("--input", default="-", help="JSON snapshot of the profile; - for stdin")
     profiler.add_argument("--level", choices=["beginner", "junior", "senior"], help="the level the user confirmed (else detected)")
     profiler.add_argument("--lang", choices=["en", "ko"], default="en", help="language of the gaps and questions")
+    guide = add("next", next_gap.next_command, "the one most valuable thing to add now, with what was found for it; remembers skip, later, none, done")
+    guide.add_argument("--input", default="-", help="JSON snapshot of the profile (as for profile check); - for stdin")
+    guide.add_argument("--facts", help="projects.json from `projects rank`")
+    guide.add_argument("--answer", choices=list(next_gap.ANSWERS), help="the user's answer to the item given by --id")
+    guide.add_argument("--id")
+    guide.add_argument("--level", choices=["beginner", "junior", "senior"])
+    guide.add_argument("--lang", choices=["en", "ko"], default="en")
     checker = add("check", writing_commands.draft_check, "flag a draft that breaks the writing rules")
     checker.add_argument("--input", default="-")
     add("setup", install.command, "create the environment with Playwright and the keychain library (once)")
