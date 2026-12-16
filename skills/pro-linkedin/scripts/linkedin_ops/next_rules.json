@@ -1,0 +1,57 @@
+{
+  "_note": "next: why a section matters (one plain sentence), the question to ask and an example per level. 'later' comes back after later_days.",
+  "later_days": 7,
+  "headline_skills": 3,
+  "why": {
+    "headline": {"en": "It is the line people see under your name everywhere.", "ko": "어디서나 이름 바로 아래에 보이는 한 줄이에요."},
+    "about": {"en": "It is the first thing people read when they open your profile.", "ko": "프로필을 열면 가장 먼저 읽는 글이에요."},
+    "featured": {"en": "It puts your best work at the top, where people can open it.", "ko": "잘 만든 것을 맨 위에 두고 바로 열어 보게 하는 칸이에요."},
+    "experience": {"en": "It shows what you actually did and what changed because of it.", "ko": "실제로 무엇을 했고 무엇이 달라졌는지 보여 주는 칸이에요."},
+    "projects": {"en": "It shows things you built, even without a job.", "ko": "회사 경력이 없어도 만든 것을 보여 줄 수 있어요."},
+    "skills": {"en": "People search by skill, so this is how they find you.", "ko": "사람들이 기술 이름으로 찾기 때문에, 여기 있어야 검색돼요."},
+    "awards": {"en": "A prize is proof somebody else judged your work well.", "ko": "남이 내 작업을 좋게 평가했다는 증거예요."},
+    "education": {"en": "It tells people what you studied and where.", "ko": "어디서 무엇을 공부했는지 알려 줘요."},
+    "certs": {"en": "A certificate proves a skill without anybody taking your word.", "ko": "말로만 하지 않아도 기술이 증명돼요."},
+    "photo": {"en": "A profile with a face is opened and answered more.", "ko": "얼굴이 보이는 프로필을 더 많이 열어 봐요."},
+    "banner": {"en": "It is the wide picture at the top, and it can say what you do.", "ko": "맨 위 넓은 그림이에요. 하는 일을 한눈에 보여 줄 수 있어요."},
+    "posts": {"en": "One post about real work shows you are still at it.", "ko": "실제로 한 일에 대한 글 하나면 계속 활동한다는 게 보여요."},
+    "recommendations": {"en": "A colleague's words count more than your own.", "ko": "내가 하는 말보다 동료가 해 주는 말이 더 믿음이 가요."}
+  },
+  "found": {
+    "skill": {"en": "I found {skill} in {count} of your projects, last used {last}.", "ko": "{skill}을(를) 프로젝트 {count}개에서 쓰셨고 마지막은 {last}이에요."},
+    "project": {"en": "I found {name}: {reasons}.", "ko": "{name}을(를) 찾았어요: {reasons}."},
+    "award": {"en": "The README of {name} says: {line}", "ko": "{name} README 에 이렇게 적혀 있어요: {line}"},
+    "remove": {"en": "{skill} is on your profile, but {reason}.", "ko": "{skill}이(가) 프로필에 있는데, {reason}."},
+    "doubled": {"en": "it is the same thing as {other}", "ko": "{other}와(과) 같은 것이에요"},
+    "weak": {"en": "I only see it in one old project", "ko": "오래된 프로젝트 하나에서만 보여요"}
+  },
+  "ask": {
+    "add": {"en": "Add it?", "ko": "추가할까요?"},
+    "remove": {"en": "Take it off?", "ko": "뺄까요?"},
+    "headline": {"en": "Is this the direction you want to be known for?", "ko": "이런 방향으로 알려지고 싶으세요?"},
+    "about": {"en": "What are you most glad you made, or what do you want to do next?", "ko": "만든 것 중 가장 마음에 드는 게 뭐예요? 아니면 앞으로 하고 싶은 일은요?"},
+    "experience": {"en": "Where did you work or help out, and what got better because of you?", "ko": "어디에서 일하거나 도왔고, 덕분에 무엇이 나아졌나요?"},
+    "featured": {"en": "Which one thing would you show somebody first?", "ko": "누군가에게 딱 하나 보여 준다면 뭘 고르시겠어요?"},
+    "projects": {"en": "Is there something you made that you would show?", "ko": "보여 줄 만하게 만든 게 있나요?"},
+    "awards": {"en": "Have you won a prize or placed in a contest?", "ko": "대회나 공모전에서 상을 받은 적이 있나요?"},
+    "education": {"en": "Which school, and what did you study?", "ko": "어느 학교에서 무엇을 공부하셨어요?"},
+    "certs": {"en": "Do you have a certificate or licence?", "ko": "가지고 있는 자격증이 있나요?"},
+    "skills": {"en": "Which tool did you use most lately?", "ko": "요즘 가장 많이 쓴 도구가 뭐예요?"},
+    "photo": {"en": "Do you have a clear photo of your face?", "ko": "얼굴이 잘 보이는 사진이 있나요?"},
+    "banner": {"en": "Shall I make a banner from your own work?", "ko": "작업 화면으로 배너를 만들어 볼까요?"},
+    "posts": {"en": "What did you finish or solve recently?", "ko": "최근에 끝냈거나 해결한 게 있나요?"},
+    "recommendations": {"en": "Who worked with you closely enough to write two lines?", "ko": "두 줄 정도 써 줄 만큼 가까이 일한 분이 있나요?"}
+  },
+  "example": {
+    "about": {
+      "beginner": {"en": "e.g. I am learning app development and built a timetable app my friends use.", "ko": "예: 앱 개발을 배우는 중이고, 친구들이 쓰는 시간표 앱을 만들었어요."},
+      "junior": {"en": "e.g. I build server APIs; last year I cut a slow screen from 3s to 1s.", "ko": "예: 서버 API 를 만들고 있고, 작년에 느린 화면을 3초에서 1초로 줄였어요."},
+      "senior": {"en": "e.g. I lead a team of 4 on payments; next I want to work on platform design.", "ko": "예: 결제 팀 4명을 이끌고 있고, 다음에는 플랫폼 설계를 하고 싶어요."}
+    },
+    "experience": {
+      "beginner": {"en": "e.g. ran the club's sign-up page for one semester.", "ko": "예: 한 학기 동안 동아리 신청 페이지를 운영했어요."},
+      "junior": {"en": "e.g. automated the release, from half a day to 10 minutes.", "ko": "예: 배포를 자동화해서 반나절 걸리던 걸 10분으로 줄였어요."},
+      "senior": {"en": "e.g. moved 3 services to one pipeline and halved incidents.", "ko": "예: 서비스 3개를 한 파이프라인으로 옮겨 장애를 절반으로 줄였어요."}
+    }
+  }
+}

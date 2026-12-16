@@ -1,0 +1,148 @@
+"""projects scan: facts about the user's repositories (own and organizations) without agent tokens"""
+from __future__ import annotations
+
+import base64
+import fnmatch
+import json
+import os
+import re
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urljoin
+
+from linkedin_ops import github_api, local_projects, projects_skills, store
+
+RULES_FILE = Path(__file__).with_name("projects_rules.json")
+WORKERS = 16
+LINK_TIMEOUT_SECONDS = 8
+MAXIMUM_LINKS = 4
+MAXIMUM_PICTURES = 6
+MARKDOWN_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)|<img[^>]+src=[\"']([^\"']+)")
+LINK_PATTERN = re.compile(r"https?://[^\s)\"'<>\]]+")
+OG_IMAGE = re.compile(r"<meta[^>]+property=[\"']og:image[\"'][^>]+content=[\"']([^\"']+)", re.IGNORECASE)
+
+
+def load_rules() -> dict:
+    return json.loads(RULES_FILE.read_text(encoding="utf-8"))
+
+
+def excluded_patterns() -> list[str]:
+    return store.read_json(store.work_folder() / "projects-exclude.json", [])
+
+
+def why_left_out(repo: dict, rules: dict, patterns: list[str]) -> str | None:
+    """Reason a repository is not looked at; None when it is"""
+    if any(fnmatch.fnmatch(repo["full_name"].lower(), pattern.lower()) or fnmatch.fnmatch(repo["name"].lower(), pattern.lower())
+           for pattern in patterns):
+        return "excluded by you"
+    if repo.get("fork"):
+        return "fork"
+    if not repo.get("size"):
+        return "empty"
+    if repo["name"].lower() in (repo["full_name"].split("/")[0].lower(), ".github"):
+        return "profile or organization page, not a project"
+    words = " ".join([repo["name"], repo.get("description") or "", *repo.get("topics", [])])
+    return "looks like course work or practice" if re.search(rules["coursework"], words) else None
+
+
+def list_repos(client, login: str) -> tuple[list[dict], list[str]]:
+    """(repositories, organizations): with a token also private and organization ones"""
+    if client.token:
+        mine = client.get_all("/user/repos?affiliation=owner,collaborator,organization_member&sort=pushed")
+        organizations = [o["login"] for o in client.get_all("/user/orgs")]
+    else:
+        mine = client.get_all(f"/users/{login}/repos?sort=pushed")
+        organizations = [o["login"] for o in client.get_all(f"/users/{login}/orgs")]
+    for organization in organizations:
+        mine += client.get_all(f"/orgs/{organization}/repos?sort=pushed")
+    unique = {repo["full_name"]: repo for repo in mine}
+    return list(unique.values()), organizations
+
+
+def check_link(url: str) -> dict:
+    """Is the page there; a site's share picture (og:image) comes along"""
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pro-linkedin link check"})
+    try:
+        with urllib.request.urlopen(request, timeout=LINK_TIMEOUT_SECONDS) as response:
+            head = response.read(60_000).decode("utf-8", "replace")
+            found = OG_IMAGE.search(head)
+            return {"url": url, "is_live": response.status < 400, "picture": urljoin(url, found.group(1)) if found else None}
+    except Exception:  # any failure only means: not shown as live
+        return {"url": url, "is_live": False, "picture": None}
+
+
+def read_readme(client, full_name: str) -> str:
+    data = client.get(f"/repos/{full_name}/readme")
+    return base64.b64decode(data["content"]).decode("utf-8", "replace") if data and data.get("content") else ""
+
+
+def facts_of(client, repo: dict, login: str, rules: dict) -> dict:
+    full_name = repo["full_name"]
+    contributors = client.get(f"/repos/{full_name}/contributors?per_page=100") or []
+    own = sum(c["contributions"] for c in contributors if c.get("login", "").lower() == login.lower())
+    total = sum(c["contributions"] for c in contributors)
+    fact = {"name": repo["name"], "full_name": full_name, "url": repo["html_url"], "description": repo.get("description") or "",
+            "owner_type": repo["owner"]["type"], "needs_ok": bool(repo["private"]), "is_archived": bool(repo.get("archived")),
+            "created": repo["created_at"][:10], "last_activity": repo["pushed_at"][:10], "stars": repo.get("stargazers_count", 0),
+            "own_commits": own, "all_commits": total, "own_share": round(own / total, 2) if total else 0.0}
+    if not own:
+        return {**fact, "left_out": "no commits of yours"}
+    readme = read_readme(client, full_name)
+    tree = client.get(f"/repos/{full_name}/git/trees/{repo['default_branch']}?recursive=1") or {}
+    paths = [item["path"] for item in tree.get("tree", []) if item["type"] == "blob"]
+    releases = client.get(f"/repos/{full_name}/releases?per_page=5") or []
+    languages = client.get(f"/repos/{full_name}/languages") or {}
+    hosts = rules["store_hosts"]
+    links = [url.rstrip(".,)") for url in LINK_PATTERN.findall(readme) if any(host in url for host in hosts)]
+    if repo.get("homepage"):
+        links.insert(0, repo["homepage"] if repo["homepage"].startswith("http") else "https://" + repo["homepage"])
+    checked = [check_link(url) for url in list(dict.fromkeys(links))[:MAXIMUM_LINKS]]
+    raw_base = f"https://raw.githubusercontent.com/{full_name}/{repo['default_branch']}/"
+    pictures = [urljoin(raw_base, a or b) for a, b in MARKDOWN_IMAGE.findall(readme)]
+    pictures = [p for p in pictures if not any(badge in p for badge in rules["badge_hosts"])]
+    pictures += [link["picture"] for link in checked if link["picture"]]
+    return {**fact, "languages": languages,
+            "readme_characters": len(readme),
+            "has_tests": any(re.search(r"(^|/)(tests?|__tests__|spec)/|(_test|\.test|\.spec|Test)\.\w+$", p) for p in paths),
+            "has_ci": any(p.startswith(".github/workflows/") or p in (".gitlab-ci.yml", "Jenkinsfile") for p in paths),
+            "releases": [r["tag_name"] for r in releases],
+            "links": [{"url": c["url"], "is_live": c["is_live"], "is_store": any(h in c["url"] for h in hosts)} for c in checked],
+            "awards": [line.strip(" #*->|")[:200] for line in readme.splitlines() if re.search(rules["award_line"], line)][:5],
+            "pictures": list(dict.fromkeys(pictures))[:MAXIMUM_PICTURES],
+            "tools": projects_skills.tools_in(client, full_name, paths, rules["skills"])}
+
+
+def scan(out: str, user: str | None = None, clones: str | None = None, is_fresh: bool = False) -> dict:
+    started, rules = time.time(), load_rules()
+    token, source = github_api.find_token()
+    client = github_api.Client(token, is_fresh)
+    login = user or ((client.get("/user") or {}).get("login") if token else None)
+    if not login:
+        return {"ok": False, "code": "github_user_needed", "summary": "no GitHub sign-in found and no --user given",
+                "next": "`github connect`, or `projects scan --user NAME` for public data only"}
+    repos, organizations = list_repos(client, login)
+    patterns = excluded_patterns()
+    left_out = [{"full_name": r["full_name"], "reason": why_left_out(r, rules, patterns)} for r in repos if why_left_out(r, rules, patterns)]
+    wanted = [r for r in repos if not why_left_out(r, rules, patterns)]
+    with ThreadPoolExecutor(WORKERS) as pool:
+        facts = list(pool.map(lambda repo: facts_of(client, repo, login, rules), wanted))
+    left_out += [{"full_name": f["full_name"], "reason": f["left_out"]} for f in facts if f.get("left_out")]
+    projects = [f for f in facts if not f.get("left_out")]
+    if clones:
+        local_projects.connect(clones, [], [login])
+    scanned = {p["full_name"].lower() for p in projects}
+    local = [p for p in local_projects.saved() if p["full_name"].lower() not in scanned]  # GitHub 에서 본 것은 한 번만
+    result = {"scanned_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "user": login, "organizations": organizations, "sign_in": source,
+              "projects": projects, "left_out": left_out, "local": local,
+              "skills": projects_skills.evidence(projects + local, rules["skills"])}
+    folder = Path(out).expanduser()
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "scan.json"
+    path.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.chmod(path, 0o600)
+    return {"ok": True, "path": str(path), "projects": len(projects), "left_out": len(left_out), "organizations": len(organizations),
+            "skills": len(result["skills"]["suggested"]), "requests": client.requests, "seconds": round(time.time() - started, 1),
+            "sign_in": source, "summary": f"{len(projects)} projects of {len(repos)} repositories, {len(organizations)} organizations, "
+                                          f"{round(time.time() - started, 1)} s", "next": f"projects rank --scan {path}"}
