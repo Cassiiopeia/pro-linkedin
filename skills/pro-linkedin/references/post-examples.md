@@ -169,3 +169,45 @@ Example 2:
 
 끝까지 설명해 준 리뷰어 선배에게 고마워요.
 ```
+
+### Story: something that happened while building
+Open on the scene where it went wrong or surprised you; then the turn, what changed after. A story, not a lesson list; the learning is one sentence at most.
+
+Example 1:
+```text
+같은 화면이 어떤 날은 목록이 비어 보였어요.
+
+한참 뒤에야 알았어요. 요청이 겹치면 먼저 온 답이 나중 답을 덮어쓰고 있었어요. 가장 마지막 요청의 답만 화면에 쓰도록 바꿨더니 사라졌어요.
+
+재현이 안 되는 버그는 순서를 먼저 의심하게 됐어요.
+```
+
+### Small brag
+One fact and nothing else: what is finished or reached, in a plain sentence; a screen or a number beside it. Short; no moral.
+
+Example 1:
+```text
+스터디 그룹 앱의 첫 버전을 마쳤어요.
+
+친구 몇 명이 실제로 써 봤어요. 2026년 11월의 기록으로 남겨 둬요.
+```
+
+### Thought of these days (own words only)
+Open with the thing you noticed in your own work; the thought in the user's own words; one sentence on the other side. Never an opinion the user did not say.
+
+Example 1:
+```text
+큰 기능을 붙들고 있던 두 주 동안 저는 늘 반쯤 해 둔 상태로 퇴근했어요.
+
+요즘은 이렇게 생각해요. 큰 걸 반쯤 해 두는 것보다 작은 걸 끝내는 쪽이 다음 날 편해요.
+```
+
+### Belief as a developer (own words only)
+Open with one own episode; then what it made you believe, in the user's own words. No preaching, no 'every developer should'.
+
+Example 1:
+```text
+회의에서 모른다고 말했더니, 선배가 그 자리에서 같이 찾아 줬어요.
+
+그 뒤로 이렇게 믿어요. 모른다고 먼저 말하면 같이 찾는 시간이 줄어요.
+```

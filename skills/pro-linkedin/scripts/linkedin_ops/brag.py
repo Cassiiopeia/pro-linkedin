@@ -12,7 +12,7 @@ DIGIT_RUN = re.compile(r"\d+")
 URL_PATTERN = re.compile(r"https?://\S+")
 HANDLE_PATTERN = re.compile(r"@[\w.]+")
 EMOJI_PATTERN = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆✅]")
-FACT_KEYS = ("what", "organizer", "moment", "how", "hard", "solved", "learned", "thanks", "date", "link", "team")
+FACT_KEYS = ("what", "organizer", "moment", "how", "hard", "solved", "learned", "thanks", "date", "link", "team", "own_words")
 # 목록으로 받는 사실 (FACT_KEYS 밖의 유일한 허용 키)
 LIST_FACT_KEY = "named_people"
 

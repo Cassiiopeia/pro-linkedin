@@ -166,7 +166,7 @@
     "thanks (only people the user named)"
    ]
   },
-  "lesson": {
+  "learned": {
    "required": [
     "what"
    ],
@@ -180,14 +180,101 @@
     "link"
    ],
    "section": null,
-   "chip": "배운 점",
-   "rule": "Open with the mistake or the moment it became clear; what you changed, what stays hard, one sentence you would tell your earlier self.",
+   "chip": "배운 것",
+   "rule": "Open with the mistake or the moment it became clear; the problem, its cause, the way out, one sentence you would tell your earlier self.",
    "structure_parts": [
     "first line: one concrete moment",
     "short paragraph: what it is / what you did",
     "one honest difficulty",
     "what you learned",
     "thanks (only people the user named)"
+   ]
+  },
+  "story": {
+   "required": [
+    "what",
+    "moment"
+   ],
+   "optional": [
+    "how",
+    "hard",
+    "solved",
+    "learned",
+    "thanks",
+    "link",
+    "date"
+   ],
+   "section": null,
+   "chip": "만들다 생긴 일",
+   "rule": "Open on the scene where it went wrong or surprised you; then the turn, what changed after. A story, not a lesson list; the learning is one sentence at most.",
+   "structure_parts": [
+    "first line: the scene",
+    "the turn: what you found or decided",
+    "what changed after",
+    "one sentence of learning (optional)"
+   ]
+  },
+  "small": {
+   "required": [
+    "what"
+   ],
+   "optional": [
+    "moment",
+    "how",
+    "learned",
+    "link",
+    "date"
+   ],
+   "section": null,
+   "chip": "작은 자랑",
+   "rule": "One fact and nothing else: what is finished or reached, in a plain sentence; a screen or a number beside it. Short; no moral.",
+   "structure_parts": [
+    "one plain sentence with the fact",
+    "one line on why it was good to reach (only if the user said it)"
+   ]
+  },
+  "thought": {
+   "required": [
+    "what",
+    "own_words"
+   ],
+   "optional": [
+    "moment",
+    "hard",
+    "learned",
+    "thanks",
+    "date"
+   ],
+   "section": null,
+   "chip": "요즘 드는 생각",
+   "rule": "Open with the thing you noticed in your own work; the thought in the user's own words; one sentence on the other side. Never an opinion the user did not say.",
+   "structure_parts": [
+    "first line: one own episode or thing noticed",
+    "the thought, in the user's own words",
+    "the other side, fairly (only if the user said it)",
+    "a question to readers (optional)"
+   ]
+  },
+  "belief": {
+   "required": [
+    "what",
+    "own_words"
+   ],
+   "optional": [
+    "moment",
+    "hard",
+    "learned",
+    "thanks",
+    "date"
+   ],
+   "section": null,
+   "chip": "개발자로서의 생각",
+   "rule": "Open with one own episode; then what it made you believe, in the user's own words. No preaching, no 'every developer should'.",
+   "structure_parts": [
+    "first line: one own episode or thing noticed",
+    "the thought, in the user's own words",
+    "the other side, fairly (only if the user said it)",
+    "a question to readers (optional)"
    ]
   }
  },
@@ -235,6 +322,10 @@
   "solved": {
    "ko": "어떻게 해결했나요?",
    "en": "How did you solve it?"
+  },
+  "own_words": {
+   "ko": "이 생각을 직접 말로 하면 어떻게 되나요? (한두 문장, 쓰신 말 그대로 쓸게요)",
+   "en": "How would you say this thought yourself? (one or two sentences, used as you say them)"
   }
  },
  "check": {

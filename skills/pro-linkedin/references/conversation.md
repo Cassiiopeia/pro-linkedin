@@ -48,13 +48,17 @@ Never ask the same item again in this run. "그만": stop, say what is done and 
 
 ## A post, the same way
 
-1. Bring one occasion you found (a release, an award, a solved problem, something learned). "올릴 게 없어" > offer three
+Kinds, the writer and the recommendation: `references/post-kinds.md` (`topics list` gives `recommendation`).
+
+1. Bring the one `recommendation.first` with its reason, in plain words ("굵직한 소식", never a form). "올릴 게 없어" > offer three
    concrete ideas from their own work, one line each, and let them pick one (this is the only time you list).
-2. At most two questions, and none for what was already answered. No answer: draft without it. No scene known: open with
-   the number or the result.
+2. At most two questions, and none for what was already answered. Thin post (`recommendation.thin`): ask its one `question`,
+   built from facts already found; no `question` > say it is thin and offer "나중에". No answer: draft without it. No scene known: open with
+   the number or the result. A solved problem is `learned` or `story`, never `launch`.
 3. Draft (`brag plan`, write, `brag check`), show one draft. "좀 딱딱해" > rewrite that only, and keep the lesson (`memory learn`).
 4. Short is fine. Never add filler or invented sentences to reach a length.
-5. Picture from their real screen or the card, then the approval message with text, picture and audience.
+5. Picture: ask for a real screen of theirs first ("그 화면 캡처 하나 있어요?"). Only when there is none, or they say so, make the card.
+   Then the approval message with text, picture and audience.
    `prepare` > (yes) > `fill` > `submit`. Nothing is submitted without a yes to that exact text, picture and audience.
 
 **Lines the owner of this skill liked**
