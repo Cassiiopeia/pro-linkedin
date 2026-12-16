@@ -154,7 +154,7 @@ def brief(person: dict, home: Path, work: Path) -> str:
     skill = ROOT / "skills" / "pro-linkedin"
     return (f"You play TWO roles in one simulated chat: the bot, who has ONLY the skill at {skill} (read SKILL.md and the references it sends you to, nothing else "
             f"in the repo), and the person {person['name']}, whose words come ONLY from this sheet: {person['sheet']} (if asked something the sheet does not cover: '몰라').\n"
-            f"Chat in Korean. Local commands only with env PRO_LINKEDIN_HOME={home}: topics, memory, voice, series, brag plan, brag check. Never open a browser or touch LinkedIn. "
+            f"Chat in Korean. Local commands only with env PRO_LINKEDIN_HOME={home}: topics, memory, voice, brag plan, brag check. Never open a browser or touch LinkedIn. "
             f"Stop at an accepted draft, a saved later item, or after 14 turns. Write the transcript to {work}/transcript_{person['id']}.md as "
             f"'**{person['name']}:**' / '**{BOT_SPEAKER}:**' turns (quoted draft lines start with '>'; commands in parentheses lines), then '## Notes by the bot role' with every unclear or wrong place.")
 
