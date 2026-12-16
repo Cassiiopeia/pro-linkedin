@@ -12,7 +12,7 @@ from linkedin_ops import projects_scan
 REASONS = {
     "store_live": ("on a store and reachable", "스토어에 올라가 있고 열림"),
     "to_confirm": ("a store page with this package id was found: ask the user if it is their app", "같은 패키지 아이디의 스토어 앱이 있음: 본인 앱인지 물어볼 것"),
-    "not_checked": ("the store could not be asked (not checked, not 'no site')", "스토어에 물어보지 못함(사이트 없음이 아니라 확인 못 함)"),
+    "not_checked": ("the store could not be asked (not checked, not 'no site')", "스토어에 물어보지 못함(사이트 유무는 확인 못 함)"),
     "package_live": ("published as a package (library)", "패키지(라이브러리)로 공개되어 있음"), "site_live": ("has a live site", "접속되는 사이트가 있음"),
     "release": ("released ({} releases)", "릴리스 {}회"), "award": ("an award is named in the README", "README 에 수상 내용이 있음"),
     "tests": ("has tests", "테스트가 있음"), "ci": ("has CI", "자동 검사(CI)가 있음"), "readme": ("has a real README", "README 가 갖춰져 있음"),

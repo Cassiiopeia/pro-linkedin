@@ -1,10 +1,10 @@
-"""Headline and About: `plan` gives facts, limits and structure for the level; `check` tests the three variants the agent wrote
+"""Headline and About: `plan` gives facts, limits and structure for the level; `check` tests the two variants the agent wrote
 Python never writes the text and never adds a fact; it tests numbers, titles, limits, the first sentence, ads"""
 import json
 import re
 from pathlib import Path
 
-from linkedin_ops import adcheck, brag, profile_check
+from linkedin_ops import adcheck, brag, natural, profile_check
 
 RULES_PATH = Path(__file__).with_name("profile_text_rules.json")
 SENTENCE_END = re.compile(r"[.!?。]|\n")
@@ -59,7 +59,7 @@ def _first_sentence(text: str) -> str:
     return SENTENCE_END.split(text.strip(), 1)[0]
 
 
-def _check_one(kind: str, text: str, level: str, facts: dict, banner_text: str, rules: dict, level_rules: dict) -> list[dict]:
+def _check_one(kind: str, text: str, level: str, facts: dict, banner_text: str, rules: dict, level_rules: dict, said: str = "") -> list[dict]:
     limits, problems = rules["limits"], []
     source = _facts_text(facts)
 
@@ -88,22 +88,25 @@ def _check_one(kind: str, text: str, level: str, facts: dict, banner_text: str, 
             flag("weak_opener", opener)
     if kind == "about" and len(_first_sentence(text)) > limits["about_first_sentence_max_characters"]:
         flag("first_sentence_long", "the first lines are all that shows before 'see more'; put the point in a short first sentence")
+    if kind == "headline" and sum(mark in text for mark in rules["headline_separators"]) > 1:
+        flag("mixed_separators", "one kind of separator at most; write it as a phrase")
     if kind == "headline" and banner_text and PUNCTUATION.sub("", banner_text) in PUNCTUATION.sub("", text):
         flag("banner_repeats_headline", "the banner line must not repeat the headline word for word")
+    problems += natural.check(text, f"{source}\n{said}", kind)
     if adcheck.check_text(text)["is_ad_like"]:
         flag("sounds_like_an_ad", "reads like an ad")
     return problems
 
 
 def check_variants(check_input: dict) -> dict:
-    """3 variants of one kind (headline or about): each tested, and they must differ"""
+    """2 variants of one kind (headline or about): each tested, and they must differ"""
     rules, level_rules = load_rules(), profile_check.load_rules()
     kind, level = check_input.get("kind"), check_input.get("level")
     if kind not in ("headline", "about") or level not in level_rules["levels"]:
         return {"ok": False, "code": "bad_input", "summary": "kind must be headline or about; level beginner, junior or senior"}
     facts = clean_facts(check_input.get("facts", {}), rules)
     variants = [str(text).strip() for text in check_input.get("variants", [])]
-    results = [{"index": i + 1, "text": text, "problems": _check_one(kind, text, level, facts, check_input.get("banner_text", ""), rules, level_rules)}
+    results = [{"index": i + 1, "text": text, "problems": _check_one(kind, text, level, facts, check_input.get("banner_text", ""), rules, level_rules, str(check_input.get("said", "")))}
                for i, text in enumerate(variants)]
     whole = []
     if len(variants) != rules["variant_count"]:
@@ -113,5 +116,5 @@ def check_variants(check_input: dict) -> dict:
     failed = [r["index"] for r in results if r["problems"]]
     ok = not failed and not whole
     return {"ok": ok, "code": "ok" if ok else "profile_text_needs_changes", "variants": results, "problems": whole,
-            "summary": f"{kind}: 3 variants match the facts and the limits" if ok else f"{kind}: variants with problems: {failed or 'none'}; {len(whole)} set problem(s)",
+            "summary": f"{kind}: {rules['variant_count']} variants match the facts and the limits" if ok else f"{kind}: variants with problems: {failed or 'none'}; {len(whole)} set problem(s)",
             "next": None if ok else "fix the text (never add facts), check again"}
