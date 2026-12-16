@@ -254,7 +254,7 @@ def _read_back(state: dict) -> None:
 
 def _summary(state: dict, stop: dict | None) -> dict:
     left = [e["n"] for e in state["entries"] if e["status"] not in ("done", "skipped")]
-    rows = [{k: e.get(k) for k in ("n", "action", "status", "values", "before_value", "seconds", "page_loads", "is_read_back", "created_id", "undo", "undo_note", "switches", "shots")}
+    rows = [{k: e.get(k) for k in ("n", "action", "status", "values", "before_value", "is_already_there", "seconds", "page_loads", "is_read_back", "created_id", "undo", "undo_note", "switches", "shots")}
             for e in state["entries"]]
     for row, entry in zip(rows, state["entries"]):
         row["picture"] = next((shot for shot in reversed(entry.get("shots") or []) if shot), None)

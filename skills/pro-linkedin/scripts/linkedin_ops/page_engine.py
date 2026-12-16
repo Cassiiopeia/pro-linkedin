@@ -232,7 +232,7 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
             raise StepFailed("leftover_text", "the box already holds unsent text; keep or clear it first",
                              step=step["id"])
         if action == "fill":  # 덮어쓰기 전 값 (되돌리기와 바뀜 확인용)
-            state.setdefault("before", {})[param] = normalize(read_value(element))
+            state.setdefault("before", {})[param] = read_value(element)
         if action == "fill_editor":
             element.click()
         element.fill(values[param])

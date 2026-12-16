@@ -317,6 +317,9 @@ class Handler(BaseHTTPRequestHandler):
             rows[int(entry["id"]) - 100].update({k: v for k, v in entry.items() if k not in ("kind", "id")})
         if entry["kind"] in ("headline-edit", "about-edit"):
             TEXTS[entry["kind"].removesuffix("-edit")] = entry["value"]
+        if "hang_before_save" in MODE:  # 저장되기 전에 끊긴 상태
+            time.sleep(60)
+            return
         STATE.append(entry)
         if "hang_after_save" in MODE:  # 저장은 됐는데 화면에 답이 안 오는 상태 (누른 직후 끊김 재현)
             time.sleep(60)
