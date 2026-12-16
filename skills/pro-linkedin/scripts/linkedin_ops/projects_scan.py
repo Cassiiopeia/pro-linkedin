@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urljoin
 
-from linkedin_ops import github_api, local_projects, projects_skills, store
+from linkedin_ops import github_api, local_projects, projects_skills, projects_store_ids, store
 
 RULES_FILE = Path(__file__).with_name("projects_rules.json")
 WORKERS = 16
@@ -78,7 +78,7 @@ def read_readme(client, full_name: str) -> str:
     return base64.b64decode(data["content"]).decode("utf-8", "replace") if data and data.get("content") else ""
 
 
-def facts_of(client, repo: dict, login: str, rules: dict) -> dict:
+def facts_of(client, repo: dict, login: str, rules: dict, store_cache: dict | None = None) -> dict:
     full_name = repo["full_name"]
     contributors = client.get(f"/repos/{full_name}/contributors?per_page=100") or []
     own = sum(c["contributions"] for c in contributors if c.get("login", "").lower() == login.lower())
@@ -99,6 +99,12 @@ def facts_of(client, repo: dict, login: str, rules: dict) -> dict:
     if repo.get("homepage"):
         links.insert(0, repo["homepage"] if repo["homepage"].startswith("http") else "https://" + repo["homepage"])
     checked = [check_link(url) for url in list(dict.fromkeys(links))[:MAXIMUM_LINKS]]
+    app_ids = {"android": [], "ios": []} if repo["private"] else projects_store_ids.package_ids(client, full_name, paths)
+    names = projects_store_ids.display_names(client, full_name, paths) if app_ids["android"] or app_ids["ios"] else []
+    asked = projects_store_ids.live_store_links(
+        app_ids, {"name": repo["name"], "display_names": names, "owner": repo["owner"]["login"], "is_fork": bool(repo.get("fork")), "own_share": fact["own_share"],
+                  "minimum_share": rules["store_match"]["minimum_own_share"]}, store_cache)
+    found_by_id = [link for link in asked["links"] if link["url"] not in {c["url"] for c in checked}]
     raw_base = f"https://raw.githubusercontent.com/{full_name}/{repo['default_branch']}/"
     pictures = [urljoin(raw_base, a or b) for a, b in MARKDOWN_IMAGE.findall(readme)]
     pictures = [p for p in pictures if not any(badge in p for badge in rules["badge_hosts"])]
@@ -108,10 +114,18 @@ def facts_of(client, repo: dict, login: str, rules: dict) -> dict:
             "has_tests": any(re.search(r"(^|/)(tests?|__tests__|spec)/|(_test|\.test|\.spec|Test)\.\w+$", p) for p in paths),
             "has_ci": any(p.startswith(".github/workflows/") or p in (".gitlab-ci.yml", "Jenkinsfile") for p in paths),
             "releases": [r["tag_name"] for r in releases],
-            "links": [{"url": c["url"], "is_live": c["is_live"], "is_store": any(h in c["url"] for h in hosts)} for c in checked],
+            "links": [{"url": c["url"], "is_live": c["is_live"], "is_store": any(h in c["url"] for h in hosts)} for c in checked] + found_by_id,
+            "app_ids": app_ids, "app_names": names, "store_not_checked": asked["not_checked"],
             "awards": [line.strip(" #*->|")[:200] for line in readme.splitlines() if re.search(rules["award_line"], line)][:5],
             "pictures": list(dict.fromkeys(pictures))[:MAXIMUM_PICTURES],
             "tools": projects_skills.tools_in(client, full_name, paths, rules["skills"])}
+
+
+def store_question(projects: list[dict]) -> dict | None:
+    """ONE question for every store app that stays open (fork, small share, name does not fit)"""
+    apps = [{"project": p["full_name"], "store_title": link.get("store_title", ""), "store_url": link["url"], "why": link["confirm_reason"]}
+            for p in projects for link in p["links"] if link.get("needs_confirm")]
+    return {"ask": "이 앱들이 본인 앱 맞나요? (Are these your apps?)", "apps": apps} if apps else None
 
 
 def scan(out: str, user: str | None = None, clones: str | None = None, is_fresh: bool = False) -> dict:
@@ -126,8 +140,11 @@ def scan(out: str, user: str | None = None, clones: str | None = None, is_fresh:
     patterns = excluded_patterns()
     left_out = [{"full_name": r["full_name"], "reason": why_left_out(r, rules, patterns)} for r in repos if why_left_out(r, rules, patterns)]
     wanted = [r for r in repos if not why_left_out(r, rules, patterns)]
+    store_cache_file = store.work_folder() / "store-probe-cache.json"
+    store_cache = {} if is_fresh else store.read_json(store_cache_file, {})  # --fresh: 스토어도 다시 물어봄
     with ThreadPoolExecutor(WORKERS) as pool:
-        facts = list(pool.map(lambda repo: facts_of(client, repo, login, rules), wanted))
+        facts = list(pool.map(lambda repo: facts_of(client, repo, login, rules, store_cache), wanted))
+    store.write_json(store_cache_file, store_cache)
     left_out += [{"full_name": f["full_name"], "reason": f["left_out"]} for f in facts if f.get("left_out")]
     projects = [f for f in facts if not f.get("left_out")]
     if clones:
@@ -135,7 +152,7 @@ def scan(out: str, user: str | None = None, clones: str | None = None, is_fresh:
     scanned = {p["full_name"].lower() for p in projects}
     local = [p for p in local_projects.saved() if p["full_name"].lower() not in scanned]  # GitHub 에서 본 것은 한 번만
     result = {"scanned_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "user": login, "organizations": organizations, "sign_in": source,
-              "projects": projects, "left_out": left_out, "local": local,
+              "projects": projects, "left_out": left_out, "local": local, "store_question": store_question(projects),
               "skills": projects_skills.evidence(projects + local, rules["skills"])}
     folder = Path(out).expanduser()
     folder.mkdir(parents=True, exist_ok=True)
