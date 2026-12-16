@@ -59,6 +59,17 @@ class SignInScreens(unittest.TestCase):
                 self.assertIn("/google/phone", page.url)  # password typed, then "Tap Yes on your phone" pressed
                 page.close()
 
+    def test_first_step_chooser_picks_the_password_option(self):
+        for lang in ("en", "ko"):
+            with self.subTest(lang):
+                self.mode()
+                page = self.browser.new_page()
+                page.goto(f"{BASE}/google/first?lang={lang}")
+                stopped = self.google.drive(page, SECRET, 0)
+                self.assertEqual(stopped["code"], "needs_phone_approval", stopped)
+                self.assertIn("/google/phone", page.url)
+                page.close()
+
     def test_approval_closes_the_window_and_the_walk_ends(self):
         self.mode("approve")
         page = self.browser.new_page()

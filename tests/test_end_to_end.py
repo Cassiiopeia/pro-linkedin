@@ -105,6 +105,7 @@ class EndToEnd(unittest.TestCase):
             with self.subTest(action):
                 result = self.publish(action, fields)
                 self.assertEqual(result["code"], "ok", result)
+                self.assertEqual(result.get("picture"), "seen" if "image" in fields else None, result)
         education = [entry for entry in self.state() if entry["kind"] == "education"][0]
         self.assertEqual((education["school"], education["degree"], education["field_of_study"]),
                          ("Example University", "MSc", "Computing"))  # edit changed only the degree

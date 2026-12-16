@@ -66,7 +66,7 @@ def command(args) -> dict:
               "description": args.description, "image": str(target), "media_title": args.title.strip()}
     fields = {key: value for key, value in fields.items() if value not in (None, "")}
     return {"ok": True, "code": "ok", "summary": "image prepared; show the fields and the image once, then ask for one yes",
-            "prepared_image": str(target), "original_untouched": str(source), **facts, "award": fields,
+            "prepared_image": str(target), "picture_text": f"certificate photo: {args.title.strip()}", "original_untouched": str(source), **facts, "award": fields,
             "ask_user": "Add this award? title, issuer, date and the prepared image (private parts masked) are shown above.",
             "next": f"after the yes: {paths.cli_command()} prepare award-add --input -  (JSON: the award object)",
             "json": json.dumps(fields, ensure_ascii=False)}

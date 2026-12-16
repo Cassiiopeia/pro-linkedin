@@ -25,6 +25,7 @@ PLAY_IMAGE_PATTERN = re.compile(r"(https://play-lh\.googleusercontent\.com/[A-Za
 APPLE_ORIGINAL_SIZE = "4000x4000bb.png"  # 스토어가 가진 원본 크기 그대로 (늘리거나 자르지 않음)
 MAXIMUM_STORE_IMAGES = 8
 MINIMUM_PLAY_WIDTH = 300
+SQUARE_TOLERANCE = 0.1
 MAXIMUM_IMAGE_BYTES = 8_000_000
 REQUEST_TIMEOUT_SECONDS = 15
 CAPTURE_TIMEOUT_SECONDS = 60
@@ -161,9 +162,12 @@ def shots_of(project: dict, folder: Path, known: dict, is_fresh: bool) -> tuple[
                     if not extension:
                         refused.append({"project": name, "url": source_extra, "reason": "not an image"})
                         continue
+                    width, height = pixel_size(data)
+                    if width and height and abs(width / height - 1) <= SQUARE_TOLERANCE:  # 정사각형 = 아이콘·홍보 그림, 화면 아님
+                        refused.append({"project": name, "url": source_extra, "reason": "square picture, not a screenshot"})
+                        continue
                     path = target_folder / f"{kind}_{number:02d}.{extension}"
                     path.write_bytes(data)
-                    width, height = pixel_size(data)
                 taken.append({"project": name, "kind": kind, "source_url": source_key, "file": path.relative_to(folder).as_posix(),
                               "width": width, "height": height, "captured_at": time.strftime("%Y-%m-%dT%H:%M:%S")})
         except (OSError, ValueError, subprocess.SubprocessError) as error:

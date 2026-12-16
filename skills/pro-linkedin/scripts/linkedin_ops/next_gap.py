@@ -175,4 +175,5 @@ def next_command(args) -> dict:
         return remember(args.id, args.answer)
     raw = sys.stdin.read() if args.input == "-" else Path(args.input).expanduser().read_text(encoding="utf-8")
     facts = json.loads(Path(args.facts).expanduser().read_text(encoding="utf-8")) if args.facts else None
-    return next_gap(json.loads(raw), facts, args.lang, args.level)
+    data = json.loads(raw)
+    return next_gap(data.get("snapshot", data), facts, args.lang, args.level)

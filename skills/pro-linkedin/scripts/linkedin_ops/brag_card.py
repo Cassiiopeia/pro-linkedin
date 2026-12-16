@@ -18,6 +18,11 @@ def _escape(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;")
 
 
+def layout_for(card: dict, rules: dict) -> dict:
+    """그림이 없는 카드: 글이 카드 전체를 채우는 배치"""
+    return rules if card.get("image") else {**rules, **rules["text_only"]}
+
+
 def card_html(card: dict, rules: dict) -> str:
     column, box = rules["text_column"], rules["image_box"]
     ground = banner.image_data_uri(card["ground"]) if card.get("ground") else ""
@@ -32,11 +37,14 @@ html,body{{margin:0;width:{rules['width']}px;height:{rules['height']}px;overflow
 #card.light #scrim{{background:linear-gradient(90deg,rgba(8,14,40,.92) 0,rgba(8,14,40,.88) 52%,rgba(8,14,40,.5) 62%,rgba(8,14,40,0) 72%)}}
 #card.light{{color:#fff}}
 #column{{position:absolute;left:{column['x']}px;top:{column['y']}px;width:{column['width']}px;height:{column['height']}px;display:flex;flex-direction:column;justify-content:center;gap:20px}}
+#card.text-only #scrim{{display:none}}
+#card.text-only #column{{align-items:center;text-align:center;gap:40px}}
+#card.text-only .chip{{align-self:center}}
 .chip{{align-self:flex-start;font-size:28px;font-weight:800;padding:6px 20px;border-radius:999px;background:#0a66c2;color:#fff}}
 #headline{{font-size:{rules['headline_font_size']}px;line-height:1.2;font-weight:800;text-wrap:balance;word-break:keep-all}}
 .project{{font-size:34px;font-weight:700}} .date{{font-size:28px;opacity:.85}}
 #image{{position:absolute;left:{box['x']}px;top:{box['y']}px;width:{box['width']}px;height:{box['height']}px;object-fit:cover;border-radius:28px;border:6px solid #fff;box-shadow:0 14px 40px rgba(0,0,0,.35);box-sizing:border-box}}
-</style><div id="card"><div id="scrim"></div><div id="column"><div class="chip">{_escape(card['chip'])}</div><div id="headline">{_escape(card['headline'])}</div>{meta}</div>{f'<img id="image" src="{image}">' if image else ''}</div>
+</style><div id="card" class="{'' if image else 'text-only'}"><div id="scrim"></div><div id="column"><div class="chip">{_escape(card['chip'])}</div><div id="headline">{_escape(card['headline'])}</div>{meta}</div>{f'<img id="image" src="{image}">' if image else ''}</div>
 <pre id="measure" hidden></pre><script>
 const config = {config};
 function toneOf(done) {{
@@ -67,14 +75,14 @@ toneOf((tone) => {{
 </script>"""
 
 
-def check_card(measured: dict, rules: dict) -> list[dict]:
+def check_card(measured: dict, rules: dict, has_picture: bool = True) -> list[dict]:
     """Checks: text inside its column, clear of the picture, headline large enough, at most 3 lines"""
     column, box = rules["text_column"], rules["image_box"]
     return [
         {"name": "inside_text_column", "passed": measured["left"] >= column["x"] - 1 and measured["right"] <= column["x"] + column["width"] + 1
          and measured["top"] >= column["y"] - 1 and measured["bottom"] <= column["y"] + column["height"] + 1,
          "detail": f"text x {measured['left']:.0f}-{measured['right']:.0f}, y {measured['top']:.0f}-{measured['bottom']:.0f}"},
-        {"name": "clear_of_picture", "passed": measured["right"] <= box["x"], "detail": f"picture starts at x {box['x']}"},
+        {"name": "clear_of_picture", "passed": not has_picture or measured["right"] <= box["x"], "detail": f"picture starts at x {box['x']}"},
         {"name": "headline_large_enough", "passed": measured["fontSize"] >= rules["min_headline_font_size"], "detail": f"{measured['fontSize']:.0f} px"},
         {"name": "headline_at_most_3_lines", "passed": measured["lines"] <= rules["max_headline_lines"], "detail": f"{measured['lines']} line(s)"},
     ]
@@ -82,7 +90,7 @@ def check_card(measured: dict, rules: dict) -> list[dict]:
 
 def render_card(card: dict, out_path: str | None) -> dict:
     """card spec > checks (> PNG 1200x627 when out_path is given and every check passed)"""
-    rules = load_rules()
+    rules = layout_for(card, load_rules())
     problems = [f"{key} file not found" for key in ("ground", "image") if card.get(key) and not Path(card[key]).is_file()]
     if not card.get("headline") or not card.get("chip"):
         problems.append("headline and chip are needed")
@@ -93,7 +101,7 @@ def render_card(card: dict, out_path: str | None) -> dict:
         html_path = work / "card.html"
         html_path.write_text(card_html(card, rules), encoding="utf-8")
         measured = banner.measure(html_path, work / "profile")
-        checks = check_card(measured, rules)
+        checks = check_card(measured, rules, bool(card.get("image")))
         failed = [c["name"] for c in checks if not c["passed"]]
         result = {"ok": not failed, "code": "ok" if not failed else "card_text_unsafe", "tone": measured["tone"], "checks": checks,
                   "summary": "card text is inside every zone" if not failed else "card breaks: " + ", ".join(failed),
@@ -106,7 +114,7 @@ def render_card(card: dict, out_path: str | None) -> dict:
             size = banner.png_size(target)
             if tuple(size) != (rules["width"], rules["height"]):
                 return {**result, "ok": False, "code": "card_size_wrong", "summary": f"PNG is {size[0]}x{size[1]}"}
-            result.update(png=str(target), size=list(size), summary=f"card written: {target} ({size[0]}x{size[1]}), tone {measured['tone']}")
+            result.update(png=str(target), picture_text=f"card: {card['chip']} / {card['headline']}", size=list(size), summary=f"card written: {target} ({size[0]}x{size[1]}), tone {measured['tone']}")
         return result
     finally:
         shutil.rmtree(work, ignore_errors=True)

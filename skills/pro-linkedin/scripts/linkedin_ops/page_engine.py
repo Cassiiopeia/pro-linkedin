@@ -143,7 +143,9 @@ def select_option(element, step: dict, wanted: str) -> None:
     match = next((value for value, _ in options if value == wanted), None) or \
         next((value for value, text in options if text == wanted), None)
     if match is None:
-        raise StepFailed("option_not_found", f"{step['param']}: {wanted} is not offered", step=step["id"])
+        raise StepFailed("option_not_found", f"{step['param']}: {wanted} is not offered", step=step["id"],
+                         offered=[text for value, text in options if value][:60],
+                         next="ask the user for one of the offered values, or prepare again without this field")
     element.select_option(match)
 
 
@@ -385,7 +387,9 @@ def submit(page, plan: dict) -> dict:
     try:
         button.click()
         confirmed = wait_for_confirmation(page, plan, before)
-        return {"ok": True, "pressed": True, "confirmed": confirmed, "url_path": urlsplit(page.url).path,
+        picture = {"picture": picture_state(page, plan)} if confirmed and plan.get("image") \
+            and plan["success"]["kind"] in ("listed", "new_text") else {}
+        return {"ok": True, "pressed": True, "confirmed": confirmed, **picture, "url_path": urlsplit(page.url).path,
                 "screenshot": screenshot(page, plan)}
     except Exception as error:
         return {"ok": True, "pressed": True, "confirmed": False, "reason": type(error).__name__}
