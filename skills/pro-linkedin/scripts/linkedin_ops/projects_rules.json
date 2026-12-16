@@ -10,6 +10,7 @@
     "minimum_own_commits": 3, "maximum_suggestions": 15, "old_after_days": 730,
     "languages": {"Jupyter Notebook": "Python", "Dockerfile": "Docker", "Shell": "Shell scripting", "HTML": "HTML", "CSS": "CSS", "PLpgSQL": "PostgreSQL"},
     "skip": ["HTML", "CSS", "CMake", "Makefile", "Batchfile", "PowerShell", "Ruby", "Objective-C", "C++", "Swift", "Kotlin"],
+    "extensions": {".py": "Python", ".java": "Java", ".dart": "Dart", ".ts": "TypeScript", ".tsx": "TypeScript", ".js": "JavaScript", ".jsx": "JavaScript", ".go": "Go", ".rs": "Rust", ".php": "PHP", ".cs": "C#"},
     "manifests": {
       "package.json": {"react": "React", "next": "Next.js", "vue": "Vue.js", "express": "Express.js", "@nestjs/core": "NestJS", "typescript": "TypeScript", "react-native": "React Native", "tailwindcss": "Tailwind CSS", "electron": "Electron", "svelte": "Svelte"},
       "pubspec.yaml": {"flutter": "Flutter", "firebase_core": "Firebase", "flutter_riverpod": "Riverpod"},

@@ -4,7 +4,7 @@ from __future__ import annotations
 import getpass
 import sys
 
-from linkedin_ops import creds, github_api, projects_rank, projects_scan, store
+from linkedin_ops import creds, github_api, local_projects, projects_rank, projects_scan, store
 
 KEYCHAIN_ENTRY = "github"
 
@@ -29,6 +29,8 @@ def github_command(args) -> dict:
     client = github_api.Client(token, True)
     login = (client.get("/user") or {}).get("login")
     organizations = [o["login"] for o in client.get_all("/user/orgs")]
+    if login:
+        local_projects.remember_owner(login)
     wide = [scope for scope in client.scopes.replace(" ", "").split(",") if scope in ("repo", "admin:org", "delete_repo", "workflow")]
     return {"ok": True, "is_connected": True, "user": login, "organizations": organizations, "source": source,
             "note": f"this sign-in can also write ({', '.join(wide)}); only reading is done" if wide else "read only",

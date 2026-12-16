@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urljoin
 
-from linkedin_ops import github_api, projects_skills, store
+from linkedin_ops import github_api, local_projects, projects_skills, store
 
 RULES_FILE = Path(__file__).with_name("projects_rules.json")
 WORKERS = 16
@@ -130,7 +130,10 @@ def scan(out: str, user: str | None = None, clones: str | None = None, is_fresh:
         facts = list(pool.map(lambda repo: facts_of(client, repo, login, rules), wanted))
     left_out += [{"full_name": f["full_name"], "reason": f["left_out"]} for f in facts if f.get("left_out")]
     projects = [f for f in facts if not f.get("left_out")]
-    local = projects_skills.local_clones(clones, rules["skills"]) if clones else []
+    if clones:
+        local_projects.connect(clones, [], [login])
+    scanned = {p["full_name"].lower() for p in projects}
+    local = [p for p in local_projects.saved() if p["full_name"].lower() not in scanned]  # GitHub 에서 본 것은 한 번만
     result = {"scanned_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "user": login, "organizations": organizations, "sign_in": source,
               "projects": projects, "left_out": left_out, "local": local,
               "skills": projects_skills.evidence(projects + local, rules["skills"])}

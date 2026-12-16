@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from linkedin_ops import profile_check, projects_scan, store
+from linkedin_ops import local_projects, profile_check, projects_scan, store
 
 RULES_PATH = Path(__file__).with_name("next_rules.json")
 ANSWERS_FILE = "next-answers.json"
@@ -65,7 +65,8 @@ class Items:
                          found=self.text("found", "remove", skill=name, reason=self.text("found", "doubled", other=have[key])),
                          suggestion=name, question=self.text("ask", "remove"))
             have.setdefault(key, name)
-        skills = self.facts.get("skills", {})
+        skills = local_projects.with_local_skills(self.facts.get("skills", {}))
+        self.facts = {**self.facts, "skills": skills}
         for row in skills.get("suggested", []):
             if _canonical(row["skill"], aliases) not in have:
                 self.add(f"skill:{row['skill'].lower()}", "skills", lambda p, n=row["skill"]: p.setdefault("skills", []).append(n),
