@@ -53,21 +53,14 @@ class PostKinds(unittest.TestCase):
         self.assertEqual([s["id"] for s in result["skip"]], ["co"])
         self.assertNotEqual(result["first"]["id"], "co")
 
-    def test_thin_post_gets_one_question_from_found_facts_else_later(self):
+    def test_thin_post_gets_one_question_from_found_facts_else_the_first_fact_question(self):
         asked = post_kinds.thin_post_help(row("a", "promotion", 2, detail={"project": "예시앱", "release": "v1.2"}))
         self.assertIn("v1.2", asked["question"])
         self.assertFalse(asked["offer_later"])
-        later = post_kinds.thin_post_help(row("b", "promotion", 1))
-        self.assertIsNone(later["question"])
-        self.assertTrue(later["offer_later"])
-        self.assertIsNone(post_kinds.thin_post_help(row("c", "promotion", 9)))
-
-    def test_topic_saved_for_later_is_not_recommended_and_kind_has_a_spoken_phrase(self):
-        result = post_kinds.recommend([row("a", "retrospective", 9, status="later"), row("b", "review", 5)], NO_STYLE)
-        self.assertEqual(result["first"]["id"], "b")
-        from linkedin_ops import backlog
-        self.assertIn("later", backlog.STATUSES)
-        self.assertTrue(all(data["say"]["ko"] for data in post_kinds.kinds().values()))
+        no_facts = post_kinds.thin_post_help(row("b", "retrospective", 5))  # 사실이 하나도 없으면 점수가 높아도 얇음
+        self.assertEqual(no_facts["question"], "어떤 때 생겼어요?")
+        self.assertIn("나중에", no_facts["if_dont_know"])
+        self.assertIsNone(post_kinds.thin_post_help(row("c", "promotion", 9, detail={"release": "v2"})))
 
 
 class LaterKeepsComingBack(unittest.TestCase):

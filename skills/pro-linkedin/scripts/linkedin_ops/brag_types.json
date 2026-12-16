@@ -322,7 +322,7 @@
  },
  "check": {
   "min_characters": {
-   "ko": 40,
+   "ko": 30,
    "en": 100
   },
   "max_characters": {
