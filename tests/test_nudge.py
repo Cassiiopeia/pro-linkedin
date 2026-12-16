@@ -24,8 +24,24 @@ class Nudge(unittest.TestCase):
     def ask(self, title="로그인이 가끔 풀리던 버그 고침", category="retrospective", day=TODAY, **extra):
         return nudge.nudge(title, category, today=day, **extra)
 
-    def test_off_by_default_and_one_short_line_when_on(self):
-        self.assertEqual(self.ask()["silent_because"], "off")
+    def test_asks_once_in_one_line_and_no_means_off_for_good(self):
+        first = self.ask(session="s1")
+        self.assertEqual(first["say"], nudge.CONSENT_LINE)
+        self.assertEqual(backlog.listed(limit=5), [])  # 허락을 묻는 때는 글감을 저장하지 않음
+        nudge.control("off")  # 싫어요
+        for offset in (1, 20):
+            self.assertEqual(self.ask("일", day=TODAY + dt.timedelta(days=offset))["silent_because"], "off")  # 다시 묻지 않음
+
+    def test_yes_to_the_question_turns_it_on_and_it_is_never_asked_twice(self):
+        self.assertEqual(self.ask()["say"], nudge.CONSENT_LINE)
+        nudge.control("on")
+        self.assertIn("초안 써 둘까요?", self.ask("일 1", day=TODAY + dt.timedelta(days=1))["say"])
+
+    def test_private_repository_is_not_even_asked_about(self):
+        self.assertEqual(self.ask(repo="내비공개", is_private=True)["silent_because"], "repository_not_allowed")
+        self.assertEqual(self.ask()["say"], nudge.CONSENT_LINE)
+
+    def test_one_short_line_when_on(self):
         nudge.control("on")
         result = self.ask()
         self.assertIn("초안 써 둘까요?", result["say"])
