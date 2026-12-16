@@ -45,9 +45,23 @@ class StoreIdsTest(unittest.TestCase):
     def test_a_copied_id_of_somebody_elses_app_is_asked_not_shown(self):
         got = self.ask({"id=dev.acme.notes": self.play("Tulip Gallery - Apps on Google Play")}, None, name="photo-sample", owner="acme")
         self.assertTrue(got["links"][0]["needs_confirm"], got)
-        self.assertIn("이 앱 맞나요?", got["links"][0]["question"])
         self.assertTrue(self.ask({"id=dev.acme.notes": self.play()}, None, is_fork=True)["links"][0]["needs_confirm"])
         self.assertTrue(self.ask({"id=dev.acme.notes": self.play()}, None, own_share=0.05)["links"][0]["needs_confirm"])
+
+    def test_korean_store_title_matches_the_app_display_name_of_a_latin_repository(self):
+        title = self.play("노트 앱: 메모를 가볍게 - Apps on Google Play")
+        asked = self.ask({"id=dev.acme.notes": title}, None, name="notes-app", owner="acme", display_names=["Notes app"])
+        self.assertTrue(asked["links"][0]["needs_confirm"], "a Latin name does not equal the Korean title")
+        sure = self.ask({"id=dev.acme.notes": title}, {"android": ["dev.acme.notes"], "ios": []}, name="x-repo", owner="club", display_names=["Notes", "노트  앱"])
+        self.assertFalse(sure["links"][0]["needs_confirm"], sure)
+        self.assertTrue(projects_store_ids.is_same_name("My Notes: quick memos", ["my notes"]))
+
+    def test_all_open_apps_go_into_one_question(self):
+        link = {"url": "https://play.google.com/store/apps/details?id=a.b", "needs_confirm": True, "confirm_reason": "store title does not fit the repository", "store_title": "A"}
+        projects = [{"full_name": f"acme/app-{n}", "links": [link]} for n in range(3)] + [{"full_name": "acme/lib", "links": []}]
+        question = projects_scan.store_question(projects)
+        self.assertEqual(len(question["apps"]), 3)
+        self.assertIsNone(projects_scan.store_question(projects[3:]))
 
     def test_test_ids_and_pre_registration_do_not_count(self):
         ids = projects_store_ids.package_ids(FakeClient(), "acme/notes-app", ["android/app/build.gradle.kts"])

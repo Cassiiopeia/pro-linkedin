@@ -13,6 +13,7 @@ from urllib.parse import quote
 PLAY_DETAILS_URL = "https://play.google.com/store/apps/details?id="
 APPLE_LOOKUP_URL = os.environ.get("PRO_LINKEDIN_ITUNES_LOOKUP", "https://itunes.apple.com/lookup")
 PROBE_TIMEOUT_SECONDS = 8
+MAXIMUM_PAGE_BYTES = 2_500_000  # Play 상세 페이지는 제목이 1MB 뒤에 있음
 BUILD_FILES_PER_PROJECT = 5
 MAXIMUM_IDS_PER_PROJECT = 3
 BUILD_FILE_DEPTH = 4
@@ -29,6 +30,18 @@ ID_PATTERNS = {
     "build.gradle.kts": [("android", ANDROID_ID)],
     "app.json": [("android", re.compile(r"\"package\"\s*:\s*\"([\w.]+)\"")), ("ios", re.compile(r"\"bundleIdentifier\"\s*:\s*\"([\w.]+)\""))],
     "project.pbxproj": [("ios", re.compile(r"PRODUCT_BUNDLE_IDENTIFIER\s*=\s*\"?([\w.]+)\"?;"))],
+}
+
+
+# 앱 이름 파일 > 표시 이름을 뽑는 패턴 (번역 파일 포함: values-ko/strings.xml, ko.lproj/InfoPlist.strings)
+NAME_FILES_PER_PROJECT = 8
+NAME_FILE_DEPTH = 9
+DISPLAY_NAME_PATTERNS = {
+    "strings.xml": [re.compile(r"<string\s+name=\"app_name\"[^>]*>([^<]+)</string>")],
+    "AndroidManifest.xml": [re.compile(r"android:label=\"([^\"@$][^\"]*)\"")],
+    "Info.plist": [re.compile(r"<key>CFBundle(?:DisplayName|Name)</key>\s*<string>([^<$]+)</string>")],
+    "InfoPlist.strings": [re.compile(r"CFBundle(?:DisplayName|Name)\s*=\s*\"([^\"]+)\"")],
+    "app.json": [re.compile(r"\"name\"\s*:\s*\"([^\"]+)\"")],
 }
 
 
@@ -54,11 +67,30 @@ def package_ids(client, full_name: str, paths: list[str]) -> dict[str, list[str]
     return {side: values[:MAXIMUM_IDS_PER_PROJECT] for side, values in ids.items()}
 
 
+def name_file_paths(paths: list[str]) -> list[str]:
+    found = [p for p in paths if p.rsplit("/", 1)[-1] in DISPLAY_NAME_PATTERNS and p.count("/") < NAME_FILE_DEPTH
+             and not any(skip in p for skip in ("node_modules/", "Pods/", "/build/", "/test/", "Tests/"))]
+    return sorted(found, key=lambda p: (p.count("/"), p))[:NAME_FILES_PER_PROJECT]
+
+
+def display_names(client, full_name: str, paths: list[str]) -> list[str]:
+    """Names the app shows under its icon (app_name, CFBundleDisplayName, app.json name), translations included"""
+    names: list[str] = []
+    for path in name_file_paths(paths):
+        data = client.get(f"/repos/{full_name}/contents/{path}")
+        if not (data and data.get("content")):
+            continue
+        text = base64.b64decode(data["content"]).decode("utf-8", "replace")
+        for pattern in DISPLAY_NAME_PATTERNS[path.rsplit("/", 1)[-1]]:
+            names += [found.strip() for found in pattern.findall(text) if found.strip() and found.strip() not in names]
+    return names
+
+
 def fetch(url: str) -> tuple[int, bytes]:
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pro-linkedin store check"})
     try:
         with urllib.request.urlopen(request, timeout=PROBE_TIMEOUT_SECONDS) as response:
-            return response.status, response.read(1_000_000)
+            return response.status, response.read(MAXIMUM_PAGE_BYTES)
     except urllib.error.HTTPError as error:
         return error.code, b""
     except OSError:
@@ -67,6 +99,17 @@ def fetch(url: str) -> tuple[int, bytes]:
 
 def normalized(text: str) -> str:
     return re.sub(r"[^a-z0-9가-힣]", "", text.lower())
+
+
+def without_subtitle(title: str) -> str:
+    """Store title > the name before a subtitle (' - x', ': x', '| x')"""
+    return re.split(r"\s[-–—|]\s|\s?:\s", title, maxsplit=1)[0]
+
+
+def is_same_name(store_title: str, app_names: list[str]) -> bool:
+    """Same name ignoring spaces, case, punctuation and a subtitle on either side"""
+    wanted = normalized(without_subtitle(store_title))
+    return bool(wanted) and any(normalized(without_subtitle(name)) == wanted for name in app_names)
 
 
 def fits(names: list[str], project_words: list[str]) -> bool:
@@ -87,7 +130,9 @@ def probe_play(app_id: str) -> tuple[str, dict]:
     if any(word in text for word in PRE_REGISTRATION_WORDS):
         return "missing", {}
     title = re.search(r"<title[^>]*>([^<]+)</title>", text)
-    return "found", {"title": title.group(1).split(" - ")[0].strip() if title else "", "url": PLAY_DETAILS_URL + app_id}
+    if not title:  # 제목을 못 읽으면 맞는지 알 수 없음: 확인 못 함으로 두고 저장하지 않음
+        return "not_checked", {}
+    return "found", {"title": title.group(1).split(" - ")[0].strip(), "url": PLAY_DETAILS_URL + app_id}
 
 
 def probe_apple(bundle_id: str) -> tuple[str, dict]:
@@ -134,8 +179,9 @@ def live_store_links(ids: dict[str, list[str]], project: dict | None = None, cac
             elif state == "found":
                 why = ("repository is a fork" if project.get("is_fork") else
                        "your share of the commits is small" if project.get("own_share", 1) < minimum_share else
-                       None if fits([found.get("title"), found.get("developer")], words) else "store title does not fit the repository")
+                       None if is_same_name(found.get("title", ""), project.get("display_names", [])) or
+                       fits([found.get("title"), found.get("developer")], words) else "store title does not fit the repository")
                 links.append({"url": found["url"], "is_live": True, "is_store": True, "found_by": "package id", "store_title": found.get("title", ""),
-                              "needs_confirm": bool(why), "confirm_reason": why, "question": "이 앱 맞나요? (Is this your app?)" if why else None})
+                              "needs_confirm": bool(why), "confirm_reason": why})
     unique = list({link["url"]: link for link in links}.values())  # 같은 앱을 가리키는 아이디가 여럿이면 한 번만
     return {"links": unique, "not_checked": not_checked}
