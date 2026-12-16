@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 
-from linkedin_ops import adcheck, audience, backlog, memory, post_kinds, sources, store, writing
+from linkedin_ops import adcheck, audience, backlog, memory, nudge, post_kinds, sources, store, writing
 
 LIST_OPTIONS = ("sources", "note_folders", "blocked_words", "company_folders", "disclosure")
 
@@ -53,6 +53,13 @@ def topics(args) -> dict:
         if args.category:
             row = backlog.change(row["id"], category=args.category)
         return {"added": added, "topic": row}
+    if args.action == "nudge":
+        # 상태·켜기·끄기·빼기·허락은 --status, 일 하나 판단은 --title + --category
+        if args.status in nudge.CONTROL_VALUES:
+            return nudge.control(args.status, args.category or "", args.repo or "")
+        if not (args.title and args.category):
+            raise store.SettingError("topics nudge needs --title (what just finished) and --category, or --status on|off|mute|allow|status")
+        return nudge.nudge(args.title, args.category, args.repo or "", args.is_private, args.session or "")
     if args.action == "set":
         row = backlog.change(args.id, status=args.status, category=args.category, theme=args.theme,
                              later_reason=args.reason, later_missing=args.missing)
