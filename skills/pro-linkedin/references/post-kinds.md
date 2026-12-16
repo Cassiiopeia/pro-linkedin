@@ -79,5 +79,8 @@
 - **"너무 가벼운데" / "딱딱해"**: change wording, order or ending only; weight never comes from new sentences. "너무 가벼운데" > ask ONE more real fact ("그때 가장 어려웠던 게 뭐였어요?"); no fact ("몰라") > say this is all there is, keep it short, or offer "나중에". Never fill with a state of mind or an adverb the person did not say.
 - **What you tell about safety, in plain words**: "올리기 전에 먼저 보여 드리고, '응'이라고 하셔야만 올라가요." The automation-terms sentence stays at sign-in (`SKILL.md` gate 5); do not use technical words like "로그인 단계에서 한 번 더 확인" in the talk.
 - **Numbers in a "got faster / better" post**: a story about a fix asks "얼마나 빨라졌어요?" only when the person said it improved something; `brag` news with no result number stays without one.
+- **One word per argument**: run `linkedin_cli.py topics list` as separate words, never `"topics list"` in one quote (`bad_args`). There is no `series list` (only `series add` and `series calendar`).
+- **A fact already said is not asked again**: a brag kind (`ask: none`) with its fact in the person's first message goes straight to the draft. An existing topic that matches is reused (`topics set`), not added twice.
+- **"몰라" to the profile-or-post choice**: take your recommendation (profile) and say so in one line; do not ask the choice again.
 - **Quote shell arguments one by one** (`topics add --title "..." --category retrospective`); one quoted string with everything gives `bad_args`.
 - **Memory**: see **Taste**; `memory learn` for a taste never before the person said yes to the draft.

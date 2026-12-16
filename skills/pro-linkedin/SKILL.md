@@ -31,7 +31,7 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 | The user wants | Start with | Read first |
 |---|---|---|
 | Profile decorated, "링꾸해줘" | `profile check` | `references/conversation.md`, `references/profile.md` |
-| A post, "올릴 거 있어?" | `topics list`, `memory recall`, `brag plan` | `references/conversation.md`, `references/posts.md`, `references/post-kinds.md` |
+| A post, "올릴 거 있어?" | `topics list`, `memory recall` (`brag plan` only once the facts are in) | `references/conversation.md`, `references/posts.md`, `references/post-kinds.md` |
 | Find the user's projects, what is new, the one thing to add next | `github connect`, `projects scan`, `next` | `references/projects.md` |
 | Comment, reply, photo, delete, read viewers or numbers, topics, voice | `actions`, `show <action>` | `references/actions.md` |
 | Publish or change one thing | `prepare <action> --input -` > show preview, one yes > `fill <draft>` > `submit <draft> --confirm <code>` | `references/actions.md` |
@@ -39,6 +39,9 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 | A failure `code` you do not know how to answer | follow `next` | `references/failures.md` |
 | What the user changed in your drafts | `memory learn` | `references/memory.md` |
 | A test on the real account | `realtest status` | `references/testing.md` |
+
+## Pictures (rule)
+Real screens and plain type come first. Painted or generated art only when the person asks for it. The sample pictures shipped in this repo are placeholders and are replaced later by the person's own real screens.
 
 ## Gates (never skipped)
 
