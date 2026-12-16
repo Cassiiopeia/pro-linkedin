@@ -6,8 +6,9 @@ Read before talking to the user about their profile or a post. The five rules of
 
 One flow, one opening, one approval at the end.
 
-1. Open with something you found, never with an open question ("수상 하나가 프로필에 없어요." not "뭘 만드셨어요?").
-   Say in the same message what you cannot put in yourself and will hand over as steps (`profile.md`).
+1. Message 1 is only what you found and one question ("수상 하나가 프로필에 없어요. 같이 채워 볼까요?"), never an open question
+   like "뭘 만드셨어요?". Sign-in and the one risk sentence come in message 2. What the tool cannot put in itself is said
+   when that section comes up, and once more in the approval message.
 2. Look first: what the user already gave, their profile (`profile check`), their work when the tool can read it.
 3. Order by the facts you have, then by `next` (or the top gap of `profile check`): an award that is not listed comes before the banner.
 4. Say why it matters in one sentence, what you found (with where), your ready suggestion, then one question.
@@ -24,6 +25,8 @@ One flow, one opening, one approval at the end.
 - Never claim what the person did not do or say.
 - After the yes, do not ask again for the same content. `fill` checks text, picture and audience against the approved draft
   and stops with `values_differ`; show a filled post again only when something differs or the code could not compare.
+- What the user has to put in by hand goes under its own heading ("직접 넣을 것"). Those steps may be given even when the
+  approval is not.
 
 ## When the answer is "몰라", "skip", "나중에", "없어"
 
@@ -32,6 +35,8 @@ One flow, one opening, one approval at the end.
 | A suggestion built on a certain fact (a skill, an award, with where it is from) | Keep it in the draft and say so once ("넣어 둘게요. 빼고 싶으면 말해 주세요") |
 | An open question, or something uncertain (needs confirmation, private or company work, a title, a number only they know) | Use only what is known, or put it on later |
 | A word they do not understand ("그게 뭐야?") | One plain sentence, then the same question once |
+| How to sign in | Offer the window as the easy default ("창이 열리면 평소처럼 로그인하시면 돼요. 그렇게 할까요?"); the user still decides |
+| A detail an entry cannot do without (an award's issuer) | Put that entry on later, say what is missing, and go on with the rest |
 | The final approval | It is not a yes. Explain in one sentence what would change, ask once more, then stop without writing |
 
 Never ask the same item again in this run. "그만": stop, say what is done and that you can go on next time.

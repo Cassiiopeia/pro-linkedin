@@ -42,7 +42,7 @@ voice memory on real edits. Say so to the user before the first real apply, and 
 | Featured (대표 작업) | No on the real site (labels not learned) |
 | Headline, About, banner, skills, experience | No: the real edit forms have not been looked at yet |
 
-Say before the start which of the wanted changes the tool cannot do itself. Give the steps for one item, wait, then the next.
+Say which change the tool cannot do when that section comes up, and once in the approval message. Give the steps for one item, wait, then the next.
 These steps are for the desktop site in English; labels and places may differ (not proven by this tool), so say so and let the
 user tell you what they see. The user presses; you never do.
 

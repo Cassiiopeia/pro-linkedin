@@ -35,6 +35,11 @@ class BragPlanAndCheck(unittest.TestCase):
         missing = brag.build_plan({"type": "award", "facts": {"what": "x"}})
         self.assertEqual(missing["missing"], ["organizer"])
 
+    def test_unused_fact_keys_are_named_in_a_warning(self):
+        self.assertEqual(brag.fact_warnings({"what": "x", "team": "3", "named_people": []}), [])
+        self.assertIn("facts.title", brag.fact_warnings({"what": "x", "title": "y"})[0])
+        self.assertEqual(brag.clean_facts({"team": 3})["team"], "3")
+
     def test_dates_are_written_in_korean(self):
         self.assertEqual([brag.format_date_ko(d) for d in ("2026-11", "2026-11-03", "2026", "상시")], ["2026년 11월", "2026년 11월 3일", "2026년", "상시"])
 

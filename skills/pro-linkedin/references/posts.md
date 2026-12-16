@@ -18,5 +18,5 @@ Card and preview: `brag card --input - --out card.png` makes the own 1200x627 ca
 - `brag plan`: `{"type":"launch","language":"ko","facts":{"what","how","hard","solved","learned","date","link"},"card":{"headline","project"}}`; `brag check`: `{"text","facts"}` (every number and date in the text must also be written in `facts`; use the same facts as in `brag plan`, because `brag preview` reads the plan's); `brag card`: `{"card":{...}}` as in the plan's answer; `brag preview`: the plan's answer plus `"text"`
 - Needed facts per `brag` type: award, certificate, job `what` + `organizer`; launch, talk, lesson `what`. A link in the post must be in `facts.link` at `brag plan`. Post length 40-1200 characters (Korean). Dates as `2026-11`.
 - `brag plan` `facts.what` becomes the award or certificate title in the profile entry (a separate `title` fact is dropped); put the exact name there. `brag_plan` and `entries` may be in the same plan file; `entries` come after the brag post and section entry.
-- A fact key outside these shapes is ignored: put team size or numbers inside `what`, `how` or `solved`.
+- `facts.team` (team size) is accepted. Any other key outside these shapes is not used and comes back named in `warnings`.
 - The user asked for a post only: add `"is_post_only": true` to the `brag preview` input, so no profile entry is shown or added.
