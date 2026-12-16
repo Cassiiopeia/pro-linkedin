@@ -20,6 +20,10 @@ class ProfileRead(FixtureCase):
         self.assertEqual(profile["about"], "About text")
         self.assertIn("Read School", profile["details"]["education"]["text"])
         self.assertEqual(profile["not_read"], [])
+        self.assertEqual(profile["contact_links"], ["https://site.example.com/me"])
+        saved = b"".join(path.read_bytes() for path in [*out.iterdir(), *self.home.glob("*.json")] if path.is_file())
+        for private in (b"secret.person", b"010-0000-9999", b"01000009999", b"Hidden Street", b"hidden-street", b"March 7"):
+            self.assertNotIn(private, saved)
         self.assertEqual(profile["sections"]["education"], "read")
         self.assertEqual(profile["sections"]["skills"], "empty")  # not on the first page: no page load for it
         self.assertEqual(self.state(), before)

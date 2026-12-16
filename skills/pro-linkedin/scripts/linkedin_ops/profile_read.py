@@ -46,6 +46,12 @@ def _about(sections: list[dict]) -> str:
     return found.split("\n", 1)[1].strip() if "\n" in found else ""
 
 
+def _contact_links(slug: str) -> dict:
+    """연락처 창 1회: 화면 저장과 캡처 없이 링크 주소만 받음"""
+    return browser.run_engine({"mode": "read", "kind": "contact-links", "url": f"/in/{slug}/overlay/contact-info/", "limit": 0,
+                               "is_signin_allowed": False}, timeout=300)
+
+
 def snapshot_of(profile: dict) -> dict:
     """Read pages > the snapshot `profile check`, `next` and `recommend` take"""
     def rows(name: str) -> list[str]:
@@ -54,7 +60,8 @@ def snapshot_of(profile: dict) -> dict:
     def titles(name: str) -> list[str]:
         return [row.split("\n")[0].strip() for row in rows(name)]
 
-    return {"headline": profile["headline_guess"], "about": profile["about"], "has_custom_photo": profile["has_photo"],
+    contact = {"contact_links": profile["contact_links"]} if "contact_links" in profile else {}
+    return {**contact, "education": titles("education"), "headline": profile["headline_guess"], "about": profile["about"], "has_custom_photo": profile["has_photo"],
             "has_custom_banner": profile["has_banner"], "skills": titles("skills"),
             "experience": [{"lines": row.split("\n")} for row in rows("experience")],
             "projects": [{"name": t} for t in titles("projects")], "awards": [{"title": t} for t in titles("honors")],
@@ -81,6 +88,13 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
     found = {name: next((s for s in dump["sections"] if s["name"].strip().lower() in words), None) for name, words in SECTION_NAMES.items()}
     is_known_page = any(found.values()) or bool(profile["about"])  # 아는 제목이 하나도 없으면 "없음"으로 단정하지 않고 상세 화면을 확인
     stopped = None
+    contact = _contact_links(slug) if loads + LOADS_PER_PAGE_MARGIN <= max_loads else {}
+    loads += contact.get("page_loads", 0)
+    if contact.get("ok"):
+        profile["sections"]["contact"], profile["contact_links"] = "read" if contact["links"] else "empty", contact["links"]
+    else:
+        profile["sections"]["contact"] = "not_read"
+        profile["not_read"].append("contact")
     for name in DETAIL_PAGES:
         section = found[name]
         if section is None and is_known_page:

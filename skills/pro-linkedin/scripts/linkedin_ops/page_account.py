@@ -258,5 +258,22 @@ def read_profile_page(page, plan: dict) -> dict:
     return {"ok": True, "url_path": urlsplit(page.url).path, "dump": dump, "files": files, "is_complete": stable >= POSTS_STABLE_ROUNDS}
 
 
-ACCOUNT_READS = {"profile-page": read_profile_page, "photo-current": read_photo_current, "posts": read_posts, "post-stats": read_post_stats, "viewers": read_viewers,
+def read_contact_links(page, plan: dict) -> dict:
+    """Contact info dialog > web link addresses only; mail, phone, birthday and address never leave the page"""
+    open_read(page, plan, "[role=dialog] a, dialog a")
+    check_protection(page)
+    links = page.evaluate(CONTACT_LINKS_SCRIPT)
+    return {"ok": links is not None, "code": "ok" if links is not None else "no_contact_dialog", "links": links or []}
+
+
+# 연락처 창의 웹 링크만 (LinkedIn, 지도, 메일, 전화 제외); 창이 없으면 null
+CONTACT_LINKS_SCRIPT = """() => {
+  const dialog = document.querySelector('[role=dialog], dialog[open]');
+  if (!dialog) return null;
+  return [...dialog.querySelectorAll('a[href]')].map(a => a.href)
+    .filter(h => /^https?:/.test(h) && !/linkedin\\.com|\\/maps|maps\\./.test(new URL(h).host + new URL(h).pathname));
+}"""
+
+
+ACCOUNT_READS = {"contact-links": read_contact_links, "profile-page": read_profile_page, "photo-current": read_photo_current, "posts": read_posts, "post-stats": read_post_stats, "viewers": read_viewers,
                  "notifications": read_notifications}

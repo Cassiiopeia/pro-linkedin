@@ -6,13 +6,13 @@ import json
 import re
 from pathlib import Path
 
-from linkedin_ops import links_check, local_projects, profile_check, projects_scan
+from linkedin_ops import links_check, local_projects, profile_check, projects_scan, recommend_facts
 
 RULES_PATH = Path(__file__).with_name("recommend_rules.json")
 WEAK_TEXT_SCORE = 0.7  # 이 점수 미만만 약한 글 (숫자가 없는 정도는 고치라고 하지 않음)
 URL_PATTERN = re.compile(r"https?://[^\s|)\"'<>]+")
 # 추천 칸 > 읽기 화면 이름 (없는 칸은 첫 화면에서 읽음)
-READ_NAMES = {"skills": "skills", "awards": "honors", "projects": "projects", "featured": "featured", "experience": "experience"}
+READ_NAMES = {"skills": "skills", "awards": "honors", "projects": "projects", "featured": "featured", "experience": "experience", "links": "contact"}
 
 
 def load_rules() -> dict:
@@ -23,19 +23,25 @@ class Proposals:
     def __init__(self, profile: dict, facts: dict | None, language: str, unread: list[str], level: str):
         self.profile, self.facts, self.language, self.level = profile, facts or {}, language, level
         self.unread, self.rules, self.items = set(unread), load_rules(), []
+        if "contact_links" not in profile:
+            self.unread.add("contact")  # 연락처를 읽지 않았으면 링크 추천 없음
         self.shown_text = json.dumps(profile, ensure_ascii=False).lower()
         user = self.facts.get("user", "")
         self.user = user
         # 비공개, 지분이 작은 저장소는 묻지도 않음
         self.projects = [p for p in self.facts.get("ranked", [])
                          if not p.get("needs_ok") and p.get("own_share", 0) >= self.rules["minimum_share"]]
+        self.reasons = {p["name"]: recommend_facts.reason_to_show(p, self.rules, language) for p in self.projects}
+        self.left_out = [p["name"] for p in self.projects if not self.reasons[p["name"]]]
+        self.projects = [p for p in self.projects if self.reasons[p["name"]]]
 
-    def add(self, item_id: str, tier: int, section: str, op: str, text: str, before="", after="", **values) -> None:
+    def add(self, item_id: str, tier: int, section: str, op: str, text: str, before="", after="", kind="", facts=(), **values) -> None:
         if READ_NAMES.get(section) in self.unread:
             return
         what, why = (part.format(**values) for part in self.rules["texts"][text][self.language])
         self.items.append({"id": item_id, "tier": tier, "section": section, "op": op, "what": what, "why": why,
-                           "before": before, "after": after})
+                           "before": before, "after": after, "facts": list(facts),
+                           "kind": kind or ("remove" if op == "remove" else "text")})
 
     def dead_links(self) -> None:
         for section in ("featured", "projects"):
@@ -59,13 +65,17 @@ class Proposals:
         rules = profile_check.load_rules()
         empty = [s for s in ("headline", "about") if not self.profile.get(s, "").strip()]
         if len(empty) == 2 and not self.facts.get("skills", {}).get("suggested") and not self.projects:
-            self.add("direction", 1, "about", "add", "direction")
+            self.add("direction", 1, "about", "add", "direction", kind="question")
+            return
+        material = recommend_facts.profile_facts(self.profile, self.facts, self.projects[0] if self.projects else None)
+        if empty and not material:
+            self.add("direction", 1, "about", "add", "direction", kind="question")
             return
         for section, scorer in (("headline", profile_check.score_headline), ("about", profile_check.score_about)):
             if section in empty:
-                self.add(section, 1, section, "add", f"{section}_empty")
+                self.add(section, 1, section, "add", f"{section}_empty", facts=material)
             elif scorer(self.profile, self.level, rules) < WEAK_TEXT_SCORE:
-                self.add(section, 3, section, "replace", f"{section}_weak", before=self.profile[section])
+                self.add(section, 3, section, "replace", f"{section}_weak", before=self.profile[section], facts=material)
 
     def links(self) -> None:
         """Contact info (GitHub and live apps or sites) and Featured; only pages that open and are not on the profile yet"""
@@ -89,10 +99,11 @@ class Proposals:
             if project["name"].lower() in known:
                 continue
             key = project.get("full_name", project["name"])
-            owner = key.split("/")[0]
-            is_team = bool(self.user) and owner.lower() != self.user.lower()
-            self.add(f"project:{key.lower()}", 4, "projects", "add", "team_project" if is_team else "project",
-                     name=project["name"], share=round(project["own_share"] * 100), owner=owner)
+            is_shared = project["own_share"] < self.rules["asks_role_below_share"]
+            self.add(f"project:{key.lower()}", 4, "projects", "add", "project_role" if is_shared else "project",
+                     kind="question" if is_shared else "text", facts=recommend_facts.project_facts(project),
+                     name=project["name"], reason=self.reasons[project["name"]])
+
     def awards(self) -> None:
         """A proven award not shown; a took-part title is asked about, not called an error"""
         known = json.dumps(self.profile.get("awards", []), ensure_ascii=False).lower()
@@ -100,7 +111,7 @@ class Proposals:
             if project.get("awards") and project["name"].lower() not in known:
                 line = project["awards"][0]
                 self.add(f"award:{project.get('full_name', project['name']).lower()}", 4, "awards", "add", "award",
-                         after=line, name=project["name"], line=line)
+                         facts=recommend_facts.project_facts(project), name=project["name"], line=line)
         for title in profile_check.find_participation_awards(self.profile, profile_check.load_rules()):
             self.add(f"took-part:{title.lower()}", 4, "awards", "remove", "took_part", before=title, title=title)
 
@@ -111,7 +122,8 @@ class Proposals:
                 self.add(f"skill:{row['skill'].lower()}", 4, "skills", "add", "skill", after=row["skill"],
                          skill=row["skill"], count=len(row["projects"]), last=row["last_used"])
         if self.profile.get("experience") and profile_check.score_experience(self.profile, self.level, profile_check.load_rules()) < 1.0:
-            self.add("experience", 4, "experience", "replace", "experience")
+            self.add("experience", 4, "experience", "replace", "experience", kind="question",
+                     facts=recommend_facts.profile_facts(self.profile, {}, None))
 
     def build(self) -> list[dict]:
         self.dead_links()

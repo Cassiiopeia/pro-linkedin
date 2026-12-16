@@ -159,6 +159,10 @@ def profile_sections():
             + f"setTimeout(() => main.insertAdjacentHTML('beforeend', {json.dumps(lazy)}), 300); }});</script>")
 
 
+# 연락처 창: 저장하면 안 되는 값과 웹 링크가 함께 있음
+CONTACT_INFO = """<main>x</main><div role=dialog><a href="mailto:secret.person@example.com">secret.person@example.com</a>
+<span>010-0000-9999</span><span>March 7</span><span>12 Hidden Street</span><a href="tel:01000009999">call</a>
+<a href="https://maps.example.com/12-hidden-street">12 Hidden Street</a><a href="https://site.example.com/me">site</a></div>"""
 PHOTO = """<nav><a href="/in/me/edit/forms/intro/new/">Edit intro</a><a href="/in/me/edit/forms/summary/new/">Edit about</a><a href="/in/me/details/featured/">Featured</a></nav><main style="height:600px;overflow:auto"><a href="#" aria-label="Profile photo" onclick="a.showModal();return false"><img src="/__photo.png" width=40 height=40 alt="me"></a>@@SECTIONS@@</main>
 <dialog id=a><a tabindex=0 onclick="c.hidden=false">Update</a>
 <div id=c hidden><button onclick="f.hidden=false">Upload photo</button></div>
@@ -342,7 +346,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/__state":
             return self._send(json.dumps(STATE), "application/json")
-        pages = {"/feed/": feed_page(), "/in/me/": PHOTO.replace("@@SECTIONS@@", profile_sections()), "/in/me/details/honors/": honors_list(), "/in/me/details/education/": education_list(),
+        pages = {"/in/me/overlay/contact-info/": CONTACT_INFO, "/feed/": feed_page(), "/in/me/": PHOTO.replace("@@SECTIONS@@", profile_sections()), "/in/me/details/honors/": honors_list(), "/in/me/details/education/": education_list(),
                  "/in/me/details/certifications/": "<ul>" + "".join(
                      f'<li><span style="display:block">{s["name"]}</span> <a href="/in/me/details/certifications/edit/forms/{100 + n}/">edit</a></li>'
                      for n, s in enumerate(x for x in STATE if x["kind"] == "cert")) + "</ul>",

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from linkedin_ops import approvals, profile_check, recommend_items, store
 
 LIST_FILE = "recommend.json"
 DECISIONS_FILE = "recommend-decisions.json"
-ANSWERS = ("yes", "change", "no", "later")
+HAS_TWO_VERSIONS = ("headline", "about")  # 처음부터 서로 다른 글 2개
 
 
 def _decisions() -> dict:
@@ -39,61 +40,98 @@ def _is_settled(decision: dict, later_days: int) -> bool:
     return answer == "later" and (dt.date.today() - dt.date.fromisoformat(decision["date"])).days < later_days
 
 
-def _card(item: dict, decision: dict) -> dict:
+def _options(item: dict, decision: dict) -> list[str]:
+    return decision.get("options") or [t for t in [decision.get("after", item["after"])] if t]
+
+
+def _is_to_write(item: dict, decision: dict) -> bool:
+    return item["kind"] == "text" and not _options(item, decision)
+
+
+def _card(item: dict, decision: dict, rules: dict, language: str) -> dict:
     """휴대폰 한 화면 분량: 무엇, 왜, 지금 글, 새 글, 고를 말"""
-    after = decision.get("after", item["after"])
-    needs_text = item["op"] != "remove" and not after
-    return {"id": item["id"], "what": item["what"], "why": item["why"], "now": item["before"], "new": after,
-            "needs_text": needs_text, "answer_with": "change / no / later" if needs_text else "yes / change / no / later"}
+    options = _options(item, decision)
+    shape = "pick" if len(options) > 1 else "question" if item["kind"] == "question" and not options else "remove" if item["kind"] == "remove" else "text"
+    return {"id": item["id"], "what": item["what"], "why": item["why"], "now": item["before"],
+            "new": options if len(options) > 1 else (options[0] if options else ""), "answer_with": rules["answer_with"][language][shape]}
 
 
 def show(rules: dict) -> dict:
+    """This round: cards with something to show, and apart from them the texts still to be written"""
     saved, decided = _saved(), _decisions()
+    language = saved.get("language", "en")
     mine = {i["id"]: _decision_for(i, saved.get("account", ""), decided) for i in saved["items"]}
     open_items = [i for i in saved["items"] if not _is_settled(mine[i["id"]], rules["later_days"])]
-    cards = [_card(i, mine[i["id"]]) for i in recommend_items.next_round(open_items, rules["round_size"])]
+    chosen = recommend_items.next_round(open_items, rules["round_size"])
+    cards = [_card(i, mine[i["id"]], rules, language) for i in chosen if not _is_to_write(i, mine[i["id"]])]
+    to_write = [{"id": i["id"], "what": i["what"], "now": i["before"], "facts": i["facts"],
+                 "versions": 2 if i["section"] in HAS_TWO_VERSIONS else 1} for i in chosen if _is_to_write(i, mine[i["id"]])]
+    left_out = saved.get("left_out", [])
+    result = {"ok": True, "items": cards, "to_write": to_write, "left": len(open_items) - len(chosen),
+              "left_out": rules["left_out"][language].format(names=", ".join(left_out)) if left_out else ""}
+    if to_write:
+        return {**result, "summary": f"{len(to_write)} texts to write before showing",
+                "next": "write them from facts only (recommend draft --id ID --value TEXT, repeat --value for each version), "
+                        "then recommend more; never show to_write to the person"}
     if not cards:
-        return {"ok": True, "items": [], "left": 0, "summary": "nothing to do now", "next": "say so and stop; recommend final if something was chosen"}
-    return {"ok": True, "items": cards, "left": len(open_items) - len(cards),
-            "summary": f"{len(cards)} to talk through, {len(open_items) - len(cards)} more after these",
-            "next": "for an item with needs_text write the text from the found facts (recommend draft --id ID --value TEXT), "
-                    "show now > new, then record the answer: recommend decide --id ID --answer yes|change|no|later (\"I don't know\" = later)"}
+        return {**result, "summary": "nothing to do now", "next": "say so and stop; recommend final if something was chosen"}
+    return {**result, "summary": f"{len(cards)} to talk through, {result['left']} more after these",
+            "next": "show what, why, now > new and answer_with; record the person's words: recommend decide --id ID --answer \"...\""}
 
 
 def propose(data: dict, facts: dict | None, language: str, level: str | None, source: str) -> dict:
     profile = data.get("snapshot", data)
     level = level or profile_check.detect_level(profile, profile_check.load_rules())
-    items = recommend_items.Proposals(profile, facts, language, data.get("not_read", []), level).build()
-    store.write_json(store.work_folder() / LIST_FILE, {"account": data.get("account", ""), "profile_read": source, "items": items})
-    return {**show(recommend_items.load_rules()), "level": level, "unread_sections": data.get("not_read", [])}
+    proposals = recommend_items.Proposals(profile, facts, language, data.get("not_read", []), level)
+    items = proposals.build()
+    store.write_json(store.work_folder() / LIST_FILE, {"account": data.get("account", ""), "profile_read": source, "language": language,
+                                                       "left_out": proposals.left_out, "items": items})
+    return {**show(proposals.rules), "level": level, "unread_sections": data.get("not_read", [])}
 
 
-def decide(item_id: str, answer: str, value: str | None) -> dict:
+def read_answer(item: dict, typed: str, rules: dict) -> tuple[str | None, int | None]:
+    """Typed words (네, 네 2, 고칠래, 빼, 그대로, 나중에) > (answer, picked version); 지우는 항목의 "빼"는 yes"""
+    words = rules["remove_answers" if item["kind"] == "remove" else "answers"]
+    number = re.search(r"\d", typed)
+    word = re.sub(r"[\d번.\s!]", "", typed).lower()
+    return next((answer for answer, said in words.items() if word in said), None), int(number.group()) if number else None
+
+
+def decide(item_id: str, typed: str, values: list[str] | None, is_draft: bool = False) -> dict:
     """yes covers the text shown now; change and draft replace the text and void an earlier yes"""
-    saved = _saved()
+    saved, rules = _saved(), recommend_items.load_rules()
     item = next((i for i in saved["items"] if i["id"] == item_id), None)
     if not item:
         return {"ok": False, "code": "unknown_item", "error": "no recommendation with this id", "next": "recommend"}
+    answer, pick = ("draft", None) if is_draft else read_answer(item, typed, rules)
+    if not answer:
+        return {"ok": False, "code": "unknown_answer", "error": "not one of the offered words", "next": "ask again with answer_with"}
     decided = _decisions()
     account = saved.get("account", "")
     decision = _decision_for(item, account, decided)
-    after = decision.get("after", item["after"])
+    options = _options(item, decision)
     if answer in ("change", "draft"):
-        if not value:
+        if not values:
             return {"ok": False, "code": "bad_args", "error": f"{answer} needs --value with the new text"}
+        if is_draft and item["section"] in HAS_TWO_VERSIONS and len(set(values)) < 2:
+            return {"ok": False, "code": "needs_two", "error": "write two different versions: --value A --value B"}
         is_changed = answer == "change" or decision.get("answer") == "change"
-        decision = {"after": value, "answer": "change" if is_changed else None}
+        decision = {"options": values, "answer": "change" if is_changed else None}
     elif answer == "yes":
-        if item["op"] != "remove" and not after:
+        if item["kind"] != "remove" and not options:
             return {"ok": False, "code": "needs_text", "error": "there is no text to say yes to yet", "next": "recommend draft, show it, then ask"}
-        decision = {"after": after, "answer": "change" if decision.get("answer") == "change" else "yes",
+        if len(options) > 1 and pick not in range(1, len(options) + 1):
+            return {"ok": False, "code": "needs_pick", "error": "which version? ask for its number"}
+        after = options[(pick or 1) - 1] if options else ""
+        decision = {"after": after, "options": [after] if after else [], "answer": "change" if decision.get("answer") == "change" else "yes",
                     "yes_at": dt.datetime.now().isoformat(timespec="seconds")}
     else:
-        decision = {"after": after, "answer": answer}
+        decision = {"options": options, "answer": answer}
     decided[item_id] = {**decision, "account": account, "before": item["before"], "date": dt.date.today().isoformat()}
     store.write_json(store.work_folder() / DECISIONS_FILE, decided)
     pending = answer in ("change", "draft")
-    return {"ok": True, "id": item_id, "answer": answer, "card": _card(item, decided[item_id]) if pending else None,
+    return {"ok": True, "id": item_id, "answer": answer,
+            "card": _card(item, decided[item_id], rules, saved.get("language", "en")) if pending else None,
             "summary": "new text: show it and ask again" if pending else "recorded; nothing was written to the profile"}
 
 
@@ -119,10 +157,10 @@ def final() -> dict:
 
 def recommend_command(args) -> dict:
     if args.action in ("decide", "draft"):
-        answer = "draft" if args.action == "draft" else args.answer
-        if not args.id or not answer:
+        is_draft = args.action == "draft"
+        if not args.id or not (is_draft or args.answer):
             return {"ok": False, "code": "bad_args", "error": "recommend decide needs --id and --answer; draft needs --id and --value"}
-        return decide(args.id, answer, args.value)
+        return decide(args.id, args.answer or "", args.value, is_draft)
     if args.action == "final":
         return final()
     if args.action == "more":

@@ -5,9 +5,18 @@
   "maximum_contact_links": 3,
   "maximum_featured_links": 2,
   "later_days": 7,
+  "asks_role_below_share": 0.8,
+  "minimum_stars": 5,
+  "leave_out_names": "(?i)^(notes?|memo|til|dotfiles|blog-?draft|test|demo|sample|example|hello-?world|playground)$|dotfiles|template|boilerplate|-notes$",
+  "usage_line": "(?i)(사용자|이용자|다운로드|users?|downloads?)\\D{0,6}\\d|\\d[\\d,]*\\s*(명이|users|downloads)",
+  "reasons": {"store": {"en": "It is in a store.", "ko": "스토어에 올라가 있어요."}, "live": {"en": "It runs: {url}", "ko": "지금 접속돼요: {url}"}, "award": {"en": "It won something.", "ko": "수상 기록이 있어요."}, "users": {"en": "Its README names real users.", "ko": "README에 실제 사용 수가 적혀 있어요."}, "stars": {"en": "{stars} people starred it.", "ko": "별을 {stars}개 받았어요."}, "use": {"en": "Its README explains what it is for.", "ko": "README에 어디에 쓰는지 설명돼 있어요."}},
+  "left_out": {"en": "Found, I would leave these out: {names}", "ko": "찾았지만 빼는 게 좋아 보여요: {names}"},
+  "answers": {"yes": ["네", "yes"], "change": ["고칠래", "change"], "no": ["빼", "no"], "later": ["나중에", "몰라", "later"]},
+  "remove_answers": {"yes": ["빼", "네", "yes"], "no": ["그대로", "no"], "later": ["나중에", "몰라", "later"]},
+  "answer_with": {"en": {"text": "yes / change / no / later", "pick": "yes 1 / yes 2 / change / no / later", "remove": "yes / no / later", "question": "answer / no / later"}, "ko": {"text": "네 / 고칠래 / 빼 / 나중에", "pick": "네 1 / 네 2 / 고칠래 / 빼 / 나중에", "remove": "빼 / 그대로 / 나중에", "question": "답 쓰기 / 빼 / 나중에"}},
   "texts": {
     "dead_link": {"en": ["Take off a dead link", "{url} answers that the page is gone."], "ko": ["끊어진 링크 빼기", "{url} 페이지가 없다고 나와요."]},
-    "double_skill": {"en": ["Take off a doubled skill", "{skill} is the same thing as {other}."], "ko": ["겹친 기술 빼기", "{skill}은(는) {other}와(과) 같은 것이에요."]},
+    "double_skill": {"en": ["Take off a doubled skill", "{skill} and {other} are both listed. Keep one."], "ko": ["겹친 기술 빼기", "{skill}, {other}가 둘 다 있어요. 하나만 남겨요."]},
     "headline_empty": {"en": ["Write a headline", "There is none. It shows under your name everywhere."], "ko": ["헤드라인 쓰기", "비어 있어요. 어디서나 이름 아래에 보이는 줄이에요."]},
     "headline_weak": {"en": ["Sharpen the headline", "It does not say clearly what you do."], "ko": ["헤드라인 다듬기", "무엇을 하는 분인지 잘 안 보여요."]},
     "about_empty": {"en": ["Write the About text", "There is none. People read it first."], "ko": ["소개글 쓰기", "비어 있어요. 사람들이 먼저 읽는 글이에요."]},
@@ -15,11 +24,11 @@
     "direction": {"en": ["Choose a direction first", "I found no work to build a text on. What would you like to be known for?"], "ko": ["방향부터 정하기", "글에 쓸 작업을 찾지 못했어요. 어떤 사람으로 보이고 싶으세요?"]},
     "contact_link": {"en": ["Add a contact link", "{url} opens: {title}"], "ko": ["연락처 링크 넣기", "{url} 열려요: {title}"]},
     "featured_link": {"en": ["Put it in Featured", "{url} opens: {title}"], "ko": ["추천 칸에 올리기", "{url} 열려요: {title}"]},
-    "project": {"en": ["Add the project {name}", "You made {share}% of its commits. What was your part?"], "ko": ["프로젝트 {name} 넣기", "커밋의 {share}%가 본인 것이에요. 맡은 일이 뭐였나요?"]},
-    "team_project": {"en": ["Add the project {name}", "It belongs to {owner}. Team or company work: may you show it, and what was your part?"], "ko": ["프로젝트 {name} 넣기", "{owner} 것이에요. 팀이나 회사 일이면 보여 줘도 되나요? 맡은 일은요?"]},
-    "award": {"en": ["Add an award", "The README of {name} says: \"{line}\". Was this you?"], "ko": ["수상 넣기", "{name} README에 \"{line}\"라고 있어요. 본인이 받은 게 맞나요?"]},
-    "took_part": {"en": ["Check an award entry", "\"{title}\" reads as taking part. Keep it here?"], "ko": ["수상 항목 확인", "\"{title}\"은(는) 참가로 읽혀요. 수상 칸에 둘까요?"]},
-    "skill": {"en": ["Add the skill {skill}", "Used in {count} of your projects, last {last}."], "ko": ["기술 {skill} 넣기", "프로젝트 {count}개에서 썼고 마지막은 {last}이에요."]},
-    "experience": {"en": ["Add a result to your experience", "No line shows what changed. What got better?"], "ko": ["경력에 결과 넣기", "무엇이 달라졌는지 보이는 줄이 없어요. 뭐가 나아졌나요?"]}
+    "project": {"en": ["Add the project {name}", "{reason}"], "ko": ["프로젝트 {name} 넣기", "{reason}"]},
+    "award": {"en": ["Add an award", "The README of {name} says: \"{line}\". Was this you?"], "ko": ["수상 넣기", "{name} README에 적힌 내용이에요: \"{line}\". 본인이 받은 게 맞나요?"]},
+    "took_part": {"en": ["Check an award entry", "\"{title}\" reads as taking part. Keep it here?"], "ko": ["수상 항목 확인", "\"{title}\" 항목은 참가로 읽혀요. 수상 칸에 둘까요?"]},
+    "skill": {"en": ["Add the skill {skill}", "Used in {count} of your projects, last {last}."], "ko": ["기술 {skill} 넣기", "프로젝트 {count}개에서 썼어요. 마지막 사용일 {last}."]},
+    "experience": {"en": ["Add a result to your experience", "No line shows what changed. What got better?"], "ko": ["경력에 결과 넣기", "무엇이 달라졌는지 보이는 줄이 없어요. 뭐가 나아졌나요?"]},
+    "project_role": {"en": ["Add the project {name}", "{reason} Others wrote part of it: what was yours?"], "ko": ["프로젝트 {name} 넣기", "{reason} 다른 사람 몫도 있어요. 맡은 일이 뭐였나요?"]}
   }
 }
