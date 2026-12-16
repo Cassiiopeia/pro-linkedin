@@ -9,7 +9,7 @@ from linkedin_ops.chrome import BrowserError  # noqa: F401 — the error other m
 
 ENGINE_PATHS = [Path(__file__).with_name(name) for name in (
     "page_engine.py", "page_comments.py", "page_confirm.py", "page_reads.py", "page_owned.py", "page_account.py", "page_realtest.py",
-    "page_account_guard.py")]
+    "page_account_guard.py", "page_session.py")]
 
 
 def _engine() -> dict:
@@ -55,6 +55,8 @@ def run_engine(plan: dict, timeout: int = 120) -> dict:
         refused = load_guard.refusal()
         if refused:
             return refused
+    else:
+        plan["may_load"] = load_guard.refusal() is None
     chrome.start()
     with chrome.playwright_session() as playwright:
         page = chrome.current_page(chrome.connect(playwright))

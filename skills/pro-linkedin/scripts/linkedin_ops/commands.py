@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, paths, realtest, recipes, signin_choice, store
+from linkedin_ops import browser, chrome, creds, drafts, history, load_guard, paths, realtest, recipes, signin_choice, store
 
 TERMS_NOTICE = ("LinkedIn's User Agreement forbids automated access and posting. This skill works one confirmed action "
                 "at a time, at low frequency; using it is at the user's own risk and can lead to account restriction.")
@@ -129,9 +129,37 @@ PICTURE_SUMMARIES = {None: "done and confirmed on the page",
 
 def status_command(args) -> dict:
     result = browser.run_engine({"mode": "status"})
-    logged_in = result.get("is_logged_in", False)
-    return {**result, "summary": "signed in" if logged_in else "not signed in",
-            "next": "actions" if logged_in else "login"}
+    if not result.get("ok"):
+        return result
+    is_logged_in = result.get("is_logged_in")
+    if result.get("is_security_check"):
+        return {**result, "session": "security_check", "summary": "a security check is showing in the window",
+                "next": load_guard.WHAT_THE_USER_DOES}
+    if is_logged_in is None:
+        return {**result, "session": "unknown", "summary": "unknown: the site was not loaded (pause or page limit)",
+                "next": "do not say the user is signed in; try again later"}
+    return {**result, "session": "signed_in" if is_logged_in else "signed_out",
+            "summary": "signed in" if is_logged_in else "not signed in",
+            "next": "actions" if is_logged_in else "login"}
+
+
+def session_before_approval() -> dict:
+    """Checked before the user is asked for a yes; a closed window or a capped test run is not opened or loaded"""
+    if load_guard.cleared_run() is not None or not chrome.endpoint():
+        return {"session": "unknown", "next": "run `status` before showing the preview"}
+    checked = status_command(None)
+    if checked.get("session") == "signed_in":
+        return {"session": "signed_in"}
+    if not checked.get("ok"):  # 보안 점검 등: 그대로 알림
+        return checked
+    return {"session": checked.get("session", "unknown"), "next": checked.get("next"),
+            "note": "do not ask for a yes yet: " + str(checked.get("summary"))}
+
+
+def prepare_for_approval(args) -> dict:
+    """The `prepare` command: draft, then prove the session before the user is asked for a yes"""
+    prepared = prepare_command(args)
+    return {**prepared, **session_before_approval()} if "draft" in prepared else prepared
 
 
 def close_command(args) -> dict:
