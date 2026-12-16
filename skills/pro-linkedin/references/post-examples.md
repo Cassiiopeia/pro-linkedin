@@ -207,7 +207,7 @@ Open with one own episode; then what it made you believe, in the user's own word
 
 Example 1:
 ```text
-회의에서 모른다고 말했더니, 선배가 같이 찾아 줬어요.
+일정 회의에서 이번 주에 못 끝낸다고 먼저 말했어요.
 
-모른다고 먼저 말하면 같이 찾는 시간이 줄어요.
+크기를 먼저 말해 두면 서로 덜 놀라요.
 ```
