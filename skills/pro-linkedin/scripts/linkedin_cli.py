@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, brag, certificate_photo, creds, install, memory, profile_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, brag, certificate_photo, creds, design, install, memory, profile_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -121,6 +121,9 @@ def build_parser() -> JsonArgumentParser:
     banners.add_argument("action", choices=["check", "render"])
     banners.add_argument("--input", default="-", help="spec JSON (template, text, ground, proof_image); - for stdin")
     banners.add_argument("--out", help="PNG path for render")
+    designer = add("design", design.design_command, "banner directions and featured tiles from real screens (no painted art)")
+    designer.add_argument("--input", default="-", help="spec JSON (line, projects with screens); - for stdin")
+    designer.add_argument("--out", required=True, help="folder for the PNG files")
     profiler = add("profile", profile_commands.profile_command, "score a profile snapshot against its own level (beginner, junior, senior)")
     profiler.add_argument("action", choices=["check", "text-plan", "text-check", "entries", "apply"])
     profiler.add_argument("--plan", help="apply: plan file (JSON entries, a `brag plan` result with post_text, or a `profile entries` plan); prints the preview and its code")

@@ -1,0 +1,14 @@
+{
+  "tile": {"width": 1200, "height": 628, "max_screens": 2},
+  "banner": {"max_icons": 5, "max_list_names": 3, "list_font_size": 34},
+  "max_line_words": 5,
+  "max_title_words": 4,
+  "fallback_color": "#24425c",
+  "light_ground": "#f3f1ec",
+  "ink": "#16181b",
+  "directions": {
+    "type": "one line in large type on one calm colour",
+    "screens": "the line on the left, real screens or icons of the best projects on the right",
+    "list": "one line and a small list of the live products on a quiet white ground"
+  }
+}
