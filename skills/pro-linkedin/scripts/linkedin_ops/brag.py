@@ -139,6 +139,10 @@ def check_text(text: str, facts: dict, language: str = "ko") -> dict:
     for word in rules["connector_words"]:
         if word in text and word not in source:
             flag("link_word_not_given", f"'{word}' says a cause or order the user did not state")
+    # 덧붙인 수식어·상태 표현(먼저, 직접, 지금은 ~ 단계예요): 사실에 없으면 채움 문장
+    for word in rules["filler_words"]:
+        if word in text and word not in source:
+            flag("filler_not_given", f"'{word}' adds a nuance the user did not say; remove it, never pad")
     for word in rules["call_to_action_words"]:
         if word in text and word not in source:
             flag("call_to_action_not_given", f"'{word}': do not invite or ask readers unless the user said so")
