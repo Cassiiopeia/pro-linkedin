@@ -15,7 +15,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "skills" / "pro-linkedin" / "scripts" / "linkedin_cli.py"
 sys.path.insert(0, str(CLI.parent))
-from linkedin_ops import links_check, projects_shots, recommend, recommend_items  # noqa: E402
+from linkedin_ops import links_check, projects_shots, recommend_items, recommend_talk  # noqa: E402
 
 
 class Site(BaseHTTPRequestHandler):
@@ -32,7 +32,7 @@ class Site(BaseHTTPRequestHandler):
 
 def project(name, **more):
     return {"name": name, "full_name": f"made-up-maker-0000/{name}", "url": f"https://example.invalid/{name}", "needs_ok": False, "own_share": 0.9,
-            "awards": [], "links": [], "readme_summary": "An app that shows when the campus bus arrives.", **more}
+            "awards": [], "links": [], "readme_title": "Campus bus times", "readme_summary": "An app that shows when the campus bus arrives.", **more}
 
 
 def facts(base):
@@ -110,6 +110,38 @@ class RecommendTest(unittest.TestCase):
         self.assertNotIn("links", {item["section"] for item in items})
         self.assertEqual([i["id"] for i in recommend_items.Proposals(bare, {}, "ko", [], "beginner").build()], ["direction"])
 
+    def test_two_versions_need_two_angles_and_every_number_needs_a_source(self):
+        rules = recommend_items.load_rules()
+        self.assertTrue(recommend_talk.are_alike("앱을 만든 컴퓨터공학과 학생 | Flutter · Java", "컴퓨터공학과 학생 | Flutter · Java | 앱 만든", rules))
+        profile = {**STUDENT, "account": "made-up-worker", "sections": {"skills": "read", "projects": "not_read"}, "snapshot": {
+            **STUDENT["snapshot"], "experience": [{"lines": ["Developer", "Cut booking errors from 30 a month to 0"]}]}}
+        with tempfile.TemporaryDirectory() as home:
+            first = self.first_round(home, profile)
+            self.assertIn("못 읽은 곳: 프로젝트.", first["opening"])
+            draft = lambda *values: self.run_cli(home, "recommend", "draft", "--id", "headline", *[a for v in values for a in ("--value", v)])
+            self.assertEqual(draft("Flutter Java developer", "Java Flutter developer")["code"], "too_alike")
+            self.assertEqual(draft("Developer with 5 releases", "Keeps meeting rooms bookable")["code"], "no_source")
+            card = draft("Booking errors from 30 to 0 a month", "Keeps meeting rooms bookable")["card"]
+            self.assertIn("회사 밖에 밝혀도 되는 숫자인가요?", card["why"])
+            self.assertEqual((card["new"], card["answer_with"]), ("", "밝혀도 돼 / 안 돼 / 나중에"))
+            card = self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", "안 돼")["card"]
+            self.assertEqual(card["new"], "Keeps meeting rooms bookable")
+            self.assertEqual(draft("Errors down to 0", "Keeps meeting rooms bookable")["code"], "number_private")
+            self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", "고칠래", "--value", "Meeting room developer")
+            self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", "네")
+            final = self.run_cli(home, "recommend", "final")
+            self.assertIn("새로 > Meeting room developer", final["say"])
+            self.assertIn("올릴까요?", final["say"])
+
+    def test_a_skill_from_one_side_project_is_not_proposed_and_an_untitled_project_is_asked(self):
+        found = {**facts(self.base), "ranked": [project("campus-bus", readme_title="", links=[])]}
+        with mock.patch.object(projects_shots, "IS_LOCAL_ALLOWED", True):
+            items = recommend_items.Proposals(STUDENT["snapshot"], found, "ko", [], "beginner").build()
+        self.assertNotIn("skills", {item["section"] for item in items})
+        asked = next(item for item in items if item["section"] == "projects")
+        self.assertEqual(asked["kind"], "question")
+        self.assertIn("뭐라고 부를까요", asked["why"])
+
     def test_no_korean_sentence_leaves_the_particle_open(self):
         pattern = re.compile(r"(은|는|이|가|을|를|와|과)\((은|는|이|가|을|를|와|과)\)")
         for path in (CLI.parent / "linkedin_ops").glob("*.json"):
@@ -119,10 +151,10 @@ class RecommendTest(unittest.TestCase):
 
     def test_remove_items_take_the_word_as_removal(self):
         rules = recommend_items.load_rules()
-        self.assertEqual(recommend.read_answer({"kind": "remove"}, "빼", rules), ("yes", None))
-        self.assertEqual(recommend.read_answer({"kind": "text"}, "빼", rules), ("no", None))
-        self.assertEqual(recommend.read_answer({"kind": "text"}, "네 2번", rules), ("yes", 2))
-        self.assertEqual(recommend.read_answer({"kind": "remove"}, "그대로", rules), ("no", None))
+        for kind, typed, expected in (("remove", "빼", ("yes", None)), ("remove", "그대로", ("no", None)), ("text", "안 할래", ("no", None)),
+                                      ("text", "빼", (None, None)), ("text", "네 2번", ("yes", 2)), ("award", "내가 받았어", ("yes", None)),
+                                      ("award", "내 것 아니야", ("no", None)), ("award", "네", (None, None))):
+            self.assertEqual(recommend_talk.read_answer({"kind": kind}, typed, rules), expected, typed)
 
     def test_full_old_senior_gets_errors_first(self):
         with tempfile.TemporaryDirectory() as home:

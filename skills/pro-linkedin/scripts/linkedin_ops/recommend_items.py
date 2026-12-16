@@ -100,9 +100,11 @@ class Proposals:
                 continue
             key = project.get("full_name", project["name"])
             is_shared = project["own_share"] < self.rules["asks_role_below_share"]
-            self.add(f"project:{key.lower()}", 4, "projects", "add", "project_role" if is_shared else "project",
-                     kind="question" if is_shared else "text", facts=recommend_facts.project_facts(project),
-                     name=project["name"], reason=self.reasons[project["name"]])
+            title = recommend_facts.human_title(project)
+            text = ("project_role" if is_shared else "project") if title else "project_untitled"
+            self.add(f"project:{key.lower()}", 4, "projects", "add", text,
+                     kind="question" if is_shared or not title else "text", facts=recommend_facts.project_facts(project),
+                     name=project["name"], title=title, reason=self.reasons[project["name"]])
 
     def awards(self) -> None:
         """A proven award not shown; a took-part title is asked about, not called an error"""
@@ -111,18 +113,19 @@ class Proposals:
             if project.get("awards") and project["name"].lower() not in known:
                 line = project["awards"][0]
                 self.add(f"award:{project.get('full_name', project['name']).lower()}", 4, "awards", "add", "award",
-                         facts=recommend_facts.project_facts(project), name=project["name"], line=line)
+                         kind="award", facts=recommend_facts.project_facts(project), name=project["name"], line=line)
         for title in profile_check.find_participation_awards(self.profile, profile_check.load_rules()):
             self.add(f"took-part:{title.lower()}", 4, "awards", "remove", "took_part", before=title, title=title)
 
     def skills_and_experience(self) -> None:
         have = {name.lower() for name in self.profile.get("skills", [])}
         for row in local_projects.with_local_skills(self.facts.get("skills", {})).get("suggested", []):
-            if row["skill"].lower() not in have:
-                self.add(f"skill:{row['skill'].lower()}", 4, "skills", "add", "skill", after=row["skill"],
+            is_main_tool = any(recommend_facts.main_language(p) == row["skill"] for p in self.projects)
+            if row["skill"].lower() not in have and (len(row["projects"]) >= self.rules["minimum_projects_for_skill"] or is_main_tool):
+                self.add(f"skill:{row['skill'].lower()}", 5, "skills", "add", "skill", after=row["skill"],
                          skill=row["skill"], count=len(row["projects"]), last=row["last_used"])
         if self.profile.get("experience") and profile_check.score_experience(self.profile, self.level, profile_check.load_rules()) < 1.0:
-            self.add("experience", 4, "experience", "replace", "experience", kind="question",
+            self.add("experience", 5, "experience", "replace", "experience", kind="question",
                      facts=recommend_facts.profile_facts(self.profile, {}, None))
 
     def build(self) -> list[dict]:

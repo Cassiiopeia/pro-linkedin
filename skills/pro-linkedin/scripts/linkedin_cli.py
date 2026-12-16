@@ -154,6 +154,7 @@ def build_parser() -> JsonArgumentParser:
     advice.add_argument("--value", action="append", help="draft or change: the new text; repeat for a second version")
     advice.add_argument("--level", choices=["beginner", "junior", "senior"])
     advice.add_argument("--lang", choices=["en", "ko"], default="en")
+    advice.add_argument("--source", action="append", help="draft: where a claim without a number comes from, shown to the person")
     opener = add("links", links_check.links_command, "open each proposed link without sign-in: title and status")
     opener.add_argument("action", choices=["check"])
     opener.add_argument("--url", action="append", required=True)

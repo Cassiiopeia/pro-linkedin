@@ -90,6 +90,12 @@ def readme_summary(readme: str) -> str:
     return ""
 
 
+def readme_title(readme: str) -> str:
+    """README 첫 큰 제목"""
+    found = re.search(r"^#\s+(.+)$", readme, re.MULTILINE)
+    return re.sub(r"[*_`<>\[\]]|\([^)]*://[^)]*\)", "", found.group(1)).strip()[:80] if found else ""
+
+
 def facts_of(client, repo: dict, login: str, rules: dict, store_cache: dict | None = None) -> dict:
     full_name = repo["full_name"]
     contributors = client.get(f"/repos/{full_name}/contributors?per_page=100") or []
@@ -122,7 +128,7 @@ def facts_of(client, repo: dict, login: str, rules: dict, store_cache: dict | No
     pictures = [p for p in pictures if not any(badge in p for badge in rules["badge_hosts"])]
     pictures += [link["picture"] for link in checked if link["picture"]]
     return {**fact, "languages": languages,
-            "readme_characters": len(readme), "readme_summary": readme_summary(readme),
+            "readme_characters": len(readme), "readme_summary": readme_summary(readme), "readme_title": readme_title(readme),
             "has_tests": any(re.search(r"(^|/)(tests?|__tests__|spec)/|(_test|\.test|\.spec|Test)\.\w+$", p) for p in paths),
             "has_ci": any(p.startswith(".github/workflows/") or p in (".gitlab-ci.yml", "Jenkinsfile") for p in paths),
             "releases": [r["tag_name"] for r in releases],
