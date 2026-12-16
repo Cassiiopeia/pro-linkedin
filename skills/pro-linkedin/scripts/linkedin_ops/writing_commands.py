@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 
-from linkedin_ops import adcheck, audience, backlog, memory, sources, store, writing
+from linkedin_ops import adcheck, audience, backlog, memory, post_kinds, sources, store, writing
 
 LIST_OPTIONS = ("sources", "note_folders", "blocked_words", "company_folders", "disclosure")
 
@@ -54,10 +54,17 @@ def topics(args) -> dict:
             row = backlog.change(row["id"], category=args.category)
         return {"added": added, "topic": row}
     if args.action == "set":
-        row = backlog.change(args.id, status=args.status, category=args.category, theme=args.theme)
+        row = backlog.change(args.id, status=args.status, category=args.category, theme=args.theme,
+                             later_reason=args.reason, later_missing=args.missing)
         return {"topic": row}
     rows = backlog.listed(args.category or "", args.theme or "", args.series or "", args.status or "", args.limit)
-    return {"topics": rows, "total": len(backlog.load("backlog", {})),
+    # 글 종류 6개 + 글쓴이 성향 + 추천 (모든 주제 기준, 목록 필터와 무관)
+    everything = backlog.listed(limit=10_000)
+    writer = post_kinds.writer_type(everything, memory.recall(limit=memory.MAX_ENTRIES))
+    return {"topics": [{**row, "kind": post_kinds.kind_of(row)} for row in rows], "total": len(backlog.load("backlog", {})),
+            "kinds": {name: {"label": data["label"], "occasion": data["occasion"], "must_have": data["must_have"], "length": data["length"]}
+                      for name, data in post_kinds.kinds().items()},
+            "recommendation": post_kinds.recommend(everything, writer), "later": post_kinds.later_items(everything),
             "company_check": backlog.COMPANY_CHECK if any(r["is_company"] for r in rows) else [],
             "disclosure_rules": chosen["disclosure"],
             "playbook": {name: audience.playbook()["categories"].get(name) for name in {r["category"] for r in rows[:5]}}}

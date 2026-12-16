@@ -53,7 +53,7 @@ class BragPlanAndCheck(unittest.TestCase):
     def test_check_catches_made_up_numbers_names_form_labels_and_ads(self):
         def problems(text):
             return {p["check"] for p in brag.check_text(text, brag.clean_facts(AWARD_FACTS))["problems"]}
-        body = "마감 전날 밤, 로그인이 또 안 됐습니다.\n\n예시 캠퍼스 해커톤에서 우수상을 받았습니다. 어려운 점은 로그인이었고, 그래서 작은 단위로 나눠 확인하는 법을 많이 배웠습니다. 끝까지 함께한 분들께 감사합니다. 앞으로도 천천히 하나씩 만들어 보겠습니다."
+        body = "마감 전날 밤, 로그인이 또 안 됐습니다.\n\n예시 캠퍼스 해커톤에서 우수상을 받았습니다. 어려운 점은 로그인이었고, 작은 단위로 나눠 확인하는 법을 많이 배웠습니다. 끝까지 함께한 분들께 감사합니다. 앞으로도 천천히 하나씩 만들어 보겠습니다."
         self.assertEqual(problems(body), set())
         self.assertIn("number_not_in_facts", problems(body + " 참가팀 200곳 중 받았습니다."))
         self.assertIn("person_not_named", problems(body + " 김가상님 덕분입니다."))
@@ -61,7 +61,27 @@ class BragPlanAndCheck(unittest.TestCase):
         self.assertIn("boasting_word", problems(body + " 최고의 결과였습니다."))
         self.assertIn("too_many_emoji", problems(body + " 🎉🎉🎉"))
         self.assertIn("sounds_like_an_ad", problems(body + " Free masterclass, DM me 'START'. Comment YES below, #1 mentor, 10X your career."))
-        self.assertIn("length", problems("짧음"))
+        self.assertIn("length", problems("짧음"))  # 10자 미만만 막힘
+        short = brag.check_text("스터디 앱 첫 버전을 마쳤어요.", {"what": "스터디 앱 첫 버전"})
+        self.assertEqual((short["ok"], len(short["notes"])), (True, 1))  # 짧아도 사실이면 허용 + 알림
+        self.assertIn("link_word_not_given", problems(body + " 그래서 가능했습니다."))
+        self.assertIn("filler_not_given", problems(body + " 지금은 첫 버전을 마친 단계예요."))
+        self.assertIn("call_to_action_not_given", problems(body + " 여러분의 이야기도 알려 주세요."))
+
+
+class BragBadInput(unittest.TestCase):
+    def test_invalid_json_answers_with_a_next_step(self):
+        class Args:
+            action, input, out = "check", "-", None
+        import io
+        real = sys.stdin
+        sys.stdin = io.StringIO('{"text": "a\nb"')  # 닫히지 않은 JSON
+        try:
+            result = brag.brag_command(Args())
+        finally:
+            sys.stdin = real
+        self.assertEqual(result["code"], "bad_input")
+        self.assertIn("--input FILE", result["next"])
 
 
 @unittest.skipUnless(has_chrome(), "no Chrome on this computer")

@@ -15,7 +15,7 @@
      "regex": ["\\d[\\d,]*\\+?\\s*(people|followers|students|명(에게|을)|팔로워)"]}
   ],
   "checkable_proof": {
-    "_note": "any one of these makes the text checkable: a link, a before > after pair, or a measured number with its unit",
-    "regex": ["https?://", "\\d[\\d.,]*\\s*(s|ms|초|%)\\s*(to|→|->|에서)\\s*\\d", "\\d[\\d.,]*\\s*(초|ms|%|명|개|건)\\s*(을|를)?\\s*(줄|단축|절감|감소|개선)", "(cut|reduced|moved|shipped|built)\\b.*\\d"]
+    "_note": "any one of these makes the text checkable: a link, a before > after pair (any wording: 에서, 걸리던 > 이제, 줄였어요 and 줄였습니다 alike), or a measured number with its unit",
+    "regex": ["https?://", "\\d[\\d.,]*\\s*(s|ms|초|%)\\s*(to|→|->|에서)\\s*\\d", "\\d[\\d.,]*\\s*(초|ms|%|명|개|건)\\s*(을|를)?\\s*(줄|단축|절감|감소|개선)", "(cut|reduced|moved|shipped|built)\\b.*\\d", "\\d[\\d.,]*\\s*(초|ms|분|%|배|s)[^\\d]{0,30}\\d[\\d.,]*\\s*(초|ms|분|%|배|s)"]
   }
 }

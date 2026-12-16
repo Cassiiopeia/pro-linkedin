@@ -12,7 +12,7 @@ DIGIT_RUN = re.compile(r"\d+")
 URL_PATTERN = re.compile(r"https?://\S+")
 HANDLE_PATTERN = re.compile(r"@[\w.]+")
 EMOJI_PATTERN = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆✅]")
-FACT_KEYS = ("what", "organizer", "moment", "how", "hard", "solved", "learned", "thanks", "date", "link", "team")
+FACT_KEYS = ("what", "organizer", "moment", "how", "hard", "solved", "learned", "thanks", "date", "link", "team", "own_words")
 # 목록으로 받는 사실 (FACT_KEYS 밖의 유일한 허용 키)
 LIST_FACT_KEY = "named_people"
 
@@ -135,10 +135,23 @@ def check_text(text: str, facts: dict, language: str = "ko") -> dict:
     for word in rules["boasting_words"][language]:
         if word in text.lower():
             flag("boasting_word", word)
+    # 말하지 않은 연결어(원인·시간 순서)와 행동 유도 문구: 사실에 없으면 지어낸 것
+    for word in rules["connector_words"]:
+        if word in text and word not in source:
+            flag("link_word_not_given", f"'{word}' says a cause or order the user did not state")
+    # 덧붙인 수식어·상태 표현(먼저, 직접, 지금은 ~ 단계예요): 사실에 없으면 채움 문장
+    for word in rules["filler_words"]:
+        if word in text and word not in source:
+            flag("filler_not_given", f"'{word}' adds a nuance the user did not say; remove it, never pad")
+    for word in rules["call_to_action_words"]:
+        if word in text and word not in source:
+            flag("call_to_action_not_given", f"'{word}': do not invite or ask readers unless the user said so")
     ad = adcheck.check_text(text)
     if ad["is_ad_like"]:
         flag("sounds_like_an_ad", ", ".join(hit["rule"] for hit in ad["hits"]))
-    return {"ok": not problems, "code": "ok" if not problems else "brag_text_needs_changes", "problems": problems, "ad_check": ad,
+    # 짧아도 사실이면 허용: 문제가 아니라 알림으로만 남김 (채워 넣지 않음)
+    notes = ["short_but_true: a short true post is fine; never pad it, offer 'later' to wait for one more real fact"] if length < rules["short_note_below"][language] else []
+    return {"ok": not problems, "code": "ok" if not problems else "brag_text_needs_changes", "problems": problems, "notes": notes, "ad_check": ad,
             "summary": "post matches the facts and the writing rules" if not problems else f"{len(problems)} problem(s): " + ", ".join(sorted({p['check'] for p in problems})),
             "next": None if not problems else "fix the text (never add facts the user did not give), then check again"}
 
@@ -146,7 +159,11 @@ def check_text(text: str, facts: dict, language: str = "ko") -> dict:
 def brag_command(args) -> dict:
     """brag plan|check|card|preview: facts in; plan, check result, card PNG or one Korean preview page out"""
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
-    data = json.loads(raw)
+    try:
+        data = json.loads(raw)
+    except ValueError as error:
+        return {"ok": False, "code": "bad_input", "error": f"input is not valid JSON: {error}",
+                "next": "write the JSON to a file (a quoted heredoc keeps line breaks) and run again with --input FILE"}
     if args.action == "card":
         from linkedin_ops import brag_card
         return brag_card.render_card(data["card"], args.out)
