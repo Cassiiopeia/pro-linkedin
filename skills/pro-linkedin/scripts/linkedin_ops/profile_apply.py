@@ -63,39 +63,52 @@ def load_plan(path: str) -> list[dict]:
     return entries
 
 
-def plan_code(entries: list[dict]) -> str:
+def plan_code(entries: list[dict], image_hashes: list[str | None]) -> str:
     """Changes with any action or value: the one yes covers exactly this list"""
-    content = json.dumps([{"action": e["action"], "values": e["values"]} for e in entries], sort_keys=True, ensure_ascii=False)
+    content = json.dumps([{"action": e["action"], "values": e["values"]} for e in entries] + [image_hashes], sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(content.encode()).hexdigest()[:CODE_LENGTH]
 
 
-def problem_of(entry: dict) -> str | None:
-    """Why an entry cannot run at all (checked before anything is entered)"""
+def check_entry(entry: dict) -> tuple[str | None, dict]:
+    """(why it cannot run, the draft as it would be entered): checked before anything is entered"""
     if entry["action"] not in ENTRY_KINDS:
-        return f"{entry['action']}: no recipe yet for this entry; supported: {', '.join(ENTRY_KINDS)}"
+        return f"{entry['action']}: no recipe yet for this entry; supported: {', '.join(ENTRY_KINDS)}", {}
     recipe = recipes.load(entry["action"])
     if (recipe.get("is_learned") is False or entry.get("is_proven") is False) and not recipes.is_local_site():
-        return f"{entry['action']}: labels not learned on the real site yet (learning run first)"
+        return f"{entry['action']}: labels not learned on the real site yet (learning run first)", {}
     try:
-        drafts.discard(drafts.build(entry["action"], entry["values"])["id"])
+        draft = drafts.build(entry["action"], entry["values"])
+        drafts.discard(draft["id"])
     except (drafts.DraftError, ValueError) as error:
-        return f"{entry['action']}: {error}"
-    return None
+        return f"{entry['action']}: {error}", {}
+    return None, draft
+
+
+def _shown(entry: dict) -> dict:
+    """승인 화면 값: 파일은 경로 대신 이름과 크기"""
+    values = dict(entry["values"])
+    if values.get("image"):
+        image = Path(values["image"]).expanduser()
+        values["image"] = f"{image.name} ({image.stat().st_size // 1024} KB)"
+    return values
 
 
 def preview(entries: list[dict]) -> dict:
-    problems = [p for p in (problem_of(e) for e in entries) if p]
+    checked = [check_entry(e) for e in entries]
+    problems = [problem for problem, _ in checked if problem]
     if problems:
         return {"ok": False, "code": "bad_plan", "problems": problems, "summary": f"{len(problems)} problem(s) in the plan",
                 "next": "fix the plan; nothing was entered or sent"}
-    code = plan_code(entries)
+    # 기본값(공개 범위, 댓글)을 채운 값을 보여 주고 그대로 실행
+    entries = [{"action": e["action"], "values": {**e["values"], **draft["values"]}} for e, (_, draft) in zip(entries, checked)]
+    code = plan_code(entries, [draft["image_hash"] for _, draft in checked])
     state = {"code": code, "entries": [{"n": n, "action": e["action"], "values": e["values"], "status": "pending"}
                                        for n, e in enumerate(entries, 1)], "page_loads": 0, "seconds": 0.0}
     store.write_json(_state_path(), state)
-    return {"ok": True, "code": "ok", "confirm_code": code, "entries": [{"n": s["n"], "action": s["action"], "values": {
-        k: ("(file)" if k == "image" else v) for k, v in s["values"].items()}} for s in state["entries"]],
-        "summary": f"{len(entries)} entries planned; nothing was entered or sent",
-        "next": f"show the entries to the user; after one yes: profile apply --confirm {code}"}
+    return {"ok": True, "code": "ok", "confirm_code": code,
+            "entries": [{"n": s["n"], "action": s["action"], "values": _shown(s)} for s in state["entries"]],
+            "summary": f"{len(entries)} entries planned; nothing was entered or sent",
+            "next": f"show the entries to the user, with visibility, comments and picture; after one yes: profile apply --confirm {code}"}
 
 
 def _wait_for_pace() -> dict | None:
@@ -174,7 +187,8 @@ def _summary(state: dict, stop: dict | None) -> dict:
                 f"{state['page_loads']} page loads, {round(state['seconds'])} s"}
     why = (stop or {}).get("code", "stopped")
     return {"ok": False, "code": why, **base, "summary": f"stopped at entry {left[0]}: {why}; entries left: {left}",
-            "error": (stop or {}).get("error"), "next": (stop or {}).get("next") or "profile apply --resume"}
+            "error": (stop or {}).get("error"), "next": (stop or {}).get("next") or "profile apply --resume",
+            **{key: (stop or {})[key] for key in ("ask_user", "signed_in_as") if key in (stop or {})}}
 
 
 # 이 멈춤 뒤에는 읽지 않음 (사이트를 더 열지 않음)
