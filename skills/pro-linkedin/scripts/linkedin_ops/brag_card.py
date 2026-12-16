@@ -106,7 +106,7 @@ def render_card(card: dict, out_path: str | None) -> dict:
             size = banner.png_size(target)
             if tuple(size) != (rules["width"], rules["height"]):
                 return {**result, "ok": False, "code": "card_size_wrong", "summary": f"PNG is {size[0]}x{size[1]}"}
-            result.update(png=str(target), size=list(size), summary=f"card written: {target} ({size[0]}x{size[1]}), tone {measured['tone']}")
+            result.update(png=str(target), picture_text=f"card: {card['chip']} / {card['headline']}", size=list(size), summary=f"card written: {target} ({size[0]}x{size[1]}), tone {measured['tone']}")
         return result
     finally:
         shutil.rmtree(work, ignore_errors=True)
