@@ -63,6 +63,9 @@ the exact command per choice: ask the user which account and how, never pick for
 user first runs the `cred set <name>` command that is printed, in their own terminal (hidden input). `login --ask` asks
 again (the window stays signed in until the user signs out there).
 
+The first write answers `account_not_saved` with the signed-in member: ask the user whether that is the account to write to,
+run the printed `config set --key expected_account` command after a yes, then go on (`profile apply --resume`).
+
 ## Data
 
 Everything is under `~/.pro-linkedin/`: `config/config.json` (change it with `config` and `writing`, never by hand),
