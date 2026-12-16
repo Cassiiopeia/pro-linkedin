@@ -64,7 +64,9 @@ class Nudge(unittest.TestCase):
         self.assertEqual(self.ask(repo="회사앱")["silent_because"], "repository_not_allowed")
         self.assertEqual(self.ask("다른 일", repo="내비공개", is_private=True)["silent_because"], "repository_not_allowed")
         nudge.control("allow", repo="내비공개")
-        self.assertIsNotNone(self.ask("다른 일", repo="내비공개", is_private=True)["say"])
+        said = self.ask("내비공개 v2 출시", "promotion", repo="내비공개", is_private=True)["say"]
+        self.assertNotIn("내비공개", said)  # 저장소 이름은 말에 쓰지 않음
+        self.assertIn("이 프로젝트", said)
         nudge.control("off")
         self.assertEqual(self.ask("또 다른 일", day=TODAY + dt.timedelta(days=20))["silent_because"], "off")
 

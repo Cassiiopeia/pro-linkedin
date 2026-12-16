@@ -12,3 +12,4 @@ Off until the person says yes once. One command, `topics nudge`, decides; you ne
 5. Code limits (all in `nudge.py`): once per work session, one a day, three a week, silent for 3 days after a post, the same occasion never twice,
    muted kinds never, company or private repositories only after `topics nudge --status allow --repo NAME` (a yes for that repository).
 6. At most one line, never a list, never a reminder of an earlier one. A refusal ends it: no second try in the same session.
+7. Never used: a private repository (pass `--is-private`; if you do not know, ask `projects scan` or the person first) or a company one unless the person allowed that repository by name; repository, company and people names (the line says "이 프로젝트", the title you pass is plain words without them); code, logs, customer or business data.

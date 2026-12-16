@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import re
 
 from linkedin_ops import backlog, post_kinds
 
@@ -72,6 +73,9 @@ def nudge(title: str, category: str, repo: str = "", is_private: bool = False, s
     if reason:
         return {"say": None, "silent_because": reason}
     kind = post_kinds.kind_of({"category": category, "source": "session", "detail": {}})
+    # 저장소 이름은 말·글감에 쓰지 않음 (이름이 제목에 있으면 "이 프로젝트"로 바꿈)
+    if repo:
+        title = re.sub(re.escape(repo), "이 프로젝트", title, flags=re.IGNORECASE)
     # 글감 저장 (응·나중에를 받을 자리)
     from linkedin_ops import sources
     backlog.add([sources.topic("session", title, today.isoformat(), project=repo)])
