@@ -3,6 +3,7 @@ import html
 import json
 import re
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import base64
@@ -317,6 +318,8 @@ class Handler(BaseHTTPRequestHandler):
         if entry["kind"] in ("headline-edit", "about-edit"):
             TEXTS[entry["kind"].removesuffix("-edit")] = entry["value"]
         STATE.append(entry)
+        if "hang_after_save" in MODE:  # 저장은 됐는데 화면에 답이 안 오는 상태 (누른 직후 끊김 재현)
+            time.sleep(60)
         self._send("{}", "application/json")
 
     def do_GET(self):
