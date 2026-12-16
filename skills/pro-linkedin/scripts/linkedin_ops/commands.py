@@ -122,6 +122,11 @@ def login_command(args) -> dict:
     return {"next": "status", "ask_user": result["error"], **result, "terms": TERMS_NOTICE}
 
 
+PICTURE_SUMMARIES = {None: "done and confirmed on the page",
+                     "seen": "done and confirmed on the page, with the picture",
+                     "not_seen": "done, but no picture could be seen on the entry: tell the user to look at it"}
+
+
 def status_command(args) -> dict:
     result = browser.run_engine({"mode": "status"})
     logged_in = result.get("is_logged_in", False)
@@ -264,8 +269,8 @@ def submit_command(args) -> dict:
         realtest.record_deleted(draft)
     if unknown:
         return unknown
-    return {"summary": "done and confirmed on the page", "screenshot": result.get("screenshot"), "draft": draft["id"],
-            "page_loads": result.get("page_loads", 0)}
+    return {"summary": PICTURE_SUMMARIES[result.get("picture")], "screenshot": result.get("screenshot"), "draft": draft["id"],
+            **({"picture": result["picture"]} if "picture" in result else {}), "page_loads": result.get("page_loads", 0)}
 
 
 def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:

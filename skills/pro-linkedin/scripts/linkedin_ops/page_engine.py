@@ -385,7 +385,9 @@ def submit(page, plan: dict) -> dict:
     try:
         button.click()
         confirmed = wait_for_confirmation(page, plan, before)
-        return {"ok": True, "pressed": True, "confirmed": confirmed, "url_path": urlsplit(page.url).path,
+        picture = {"picture": picture_state(page, plan)} if confirmed and plan.get("image") \
+            and plan["success"]["kind"] in ("listed", "new_text") else {}
+        return {"ok": True, "pressed": True, "confirmed": confirmed, **picture, "url_path": urlsplit(page.url).path,
                 "screenshot": screenshot(page, plan)}
     except Exception as error:
         return {"ok": True, "pressed": True, "confirmed": False, "reason": type(error).__name__}
