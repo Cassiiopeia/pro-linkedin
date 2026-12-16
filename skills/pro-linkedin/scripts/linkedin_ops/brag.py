@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-from linkedin_ops import adcheck
+from linkedin_ops import adcheck, natural
 
 TYPES_FILE = Path(__file__).with_name("brag_types.json")
 DIGIT_RUN = re.compile(r"\d+")
@@ -85,8 +85,8 @@ def build_plan(plan_input: dict) -> dict:
         return {"ok": False, "code": "brag_facts_missing", "summary": "missing: " + ", ".join(missing), "missing": missing,
                 "ask_user": [types["questions"][key][language] for key in missing],
                 "next": "ask the user these, then run `brag plan` again"}
-    # 글을 좋게 만드는 사실(장면, 어려움, 배운 점, 감사)이 비면 사용자에게 먼저 묻는다
-    ask_for_better_post = [types["questions"][key][language] for key in ("moment", "hard", "solved", "learned", "thanks")
+    # 사실이 하나뿐일 때 도움이 되는 것만 묻는다 (배운 점·감사는 캐묻지 않음)
+    ask_for_better_post = [types["questions"][key][language] for key in ("how", "solved")
                            if key in post_type["optional"] and key not in facts]
     section = section_entry(post_type, facts)
     card = card_spec(plan_input, post_type, facts, types["card_max_words"])
@@ -102,7 +102,7 @@ def _first_line(text: str) -> str:
     return text.strip().split("\n", 1)[0]
 
 
-def check_text(text: str, facts: dict, language: str = "ko") -> dict:
+def check_text(text: str, facts: dict, language: str = "ko", said: str = "") -> dict:
     """Finished post vs. the facts: numbers and dates, names, links, length, form labels, emoji, boasting, ad check"""
     rules, source = load_types()["check"], facts_text(facts)
     problems = []
@@ -146,6 +146,8 @@ def check_text(text: str, facts: dict, language: str = "ko") -> dict:
     for word in rules["call_to_action_words"]:
         if word in text and word not in source:
             flag("call_to_action_not_given", f"'{word}': do not invite or ask readers unless the user said so")
+    # 사람이 쓴 글처럼 읽히는지 (natural_rules.json): 본인이 준 배운 점·감사는 통과
+    problems += natural.check(text, f"{source}\n{said}", "post", {group for group, key in (("lesson", "learned"), ("thanks", "thanks")) if key in facts})
     ad = adcheck.check_text(text)
     if ad["is_ad_like"]:
         flag("sounds_like_an_ad", ", ".join(hit["rule"] for hit in ad["hits"]))
@@ -170,7 +172,7 @@ def brag_command(args) -> dict:
     if args.action == "plan":
         result = build_plan(data)
     elif args.action == "check":
-        result = check_text(data.get("text", ""), clean_facts(data.get("facts", {})), data.get("language", "ko"))
+        result = check_text(data.get("text", ""), clean_facts(data.get("facts", {})), data.get("language", "ko"), str(data.get("said", "")))
     else:
         from linkedin_ops import brag_preview
         result = brag_preview.build_preview(data, args.out)

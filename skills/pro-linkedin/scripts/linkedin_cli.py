@@ -147,6 +147,7 @@ def build_parser() -> JsonArgumentParser:
     guide.add_argument("--lang", choices=["en", "ko"], default="en")
     checker = add("check", writing_commands.draft_check, "flag a draft that breaks the writing rules")
     checker.add_argument("--input", default="-")
+    checker.add_argument("--said", help="the person's own words; what they wrote is never flagged")
     add("setup", install.command, "create the environment with Playwright and the keychain library (once)")
     secret = add("cred", creds.command, "store a sign-in in the system keychain; the password is never an argument")
     secret.add_argument("action", choices=["set", "check", "remove"])

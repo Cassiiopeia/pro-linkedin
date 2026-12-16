@@ -97,7 +97,7 @@ def voice(args) -> dict:
 
 def draft_check(args) -> dict:
     text = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
-    flags = writing.check(text)
+    flags = writing.check(text, said=args.said or "")
     ad_check = adcheck.check_text(text)
     if ad_check["is_ad_like"]:
         flags.append({"rule": "sounds_like_an_ad", "found": ", ".join(hit["rule"] for hit in ad_check["hits"])})

@@ -27,7 +27,7 @@ def profile_command(args) -> dict:
 
 
 def text_command(args, action: str) -> dict:
-    """profile text-plan | text-check: facts and level in; limits and structure, or the verdict on the three variants out"""
+    """profile text-plan | text-check: facts and level in; limits and structure, or the verdict on the two variants out"""
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
     data = json.loads(raw)
     return profile_text.build_plan(data) if action == "text-plan" else profile_text.check_variants(data)

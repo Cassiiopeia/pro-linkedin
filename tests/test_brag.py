@@ -53,7 +53,7 @@ class BragPlanAndCheck(unittest.TestCase):
     def test_check_catches_made_up_numbers_names_form_labels_and_ads(self):
         def problems(text):
             return {p["check"] for p in brag.check_text(text, brag.clean_facts(AWARD_FACTS))["problems"]}
-        body = "마감 전날 밤, 로그인이 또 안 됐습니다.\n\n예시 캠퍼스 해커톤에서 우수상을 받았습니다. 어려운 점은 로그인이었고, 작은 단위로 나눠 확인하는 법을 많이 배웠습니다. 끝까지 함께한 분들께 감사합니다. 앞으로도 천천히 하나씩 만들어 보겠습니다."
+        body = "예시 캠퍼스 해커톤에서 우수상을 받았어요.\n\n로그인이 마감 전날 밤까지 말썽이었는데, 작은 단위로 나눠 확인해서 잡았어요."
         self.assertEqual(problems(body), set())
         self.assertIn("number_not_in_facts", problems(body + " 참가팀 200곳 중 받았습니다."))
         self.assertIn("person_not_named", problems(body + " 김가상님 덕분입니다."))

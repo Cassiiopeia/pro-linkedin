@@ -5,7 +5,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from linkedin_ops import banner, brag
+from linkedin_ops import banner, brag, natural
 
 RULES_FILE = Path(__file__).with_name("brag_card.json")
 
@@ -86,6 +86,8 @@ def render_card(card: dict, out_path: str | None) -> dict:
     problems = [f"{key} file not found" for key in ("ground", "image") if card.get(key) and not Path(card[key]).is_file()]
     if not card.get("headline") or not card.get("chip"):
         problems.append("headline and chip are needed")
+    # 카드 글자도 같은 규칙 (본인이 쓴 말은 card.said 로)
+    problems += [f"{p['check']} {p['detail']}" for key in ("headline", "project") for p in natural.check(str(card.get(key, "")), str(card.get("said", "")), "banner")]
     if problems:
         return {"ok": False, "code": "bad_card_spec", "summary": "; ".join(problems), "next": "fix the card spec"}
     work = Path(tempfile.mkdtemp(prefix="pro-linkedin-card-"))

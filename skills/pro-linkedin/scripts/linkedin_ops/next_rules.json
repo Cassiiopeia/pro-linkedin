@@ -14,7 +14,7 @@
     "certs": {"en": "A certificate proves a skill without anybody taking your word.", "ko": "말로만 하지 않아도 기술이 증명돼요."},
     "photo": {"en": "A profile with a face is opened and answered more.", "ko": "얼굴이 보이는 프로필을 더 많이 열어 봐요."},
     "banner": {"en": "It is the wide picture at the top, and it can say what you do.", "ko": "맨 위 넓은 그림이에요. 하는 일을 한눈에 보여 줄 수 있어요."},
-    "posts": {"en": "One post about real work shows you are still at it.", "ko": "실제로 한 일에 대한 글 하나면 계속 활동한다는 게 보여요."},
+    "posts": {"en": "One post about real work shows you are still at it.", "ko": "실제로 한 일을 쓴 글 하나면 계속 활동한다는 게 보여요."},
     "recommendations": {"en": "A colleague's words count more than your own.", "ko": "내가 하는 말보다 동료가 해 주는 말이 더 믿음이 가요."}
   },
   "found": {

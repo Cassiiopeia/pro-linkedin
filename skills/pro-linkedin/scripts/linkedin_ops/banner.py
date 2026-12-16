@@ -11,7 +11,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from linkedin_ops import banner_lines, chrome
+from linkedin_ops import banner_lines, chrome, natural
 
 RULES_FILE = Path(__file__).with_name("banner_rules.json")
 MEASURE_BUDGET_MILLISECONDS = 4000
@@ -41,6 +41,7 @@ def validate_spec(spec: dict, rules: dict) -> list[str]:
         problems.append("text is empty")
     elif count_words(text) > rules["max_words"]:
         problems.append(f"text has {count_words(text)} words; at most {rules['max_words']}")
+    problems += [f"{p['check']} {p['detail']}" for p in natural.check(text, str(spec.get("said", "")), "banner")]
     if spec.get("template") == "proof" and not spec.get("proof_image"):
         problems.append("template proof needs proof_image (the user's own screenshot)")
     if spec.get("lines"):
