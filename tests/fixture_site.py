@@ -214,7 +214,7 @@ def head(extra=""):
 
 def posts_page():
     gone = {s["id"] for s in STATE if s["kind"] == "post-delete"}
-    posts = [(str(1000000 + n), s["text"]) for n, s in enumerate(x for x in STATE if x["kind"] == "post")][::-1]
+    posts = [(str(1000000 + n), (THUMB if s.get("file") else "") + s["text"]) for n, s in enumerate(x for x in STATE if x["kind"] == "post")][::-1]
     old, far = ("999999", "An older post stays"), [("999998", "The oldest post")]
 
     def item(i, t):
@@ -250,10 +250,13 @@ NOTIFICATIONS = """<main><div><div><p>Jamie Park reacted to your post</p><span>2
 <div><div><p>Your post was viewed 10 times</p><span>1d</span><a href="/feed/">open</a></div></div></main>"""
 
 
+THUMB = '<img src="/__photo.png" width=200 height=100 alt="">'  # 첨부한 사진의 목록 미리보기
+
+
 def honors_list():
     rows = [s for s in STATE if s["kind"] == "award"]
     return "<ul>" + "".join(
-        f'<li><span style="display:block">{r["title"]}</span> <a href="/in/me/details/honors/edit/forms/{100 + n}/">edit</a></li>'
+        f'<li>{THUMB if r.get("media") else ""}<span style="display:block">{r["title"]}</span> <a href="/in/me/details/honors/edit/forms/{100 + n}/">edit</a></li>'
         for n, r in enumerate(rows)) + "</ul>"
 
 
