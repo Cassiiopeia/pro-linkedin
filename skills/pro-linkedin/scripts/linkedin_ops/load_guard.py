@@ -8,6 +8,7 @@ from linkedin_ops import store
 DAY_SECONDS = 86400
 DAILY_PAGE_LOAD_CEILING = 150  # page loads per 24 hours across all runs (a person opens far more)
 PAUSE_AFTER_CHECK_SECONDS = DAY_SECONDS
+LOADS_PER_STEP_MARGIN = 4  # one engine step loads at most this many pages; a capped run stops before passing its cap
 WHAT_THE_USER_DOES = ("open the browser window yourself and answer LinkedIn's security check; the tool does not touch it "
                       "and does not retry. After the pause, `profile apply --resume` goes on from the saved plan")
 
@@ -31,9 +32,46 @@ def record_loads(count: int, now: float | None = None) -> None:
         store.write_json(_loads_path(), [*loads_last_day(now), *([now] * count)])
 
 
+def _cleared_path():
+    return store.work_folder() / "cleared-run.json"
+
+
+def cleared_run() -> dict | None:
+    """The one run the owner allowed after clearing a check: {"cap", "started"}"""
+    return store.read_json(_cleared_path(), {}) or None
+
+
+def start_cleared_run(cap: int, now: float | None = None) -> dict | None:
+    """The owner cleared the check and said go: lift the pause for one capped run; None when allowed
+    A check that happened during such a run cannot be lifted this way"""
+    now = time.time() if now is None else now
+    pause = store.read_json(_pause_path(), {})
+    if pause.get("until", 0) > now and pause.get("is_liftable") is False:
+        return refusal(now)
+    store.write_json(_pause_path(), {})
+    store.write_json(_cleared_path(), {"cap": cap, "started": now})
+    return None
+
+
+def set_cleared_cap(cap: int) -> None:
+    run = cleared_run()
+    if run:
+        store.write_json(_cleared_path(), {**run, "cap": cap})
+
+
+def end_cleared_run() -> None:
+    store.write_json(_cleared_path(), {})
+
+
+def cleared_run_loads(now: float | None = None) -> int:
+    run = cleared_run()
+    return len([stamp for stamp in loads_last_day(now) if stamp >= run["started"]]) if run else 0
+
+
 def start_pause(now: float | None = None) -> None:
     now = time.time() if now is None else now
-    store.write_json(_pause_path(), {"until": now + PAUSE_AFTER_CHECK_SECONDS})
+    store.write_json(_pause_path(), {"until": now + PAUSE_AFTER_CHECK_SECONDS, "is_liftable": cleared_run() is None})
+    end_cleared_run()
 
 
 def refusal(now: float | None = None) -> dict | None:
@@ -45,6 +83,11 @@ def refusal(now: float | None = None) -> dict | None:
         return {"ok": False, "code": "paused_after_check", "wait_hours": hours, "pressed": False,
                 "error": f"LinkedIn showed a security check; the tool stays off the site for {hours} more hours",
                 "next": WHAT_THE_USER_DOES}
+    run = cleared_run()
+    if run and cleared_run_loads(now) + LOADS_PER_STEP_MARGIN > run["cap"]:
+        return {"ok": False, "code": "run_cap_reached", "page_loads_run": cleared_run_loads(now), "pressed": False,
+                "error": f"the run used {cleared_run_loads(now)} page loads (cap {run['cap']})",
+                "next": "stop; report what is left to clean up"}
     used = len(loads_last_day(now))
     if used >= DAILY_PAGE_LOAD_CEILING:
         return {"ok": False, "code": "page_load_ceiling", "page_loads_24h": used, "pressed": False,

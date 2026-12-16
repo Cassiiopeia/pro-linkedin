@@ -48,9 +48,13 @@ class ProfileApply(FixtureCase):
         again = self.call("profile", "apply", "--resume")
         self.assertTrue(again["ok"], again)
         self.assertEqual(self.state(), state_before)
-        undo = {row["n"]: row["undo"]["action"] for row in again["entries"]}
-        self.assertEqual(undo, {1: "post-delete", 2: "award-delete", 3: "cert-delete", 4: "education-delete", 5: "featured-delete"})
+        undo = {row["n"]: (row["undo"] or {}).get("action") for row in again["entries"]}
+        self.assertEqual(undo, {1: "post-delete", 2: "award-delete", 3: "cert-delete", 4: "education-delete", 5: None})
         self.assertGreater(again["page_loads_24h"], 5)
+        self.assertIn("by hand", again["entries"][4]["undo_note"])
+        # a preview never takes a confirm code along
+        both = self.call("profile", "apply", "--plan", str(self.plan_file), "--confirm", "deadbeef")
+        self.assertEqual(both["code"], "bad_args", both)
 
     def test_3_the_other_two_plan_formats_become_the_same_entries(self):
         entries_plan = self.home / "entries.json"
