@@ -17,6 +17,14 @@ CODE_LENGTH = 8
 PACE_WAIT_CAP_SECONDS = 600
 # action > (read kind, value that names the entry, undo action); the read-back finds the entry by that value
 ENTRY_KINDS = {
+    # 읽기 종류 None: 제출 때 화면에서 이미 확인 (폼 다시 열기, 목록에서 사라짐)
+    "headline-edit": (None, "headline", "headline-edit"),
+    "about-edit": (None, "about", "about-edit"),
+    "post-delete": (None, "activity", None),
+    "comment-delete": (None, "who", None),
+    "award-delete": (None, "id", None),
+    "cert-delete": (None, "id", None),
+    "education-delete": (None, "id", None),
     "post": ("posts", "text", "post-delete"),
     "award-add": ("honors", "title", "award-delete"),
     "cert-add": ("certifications", "name", "cert-delete"),
@@ -26,6 +34,11 @@ ENTRY_KINDS = {
 # brag section name > action; month and year come from the section's `issue_date`
 SECTION_ACTIONS = {"honors_awards": "award-add", "licenses_certifications": "cert-add", "featured": "featured-add"}
 DATE_PATTERN = re.compile(r"^(\d{4})(?:-(\d{1,2}))?")
+
+
+def _done_path() -> Path:
+    """마지막으로 실행한 계획: 되돌리기의 원본 (되돌리기 미리보기가 현재 계획을 덮어써도 남음)"""
+    return _state_path().with_name("done.json")
 
 
 def _state_path() -> Path:
@@ -64,17 +77,23 @@ def load_plan(path: str) -> list[dict]:
 
 
 def plan_code(entries: list[dict], image_hashes: list[str | None]) -> str:
-    """Changes with any action or value: the one yes covers exactly this list"""
-    content = json.dumps([{"action": e["action"], "values": e["values"]} for e in entries] + [image_hashes], sort_keys=True, ensure_ascii=False)
+    """Changes with any action, value or expected old value: the one yes covers exactly this list"""
+    content = json.dumps([{"action": e["action"], "values": e["values"], "before": e.get("before")} for e in entries] + [image_hashes], sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(content.encode()).hexdigest()[:CODE_LENGTH]
+
+
+def is_unlearned(entry: dict) -> bool:
+    """실제 사이트에서 아직 배우지 않은 화면"""
+    if entry["action"] not in ENTRY_KINDS or recipes.is_local_site():
+        return False
+    return recipes.load(entry["action"]).get("is_learned") is False or entry.get("is_proven") is False
 
 
 def check_entry(entry: dict) -> tuple[str | None, dict]:
     """(why it cannot run, the draft as it would be entered): checked before anything is entered"""
     if entry["action"] not in ENTRY_KINDS:
         return f"{entry['action']}: no recipe yet for this entry; supported: {', '.join(ENTRY_KINDS)}", {}
-    recipe = recipes.load(entry["action"])
-    if (recipe.get("is_learned") is False or entry.get("is_proven") is False) and not recipes.is_local_site():
+    if is_unlearned(entry):
         return f"{entry['action']}: labels not learned on the real site yet (learning run first)", {}
     try:
         draft = drafts.build(entry["action"], entry["values"])
@@ -97,16 +116,19 @@ def preview(entries: list[dict]) -> dict:
     checked = [check_entry(e) for e in entries]
     problems = [problem for problem, _ in checked if problem]
     if problems:
-        return {"ok": False, "code": "bad_plan", "problems": problems, "summary": f"{len(problems)} problem(s) in the plan",
+        code = "not_learned" if any(is_unlearned(e) for e in entries) else "bad_plan"
+        return {"ok": False, "code": code, "problems": problems, "summary": f"{len(problems)} problem(s) in the plan",
                 "next": "fix the plan; nothing was entered or sent"}
     # 기본값(공개 범위, 댓글)을 채운 값을 보여 주고 그대로 실행
-    entries = [{"action": e["action"], "values": {**e["values"], **draft["values"]}} for e, (_, draft) in zip(entries, checked)]
+    entries = [{**({"before": e["before"]} if "before" in e else {}), "action": e["action"], "values": {**e["values"], **draft["values"]}}
+               for e, (_, draft) in zip(entries, checked)]
     code = plan_code(entries, [draft["image_hash"] for _, draft in checked])
-    state = {"code": code, "entries": [{"n": n, "action": e["action"], "values": e["values"], "status": "pending"}
+    state = {"code": code, "entries": [{**e, "n": n, "status": "pending"}
                                        for n, e in enumerate(entries, 1)], "page_loads": 0, "seconds": 0.0}
     store.write_json(_state_path(), state)
     return {"ok": True, "code": "ok", "confirm_code": code,
-            "entries": [{"n": s["n"], "action": s["action"], "values": _shown(s)} for s in state["entries"]],
+            "entries": [{"n": s["n"], "action": s["action"], "values": _shown(s), **({"before": s["before"]} if "before" in s else {})}
+                        for s in state["entries"]],
             "summary": f"{len(entries)} entries planned; nothing was entered or sent",
             "next": f"show the entries to the user, with visibility, comments and picture; after one yes: profile apply --confirm {code}"}
 
@@ -120,6 +142,10 @@ def _wait_for_pace() -> dict | None:
         time.sleep(refusal["wait_seconds"] + 1)
         return None
     return refusal
+
+
+def _plain(text: str) -> str:
+    return " ".join(str(text).split())
 
 
 def _run_entry(entry: dict) -> dict:
@@ -142,6 +168,13 @@ def _run_entry(entry: dict) -> dict:
     if not filled.get("ok", True):
         return filled
     entry["switches"], entry["shots"] = filled.get("switches") or {}, [filled.get("screenshot")]
+    before = entry.setdefault("before_value", filled.get("before") or {})
+    changed = [name for name, value in (entry.get("before") or {}).items()
+               if name in before and _plain(before[name]) not in (_plain(value), _plain(entry["values"].get(name, "")))]
+    if changed:  # (저장 전) 미리보기 뒤에 누가 고친 칸은 덮어쓰지 않음
+        return {"ok": False, "code": "changed_since_preview", "fields": changed, "now": {n: before[n] for n in changed},
+                "error": "the text on the site is not the one the user saw as current; nothing was saved",
+                "next": "show the current text, make a new plan and ask again"}
     if "absent" in entry["switches"].values():  # (저장 전) 알림 스위치를 OFF 로 읽지 못하면 누르지 않음
         return {"ok": False, "code": "switch_not_proven", "error": "the share-with-network switch was not found and read as off; nothing was saved",
                 "next": "look at the form, record the switch label, then resume"}
@@ -155,7 +188,14 @@ def _run_entry(entry: dict) -> dict:
 
 def _read_back(state: dict) -> None:
     """One read per section (not per entry): each finished entry must be listed; its id feeds the undo data"""
-    done = [e for e in state["entries"] if e["status"] == "done" and "created_id" not in e]
+    done = [e for e in state["entries"] if e["status"] == "done" and "created_id" not in e and "is_read_back" not in e]
+    for entry in (e for e in done if ENTRY_KINDS[e["action"]][0] is None):
+        _, name, undo_action = ENTRY_KINDS[entry["action"]]
+        entry["is_read_back"] = True
+        old = entry.get("before_value", {}).get(name)
+        if undo_action and old is not None:
+            entry["undo"] = {"action": undo_action, "values": {name: old}, "before": {name: entry["values"][name]}}
+    done = [e for e in done if ENTRY_KINDS[e["action"]][0]]
     for kind in dict.fromkeys(ENTRY_KINDS[e["action"]][0] for e in done):
         read = commands.read_command(argparse.Namespace(what=kind, url=None, limit=20))
         state["page_loads"] += read.get("page_loads", 0)
@@ -178,7 +218,7 @@ def _read_back(state: dict) -> None:
 
 def _summary(state: dict, stop: dict | None) -> dict:
     left = [e["n"] for e in state["entries"] if e["status"] != "done"]
-    rows = [{k: e.get(k) for k in ("n", "action", "status", "seconds", "page_loads", "is_read_back", "created_id", "undo", "undo_note", "switches", "shots")}
+    rows = [{k: e.get(k) for k in ("n", "action", "status", "values", "before_value", "seconds", "page_loads", "is_read_back", "created_id", "undo", "undo_note", "switches", "shots")}
             for e in state["entries"]]
     base = {"entries": rows, "page_loads": state["page_loads"], "seconds": round(state["seconds"], 1), "left": left,
             "page_loads_24h": len(load_guard.loads_last_day())}
@@ -236,13 +276,31 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None, stop_after
         _read_back(state)
     state["seconds"] += time.time() - started
     store.write_json(_state_path(), state)
+    if any(e["status"] == "done" for e in state["entries"]):
+        store.write_json(_done_path(), state)
     history.log_run({"action": "profile-apply", "stage": "apply", "ok": not stop, "code": (stop or {}).get("code"),
                      "done": [e["n"] for e in state["entries"] if e["status"] == "done"]})
     return _summary(state, stop)
 
 
+def undo_preview() -> dict:
+    """마지막 실행을 거꾸로 되돌리는 계획: 보여 주기만 하고 별도의 yes 로 실행"""
+    done = store.read_json(_done_path(), None)
+    rows = [e for e in (done or {}).get("entries", []) if e["status"] == "done"]
+    entries = [e["undo"] for e in reversed(rows) if e.get("undo")]
+    if not entries:
+        return {"ok": False, "code": "nothing_to_undo", "summary": "nothing to undo", "next": None}
+    by_hand = [e["n"] for e in rows if not e.get("undo")]
+    return {**preview(entries), **({"by_hand": by_hand} if by_hand else {})}
+
+
 def apply_command(args) -> dict:
-    """profile apply --plan F (preview) | --confirm CODE (run) | --resume [--resolve N:done|retry]"""
+    """profile apply --plan F (preview) | --confirm CODE (run) | --resume [--resolve N:done|retry] | --undo (preview)"""
+    if args.undo:
+        if args.plan or args.confirm or args.resume:
+            return {"ok": False, "code": "bad_args", "error": "--undo only previews; run it with --confirm",
+                    "next": "profile apply --confirm CODE"}
+        return undo_preview()
     if args.plan and (args.confirm or args.resume):
         return {"ok": False, "code": "bad_args", "error": "--plan only previews; run it with --confirm or --resume alone",
                 "next": "profile apply --confirm CODE"}
