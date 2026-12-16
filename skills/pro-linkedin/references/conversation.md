@@ -46,18 +46,20 @@ Never ask the same item again in this run. "그만": stop, say what is done and 
 - Korean: "~해요" by default, another tone only when the person's own posts clearly show it (`memory recall`, `voice show` first). Never clipped ~다 by default.
 - Call the Featured section "대표 작업"; name LinkedIn's own label "추천" once ("화면에는 '추천'이라고 되어 있어요").
 
+Two "몰라" in a row on one post: stop asking about it. Write what exists (short and true is fine) or keep it for later; never a third question on the same post.
+
 ## A post, the same way
 
 Kinds, the writer and the recommendation: `references/post-kinds.md` (`topics list` gives `recommendation`).
 
-1. Bring the one `recommendation.first` with its reason, in plain words ("굵직한 소식", never a form). "올릴 게 없어" > offer three
+1. If they already named the post, do that one (skip this step and the kind suggestion). Otherwise bring the one `recommendation.first` with its reason, in plain words ("굵직한 소식", never a form). "올릴 게 없어" > offer three
    concrete ideas from their own work, one line each, and let them pick one (this is the only time you list).
 2. One question per message, none for what was already answered (two questions in one message is a bug). Thin post (`recommendation.thin`): ask its one `question`,
    built from facts already found; no `question` > say it is thin and offer "나중에" (kept, it comes back: `post-kinds.md` Later). No answer: draft without it. No scene known: open with
    the number or the result. A solved problem is `learned` or `story`, never `launch`.
-3. Draft (`brag plan`, write, `brag check`), show one draft. "좀 딱딱해" > rewrite that only, and keep the lesson (`memory learn`).
+3. Draft (`brag plan`, write, `brag check`), show one draft. "좀 딱딱해" / "너무 가벼운데" > change wording only; a lesson in their own words is saved with `memory learn --kind feedback`, a taste only by the **Taste** rule in `post-kinds.md` (never after one "응").
 4. Short is fine. Never add filler or invented sentences to reach a length.
-5. Picture: ask for a real screen of theirs first ("그 화면 캡처 하나 있어요?"). Only when there is none, or they say so, make the card.
+5. Picture (its own question, also for a kind that needs no more facts): ask for a real screen of theirs first ("그 화면 캡처 하나 있어요?"). Only when there is none, or they say so, make the card.
    Then the approval message with text, picture and audience.
    `prepare` > (yes) > `fill` > `submit`. Nothing is submitted without a yes to that exact text, picture and audience.
 

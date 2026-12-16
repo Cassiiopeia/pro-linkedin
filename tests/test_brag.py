@@ -61,7 +61,9 @@ class BragPlanAndCheck(unittest.TestCase):
         self.assertIn("boasting_word", problems(body + " 최고의 결과였습니다."))
         self.assertIn("too_many_emoji", problems(body + " 🎉🎉🎉"))
         self.assertIn("sounds_like_an_ad", problems(body + " Free masterclass, DM me 'START'. Comment YES below, #1 mentor, 10X your career."))
-        self.assertIn("length", problems("짧음"))
+        self.assertIn("length", problems("짧음"))  # 10자 미만만 막힘
+        short = brag.check_text("스터디 앱 첫 버전을 마쳤어요.", {"what": "스터디 앱 첫 버전"})
+        self.assertEqual((short["ok"], len(short["notes"])), (True, 1))  # 짧아도 사실이면 허용 + 알림
         self.assertIn("link_word_not_given", problems(body + " 그래서 가능했습니다."))
         self.assertIn("call_to_action_not_given", problems(body + " 여러분의 이야기도 알려 주세요."))
 

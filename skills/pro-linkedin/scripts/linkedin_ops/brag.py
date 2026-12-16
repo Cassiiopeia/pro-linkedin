@@ -145,7 +145,9 @@ def check_text(text: str, facts: dict, language: str = "ko") -> dict:
     ad = adcheck.check_text(text)
     if ad["is_ad_like"]:
         flag("sounds_like_an_ad", ", ".join(hit["rule"] for hit in ad["hits"]))
-    return {"ok": not problems, "code": "ok" if not problems else "brag_text_needs_changes", "problems": problems, "ad_check": ad,
+    # 짧아도 사실이면 허용: 문제가 아니라 알림으로만 남김 (채워 넣지 않음)
+    notes = ["short_but_true: a short true post is fine; never pad it, offer 'later' to wait for one more real fact"] if length < rules["short_note_below"][language] else []
+    return {"ok": not problems, "code": "ok" if not problems else "brag_text_needs_changes", "problems": problems, "notes": notes, "ad_check": ad,
             "summary": "post matches the facts and the writing rules" if not problems else f"{len(problems)} problem(s): " + ", ".join(sorted({p['check'] for p in problems})),
             "next": None if not problems else "fix the text (never add facts the user did not give), then check again"}
 
