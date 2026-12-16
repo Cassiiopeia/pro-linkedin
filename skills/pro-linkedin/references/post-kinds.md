@@ -62,3 +62,9 @@
 - **Remember after the person decides** (a sample picked, or a kind they asked for): `memory learn --kind preference --tags liked-kind:<kind>`; tell them in one line that you will remember it.
 - **First line**: at most 70 characters (`brag check`), one concrete moment.
 - **Status**: draft accepted > `topics set --id ID --status draft`; it stays a draft until the approval message with a yes.
+
+## Write order (two things only after the person accepts the draft with a yes)
+1. Choosing a way ("빼고 써 줘", a sample) changes nothing stored.
+2. Only after "응" to the shown draft: `topics set --id ID --status draft`, then `memory learn --kind preference --tags liked-kind:<kind>` (tell them in one line). Never before.
+3. Story facts: how it was found goes in `solved` together with the fix; the scene in `moment`; `hard` only if the person named a difficulty. `ask_for_better_post` questions are optional: skip them once the post stands (3 questions before the first draft is the ceiling).
+4. JSON for `brag` goes through a file or a quoted heredoc (`cat <<'EOF' > in.json`), never `echo "...\n..."` (the shell breaks the line breaks; the error `bad_input` says so).
