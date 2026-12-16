@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, brag, certificate_photo, creds, install, memory, profile_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, brag, certificate_photo, creds, install, local_projects, memory, next_gap, profile_commands, projects_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -133,6 +133,17 @@ def build_parser() -> JsonArgumentParser:
     profiler.add_argument("--input", default="-", help="JSON snapshot of the profile; - for stdin")
     profiler.add_argument("--level", choices=["beginner", "junior", "senior"], help="the level the user confirmed (else detected)")
     profiler.add_argument("--lang", choices=["en", "ko"], default="en", help="language of the gaps and questions")
+    nearby = add("local", local_projects.local_command, "read the user's own work in folders they name: manifests, README and git history only")
+    nearby.add_argument("action", choices=["connect", "list", "forget"])
+    nearby.add_argument("folder", nargs="?", help="folder the user named")
+    nearby.add_argument("--include", action="append", default=[], help="connect: a project that needed a yes and got it (repeatable)")
+    guide = add("next", next_gap.next_command, "the one most valuable thing to add now, with what was found for it; remembers skip, later, none, done")
+    guide.add_argument("--input", default="-", help="JSON snapshot of the profile (as for profile check); - for stdin")
+    guide.add_argument("--facts", help="projects.json from `projects rank`")
+    guide.add_argument("--answer", choices=list(next_gap.ANSWERS), help="the user's answer to the item given by --id")
+    guide.add_argument("--id")
+    guide.add_argument("--level", choices=["beginner", "junior", "senior"])
+    guide.add_argument("--lang", choices=["en", "ko"], default="en")
     checker = add("check", writing_commands.draft_check, "flag a draft that breaks the writing rules")
     checker.add_argument("--input", default="-")
     add("setup", install.command, "create the environment with Playwright and the keychain library (once)")
@@ -140,6 +151,19 @@ def build_parser() -> JsonArgumentParser:
     secret.add_argument("action", choices=["set", "check", "remove"])
     secret.add_argument("name")
     secret.add_argument("--from-file", help='JSON {"user": ..., "password": ...}; deleted after reading')
+    hub = add("github", projects_commands.github_command, "connect the user's own GitHub sign-in (read only)")
+    hub.add_argument("action", choices=["connect"])
+    hub.add_argument("--token", action="store_true", help="the user types a token, hidden, in their own terminal")
+    projects = add("projects", projects_commands.projects_command, "facts about the user's repositories: scan, rank, exclude")
+    projects.add_argument("action", choices=["scan", "rank", "new", "exclude"])
+    projects.add_argument("pattern", nargs="?", help="exclude: repository name or owner/name pattern")
+    projects.add_argument("--out", help="folder for scan.json and projects.json")
+    projects.add_argument("--scan", help="rank: the scan.json to rank")
+    projects.add_argument("--user", help="scan: GitHub account name (public data when there is no sign-in)")
+    projects.add_argument("--clones", help="scan: a folder of local git clones the user named")
+    projects.add_argument("--fresh", action="store_true", help="scan: do not use the one-hour cache")
+    projects.add_argument("--lang", choices=["en", "ko"], default="en", help="rank: language of the reasons")
+    projects.add_argument("--top", type=int, default=15, help="rank: rows in the answer")
     reset = add("signin", install.reset_signin, "forget a failed automatic sign-in after fixing the credential")
     reset.add_argument("action", choices=["reset"])
     return parser

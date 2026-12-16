@@ -1,0 +1,87 @@
+"""projects scan and rank on a fixture GitHub: 2 organizations, 60 repositories, exclusions, reasons, skills, speed"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import urllib.request
+from pathlib import Path
+
+from free_port import free_port
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "skills" / "pro-linkedin" / "scripts" / "linkedin_cli.py"
+
+
+class Projects(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        port = free_port()
+        cls.home = Path(tempfile.mkdtemp())
+        cls.env = {key: value for key, value in os.environ.items() if key not in ("GITHUB_TOKEN", "GH_TOKEN")}
+        cls.env.update(PRO_LINKEDIN_HOME=str(cls.home), PRO_LINKEDIN_GITHUB_API=f"http://127.0.0.1:{port}",
+                       PRO_LINKEDIN_NO_SYSTEM_SIGNIN="1", PYTHONIOENCODING="utf-8")
+        cls.server = subprocess.Popen([sys.executable, str(ROOT / "tests" / "fixture_github.py"), str(port)])
+        cls.addClassCleanup(cls.server.kill)
+        for _ in range(50):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/site/up", timeout=1)
+                break
+            except OSError:
+                time.sleep(0.2)
+        cls.out = cls.home / "out"
+        cls.scan = cls.call("projects", "scan", "--out", str(cls.out), "--user", "maker")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.terminate()
+        cls.server.wait()
+        shutil.rmtree(cls.home, ignore_errors=True)
+
+    @classmethod
+    def call(cls, *args):
+        done = subprocess.run([sys.executable, str(CLI), *args], capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", env=cls.env, timeout=200)
+        return json.loads(done.stdout.strip().splitlines()[-1])
+
+    def data(self, name):
+        return json.loads((self.out / name).read_text(encoding="utf-8"))
+
+    def test_1_sixty_repositories_under_a_minute_with_reasons_for_what_is_left_out(self):
+        self.assertTrue(self.scan["ok"], self.scan)
+        self.assertLess(self.scan["seconds"], 60)
+        self.assertEqual(self.scan["organizations"], 2)
+        left = {row["full_name"].split("/")[1]: row["reason"] for row in self.data("scan.json")["left_out"]}
+        self.assertEqual(left["forked-thing"], "fork")
+        self.assertEqual(left["nothing-inside"], "empty")
+        self.assertIn("course work", left["java-homework"])
+        self.assertEqual(left["not-mine"], "no commits of yours")
+        self.assertIn("profile", left["maker"])
+        self.assertNotIn("secret-work", json.dumps(self.data("scan.json")["projects"]))  # no token: public data only
+
+    def test_2_rank_puts_shipped_first_and_says_why(self):
+        self.call("projects", "rank", "--scan", str(self.out / "scan.json"))
+        ranked = self.data("projects.json")["ranked"]
+        self.assertEqual([row["name"] for row in ranked[:2]], ["shipped-app", "prize-winner"])
+        self.assertIn("on a store and reachable", ranked[0]["reasons"])
+        self.assertIn("an award is named in the README", ranked[1]["reasons"])
+        self.assertTrue(any(p.endswith("docs/screen.png") for p in ranked[0]["pictures"]))
+        self.assertFalse(any("shields" in p for p in ranked[0]["pictures"]))
+
+    def test_3_skills_come_from_own_commits_and_manifests(self):
+        skills = {row["skill"] for row in self.data("scan.json")["skills"]["suggested"]}
+        self.assertTrue({"Spring Boot", "Docker", "GitHub Actions", "React", "Java", "Python"} <= skills, skills)
+
+    def test_4_exclusion_rules_and_no_sign_in(self):
+        self.call("projects", "exclude", "club-one/*")
+        again = self.call("projects", "scan", "--out", str(self.out), "--user", "maker")
+        self.assertNotIn("prize-winner", [row["name"] for row in self.data("scan.json")["projects"]], again)
+        connect = self.call("github", "connect")
+        self.assertFalse(connect["is_connected"], connect)
+
+
+if __name__ == "__main__":
+    unittest.main()
