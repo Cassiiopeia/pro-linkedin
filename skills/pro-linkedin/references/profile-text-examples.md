@@ -1,16 +1,16 @@
 # Headline and About examples (made-up people, Korean)
 
-Each set passes `profile text-check` with its facts (tested). Two versions per text: what was built, and what comes next (only if said) or who uses it.
+Each set passes `profile text-check` with its facts (tested). Two versions per text, different in angle. No job search or wish to move: that goes in only after the person says it may be public.
 No section names, no list of virtues. The person's own manner wins over these; never copy their paragraph order.
 
 ## Beginner: 박지우 (예시 인물)
 
-Facts: {"role": "컴퓨터공학과 3학년", "school": "예시대학교", "skills": ["Flutter", "Java", "Firebase"], "project": "같이 공부할 사람을 모으는 스터디 그룹 앱", "team": "친구 두 명", "proof": ["팀원 12명이 매주 사용"], "looking_for": "2027 여름 모바일 또는 백엔드 인턴"}
+Facts: {"role": "컴퓨터공학과 3학년", "school": "예시대학교", "skills": ["Flutter", "Java", "Firebase"], "project": "같이 공부할 사람을 모으는 스터디 그룹 앱", "team": "친구 두 명", "proof": ["팀원 12명이 매주 사용"]}
 
 ### Headline (2 versions)
 
 1. 스터디 그룹 앱 만드는 컴공 3학년, 팀원 12명이 매주 써요
-2. 2027 여름 모바일이나 백엔드 인턴 찾는 컴퓨터공학과 3학년
+2. 같이 공부할 사람을 모으는 앱을 만드는 컴퓨터공학과 3학년
 
 ### About (2 versions)
 
@@ -23,14 +23,14 @@ Version 1:
 
 Version 2:
 ```text
-2027 여름에 모바일이나 백엔드 인턴을 하고 싶어요.
+컴퓨터공학과 3학년이에요.
 
-지금까지는 친구 두 명과 스터디 그룹 앱을 만들었어요. Flutter와 Firebase로 만들었고 팀원 12명이 매주 쓰고 있어요. Java도 할 줄 알아요.
+친구 두 명과 같이 공부할 사람을 모으는 스터디 그룹 앱을 만들었어요. Flutter와 Firebase로 만들었고 팀원 12명이 매주 쓰고 있어요. Java도 할 줄 알아요.
 ```
 
 ## Junior: 한민지 (예시 인물)
 
-Facts: {"role": "백엔드 개발자", "company": "예시스튜디오", "skills": ["Java", "Spring", "PostgreSQL"], "project": "캠퍼스 버스 앱 서버", "proof": ["주문 목록 응답 1.8초에서 0.2초", "학생 3,200명이 매일 사용", "주문 흐름 통합 테스트로 실패한 배포 감소"], "looking_for": "결제와 주문 서버를 더 깊이 다루는 일"}
+Facts: {"role": "백엔드 개발자", "company": "예시스튜디오", "skills": ["Java", "Spring", "PostgreSQL"], "project": "캠퍼스 버스 앱 서버", "proof": ["주문 목록 응답 1.8초에서 0.2초", "학생 3,200명이 매일 사용", "주문 흐름 통합 테스트로 실패한 배포 감소"]}
 
 ### Headline (2 versions)
 
@@ -48,9 +48,9 @@ Version 1:
 
 Version 2:
 ```text
-다음엔 결제와 주문 서버를 더 깊이 다루는 일을 하고 싶습니다.
+예시스튜디오에서 캠퍼스 버스 앱 서버를 맡고 있습니다.
 
-지금은 예시스튜디오에서 캠퍼스 버스 앱 서버를 맡고 있습니다. 학생 3,200명이 매일 쓰는 서비스이고, 주문 목록 응답을 1.8초에서 0.2초로 줄였습니다.
+학생 3,200명이 매일 쓰는 서비스이고, 주문 목록 응답을 1.8초에서 0.2초로 줄였습니다.
 ```
 
 ## Senior: 오동현 (예시 인물)

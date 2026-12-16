@@ -59,7 +59,7 @@ def _first_sentence(text: str) -> str:
     return SENTENCE_END.split(text.strip(), 1)[0]
 
 
-def _check_one(kind: str, text: str, level: str, facts: dict, banner_text: str, rules: dict, level_rules: dict, said: str = "") -> list[dict]:
+def _check_one(kind: str, text: str, level: str, facts: dict, banner_text: str, rules: dict, level_rules: dict, said: str = "", is_wish_public: bool = False) -> list[dict]:
     limits, problems = rules["limits"], []
     source = _facts_text(facts)
 
@@ -92,7 +92,7 @@ def _check_one(kind: str, text: str, level: str, facts: dict, banner_text: str, 
         flag("mixed_separators", "one kind of separator at most; write it as a phrase")
     if kind == "headline" and banner_text and PUNCTUATION.sub("", banner_text) in PUNCTUATION.sub("", text):
         flag("banner_repeats_headline", "the banner line must not repeat the headline word for word")
-    problems += natural.check(text, f"{source}\n{said}", kind)
+    problems += natural.check(text, f"{source}\n{said}", kind, {"wish"} if is_wish_public else set())
     if adcheck.check_text(text)["is_ad_like"]:
         flag("sounds_like_an_ad", "reads like an ad")
     return problems
@@ -106,7 +106,8 @@ def check_variants(check_input: dict) -> dict:
         return {"ok": False, "code": "bad_input", "summary": "kind must be headline or about; level beginner, junior or senior"}
     facts = clean_facts(check_input.get("facts", {}), rules)
     variants = [str(text).strip() for text in check_input.get("variants", [])]
-    results = [{"index": i + 1, "text": text, "problems": _check_one(kind, text, level, facts, check_input.get("banner_text", ""), rules, level_rules, str(check_input.get("said", "")))}
+    results = [{"index": i + 1, "text": text, "problems": _check_one(kind, text, level, facts, check_input.get("banner_text", ""), rules, level_rules, str(check_input.get("said", "")), check_input.get("is_wish_public") is True),
+                "hints": natural.hints(text, str(check_input.get("said", "")), kind)}
                for i, text in enumerate(variants)]
     whole = []
     if len(variants) != rules["variant_count"]:

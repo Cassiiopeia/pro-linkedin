@@ -19,6 +19,7 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 - How a thing was made takes a verb ('타입스크립트로 만들었고'), never a bare '타입스크립트고' or a list like '화면은 A, 스크립트는 B'.
 - A headline is one phrase; no tool name hung on after a comma.
 - Every named thing gets one plain phrase on what it is for ("meal-bot, 학과 식단을 알려 주는 봇").
+- A wish to leave or a job search is never public by default (`profile.md`).
 - No skeleton. Tell what happened, the way the person would tell a colleague. Stop when the facts end.
 - A short dry post beats a warm invented one. One sentence can be the whole post.
 - Start wherever the telling starts: the result, the problem, the number, the decision. Not the same way twice in a row.
@@ -36,7 +37,7 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 | 배웠어요, 감사해요, 뿌듯했어요 nobody said | end at the facts |
 | 한참, 가만히, 문득, a scene nobody told | start with what happened |
 | numbered lessons, a closing question, more than 3 hashtags | leave them out |
-| three sentences in a row ending alike and equally long | join two, or change the order |
+| three ~습니다 sentences in a row, equally long (~해요: only a hint) | join two, or change the order; never twist a sentence |
 | thrilled to, excited to, delve, three adjectives in a row | plain words |
 
 ## Last step, always

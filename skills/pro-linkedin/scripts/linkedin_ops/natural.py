@@ -8,6 +8,7 @@ RULES_PATH = Path(__file__).with_name("natural_rules.json")
 SENTENCE = re.compile(r"[^.!?。\n]+[.!?。]*")
 WORD = re.compile(r"[가-힣A-Za-z0-9]+")
 HASHTAG = re.compile(r"(?<![\w&])#[\w가-힣]+")
+SAME_ENDING_HINT = "three sentences in a row end alike and are as long"
 TRAILING_LINE = re.compile(r"^\s*(https?://\S+|(#\S+\s*)+)\s*$")
 
 
@@ -24,8 +25,8 @@ def _pattern_problems(text: str, said: str, kind: str, allowed: set, rules: dict
     for rule in rules["words"] + rules["translation_style"] + rules["patterns"]:
         if kind not in rule.get("kinds", [kind]) or rule.get("group") in allowed:
             continue
-        # 본인이 쓴 표현(같은 규칙에 걸리는 말)이 있으면 통과
-        if re.search(rule["regex"], said):
+        # 본인이 쓴 표현(같은 규칙에 걸리는 말)이 있으면 통과. 공개하면 곤란한 말은 예외 (허락 뒤 allowed 로만)
+        if not rule.get("is_checked_even_if_said") and re.search(rule["regex"], said):
             continue
         found = re.search(rule["regex"], text)
         if found:
@@ -119,8 +120,19 @@ def check(text: str, said: str = "", kind: str = "post", allowed: set | None = N
     mixed = _mixed_endings(sentences, said, rules) if kind in rules["mixed_endings"]["kinds"] else ""
     if mixed:
         problems.append(_problem("mixed_endings", mixed, rules["mixed_endings"]["hint"]))
-    if kind in rules["same_ending_kinds"]:
-        ending = _same_endings(sentences, said, rules)
-        if ending:
-            problems.append(_problem("same_ending", ending, "three sentences in a row end alike and are as long; join two or change the order"))
+    ending = _repeated_ending(sentences, said, kind, rules)
+    if ending in rules["same_ending"]["refused_endings"]:
+        problems.append(_problem("same_ending", ending, SAME_ENDING_HINT))
     return problems
+
+
+def _repeated_ending(sentences: list[str], said: str, kind: str, rules: dict) -> str:
+    return _same_endings(sentences, said, rules) if kind in rules["same_ending_kinds"] else ""
+
+
+def hints(text: str, said: str = "", kind: str = "post") -> list[str]:
+    """거절하지 않는 참고 사항: ~해요 문장 3개가 같은 모양"""
+    rules = load_rules()
+    ending = _repeated_ending([s.strip() for s in SENTENCE.findall(text) if s.strip()], said, kind, rules)
+    is_hint_only = ending and ending not in rules["same_ending"]["refused_endings"]
+    return [f"same_ending '{ending}': {SAME_ENDING_HINT}; only if it still reads naturally, never twist a sentence"] if is_hint_only else []
