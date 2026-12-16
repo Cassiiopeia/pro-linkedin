@@ -184,6 +184,8 @@ def google_screen(name, lang):
     pages = {
         "passkey": f"<h1>{t['passkey']}</h1><p>sam.example@example.invalid</p><button {go('options')}>{t['other']}</button>",
         "options": f"<h1>{t['options_title']}</h1><div role=link tabindex=0 {go('password')}>{t['enter_password']}</div>",
+        # first step, nothing typed yet: the chooser already offers the password
+        "first": f"<h1>{t['list_title']}</h1><div role=link tabindex=0 {go('password')}>{t['enter_password']}</div><div role=link tabindex=0>{t['other']}</div>",
         "password": f"<input type=password><button {go('second')}>{t['next']}</button>",
         "second": f"<h1>{t['list_title']}</h1><div role=link tabindex=0 {go('phone')}>{t['tap_yes']}</div>",
         "phone": f"<h1>{t['phone']}</h1><p>{t['phone_body']}</p>{closer}",
