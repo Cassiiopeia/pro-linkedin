@@ -4,7 +4,7 @@ from __future__ import annotations
 import getpass
 import sys
 
-from linkedin_ops import creds, github_api, local_projects, projects_news, projects_rank, projects_scan, store
+from linkedin_ops import creds, github_api, local_projects, projects_news, projects_rank, projects_scan, projects_shots, store
 
 KEYCHAIN_ENTRY = "github"
 
@@ -48,6 +48,10 @@ def projects_command(args) -> dict:
         if not args.scan:
             return {"ok": False, "code": "bad_args", "error": "projects new needs --scan FILE"}
         return projects_news.news(args.scan)
+    if args.action == "shots":
+        if not args.scan or not args.out:
+            return {"ok": False, "code": "bad_args", "error": "projects shots needs --scan FILE and --out DIR"}
+        return projects_shots.shots(args.scan, args.out, args.only, args.fresh)
     if args.action == "rank":
         if not args.scan:
             return {"ok": False, "code": "bad_args", "error": "projects rank needs --scan FILE"}
