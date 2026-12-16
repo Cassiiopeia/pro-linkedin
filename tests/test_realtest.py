@@ -72,7 +72,7 @@ class RealTestMode(unittest.TestCase):
         started = self.call("realtest", "start")
         self.assertTrue(started["ok"], started)
         # the oldest post needs scrolling and "Show more"; Honors loads only on scroll; Analytics is not compared
-        self.assertEqual((started["posts"], started["sections"]), (2, 5), started)
+        self.assertEqual((started["posts"], started["sections"]), (2, 7), started)
         self.assertEqual(started["composer"], {"visibility": "anyone", "comments": "anyone"})
         for action, fields in (("award-add", {"title": "x", "issuer": "y", "month": 1, "year": 2026}),
                                ("photo", {"image": "x.png"}),
