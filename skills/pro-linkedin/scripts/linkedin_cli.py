@@ -183,7 +183,10 @@ def run(argv: list) -> dict:
         return {"ok": False, "code": "busy", "error": str(error), "next": "wait for the other action to finish"}
     except browser.BrowserError as error:
         return {"ok": False, "code": error.code, "error": str(error), "next": error.next_step}
-    except (OSError, json.JSONDecodeError) as error:
+    except json.JSONDecodeError as error:
+        return {"ok": False, "code": "bad_input", "error": f"not a JSON object: {error}",
+                "next": "pipe one JSON object to stdin (`--input -`); shapes: references/profile.md and posts.md"}
+    except OSError as error:
         return {"ok": False, "code": "bad_input", "error": str(error)}
 
 

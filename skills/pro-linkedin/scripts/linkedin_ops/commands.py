@@ -134,6 +134,14 @@ def close_command(args) -> dict:
     return {"ok": bool(reply.get("ok")), "code": str(reply.get("code", "ok")), "summary": reply.get("summary")}
 
 
+# apply 의 다시 읽기 전용 (`read` 명령 대상 아님)
+INTERNAL_READS = ("featured",)
+# fill 실패 코드별 다음 행동 (그 외는 references/failures.md)
+FILL_NEXT_STEPS = {"not_found": "record the new label with `override`, then fill again",
+                   "sign_in_yourself": "the user signs in in the window, then `status`, then fill again",
+                   "not_logged_in": "`login`, then fill again"}
+
+
 def actions_command(args) -> dict:
     seen = history.worked()
     rows = []
@@ -141,7 +149,8 @@ def actions_command(args) -> dict:
         rows.append({"action": name, "summary": recipes.load(name)["summary"],
                      "last_filled_here": seen.get(name, {}).get("last_fill"),
                      "last_submitted_here": seen.get(name, {}).get("last_submit")})
-    return {"actions": rows, "reads": list(json.loads(recipes.RECIPES_PATH.read_text(encoding="utf-8"))["reads"]), "next": "show <action>"}
+    reads = json.loads(recipes.RECIPES_PATH.read_text(encoding="utf-8"))["reads"]
+    return {"actions": rows, "reads": [name for name in reads if name not in INTERNAL_READS], "next": "show <action>"}
 
 
 def show_command(args) -> dict:
@@ -193,7 +202,8 @@ def fill_command(args) -> dict:
     history.log_run({"action": draft["action"], "stage": "fill", "draft": draft["id"], "ok": result.get("ok"),
                      "code": result.get("code"), "step": result.get("step"), "matched": result.get("matched")})
     if not result.get("ok"):
-        return {**result, "next": result.get("next") or "record the new label with `override`, then fill again"}
+        return {**result, "next": result.get("next") or FILL_NEXT_STEPS.get(
+            result.get("code"), "answer the code with references/failures.md")}
     draft["status"], draft["filled_path"] = "filled", result["url_path"]
     drafts.save(draft)
     if not recipes.is_local_site():

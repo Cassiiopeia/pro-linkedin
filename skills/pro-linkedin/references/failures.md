@@ -17,6 +17,7 @@
 | `selector_drift` | A label changed: take it from `candidates`, `override <action> --step <id> --names "..."`, fill again |
 | `not_found` | The element the step needs is not on that page; open it and check |
 | `post_not_found` · `quote_mismatch` | Run `read posts`; use its number and words from that post |
+| `option_not_found` with `offered` | The list has no such value; ask for one of `offered` or leave the field out |
 | `option_not_found` · `choice_not_set` | The audience control differs; fill again after checking the window |
 | `needs_premium` | LinkedIn shows that only to Premium members; say so. `premium_limited: true` means a partial list |
 | `comment_not_unique` · `comment_not_found` | Ask which comment; use the exact author name and words |
