@@ -5,6 +5,7 @@ import re
 
 from linkedin_ops import projects_scan
 
+HACKATHON_PATTERN = r"(?i)해커톤|hackathon"
 MAXIMUM_SKILL_FACTS = 6
 MAXIMUM_EXPERIENCE_FACTS = 3
 
@@ -51,7 +52,9 @@ def reason_to_show(project: dict, rules: dict, language: str) -> str:
 
 def project_facts(project: dict) -> list[dict]:
     source = project.get("full_name", project["name"])
-    rows = [fact("project", project["name"], f"GitHub {source}")]
+    is_hackathon = any(re.search(HACKATHON_PATTERN, line) for line in project.get("awards", []))
+    # 회사 일과 섞이지 않게 종류를 적어 줌
+    rows = [fact("hackathon project" if is_hackathon else "own project", project["name"], f"GitHub {source}")]
     said = project.get("readme_summary") or project.get("description")
     if said:
         rows.append(fact("what it does", said, f"README of {source}"))
@@ -72,6 +75,6 @@ def profile_facts(profile: dict, facts: dict, best_project: dict | None) -> list
     else:
         found = [row["skill"] for row in facts.get("skills", {}).get("suggested", [])][:MAXIMUM_SKILL_FACTS]
         rows += [fact("skills", ", ".join(found), "GitHub repositories")] if found else []
-    rows += [fact("experience", " / ".join(entry["lines"][:3]), "profile experience")
+    rows += [fact("company work", " / ".join(entry["lines"][:3]), "profile experience")
              for entry in profile.get("experience", [])[:MAXIMUM_EXPERIENCE_FACTS]]
     return rows + (project_facts(best_project) if best_project else [])

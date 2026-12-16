@@ -6,7 +6,7 @@ import re
 from linkedin_ops import writing
 
 NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
-EMPLOYER_SOURCE = "profile experience"  # 회사 일에서 나온 숫자는 밝혀도 되는지 먼저 물음
+BASIS_WORD = "근거"
 SHORT_TEXT_CHARACTERS = 40
 
 
@@ -31,16 +31,39 @@ def are_alike(first: str, second: str, rules: dict) -> bool:
     return not union or len(words[0] & words[1]) / len(union) >= rules["alike_versions_share"]
 
 
-def unsourced_numbers(item: dict, text: str) -> set[str]:
-    known = numbers(" ".join([item["before"], *(row["value"] for row in item["facts"])]))
-    return numbers(text) - known
+def is_basis_request(typed: str) -> bool:
+    return BASIS_WORD in typed or typed.strip().lower() == "why"
 
 
-def employer_numbers(item: dict, options: list[str], decision: dict) -> list[str]:
-    from_work = numbers(" ".join(row["value"] for row in item["facts"] if row["source"] == EMPLOYER_SOURCE))
-    shown = numbers(" ".join(options)) - numbers(item["before"])
-    wanted = (shown & from_work) - set(decision.get("public", []))
-    return [n for n in ordered_numbers(" ".join(options)) if n in wanted]
+def _public_numbers(item: dict) -> set[str]:
+    """이미 공개된 것(프로필, 공개 README)에 있는 숫자"""
+    return numbers(" ".join([item["before"], *(row["value"] for row in item["facts"])]))
+
+
+def unsourced_numbers(item: dict, text: str, said: list[str]) -> set[str]:
+    return numbers(text) - _public_numbers(item) - numbers(" ".join(said))
+
+
+def private_numbers(item: dict, options: list[str], decision: dict) -> list[str]:
+    """본인 말이나 비공개 자료에서만 나온 숫자: 보여 주기 전에 물음"""
+    private = numbers(" ".join(decision.get("said", []))) - _public_numbers(item) - set(decision.get("public", []))
+    return [n for n in ordered_numbers(" ".join(options)) if n in private]
+
+
+def _quoted_phrase(options: list[str], asked: list[str]) -> str:
+    """물어볼 숫자가 들어 있는 말 토막 (예: 월 30건에서 0건)"""
+    end = r"(?=(?:으로|로|을|를|이|가|은|는)?(?:\s|[.,]|$))"
+    span = r"(?:[월연주]\s?)?" + re.escape(asked[0]) + (r".*?" + re.escape(asked[-1]) if len(asked) > 1 else "") + r"[^\s\d]*?" + end
+    found = next((match.group() for text in options if (match := re.search(span, text))), ", ".join(asked))
+    return found
+
+
+def _topic(phrase: str, language: str) -> str:
+    """'...'은/는: 끝 글자 받침으로 고름; 한글이 아니면 쉼표"""
+    last = phrase[-1]
+    if language != "ko" or not "가" <= last <= "힣":
+        return f"'{phrase}',"
+    return f"'{phrase}'" + ("은" if (ord(last) - ord("가")) % 28 else "는")
 
 
 def read_answer(item: dict, typed: str, rules: dict, is_number_question: bool = False) -> tuple[str | None, int | None]:
@@ -59,8 +82,9 @@ def _source_name(source: str, rules: dict, language: str) -> str:
     return rules["sources"][language].get(source, source)
 
 
-def _basis(item: dict, options: list[str], decision: dict, rules: dict, language: str) -> list[str]:
+def basis(item: dict, decision: dict, rules: dict, language: str) -> list[str]:
     """새 글의 숫자가 어디서 왔는지, 그리고 글쓴이가 적은 근거"""
+    options = options_of(item, decision)
     shown = [n for n in ordered_numbers(" ".join(options)) if n not in numbers(item["before"])]
     found: dict[str, list[str]] = {}  # 근거 한 줄 > 그 줄로 확인되는 숫자들
     for number in shown:
@@ -83,7 +107,7 @@ def _remarks(options: list[str], rules: dict, language: str) -> list[str]:
 def card(item: dict, decision: dict, rules: dict, language: str) -> dict:
     """휴대폰 한 화면 분량: 무엇, 왜, 지금 글, 새 글, 근거, 고를 말"""
     options, say = options_of(item, decision), rules["say"][language]
-    asked = employer_numbers(item, options, decision)
+    asked = private_numbers(item, options, decision)
     is_changed = decision.get("answer") == "change"
     if asked:
         shape = "number"
@@ -95,10 +119,10 @@ def card(item: dict, decision: dict, rules: dict, language: str) -> dict:
         shape = "question" if item["kind"] == "question" and not options else "text"
     shown = {"id": item["id"], "what": item["what"], "why": say["changed"] if is_changed else item["why"], "now": item["before"],
              "new": options if len(options) > 1 else (options[0] if options else ""),
-             "basis": _basis(item, options, decision, rules, language), "answer_with": rules["answer_with"][language][shape],
+             "basis": [] if asked else basis(item, decision, rules, language), "answer_with": rules["answer_with"][language][shape],
              "remarks": _remarks(options, rules, language) if is_changed else []}
     if asked:  # 숫자부터 확인, 새 글은 아직 보여 주지 않음
-        shown.update(why=f"{', '.join(asked)}: {say['number']}", new="")
+        shown.update(why=say["number"].format(phrase=_topic(_quoted_phrase(options, asked), language)), new="")
     return shown
 
 

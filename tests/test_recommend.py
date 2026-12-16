@@ -121,12 +121,18 @@ class RecommendTest(unittest.TestCase):
             draft = lambda *values: self.run_cli(home, "recommend", "draft", "--id", "headline", *[a for v in values for a in ("--value", v)])
             self.assertEqual(draft("Flutter Java developer", "Java Flutter developer")["code"], "too_alike")
             self.assertEqual(draft("Developer with 5 releases", "Keeps meeting rooms bookable")["code"], "no_source")
-            card = draft("Booking errors from 30 to 0 a month", "Keeps meeting rooms bookable")["card"]
-            self.assertIn("회사 밖에 밝혀도 되는 숫자인가요?", card["why"])
+            public = draft("Booking errors from 30 to 0 a month", "Keeps meeting rooms bookable")["card"]
+            self.assertEqual(len(public["new"]), 2)  # already on the profile: not asked
+            self.assertEqual(draft("Developer · Java", "Keeps meeting rooms bookable")["code"], "middle_dot")
+            said = ["--said", "월 45건에서 2건으로 줄였어"]
+            card = self.run_cli(home, "recommend", "draft", "--id", "headline", "--value", "예약 오류를 월 45건에서 2건으로 줄인 개발자",
+                                "--value", "Keeps meeting rooms bookable", *said)["card"]
+            self.assertEqual(card["why"], "'월 45건에서 2건'은 회사 밖에 밝혀도 되는 숫자인가요?")
             self.assertEqual((card["new"], card["answer_with"]), ("", "밝혀도 돼 / 안 돼 / 나중에"))
             card = self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", "안 돼")["card"]
             self.assertEqual(card["new"], "Keeps meeting rooms bookable")
-            self.assertEqual(draft("Errors down to 0", "Keeps meeting rooms bookable")["code"], "number_private")
+            self.assertEqual(self.run_cli(home, "recommend", "draft", "--id", "headline", "--value", "오류를 2건으로", "--value",
+                                          "Keeps meeting rooms bookable", *said)["code"], "number_private")
             self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", "고칠래", "--value", "Meeting room developer")
             self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", "네")
             final = self.run_cli(home, "recommend", "final")
