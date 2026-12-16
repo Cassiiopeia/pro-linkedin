@@ -322,8 +322,8 @@
  },
  "check": {
   "min_characters": {
-   "ko": 30,
-   "en": 100
+   "ko": 10,
+   "en": 20
   },
   "max_characters": {
    "ko": 1200,
@@ -372,7 +372,11 @@
    "함께해요",
    "어떻게 생각",
    "여러분"
-  ]
+  ],
+  "short_note_below": {
+   "ko": 30,
+   "en": 60
+  }
  },
  "card_max_words": 6
 }
