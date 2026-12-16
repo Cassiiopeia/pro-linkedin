@@ -221,7 +221,9 @@ PROFILE_DUMP_SCRIPT = """() => {
   };
   return {
     text: root.innerText, html: root.outerHTML,
-    sections: [...root.querySelectorAll('section')].map(s => ({name: ((s.querySelector('h1,h2,h3') || {}).innerText || '').split('\\n')[0].trim(), text: own(s)})),
+    sections: [...root.querySelectorAll('section')].map(s => ({name: ((s.querySelector('h1,h2,h3') || {}).innerText || '').split('\\n')[0].trim(), text: own(s),
+      items: [...s.querySelectorAll('li, [role=listitem]')].filter(i => i.closest('section') === s && !i.parentElement.closest('li, [role=listitem]'))
+        .map(i => i.innerText.trim()).filter(Boolean)})),
     items: [...root.querySelectorAll('li, [role=listitem]')].filter(i => !i.parentElement.closest('li, [role=listitem]'))
       .map(i => i.innerText.trim()).filter(Boolean),
     images: [...root.querySelectorAll('img')].map(i => ({src: i.currentSrc || i.src, alt: i.alt, width: i.naturalWidth, height: i.naturalHeight}))

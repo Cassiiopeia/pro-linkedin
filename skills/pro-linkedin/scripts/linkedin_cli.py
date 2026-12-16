@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, brag, certificate_photo, creds, install, local_projects, memory, next_gap, profile_commands, projects_commands, realtest, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, brag, certificate_photo, creds, install, local_projects, memory, next_gap, profile_commands, projects_commands, realtest, recommend, links_check, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -145,6 +145,18 @@ def build_parser() -> JsonArgumentParser:
     guide.add_argument("--id")
     guide.add_argument("--level", choices=["beginner", "junior", "senior"])
     guide.add_argument("--lang", choices=["en", "ko"], default="en")
+    advice = add("recommend", recommend.recommend_command, "recommendations for the whole profile; the user decides each; nothing is written")
+    advice.add_argument("action", nargs="?", choices=["draft", "decide", "more", "final"])
+    advice.add_argument("--input", default="-", help="profile.json from `profile read` (or a snapshot); - for stdin")
+    advice.add_argument("--facts", help="projects.json from `projects rank`")
+    advice.add_argument("--id")
+    advice.add_argument("--answer", choices=list(recommend.ANSWERS))
+    advice.add_argument("--value", help="draft or decide change: the new text")
+    advice.add_argument("--level", choices=["beginner", "junior", "senior"])
+    advice.add_argument("--lang", choices=["en", "ko"], default="en")
+    opener = add("links", links_check.links_command, "open each proposed link without sign-in: title and status")
+    opener.add_argument("action", choices=["check"])
+    opener.add_argument("--url", action="append", required=True)
     checker = add("check", writing_commands.draft_check, "flag a draft that breaks the writing rules")
     checker.add_argument("--input", default="-")
     add("setup", install.command, "create the environment with Playwright and the keychain library (once)")

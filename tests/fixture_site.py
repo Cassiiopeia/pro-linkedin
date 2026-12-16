@@ -147,6 +147,8 @@ def profile_sections():
     PROFILE_SECTIONS["Analytics"] = f"viewers {99 if moved else 12}"
     inner = "".join(f"<section><h2>{n}</h2><p>{t + (' edited' if n == 'About' and 'profile_changed' in MODE else '')}</p></section>"
                     for n, t in PROFILE_SECTIONS.items())
+    # sections with more than the first page shows, as the real page marks them
+    inner += "".join(f"<section><h2>{n}</h2><a href='#'>Show all {n.lower()}</a></section>" for n in ("Education", "Licenses &amp; certifications"))
     followers = 1200 if moved else 900
     impressions, age = (340, "1h \u2022 ") if moved else (334, "2mo \u2022 ")
     lazy = "<section><h2>Honors &amp; awards</h2><p>Best paper" + (" edited" if "late_changed" in MODE else "") + "</p></section>"

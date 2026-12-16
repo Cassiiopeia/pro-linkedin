@@ -20,14 +20,18 @@ class ProfileRead(FixtureCase):
         self.assertEqual(profile["about"], "About text")
         self.assertIn("Read School", profile["details"]["education"]["text"])
         self.assertEqual(profile["not_read"], [])
+        self.assertEqual(profile["sections"]["education"], "read")
+        self.assertEqual(profile["sections"]["skills"], "empty")  # not on the first page: no page load for it
         self.assertEqual(self.state(), before)
         if sys.platform != "win32":
             self.assertEqual(os.stat(out).st_mode & 0o777, 0o700)
 
     def test_2_a_small_budget_leaves_pages_unread(self):
-        result = self.call("profile", "read", "--out", str(self.home / "small"), "--max-loads", "5")
-        self.assertLessEqual(result["page_loads"], 5)
-        self.assertIn("not read: ", result["summary"])
+        result = self.call("profile", "read", "--out", str(self.home / "small"), "--max-loads", "2")
+        self.assertLessEqual(result["page_loads"], 2)
+        profile = json.loads((self.home / "small" / "profile.json").read_text(encoding="utf-8"))
+        self.assertIn("not_read", profile["sections"].values())  # "not read" is never "empty"
+        self.assertNotEqual(profile["sections"]["honors"], "empty")
 
 
 if __name__ == "__main__":
