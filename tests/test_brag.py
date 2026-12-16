@@ -1,4 +1,4 @@
-"""자랑하기: plan hands over facts and structure; check catches made-up numbers, names, form labels and ads; the examples in SKILL.md pass
+"""자랑하기: plan hands over facts and structure; check catches made-up numbers, names, form labels and ads; the examples in references pass
 Card and preview run in headless Chrome (skipped when none is installed)"""
 import json
 import sys
@@ -13,7 +13,7 @@ from linkedin_ops import brag, brag_card, brag_preview, chrome  # noqa: E402
 from png_fixture import write_plain_png  # noqa: E402
 
 EXAMPLES = json.loads((ROOT / "skills" / "pro-linkedin" / "scripts" / "linkedin_ops" / "brag_examples.json").read_text(encoding="utf-8"))
-SKILL_TEXT = (ROOT / "skills" / "pro-linkedin" / "SKILL.md").read_text(encoding="utf-8")
+EXAMPLES_TEXT = (ROOT / "skills" / "pro-linkedin" / "references" / "post-examples.md").read_text(encoding="utf-8")
 AWARD_FACTS = {"what": "우수상", "organizer": "예시 캠퍼스 해커톤", "date": "2026-11", "named_people": ["예시 팀원"]}
 
 
@@ -35,15 +35,20 @@ class BragPlanAndCheck(unittest.TestCase):
         missing = brag.build_plan({"type": "award", "facts": {"what": "x"}})
         self.assertEqual(missing["missing"], ["organizer"])
 
+    def test_unused_fact_keys_are_named_in_a_warning(self):
+        self.assertEqual(brag.fact_warnings({"what": "x", "team": "3", "named_people": []}), [])
+        self.assertIn("facts.title", brag.fact_warnings({"what": "x", "title": "y"})[0])
+        self.assertEqual(brag.clean_facts({"team": 3})["team"], "3")
+
     def test_dates_are_written_in_korean(self):
         self.assertEqual([brag.format_date_ko(d) for d in ("2026-11", "2026-11-03", "2026", "상시")], ["2026년 11월", "2026년 11월 3일", "2026년", "상시"])
 
-    def test_every_example_in_skill_md_passes_and_is_written_in_skill_md(self):
+    def test_every_example_passes_and_is_written_in_the_examples_reference(self):
         self.assertEqual({e["type"] for e in EXAMPLES}, set(brag.load_types()["types"]))
         for example in EXAMPLES:
             verdict = brag.check_text(example["text"], brag.clean_facts(example["facts"]))
             self.assertTrue(verdict["ok"], (example["type"], verdict["problems"]))
-            self.assertIn(example["text"], SKILL_TEXT)
+            self.assertIn(example["text"], EXAMPLES_TEXT)
 
     def test_check_catches_made_up_numbers_names_form_labels_and_ads(self):
         def problems(text):

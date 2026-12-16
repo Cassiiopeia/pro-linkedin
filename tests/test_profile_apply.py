@@ -56,6 +56,18 @@ class ProfileApply(FixtureCase):
         both = self.call("profile", "apply", "--plan", str(self.plan_file), "--confirm", "deadbeef")
         self.assertEqual(both["code"], "bad_args", both)
 
+    def test_4_the_approval_shows_audience_comments_and_picture(self):
+        picture = self.home / "shot.png"
+        picture.write_bytes(b"\x89PNG" + b"0" * 4000)
+        plan = self.home / "shown.json"
+        plan.write_text(json.dumps({"entries": [{"action": "post", "values": {"text": "shown", "image": str(picture)}}]}), encoding="utf-8")
+        preview = self.call("profile", "apply", "--plan", str(plan))
+        values = preview["entries"][0]["values"]
+        self.assertEqual(values["image"], "shot.png (3 KB)")
+        self.assertTrue(values["visibility"] and values["comments"], values)
+        picture.write_bytes(b"\x89PNG" + b"1" * 4000)  # 그림이 바뀌면 승인 코드도 바뀜
+        self.assertNotEqual(self.call("profile", "apply", "--plan", str(plan))["confirm_code"], preview["confirm_code"])
+
     def test_3_the_other_two_plan_formats_become_the_same_entries(self):
         entries_plan = self.home / "entries.json"
         entries_plan.write_text(json.dumps({"entries": [

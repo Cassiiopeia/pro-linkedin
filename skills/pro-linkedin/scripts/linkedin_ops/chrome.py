@@ -40,6 +40,10 @@ def executable() -> str:
                        "install Chrome, or set PRO_LINKEDIN_CHROME to the browser's path")
 
 
+ENDPOINT_TIMEOUT_SECONDS = 5  # 창 응답 대기
+ENDPOINT_TRIES = 3  # 응답이 없을 때만 다시 묻는 횟수
+
+
 def _state_file():
     return paths.work_dir("browser", f"{store.settings()['browser_profile']}.json")
 
@@ -50,11 +54,14 @@ def endpoint() -> str | None:
     if not state:
         return None
     address = f"http://127.0.0.1:{state['port']}"
-    try:
-        with urllib.request.urlopen(address + "/json/version", timeout=2):
-            return address
-    except OSError:
-        return None
+    for _ in range(ENDPOINT_TRIES):  # 느린 PC 에서 응답만 늦은 창을 닫힌 창으로 보지 않음 (거절은 바로 None)
+        try:
+            with urllib.request.urlopen(address + "/json/version", timeout=ENDPOINT_TIMEOUT_SECONDS):
+                return address
+        except OSError as error:
+            if not isinstance(getattr(error, "reason", error), TimeoutError):  # 연결 거절 등: 창이 없음
+                return None
+    return None
 
 
 def start() -> str:

@@ -1,7 +1,7 @@
 {
   "_note": "Featured, projects, skills, experience as plan entries (issue 63). Nothing is proven on the real site yet; every entry says so until a recipe is proven.",
   "sections": {
-    "featured": {"key": ["title"], "fields": ["title", "url", "description"], "label": {"ko": "추천", "en": "Featured"}},
+    "featured": {"key": ["title"], "fields": ["title", "url", "description"], "label": {"ko": "대표 작업", "en": "Featured"}},
     "projects": {"key": ["name"], "fields": ["name", "description", "url", "start_date", "end_date"], "label": {"ko": "프로젝트", "en": "Projects"}},
     "skills": {"key": ["name"], "fields": ["name"], "label": {"ko": "스킬", "en": "Skills"}},
     "experience": {"key": ["title", "company"], "fields": ["title", "company", "start_date", "end_date", "bullets"], "label": {"ko": "경력", "en": "Experience"}}

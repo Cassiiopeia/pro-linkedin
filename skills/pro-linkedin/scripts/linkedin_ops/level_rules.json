@@ -112,7 +112,7 @@
         ],
         "ko": [
           "다음 일에 중요한 경력 2개는 무엇인가요?",
-          "추천에 올릴 발표, 오픈소스, 글은 무엇인가요?",
+          "대표 작업에 올릴 발표, 오픈소스, 글은 무엇인가요?",
           "어떤 스킬로 검색되고 싶은가요(최대 6개)?"
         ]
       }
@@ -129,7 +129,7 @@
     },
     "featured": {
       "en": "Featured: show your best work first (project, talk, article, link); senior profiles keep 2 to 4 chosen items.",
-      "ko": "추천: 가장 좋은 작업(프로젝트, 발표, 글, 링크)을 앞에 두세요. 시니어는 고른 2~4개만."
+      "ko": "대표 작업(LinkedIn 화면의 '추천'): 가장 좋은 작업(프로젝트, 발표, 글, 링크)을 앞에 두세요. 시니어는 고른 2~4개만."
     },
     "education": {
       "en": "Education: add your school and what you studied.",
