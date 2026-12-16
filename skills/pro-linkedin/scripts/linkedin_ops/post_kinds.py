@@ -94,7 +94,8 @@ def later_items(rows: list[dict]) -> list[dict]:
     """미뤄 둔 글감 전부(지우지 않음): 미룬 이유, 부족한 것, 미룬 날, 그 뒤 새로 생긴 사실. 목록을 물으면 항상 보임"""
     return [{"id": r["id"], "title": r["title"], "kind": kind_of(r), "since": r.get("later_since", ""),
              "reason": r.get("later_reason", ""), "missing": r.get("later_missing", ""),
-             "new_facts": r.get("later_new_facts", [])} for r in rows if r.get("status") == "later"]
+             "new_facts": r.get("later_new_facts", []),
+             "text": r.get("later_text", ""), "image": r.get("later_image", "")} for r in rows if r.get("status") == "later"]
 
 
 def returning_later(rows: list[dict], today: dt.date | None = None) -> dict | None:

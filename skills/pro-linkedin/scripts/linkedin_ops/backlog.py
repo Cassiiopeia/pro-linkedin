@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import shutil
+from pathlib import Path
 
-from linkedin_ops import audience, sources, store
+from linkedin_ops import audience, drafts, sources, store
 
-LATER_FIELDS = ("later_since", "later_reason", "later_missing", "later_new_facts")
+LATER_FIELDS = ("later_since", "later_reason", "later_missing", "later_new_facts", "later_text", "later_image")
 STATUSES = ("idea", "draft", "ready", "posted", "skipped", "later")  # later: 지금은 안 쓰고 나중에 꺼냄
 SOURCE_WEIGHT = {"told": 5, "github": 2, "notes": 2, "session": 1}
 COMPANY_CHECK = ["company and team names", "internal host, service and repository names", "customer information",
@@ -103,6 +105,19 @@ def change(topic_id: str, **values) -> dict:
             backlog[topic_id].pop(field, None)
     save("backlog", backlog)
     return backlog[topic_id]
+
+
+def kept_draft(topic_id: str, draft_id: str) -> dict:
+    """미뤄 둔 글의 본문과 그림 사본: 임시 폴더나 초안 정리와 무관하게 남음"""
+    draft = drafts.load(draft_id)
+    kept = {"later_text": draft["values"].get("text", "")}
+    if draft.get("image"):
+        folder = store.work_folder() / "later"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / (topic_id + Path(draft["image"]).suffix)
+        shutil.copyfile(draft["image"], target)
+        kept["later_image"] = str(target)
+    return kept
 
 
 def make_series(name: str, ids: list[str]) -> list[dict]:
