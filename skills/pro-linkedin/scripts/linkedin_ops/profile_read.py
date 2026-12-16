@@ -12,7 +12,13 @@ from linkedin_ops import browser, recipes, store
 
 DEFAULT_MAX_LOADS = 12
 LOADS_PER_PAGE_MARGIN = 2  # one page is one load, two when the site answers with a redirect
-DETAIL_PAGES = ("experience", "education", "skills", "certifications", "honors", "projects", "featured")
+# 읽는 순서 = 상한에 걸려도 중요한 칸이 먼저
+DETAIL_PAGES = ("experience", "skills", "honors", "projects", "featured", "education", "certifications")
+# 첫 화면의 칸 제목 (en, ko)
+SECTION_NAMES = {"experience": ("experience", "경력"), "skills": ("skills", "보유 기술", "기술"), "honors": ("honors & awards", "수상 경력", "수상"),
+                 "projects": ("projects", "프로젝트"), "featured": ("featured", "추천"), "education": ("education", "학력"),
+                 "certifications": ("licenses & certifications", "자격증 및 수료증", "자격증")}
+CUT_OFF_WORDS = ("show all", "see all", "모두 보기", "전체 보기")
 ABOUT_NAMES = ("about", "정보", "소개")
 GAP_SECONDS = (6, 12)
 
@@ -40,6 +46,29 @@ def _about(sections: list[dict]) -> str:
     return found.split("\n", 1)[1].strip() if "\n" in found else ""
 
 
+def _contact_links(slug: str) -> dict:
+    """연락처 창 1회: 화면 저장과 캡처 없이 링크 주소만 받음"""
+    return browser.run_engine({"mode": "read", "kind": "contact-links", "url": f"/in/{slug}/overlay/contact-info/", "limit": 0,
+                               "is_signin_allowed": False}, timeout=300)
+
+
+def snapshot_of(profile: dict) -> dict:
+    """Read pages > the snapshot `profile check`, `next` and `recommend` take"""
+    def rows(name: str) -> list[str]:
+        return [item.strip() for item in profile["details"].get(name, {}).get("items", []) if item.strip()]
+
+    def titles(name: str) -> list[str]:
+        return [row.split("\n")[0].strip() for row in rows(name)]
+
+    contact = {"contact_links": profile["contact_links"]} if "contact_links" in profile else {}
+    return {**contact, "education": titles("education"), "headline": profile["headline_guess"], "about": profile["about"], "has_custom_photo": profile["has_photo"],
+            "has_custom_banner": profile["has_banner"], "skills": titles("skills"),
+            "experience": [{"lines": row.split("\n")} for row in rows("experience")],
+            "projects": [{"name": t} for t in titles("projects")], "awards": [{"title": t} for t in titles("honors")],
+            "featured": titles("featured"), "featured_count": len(titles("featured")),
+            "education_count": len(titles("education")), "certification_count": len(titles("certifications"))}
+
+
 def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
     """Profile page first, then the detail pages; stops at a check, a sign-in page or the load budget"""
     folder = Path(out).expanduser()
@@ -52,13 +81,30 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
     dump = first["dump"]
     card = next((s["text"] for s in dump["sections"] if s["text"]), dump["text"])  # first section with own text: the top card
     top = [line.strip() for line in card.split("\n") if line.strip()]
-    profile = {"read_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "top_card_lines": top, "headline_guess": top[1] if len(top) > 1 else "",
+    profile = {"read_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "account": slug, "sections": {}, "top_card_lines": top, "headline_guess": top[1] if len(top) > 1 else "",
                "about": _about(dump["sections"]), "has_photo": (folder / "photo.img").exists(),
                "has_banner": (folder / "banner.img").exists(), "profile_page": {k: dump[k] for k in ("text", "sections", "items")},
                "details": {}, "not_read": []}
+    found = {name: next((s for s in dump["sections"] if s["name"].strip().lower() in words), None) for name, words in SECTION_NAMES.items()}
+    is_known_page = any(found.values()) or bool(profile["about"])  # 아는 제목이 하나도 없으면 "없음"으로 단정하지 않고 상세 화면을 확인
     stopped = None
+    contact = _contact_links(slug) if loads + LOADS_PER_PAGE_MARGIN <= max_loads else {}
+    loads += contact.get("page_loads", 0)
+    if contact.get("ok"):
+        profile["sections"]["contact"], profile["contact_links"] = "read" if contact["links"] else "empty", contact["links"]
+    else:
+        profile["sections"]["contact"] = "not_read"
+        profile["not_read"].append("contact")
     for name in DETAIL_PAGES:
+        section = found[name]
+        if section is None and is_known_page:
+            profile["sections"][name], profile["details"][name] = "empty", {"text": "", "items": [], "is_complete": True}
+            continue
+        if section and not any(word in section["text"].lower() for word in CUT_OFF_WORDS):
+            profile["sections"][name], profile["details"][name] = "read", {"text": section["text"], "items": section["items"], "is_complete": True}
+            continue
         if stopped or loads + LOADS_PER_PAGE_MARGIN > max_loads:
+            profile["sections"][name] = "not_read"
             profile["not_read"].append(name)
             continue
         time.sleep(random.uniform(*GAP_SECONDS) if not recipes.is_local_site() else 0.2)
@@ -66,13 +112,18 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
         loads += result.get("page_loads", 0)
         if not result.get("ok"):
             stopped = result
+            profile["sections"][name] = "not_read"
             profile["not_read"].append(name)
             continue
-        profile["details"][name] = {**{k: result["dump"][k] for k in ("text", "items")}, "is_complete": result["is_complete"]}
+        items = result["dump"]["items"]
+        profile["sections"][name] = "read" if items else "empty"
+        profile["details"][name] = {"text": result["dump"]["text"], "items": items, "is_complete": result["is_complete"]}
     profile["page_loads"] = loads
+    profile["snapshot"] = snapshot_of(profile)
     _private(folder / "profile.json", json.dumps(profile, ensure_ascii=False, indent=1).encode("utf-8"))
     # 요약에는 개수만: 내용은 파일에만 남음
-    summary = f"{len(profile['details'])} detail pages read, {loads} page loads, not read: {', '.join(profile['not_read']) or 'none'}"
+    empty = [n for n, state in profile["sections"].items() if state == "empty"]
+    summary = f"{loads} page loads, empty: {', '.join(empty) or 'none'}, not read: {', '.join(profile['not_read']) or 'none'}"
     return {"ok": not stopped, "code": (stopped or {}).get("code", "ok"), "summary": summary, "path": str(folder / "profile.json"),
             "page_loads": loads, "counts": {name: len(data["items"]) for name, data in profile["details"].items()},
             "has": {"headline": bool(profile["headline_guess"]), "about": bool(profile["about"]), "photo": profile["has_photo"],

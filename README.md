@@ -45,6 +45,21 @@ Known limits (early release): `pro-linkedin --version` is not supported yet ([#3
 
 Site: <https://cassiiopeia.github.io/pro-linkedin/> · Help: [SUPPORT.md](SUPPORT.md)
 
+### Why an installer may show "High Risk"
+
+`npx skills add` shows the ratings of [skills.sh](https://skills.sh/Cassiiopeia/pro-linkedin). Snyk rates this skill
+High. What its three findings are about, and what is true:
+
+- **Credentials (W007).** You may store a sign-in (Google or LinkedIn password). You type it yourself in your terminal
+  with hidden input, it goes into your system keychain, and the assistant never sees it. If you would rather store
+  nothing, sign in by hand in the window.
+- **Text written by others (W011).** The assistant reads comments, notifications and numbers on your own posts. Someone
+  could write text there that tries to steer it. The skill treats that text as data only and writes nothing without your
+  yes, but an AI model can still be fooled: read every preview before you say yes.
+- **Changes on your computer (W013).** It writes to your keychain (only if you store a sign-in), keeps files under
+  `~/.pro-linkedin/`, and opens its own browser window with a local debugging port. While that window is open, other
+  programs running on your computer could control it. `close` shuts it.
+
 ## What it is for
 
 - Post, comment, reply, and keep awards and certifications up to date

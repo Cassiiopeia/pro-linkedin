@@ -18,11 +18,11 @@
     "recommendations": {"en": "A colleague's words count more than your own.", "ko": "내가 하는 말보다 동료가 해 주는 말이 더 믿음이 가요."}
   },
   "found": {
-    "skill": {"en": "I found {skill} in {count} of your projects, last used {last}.", "ko": "{skill}을(를) 프로젝트 {count}개에서 쓰셨고 마지막은 {last}이에요."},
-    "project": {"en": "I found {name}: {reasons}.", "ko": "{name}을(를) 찾았어요: {reasons}."},
+    "skill": {"en": "I found {skill} in {count} of your projects, last used {last}.", "ko": "{skill}: 프로젝트 {count}개에서 쓰셨어요. 마지막 사용일 {last}."},
+    "project": {"en": "I found {name}: {reasons}.", "ko": "찾은 작업 {name}: {reasons}."},
     "award": {"en": "The README of {name} says: {line}", "ko": "{name} README 에 이렇게 적혀 있어요: {line}"},
-    "remove": {"en": "{skill} is on your profile, but {reason}.", "ko": "{skill}이(가) 프로필에 있는데, {reason}."},
-    "doubled": {"en": "it is the same thing as {other}", "ko": "{other}와(과) 같은 것이에요"},
+    "remove": {"en": "{skill} is on your profile, but {reason}.", "ko": "프로필에 있는 기술 {skill}: {reason}."},
+    "doubled": {"en": "it is the same thing as {other}", "ko": "{other}, 이 기술과 같은 것이에요"},
     "weak": {"en": "I only see it in one old project", "ko": "오래된 프로젝트 하나에서만 보여요"}
   },
   "ask": {

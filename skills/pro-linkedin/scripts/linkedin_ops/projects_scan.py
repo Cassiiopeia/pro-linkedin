@@ -78,6 +78,24 @@ def read_readme(client, full_name: str) -> str:
     return base64.b64decode(data["content"]).decode("utf-8", "replace") if data and data.get("content") else ""
 
 
+def readme_summary(readme: str) -> str:
+    """README 첫 설명 문장 (제목, 배지, 표, 링크, 코드 줄 제외)"""
+    is_in_code = False
+    for line in readme.splitlines():
+        text = line.strip()
+        if text.startswith("```"):
+            is_in_code = not is_in_code
+        elif not is_in_code and len(text) >= 20 and text[0] not in "#!<|[-*`=:":
+            return re.sub(r"[*_`]|\[([^\]]*)\]\([^)]*\)", r"\1", text)[:200]
+    return ""
+
+
+def readme_title(readme: str) -> str:
+    """README 첫 큰 제목"""
+    found = re.search(r"^#\s+(.+)$", readme, re.MULTILINE)
+    return re.sub(r"[*_`<>\[\]]|\([^)]*://[^)]*\)", "", found.group(1)).strip()[:80] if found else ""
+
+
 def facts_of(client, repo: dict, login: str, rules: dict, store_cache: dict | None = None) -> dict:
     full_name = repo["full_name"]
     contributors = client.get(f"/repos/{full_name}/contributors?per_page=100") or []
@@ -110,7 +128,7 @@ def facts_of(client, repo: dict, login: str, rules: dict, store_cache: dict | No
     pictures = [p for p in pictures if not any(badge in p for badge in rules["badge_hosts"])]
     pictures += [link["picture"] for link in checked if link["picture"]]
     return {**fact, "languages": languages,
-            "readme_characters": len(readme),
+            "readme_characters": len(readme), "readme_summary": readme_summary(readme), "readme_title": readme_title(readme),
             "has_tests": any(re.search(r"(^|/)(tests?|__tests__|spec)/|(_test|\.test|\.spec|Test)\.\w+$", p) for p in paths),
             "has_ci": any(p.startswith(".github/workflows/") or p in (".gitlab-ci.yml", "Jenkinsfile") for p in paths),
             "releases": [r["tag_name"] for r in releases],
