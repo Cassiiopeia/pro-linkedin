@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urljoin
 
-from linkedin_ops import github_api, local_projects, projects_skills, store
+from linkedin_ops import github_api, local_projects, projects_skills, projects_store_ids, store
 
 RULES_FILE = Path(__file__).with_name("projects_rules.json")
 WORKERS = 16
@@ -99,6 +99,8 @@ def facts_of(client, repo: dict, login: str, rules: dict) -> dict:
     if repo.get("homepage"):
         links.insert(0, repo["homepage"] if repo["homepage"].startswith("http") else "https://" + repo["homepage"])
     checked = [check_link(url) for url in list(dict.fromkeys(links))[:MAXIMUM_LINKS]]
+    app_ids = {"android": [], "ios": []} if repo["private"] else projects_store_ids.package_ids(client, full_name, paths)
+    found_by_id = [link for link in projects_store_ids.live_store_links(app_ids) if link["url"] not in {c["url"] for c in checked}]
     raw_base = f"https://raw.githubusercontent.com/{full_name}/{repo['default_branch']}/"
     pictures = [urljoin(raw_base, a or b) for a, b in MARKDOWN_IMAGE.findall(readme)]
     pictures = [p for p in pictures if not any(badge in p for badge in rules["badge_hosts"])]
@@ -108,7 +110,8 @@ def facts_of(client, repo: dict, login: str, rules: dict) -> dict:
             "has_tests": any(re.search(r"(^|/)(tests?|__tests__|spec)/|(_test|\.test|\.spec|Test)\.\w+$", p) for p in paths),
             "has_ci": any(p.startswith(".github/workflows/") or p in (".gitlab-ci.yml", "Jenkinsfile") for p in paths),
             "releases": [r["tag_name"] for r in releases],
-            "links": [{"url": c["url"], "is_live": c["is_live"], "is_store": any(h in c["url"] for h in hosts)} for c in checked],
+            "links": [{"url": c["url"], "is_live": c["is_live"], "is_store": any(h in c["url"] for h in hosts)} for c in checked] + found_by_id,
+            "app_ids": app_ids,
             "awards": [line.strip(" #*->|")[:200] for line in readme.splitlines() if re.search(rules["award_line"], line)][:5],
             "pictures": list(dict.fromkeys(pictures))[:MAXIMUM_PICTURES],
             "tools": projects_skills.tools_in(client, full_name, paths, rules["skills"])}

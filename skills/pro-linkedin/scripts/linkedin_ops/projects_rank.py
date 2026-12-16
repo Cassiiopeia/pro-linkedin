@@ -10,7 +10,8 @@ from linkedin_ops import projects_scan
 
 # 이유 문장: 영어, 한국어
 REASONS = {
-    "store_live": ("on a store and reachable", "스토어에 올라가 있고 열림"), "site_live": ("has a live site", "접속되는 사이트가 있음"),
+    "store_live": ("on a store and reachable", "스토어에 올라가 있고 열림"),
+    "package_live": ("published as a package (library)", "패키지(라이브러리)로 공개되어 있음"), "site_live": ("has a live site", "접속되는 사이트가 있음"),
     "release": ("released ({} releases)", "릴리스 {}회"), "award": ("an award is named in the README", "README 에 수상 내용이 있음"),
     "tests": ("has tests", "테스트가 있음"), "ci": ("has CI", "자동 검사(CI)가 있음"), "readme": ("has a real README", "README 가 갖춰져 있음"),
     "picture": ("has real pictures", "실제 화면 그림이 있음"), "own_share": ("{}% of the commits are yours", "커밋의 {}%가 본인"),
@@ -29,8 +30,11 @@ def score(project: dict, points: dict, language: str) -> tuple[int, list[str]]:
             reasons.append(REASONS[name][column].format(detail))
 
     live = [link for link in project.get("links", []) if link["is_live"]]
-    if any(link["is_store"] for link in live):
-        add("store_live", points["store_live"])
+    app_hosts = projects_scan.load_rules()["app_store_hosts"]
+    if any(link["is_store"] and any(host in link["url"] for host in app_hosts) for link in live):
+        add("store_live", points["store_live"])  # 앱 스토어 공개 > 패키지 저장소(npm, PyPI)보다 위
+    elif any(link["is_store"] for link in live):
+        add("package_live", points["package_live"])
     elif live:
         add("site_live", points["site_live"])
     if project.get("releases"):
