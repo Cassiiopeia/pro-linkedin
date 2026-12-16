@@ -1,0 +1,28 @@
+# When something fails
+
+| `code` | Next step |
+|---|---|
+| `setup_needed` · `chrome_not_found` | `setup`, or install Chrome |
+| `sign_in_yourself` | Ask the user to sign in in the window, then `status` |
+| `needs_phone_approval` · `needs_linkedin_app_approval` · `needs_verification` | Tell the user what to approve (phone prompt: tap Yes; LinkedIn app: approve); `login --wait` waits for it. Do not start another login meanwhile |
+| `account_not_chosen` | Ask the user with `ask_user`; run the chosen command from `choices` |
+| `credential_not_chosen` · `credential_missing` | Ask the user which account and method; they run the printed `cred set` command in their terminal; then `login` |
+| `stats_incomplete` | Discovery numbers did not load in time; read again later |
+| `choice_mismatch` | The audience label and the checked option disagree; nothing was sent. Look at the window |
+| `signin_failed` · `signin_screen_changed` | The user checks the credential; `signin reset`, then `login` once |
+| `account_not_saved` | Ask the user the `ask_user` question; after a yes run the printed `config set --key expected_account --value <name>` |
+| `wrong_account` · `account_unreadable` | Nothing was done. Tell the user which member is signed in; never write until it is the saved one |
+| `protection_check` | LinkedIn is checking the browser. Stop, tell the user in plain words, do not retry; wait some hours |
+| `chrome_path_invalid` | `PRO_LINKEDIN_CHROME` points nowhere: fix the path or unset it |
+| `selector_drift` | A label changed: take it from `candidates`, `override <action> --step <id> --names "..."`, fill again |
+| `not_found` | The element the step needs is not on that page; open it and check |
+| `post_not_found` · `quote_mismatch` | Run `read posts`; use its number and words from that post |
+| `option_not_found` · `choice_not_set` | The audience control differs; fill again after checking the window |
+| `needs_premium` | LinkedIn shows that only to Premium members; say so. `premium_limited: true` means a partial list |
+| `comment_not_unique` · `comment_not_found` | Ask which comment; use the exact author name and words |
+| `page_changed` · `values_differ` | Fill the draft again |
+| `too_soon` · `daily_limit_reached` | Wait; do not change the limits to get around it |
+| `protection_check` · `paused_after_check` | LinkedIn showed a security check: stop, tell the user to answer it in the window themselves; the tool stays off the site for a day, then `profile apply --resume` goes on |
+| `page_load_ceiling` | 150 page loads in 24 hours: stop for today, resume tomorrow |
+| `result_unknown` | Stop. The user checks the site. Photo changes always end this way |
+| `memory_full` | `memory tidy`, show the user its `similar` and `stale` lessons, `memory forget --id` what they drop |

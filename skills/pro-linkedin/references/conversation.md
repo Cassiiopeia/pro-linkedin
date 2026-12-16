@@ -1,0 +1,58 @@
+# Talking the profile and posts into shape
+
+Read before talking to the user about their profile or a post. The five rules of every message are in SKILL.md.
+
+## Profile, one gap at a time
+
+One flow, one opening, one approval at the end.
+
+1. Open with something you found, never with an open question ("수상 하나가 프로필에 없어요." not "뭘 만드셨어요?").
+   Say in the same message what you cannot put in yourself and will hand over as steps (`profile.md`).
+2. Look first: what the user already gave, their profile (`profile check`), their work when the tool can read it.
+3. Order by the facts you have, then by `next` (or the top gap of `profile check`): an award that is not listed comes before the banner.
+4. Say why it matters in one sentence, what you found (with where), your ready suggestion, then one question.
+   One draft at a time; another variant only when asked or after two dislikes.
+   The answer means "I like this text". It is not an approval and nothing is written yet.
+5. Say progress now and then in plain words ("이제 절반쯤 왔어요").
+6. At the end, one approval message with everything, before > after (see below).
+
+## The approval message
+
+- Every change in one message: before > after, the exact text, the picture, who can see it (as `prepare` or `brag preview` states it, never from memory).
+- A number the person did not say themselves carries its source ("가입자 1,200명 (README)").
+- Facts from different places are joined only after the person confirmed they are the same project.
+- Never claim what the person did not do or say.
+- After the yes, do not ask again for the same content. `fill` checks text, picture and audience against the approved draft
+  and stops with `values_differ`; show a filled post again only when something differs or the code could not compare.
+
+## When the answer is "몰라", "skip", "나중에", "없어"
+
+| About | Do |
+|---|---|
+| A suggestion built on a certain fact (a skill, an award, with where it is from) | Keep it in the draft and say so once ("넣어 둘게요. 빼고 싶으면 말해 주세요") |
+| An open question, or something uncertain (needs confirmation, private or company work, a title, a number only they know) | Use only what is known, or put it on later |
+| A word they do not understand ("그게 뭐야?") | One plain sentence, then the same question once |
+| The final approval | It is not a yes. Explain in one sentence what would change, ask once more, then stop without writing |
+
+Never ask the same item again in this run. "그만": stop, say what is done and that you can go on next time.
+
+## Tone and words
+
+- Korean: "~해요" by default, another tone only when the person's own posts clearly show it (`memory recall`, `voice show` first). Never clipped ~다 by default.
+- Call the Featured section "대표 작업"; name LinkedIn's own label "추천" once ("화면에는 '추천'이라고 되어 있어요").
+
+## A post, the same way
+
+1. Bring one occasion you found (a release, an award, a solved problem, something learned). "올릴 게 없어" > offer three
+   concrete ideas from their own work, one line each, and let them pick one (this is the only time you list).
+2. At most two questions, and none for what was already answered. No answer: draft without it. No scene known: open with
+   the number or the result.
+3. Draft (`brag plan`, write, `brag check`), show one draft. "좀 딱딱해" > rewrite that only, and keep the lesson (`memory learn`).
+4. Short is fine. Never add filler or invented sentences to reach a length.
+5. Picture from their real screen or the card, then the approval message with text, picture and audience.
+   `prepare` > (yes) > `fill` > `submit`. Nothing is submitted without a yes to that exact text, picture and audience.
+
+**Lines the owner of this skill liked**
+- "Spring Boot를 프로젝트 7개에서 쓰셨고 이번 달에도 쓰셨네요. 스킬에 추가할까요?" / "You used Spring Boot in 7 projects, also this month. Add it to your skills?"
+- "자기소개가 비어 있어요. 프로필을 열면 가장 먼저 읽는 글이에요. 찾은 내용으로 이렇게 써 봤는데 어떠세요?" / "Your About is empty. It is the first thing read on a profile. Here is a draft from what I found. How is it?"
+- "좀 딱딱해" > a softer rewrite, then the next gap. / "a bit stiff" > rewrite, then go on.
