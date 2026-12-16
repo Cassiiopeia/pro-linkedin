@@ -1,0 +1,36 @@
+# All actions
+
+| Task | Commands |
+|---|---|
+| What can be done | `actions`, `show <page action>` (post, cert-add ...; not for `profile` or `brag`) |
+| Publish or change | `prepare <action> --input -` (JSON on stdin) → show preview, one yes → `fill <draft>` (checks the form against it) → `submit <draft> --confirm <code>` |
+| Read | `read honors` · `read certifications` · `read comments --url <post>` |
+| Own account | `read posts` · `read post-stats [--url <post>]` (latest post without it) · `read viewers` · `read notifications [--limit 20]` |
+| Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off); defaults from `config set --key post_visibility` / `post_comments` (both `connections`) |
+| Delete your own | `post-delete` {activity, quote} (ids from `read posts`) · `comment-delete` {url, author, quote} |
+| Did the site change | `doctor --site` (looks, presses nothing) |
+| How the network writes (off by default) | `config set --key audience --value on` → `audience run --limit 80` |
+| Sources and backlog | `writing set --key sources --value github,sessions` → `topics refresh` → `topics list` |
+| Tell a fact | `topics add --title "..." --category milestone` |
+| Series and calendar | `series add --name "..." --ids a,b` → `series calendar` |
+| Voice | `voice set --key tone --value "..."`, `voice set --key rules --value "..."` |
+| Announce what the user is proud of (자랑하기) | `brag plan --input -` (facts, structure, profile entry) > you write the post > `brag check --input -` > `brag card` / `brag preview` (see Writing a 자랑하기 post); nothing is published |
+| Headline and About, 3 variants | `profile text-plan --input -` (level, facts) > you write 3 variants > `profile text-check --input -` (`kind` headline\|about; see Writing the headline and About) |
+| Plan featured, projects, skills, experience entries | `profile entries --input -` (JSON: `level`, `wanted`, `current`, `remove`; gives add / edit / reorder / delete entries with undo data, what the level left out, what was refused, questions for a thin section; every entry says it is not yet proven on the real site) |
+| Make a profile banner (1584x396) | `banner check --input -` / `banner render --input - --out file.png` (spec: `template` proof (needs `proof_image`; without a screenshot use person or topic) \|person\|topic, `text` of at most 5 words (broken into 2 lines by meaning; or give `lines`), optional `ground` picture, `proof_image` = the user's own screenshot; checks the text against the photo zone and the 375 px phone crop) |
+| Score the profile against its own level | `profile check --input - [--level beginner\|junior\|senior] [--lang ko\|en]` (JSON snapshot in; level, score of 100, gaps in plain words, questions out) |
+| Check a draft before showing it | `check --input -` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
+| Lessons from the user's edits | `memory recall` · `memory learn` · `memory forget --id` · `memory tidy` (see Writing memory) |
+
+## Audience and deletion
+
+The preview lists `visibility` and `comments`; both are set on every post and read back before the button. LinkedIn
+remembers the last choice, so the user's next hand-made post starts with it — say so when it differs from `anyone`.
+Deletion cannot be undone: show the preview, and get a yes for that exact post or comment.
+
+## Not yet verified on the real site
+
+A text post to connections and its deletion were run once on the real site (2026-12-15, English interface). Not yet run:
+an image post, comment, reply, comment deletion, the profile actions, the media window after upload, video and document
+attachments, and the Korean interface. Who reacted to a post is not read yet.
+Treat the first real use of an action as a trial.

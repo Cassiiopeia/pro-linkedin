@@ -12,7 +12,9 @@ DIGIT_RUN = re.compile(r"\d+")
 URL_PATTERN = re.compile(r"https?://\S+")
 HANDLE_PATTERN = re.compile(r"@[\w.]+")
 EMOJI_PATTERN = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆✅]")
-FACT_KEYS = ("what", "organizer", "moment", "how", "hard", "solved", "learned", "thanks", "date", "link")
+FACT_KEYS = ("what", "organizer", "moment", "how", "hard", "solved", "learned", "thanks", "date", "link", "team")
+# 목록으로 받는 사실 (FACT_KEYS 밖의 유일한 허용 키)
+LIST_FACT_KEY = "named_people"
 
 
 def load_types() -> dict:
@@ -24,6 +26,12 @@ def clean_facts(raw_facts: dict) -> dict:
     facts = {key: str(raw_facts[key]).strip() for key in FACT_KEYS if str(raw_facts.get(key, "")).strip()}
     people = [str(name).strip() for name in raw_facts.get("named_people", []) if str(name).strip()]
     return {**facts, **({"named_people": people} if people else {})}
+
+
+def fact_warnings(raw_facts: dict) -> list[str]:
+    """쓰지 않는 facts 키 > 키 이름이 담긴 경고"""
+    unknown = sorted(set(raw_facts) - set(FACT_KEYS) - {LIST_FACT_KEY})
+    return [f"facts.{key} is not used; put it in one of: {', '.join(FACT_KEYS)}" for key in unknown]
 
 
 def facts_text(facts: dict) -> str:
@@ -139,11 +147,15 @@ def brag_command(args) -> dict:
     """brag plan|check|card|preview: facts in; plan, check result, card PNG or one Korean preview page out"""
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
     data = json.loads(raw)
-    if args.action == "plan":
-        return build_plan(data)
-    if args.action == "check":
-        return check_text(data.get("text", ""), clean_facts(data.get("facts", {})), data.get("language", "ko"))
-    from linkedin_ops import brag_card, brag_preview
     if args.action == "card":
+        from linkedin_ops import brag_card
         return brag_card.render_card(data["card"], args.out)
-    return brag_preview.build_preview(data, args.out)
+    if args.action == "plan":
+        result = build_plan(data)
+    elif args.action == "check":
+        result = check_text(data.get("text", ""), clean_facts(data.get("facts", {})), data.get("language", "ko"))
+    else:
+        from linkedin_ops import brag_preview
+        result = brag_preview.build_preview(data, args.out)
+    warnings = fact_warnings(data.get("facts", {}))
+    return {**result, "warnings": warnings} if warnings else result
