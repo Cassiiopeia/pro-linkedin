@@ -59,6 +59,13 @@ class PostKinds(unittest.TestCase):
         self.assertTrue(later["offer_later"])
         self.assertIsNone(post_kinds.thin_post_help(row("c", "promotion", 9)))
 
+    def test_topic_saved_for_later_is_not_recommended_and_kind_has_a_spoken_phrase(self):
+        result = post_kinds.recommend([row("a", "retrospective", 9, status="later"), row("b", "review", 5)], NO_STYLE)
+        self.assertEqual(result["first"]["id"], "b")
+        from linkedin_ops import backlog
+        self.assertIn("later", backlog.STATUSES)
+        self.assertTrue(all(data["say"]["ko"] for data in post_kinds.kinds().values()))
+
 
 class CheckableProof(unittest.TestCase):
     def test_polite_and_casual_endings_give_the_same_answer(self):

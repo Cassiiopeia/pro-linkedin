@@ -19,6 +19,13 @@
   A refused kind is not recommended again; a liked kind ranks higher.
 - **Recommend** `first` with its `reason` and at most two `others`. `skip` lists what is better not posted (company work, too small): say why, kindly.
 - **Thin post** (`thin`): one `question` from facts already found. No `question` (`offer_later`): say it is thin and offer "나중에":
-  `topics set --id <id> --status draft`.
+  `topics set --id <id> --status later`.
 - **thought and belief**: never invent an opinion. Ask one question, or use the words the user really said and show which ("이 말을 쓸게요: ..."). They go into `facts.own_words` exactly as said.
+- **Say kinds as a person would**, with the `say.ko` phrase from `kinds`, never the table label inside a sentence that already has a verb:
+  "큰 소식으로 짧게 갈까요, 겪은 일로 풀어 볼까요?" (news `큰 소식으로`, story `겪은 일로`, learned `배운 걸 정리하는 글로`,
+  brag `가볍게 자랑하는 글로`, thought `요즘 생각으로`, belief `일하는 방식에 대한 생각으로`).
+- **One question per message**, never two ("에피소드가 있었나요? 그리고 한 문장으로?" is two). Belief: ask the episode first; the person's own words in the next message.
+- **Hesitation** ("부끄러운데", "좀 그런데", "굳이"): answer that in the very next message, before anything else. Offer exactly two ways:
+  the same post without the part they feel awkward about, or "나중에" (`topics set --id <id> --status later`, which stores it and drops it out of the recommendation).
+  The talk ends in a draft they accept or in the saved later item, never in the air. Say which one happened.
 - Solved problem others meet too > `learned`; something surprising during work > `story`; never `launch`.

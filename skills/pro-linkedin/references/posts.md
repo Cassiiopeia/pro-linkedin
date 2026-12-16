@@ -9,7 +9,8 @@ Rules for every type:
 - Short paragraphs, one blank line between. Plain sentences, never "label: value" lines.
 - One honest difficulty, told once (not in the first line and again later), with how it was solved, then what was learned. Thanks only to people the user named; tag nobody else.
 - Every number, date, name and link comes from the facts. Never add a detail the user did not give (a time of day, a count, a feeling they did not say); `brag check` catches digits, names and links, **you** keep the rest honest.
-- No emoji pile (at most 2), no boasting words (최고, 대박, 엄청난 ...), no sales tone. At most two questions for what is missing (`ask_for_better_post`); unanswered ones are left out, never invented.
+- Add nothing the person did not say: no cause, no time order. "그래서", "그 뒤로", "~때문에", "이후" only when they said that link themselves. thought and belief: episode and own words stand as two plain sentences side by side, the own words exactly as said.
+- No emoji pile (at most 2), no boasting words (최고, 대박, 엄청난 ...), no sales tone. One question per message for what is missing (`ask_for_better_post`); unanswered ones are left out, never invented.
 
 Card and preview: `brag card --input - --out card.png` makes the own 1200x627 card (type chip, large result line, project, date, photo or screenshot, on the same ground as the banner); `brag preview --input - --out page` writes one Korean page (`.html` and `.png`): the post with the card, the profile entry with Korean field names, what "예" does and how to undo it. Show that page, not the JSON.
 

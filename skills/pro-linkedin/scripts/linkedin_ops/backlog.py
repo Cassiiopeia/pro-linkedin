@@ -6,7 +6,7 @@ import hashlib
 
 from linkedin_ops import audience, sources, store
 
-STATUSES = ("idea", "draft", "ready", "posted", "skipped")
+STATUSES = ("idea", "draft", "ready", "posted", "skipped", "later")  # later: 지금은 안 쓰고 나중에 꺼냄
 SOURCE_WEIGHT = {"told": 5, "github": 2, "notes": 2, "session": 1}
 COMPANY_CHECK = ["company and team names", "internal host, service and repository names", "customer information",
                  "numbers that reveal business data", "anything from internal chats"]

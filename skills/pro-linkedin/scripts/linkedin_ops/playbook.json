@@ -26,11 +26,11 @@
   },
   "kinds": {
     "_note": "Six kinds of posts shown to people in plain words. from_categories maps the categories above to a kind (no second list); brag_type is the `brag` type that plans it",
-    "news": {"label": {"ko": "굵직한 소식", "en": "Big news"}, "occasion": "release, award, certificate, new job", "must_have": ["what", "result", "own part"], "length": [200, 700], "from_categories": ["award", "promotion", "career"], "brag_types": ["award", "launch", "certificate", "job", "talk"]},
-    "story": {"label": {"ko": "프로젝트하다 생긴 일", "en": "What happened in a project"}, "occasion": "a bug, a wrong decision, a surprise", "must_have": ["scene", "turn", "what changed"], "length": [300, 900], "from_categories": ["review", "retrospective"], "brag_types": ["story"]},
-    "learned": {"label": {"ko": "배운 것 정리", "en": "Lesson learned"}, "occasion": "a solved problem others meet too", "must_have": ["problem", "cause", "way out"], "length": [400, 1200], "from_categories": ["learning"], "brag_types": ["learned"]},
-    "brag": {"label": {"ko": "가벼운 자랑", "en": "Light brag"}, "occasion": "a number, a finished thing, a streak", "must_have": ["one fact", "a picture"], "length": [60, 300], "from_categories": ["milestone"], "brag_types": ["small"]},
-    "thought": {"label": {"ko": "요즘 드는 생각", "en": "A thought of these days"}, "occasion": "a theme that repeats in work or chat", "must_have": ["own experience", "own words"], "length": [200, 700], "from_categories": ["opinion"], "brag_types": ["thought"]},
-    "belief": {"label": {"ko": "개발자로서의 생각", "en": "Belief as a developer"}, "occasion": "a virtue or a way of working", "must_have": ["one own episode", "own words"], "length": [200, 700], "from_categories": [], "brag_types": ["belief"]}
+    "news": {"say": {"ko": "큰 소식으로"}, "label": {"ko": "굵직한 소식", "en": "Big news"}, "occasion": "release, award, certificate, new job", "must_have": ["what", "result", "own part"], "length": [200, 700], "from_categories": ["award", "promotion", "career"], "brag_types": ["award", "launch", "certificate", "job", "talk"]},
+    "story": {"say": {"ko": "겪은 일로"}, "label": {"ko": "프로젝트하다 생긴 일", "en": "What happened in a project"}, "occasion": "a bug, a wrong decision, a surprise", "must_have": ["scene", "turn", "what changed"], "length": [300, 900], "from_categories": ["review", "retrospective"], "brag_types": ["story"]},
+    "learned": {"say": {"ko": "배운 걸 정리하는 글로"}, "label": {"ko": "배운 것 정리", "en": "Lesson learned"}, "occasion": "a solved problem others meet too", "must_have": ["problem", "cause", "way out"], "length": [400, 1200], "from_categories": ["learning"], "brag_types": ["learned"]},
+    "brag": {"say": {"ko": "가볍게 자랑하는 글로"}, "label": {"ko": "가벼운 자랑", "en": "Light brag"}, "occasion": "a number, a finished thing, a streak", "must_have": ["one fact", "a picture"], "length": [60, 300], "from_categories": ["milestone"], "brag_types": ["small"]},
+    "thought": {"say": {"ko": "요즘 생각으로"}, "label": {"ko": "요즘 드는 생각", "en": "A thought of these days"}, "occasion": "a theme that repeats in work or chat", "must_have": ["own experience", "own words"], "length": [200, 700], "from_categories": ["opinion"], "brag_types": ["thought"]},
+    "belief": {"say": {"ko": "일하는 방식에 대한 생각으로"}, "label": {"ko": "개발자로서의 생각", "en": "Belief as a developer"}, "occasion": "a virtue or a way of working", "must_have": ["one own episode", "own words"], "length": [200, 700], "from_categories": [], "brag_types": ["belief"]}
   }
 }
