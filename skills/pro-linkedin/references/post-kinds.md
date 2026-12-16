@@ -19,13 +19,21 @@
   A refused kind is not recommended again; a liked kind ranks higher.
 - **Recommend** `first` with its `reason` and at most two `others`. `skip` lists what is better not posted (company work, too small): say why, kindly.
 - **Thin post** (`thin`): one `question` from facts already found. No `question` (`offer_later`): say it is thin and offer "나중에":
-  `topics set --id <id> --status later`.
+  (see **Later** below).
 - **thought and belief**: never invent an opinion. Ask one question, or use the words the user really said and show which ("이 말을 쓸게요: ..."). They go into `facts.own_words` exactly as said.
 - **Say kinds as a person would**, with the `say.ko` phrase from `kinds`, never the table label inside a sentence that already has a verb:
   "큰 소식으로 짧게 갈까요, 겪은 일로 풀어 볼까요?" (news `큰 소식으로`, story `겪은 일로`, learned `배운 걸 정리하는 글로`,
   brag `가볍게 자랑하는 글로`, thought `요즘 생각으로`, belief `일하는 방식에 대한 생각으로`).
 - **One question per message**, never two ("에피소드가 있었나요? 그리고 한 문장으로?" is two). Belief: ask the episode first; the person's own words in the next message.
 - **Hesitation** ("부끄러운데", "좀 그런데", "굳이"): answer that in the very next message, before anything else. Offer exactly two ways:
-  the same post without the part they feel awkward about, or "나중에" (`topics set --id <id> --status later`, which stores it and drops it out of the recommendation).
+  the same post without the part they feel awkward about, or "나중에" (see **Later** below).
   The talk ends in a draft they accept or in the saved later item, never in the air. Say which one happened.
 - Solved problem others meet too > `learned`; something surprising during work > `story`; never `launch`.
+
+## Later is a to-do, not a bin
+`topics set --id <id> --status later --reason "<why it waits>" --missing "<what is missing>"` keeps the item, never deletes it.
+- Not the first recommendation right away. It returns as `recommendation.later_item`, one per call and one per talk, when new facts
+  for it turn up (a release, a number: `new_facts`, found by `topics refresh`, `projects new` or project work) or after 14 days
+  (`why_back`: `new_facts` or `waited_long_enough`). Say its `reason` and `missing`: "지난번에 출시 전이라 미뤘어요. 이제 v1.3이 나왔는데 이걸로 써 볼까요?"
+- `topics list` always carries `later` (all kept items, with `reason`, `missing`, `since`). When they ask "내 목록", "뭐 올리지?", show it.
+- "나중에" again restarts the 14 days. "다시는 제안하지 마" is a separate, explicit choice: `topics set --id <id> --status skipped`; it never returns. Do not turn one into the other.

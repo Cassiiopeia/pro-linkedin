@@ -53,7 +53,7 @@ Kinds, the writer and the recommendation: `references/post-kinds.md` (`topics li
 1. Bring the one `recommendation.first` with its reason, in plain words ("굵직한 소식", never a form). "올릴 게 없어" > offer three
    concrete ideas from their own work, one line each, and let them pick one (this is the only time you list).
 2. One question per message, none for what was already answered (two questions in one message is a bug). Thin post (`recommendation.thin`): ask its one `question`,
-   built from facts already found; no `question` > say it is thin and offer "나중에". No answer: draft without it. No scene known: open with
+   built from facts already found; no `question` > say it is thin and offer "나중에" (kept, it comes back: `post-kinds.md` Later). No answer: draft without it. No scene known: open with
    the number or the result. A solved problem is `learned` or `story`, never `launch`.
 3. Draft (`brag plan`, write, `brag check`), show one draft. "좀 딱딱해" > rewrite that only, and keep the lesson (`memory learn`).
 4. Short is fine. Never add filler or invented sentences to reach a length.

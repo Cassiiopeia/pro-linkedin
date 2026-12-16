@@ -2,12 +2,15 @@
 종류 정의는 playbook.json "kinds" 한 곳 (카테고리 목록은 따로 두지 않음). 파이썬은 판정만 하고 글과 의견은 만들지 않음"""
 from __future__ import annotations
 
+import datetime as dt
+
 from linkedin_ops import audience
 
 OPEN_STATUSES = ("idea", "draft", "ready")
 MIN_POSTS_FOR_STYLE = 3  # 이 수 미만이면 글쓴이 성향을 말하지 않음
 MOSTLY_SHARE = 0.7  # 한 종류가 이 비율 이상이면 "주로 ~만"
 MAX_OTHER_CHOICES = 2
+LATER_RETURN_DAYS = 14  # 미뤄 둔 글감이 이 일수 뒤에는 스스로 돌아옴
 THIN_SCORE = 4.0  # backlog score 가 이보다 낮으면 올릴 만한 글감이 못 됨
 LIKED_TAG = "liked-kind:"  # memory 태그: 사용자가 고른 종류
 REFUSED_TAG = "refused-kind:"  # memory 태그: 사용자가 거절한 종류
@@ -81,11 +84,35 @@ def thin_post_help(row: dict) -> dict | None:
             "say": "아직 글로 쓰기엔 얇아요. 나중에 할 일에 두고, 더 모이면 다시 꺼낼까요?"}
 
 
+def later_items(rows: list[dict]) -> list[dict]:
+    """미뤄 둔 글감 전부(지우지 않음): 미룬 이유, 부족한 것, 미룬 날, 그 뒤 새로 생긴 사실. 목록을 물으면 항상 보임"""
+    return [{"id": r["id"], "title": r["title"], "kind": kind_of(r), "since": r.get("later_since", ""),
+             "reason": r.get("later_reason", ""), "missing": r.get("later_missing", ""),
+             "new_facts": r.get("later_new_facts", [])} for r in rows if r.get("status") == "later"]
+
+
+def returning_later(rows: list[dict], today: dt.date | None = None) -> dict | None:
+    """돌아올 때가 된 미뤄 둔 글감 1개: 새 사실이 생겼거나 14일이 지남(새 사실이 먼저, 그 다음 오래된 것). 없으면 None"""
+    today = today or dt.date.today()
+    due = []
+    for item in later_items(rows):
+        days = (today - dt.date.fromisoformat(item["since"])).days if item["since"] else LATER_RETURN_DAYS
+        if item["new_facts"] or days >= LATER_RETURN_DAYS:
+            due.append((not item["new_facts"], -days, {**item, "days_waiting": days,
+                        "why_back": "new_facts" if item["new_facts"] else "waited_long_enough"}))
+    return min(due, key=lambda entry: entry[:2])[2] if due else None
+
+
 def _preference(kind: str, writer: dict) -> float:
     return (2.0 if kind in writer["liked"] else 0.0) - (4.0 if kind in writer["refused"] else 0.0)
 
 
-def recommend(rows: list[dict], writer: dict) -> dict:
+def recommend(rows: list[dict], writer: dict, today: dt.date | None = None) -> dict:
+    """추천 본문 + 돌아온 미뤄 둔 글감(later_item, 한 번에 최대 1개; 첫 추천은 아님)"""
+    return {**_recommend(rows, writer), "later_item": returning_later(rows, today)}
+
+
+def _recommend(rows: list[dict], writer: dict) -> dict:
     """열린 주제 > 첫 추천 1개(이유 포함) + 다른 후보 최대 2개 + 올리지 않는 게 나은 것.
     성향이 한 종류에 몰려 있으면 같은 사실을 다른 종류로 풀 선택지를 함께 줌. 기록이 없으면 두 종류 견본을 고르게 함"""
     open_rows = [r for r in rows if r.get("status") in OPEN_STATUSES]

@@ -6,6 +6,7 @@ import hashlib
 
 from linkedin_ops import audience, sources, store
 
+LATER_FIELDS = ("later_since", "later_reason", "later_missing", "later_new_facts")
 STATUSES = ("idea", "draft", "ready", "posted", "skipped", "later")  # later: 지금은 안 쓰고 나중에 꺼냄
 SOURCE_WEIGHT = {"told": 5, "github": 2, "notes": 2, "session": 1}
 COMPANY_CHECK = ["company and team names", "internal host, service and repository names", "customer information",
@@ -53,6 +54,11 @@ def score(item: dict) -> float:
     return round(value, 2)
 
 
+def new_fact_names(old_detail: dict, new_detail: dict) -> list[str]:
+    """이미 아는 값과 다른 사실만: 새로 생겼거나 값이 바뀐 detail 키 (release, site, solved ...)"""
+    return [key for key, value in new_detail.items() if value and old_detail.get(key) != value]
+
+
 def add(items: list[dict]) -> int:
     """New topics join the backlog; known ones keep their status, series and episode"""
     chosen, backlog = options(), load("backlog", {})
@@ -62,8 +68,12 @@ def add(items: list[dict]) -> int:
         classified = classify(item, chosen)
         old = backlog.get(key, {"status": "idea", "series": "", "episode": 0})
         fresh += key not in backlog
-        backlog[key] = {**classified, **{k: old[k] for k in ("status", "series", "episode")}, "id": key,
-                        "score": score(classified)}
+        carried = {k: old[k] for k in ("status", "series", "episode", *LATER_FIELDS) if k in old}
+        backlog[key] = {**classified, **carried, "id": key, "score": score(classified)}
+        if old["status"] == "later":
+            new_facts = new_fact_names(old.get("detail", {}), item["detail"])
+            if new_facts:
+                backlog[key]["later_new_facts"] = sorted({*backlog[key].get("later_new_facts", []), *new_facts})
     save("backlog", backlog)
     return fresh
 
@@ -83,6 +93,12 @@ def change(topic_id: str, **values) -> dict:
     if values.get("status") and values["status"] not in STATUSES:
         raise store.SettingError("status must be one of " + ", ".join(STATUSES))
     backlog[topic_id].update({k: v for k, v in values.items() if v not in (None, "")})
+    if values.get("status") == "later":
+        # 미뤄 둠: 날짜와 새 사실 표시를 새로 시작 (사유·부족한 것은 주어진 값으로)
+        backlog[topic_id].update(later_since=dt.date.today().isoformat(), later_new_facts=[])
+    elif values.get("status"):
+        for field in LATER_FIELDS:
+            backlog[topic_id].pop(field, None)
     save("backlog", backlog)
     return backlog[topic_id]
 
