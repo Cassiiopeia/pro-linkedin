@@ -5,6 +5,8 @@ import base64
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 from urllib.parse import quote
 
@@ -14,7 +16,12 @@ PROBE_TIMEOUT_SECONDS = 8
 BUILD_FILES_PER_PROJECT = 5
 MAXIMUM_IDS_PER_PROJECT = 3
 BUILD_FILE_DEPTH = 4
-PLACEHOLDER_ID = re.compile(r"^com\.example\.|^com\.yourcompany\.|\.tests?$|\.runnertests$|\.widget|\.extension", re.IGNORECASE)
+# 예시·시험·개발용 아이디 (스토어에 같은 이름이 있어도 공개 앱으로 보지 않음)
+PLACEHOLDER_ID = re.compile(r"^com\.example\.|^com\.yourcompany\.|\.(dev|devtest|debug|staging|stage|stg|qa|tests?|runnertests|beta|alpha|internal|local|widget|extension)$",
+                            re.IGNORECASE)
+PRE_REGISTRATION_WORDS = ("Pre-register", "사전 등록")
+CACHE_HOURS = 24
+RETRY_LATER_STATUSES = (0, 429, 500, 502, 503, 504)  # 스토어가 답을 못 줌 = 확인 못 함
 ANDROID_ID = re.compile(r"applicationId\s*=?\s*[\"']([\w.]+)[\"']")
 # 파일 이름 > [(구분: android 또는 ios, 아이디를 뽑는 패턴)]
 ID_PATTERNS = {
@@ -58,19 +65,77 @@ def fetch(url: str) -> tuple[int, bytes]:
         return 0, b""
 
 
-def live_store_links(ids: dict[str, list[str]]) -> list[dict]:
-    """Store pages that exist in public: Play details page answers 200, App Store lookup finds the bundle id"""
-    links = []
-    for android_id in ids["android"]:
-        status, _ = fetch(PLAY_DETAILS_URL + quote(android_id))
-        if status == 200:
-            links.append({"url": PLAY_DETAILS_URL + android_id, "is_live": True, "is_store": True, "found_by": "package id"})
-    for ios_id in ids["ios"]:
-        status, body = fetch(f"{APPLE_LOOKUP_URL}?bundleId={quote(ios_id)}")
-        try:
-            results = json.loads(body).get("results") or [] if status == 200 else []
-        except ValueError:
-            results = []
-        if results and results[0].get("trackViewUrl"):
-            links.append({"url": results[0]["trackViewUrl"].split("?")[0], "is_live": True, "is_store": True, "found_by": "package id"})
-    return list({link["url"]: link for link in links}.values())  # 같은 앱을 가리키는 아이디가 여럿이면 한 번만
+def normalized(text: str) -> str:
+    return re.sub(r"[^a-z0-9가-힣]", "", text.lower())
+
+
+def fits(names: list[str], project_words: list[str]) -> bool:
+    """A store title or developer shares a word with the repository, the owner or the package id (3+ letters)"""
+    stores = [normalized(n) for n in names if n]
+    words = [normalized(w) for w in project_words if len(normalized(w)) >= 3]
+    return any(w in s or (len(s) >= 3 and s in w) for s in stores for w in words)
+
+
+def probe_play(app_id: str) -> tuple[str, dict]:
+    """('found' | 'missing' | 'not_checked', {title}); pre-registration pages are not public apps"""
+    status, body = fetch(PLAY_DETAILS_URL + quote(app_id))
+    if status in RETRY_LATER_STATUSES:
+        return "not_checked", {}
+    if status != 200:
+        return "missing", {}
+    text = body.decode("utf-8", "replace")
+    if any(word in text for word in PRE_REGISTRATION_WORDS):
+        return "missing", {}
+    title = re.search(r"<title[^>]*>([^<]+)</title>", text)
+    return "found", {"title": title.group(1).split(" - ")[0].strip() if title else "", "url": PLAY_DETAILS_URL + app_id}
+
+
+def probe_apple(bundle_id: str) -> tuple[str, dict]:
+    status, body = fetch(f"{APPLE_LOOKUP_URL}?bundleId={quote(bundle_id)}")
+    if status in RETRY_LATER_STATUSES:
+        return "not_checked", {}
+    try:
+        results = json.loads(body).get("results") or [] if status == 200 else []
+    except ValueError:
+        return "not_checked", {}
+    if not results or not results[0].get("trackViewUrl"):
+        return "missing", {}
+    row = results[0]
+    if row.get("releaseDate", "") > time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()):  # 사전 예약 = 아직 공개 아님
+        return "missing", {}
+    return "found", {"title": row.get("trackName", ""), "developer": row.get("artistName", ""), "url": row["trackViewUrl"].split("?")[0]}
+
+
+def cached_probe(kind: str, app_id: str, probe, cache: dict) -> tuple[str, dict]:
+    """Same id asked once per day; an unanswered ask is never kept"""
+    key, now = f"{kind}:{app_id}", time.time()
+    old = cache.get(key)
+    if old and now - old["at"] < CACHE_HOURS * 3600:
+        return old["state"], old["data"]
+    state, data = probe(app_id)
+    if state != "not_checked":
+        cache[key] = {"at": now, "state": state, "data": data}
+    return state, data
+
+
+def live_store_links(ids: dict[str, list[str]], project: dict | None = None, cache: dict | None = None) -> dict:
+    """Store pages that exist in public, each marked sure or to-confirm, plus the ids the store did not answer for
+    A hit is sure only when the repository is not a fork, the user has a real share, and the store title or developer fits the repository"""
+    project, cache = project or {}, {} if cache is None else cache
+    minimum_share = project.get("minimum_share", 0.2)
+    words = [project.get("name", ""), project.get("owner", ""), *[i.split(".")[-1] for i in ids["android"] + ids["ios"]],
+             *[i.split(".")[-2] for i in ids["android"] + ids["ios"] if i.count(".") >= 2]]
+    links, not_checked = [], []
+    for kind, probe, id_list in (("play", probe_play, ids["android"]), ("apple", probe_apple, ids["ios"])):
+        for app_id in id_list:
+            state, found = cached_probe(kind, app_id, probe, cache)
+            if state == "not_checked":
+                not_checked.append(app_id)
+            elif state == "found":
+                why = ("repository is a fork" if project.get("is_fork") else
+                       "your share of the commits is small" if project.get("own_share", 1) < minimum_share else
+                       None if fits([found.get("title"), found.get("developer")], words) else "store title does not fit the repository")
+                links.append({"url": found["url"], "is_live": True, "is_store": True, "found_by": "package id", "store_title": found.get("title", ""),
+                              "needs_confirm": bool(why), "confirm_reason": why, "question": "이 앱 맞나요? (Is this your app?)" if why else None})
+    unique = list({link["url"]: link for link in links}.values())  # 같은 앱을 가리키는 아이디가 여럿이면 한 번만
+    return {"links": unique, "not_checked": not_checked}
