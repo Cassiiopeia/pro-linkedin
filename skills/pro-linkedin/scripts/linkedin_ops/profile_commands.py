@@ -2,7 +2,7 @@
 import json
 import sys
 
-from linkedin_ops import profile_apply, profile_check, profile_entries, profile_text
+from linkedin_ops import profile_apply, profile_check, profile_entries, profile_read, profile_text
 
 
 def check_command(args) -> dict:
@@ -19,6 +19,10 @@ def check_command(args) -> dict:
 
 def profile_command(args) -> dict:
     """profile check | text-plan | text-check | entries | apply"""
+    if args.action == "read":
+        if not args.out:
+            return {"ok": False, "code": "bad_args", "error": "profile read needs --out DIR (a private folder)"}
+        return profile_read.read_profile(args.out, args.max_loads)
     return profile_apply.apply_command(args) if args.action == "apply" else check_command(args)
 
 

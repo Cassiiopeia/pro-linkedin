@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from linkedin_ops import chrome, load_guard, recipes, signin
+from linkedin_ops import chrome, load_guard, recipes, signin, store
 from linkedin_ops.chrome import BrowserError  # noqa: F401 — the error other modules catch
 
 ENGINE_PATHS = [Path(__file__).with_name(name) for name in (
@@ -43,6 +43,10 @@ def sign_in(wait_seconds: int = signin.DEFAULT_WAIT_SECONDS) -> dict:
         return signin.run(chrome.current_page(chrome.connect(playwright)), recipes.base_url(), wait_seconds)
 
 
+def _member_check_path():
+    return store.work_folder() / "member-check.json"
+
+
 def run_engine(plan: dict, timeout: int = 120) -> dict:
     """The window opens by itself; an expired session signs in again when a stored method allows it.
     Every run counts its page loads (result.page_loads); a pause after a check or the daily ceiling stops it first"""
@@ -56,10 +60,13 @@ def run_engine(plan: dict, timeout: int = 120) -> dict:
         page = chrome.current_page(chrome.connect(playwright))
         page.set_default_timeout(30_000)
         engine = _engine()
+        is_capped = load_guard.cleared_run() is not None
+        if is_capped and plan["mode"] == "fill":
+            plan["member_check"] = store.read_json(_member_check_path(), {})
         counter, stop_counting = load_guard.count_navigations(page)
         try:
             result = engine["run"](page, plan)
-            if result.get("code") == "not_logged_in" and plan["mode"] != "submit":
+            if result.get("code") == "not_logged_in" and plan["mode"] != "submit" and plan.get("is_signin_allowed", True):
                 signed = signin.run(page, plan["base"], wait_seconds=0)  # a read never waits for a person
                 if not signed.get("is_logged_in"):
                     return {**signed, "ok": False, "pressed": False, "page_loads": counter["loads"]}
@@ -67,6 +74,8 @@ def run_engine(plan: dict, timeout: int = 120) -> dict:
         finally:
             stop_counting()
             load_guard.record_loads(counter["loads"])
+            if plan.get("member_check"):
+                store.write_json(_member_check_path(), plan["member_check"])
     if result.get("code") == "protection_check":  # (성공·실패 공통) one day off the site, nothing retried
         load_guard.start_pause()
         result = {**result, "next": load_guard.WHAT_THE_USER_DOES}
