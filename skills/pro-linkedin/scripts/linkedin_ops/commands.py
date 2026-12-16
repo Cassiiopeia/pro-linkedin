@@ -199,12 +199,13 @@ def fill_command(args) -> dict:
     if not recipes.is_local_site():
         history.record_worked(draft["action"], "fill", result["url_path"], result["matched"])
     code = drafts.confirm_code(draft)
-    after_yes = f"after the user says yes: submit {draft['id']} --confirm {code}"
+    after_yes = (f"the form matches the prepared preview; if the user already said yes to that exact preview: "
+                 f"submit {draft['id']} --confirm {code}; otherwise show it and ask")
     # 첫 게시 전에는 약관 위험 고지를 미리보기와 함께 전달
     first_use = {} if history.submit_times() else {"terms": TERMS_NOTICE}
     return {**result, **first_use, "draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": code,
             "summary": "form filled; nothing saved or sent yet",
-            "next": f"tell the user `terms` with the preview; {after_yes}" if first_use else after_yes}
+            "next": f"if `terms` was not told at sign-in, tell it now as its own message; {after_yes}" if first_use else after_yes}
 
 
 def submit_command(args) -> dict:
