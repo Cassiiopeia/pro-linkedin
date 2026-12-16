@@ -211,5 +211,50 @@ def read_photo_current(page, plan: dict) -> dict:
     return {"ok": True, "has_photo": True, "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
 
 
-ACCOUNT_READS = {"photo-current": read_photo_current, "posts": read_posts, "post-stats": read_post_stats, "viewers": read_viewers,
+# 프로필 한 화면의 원문: 읽기만 함 (누르기·입력 없음)
+PROFILE_DUMP_SCRIPT = """() => {
+  const root = document.querySelector('main') || document.body;
+  const own = section => {
+    let text = section.innerText;
+    for (const inner of section.querySelectorAll('section')) if (inner.innerText) text = text.split(inner.innerText).join('');
+    return text.trim();
+  };
+  return {
+    text: root.innerText, html: root.outerHTML,
+    sections: [...root.querySelectorAll('section')].map(s => ({name: ((s.querySelector('h1,h2,h3') || {}).innerText || '').split('\\n')[0].trim(), text: own(s)})),
+    items: [...root.querySelectorAll('li, [role=listitem]')].filter(i => !i.parentElement.closest('li, [role=listitem]'))
+      .map(i => i.innerText.trim()).filter(Boolean),
+    images: [...root.querySelectorAll('img')].map(i => ({src: i.currentSrc || i.src, alt: i.alt, width: i.naturalWidth, height: i.naturalHeight}))
+  };
+}"""
+
+
+def read_profile_page(page, plan: dict) -> dict:
+    """One profile or detail page, scrolled until it stops growing; photo and banner files come along when present"""
+    open_read(page, plan, "main section, main li, main")
+    previous, stable = -1, 0
+    for _ in range(POSTS_SCROLL_ROUNDS):
+        is_at_bottom = scroll_down(page)
+        page.wait_for_timeout(600)
+        length = page.evaluate("() => (document.querySelector('main') || document.body).innerText.length")
+        stable = stable + 1 if is_at_bottom and length == previous else 0
+        previous = length
+        if stable >= POSTS_STABLE_ROUNDS:
+            break
+    check_protection(page)
+    dump = page.evaluate(PROFILE_DUMP_SCRIPT)
+    files = {}
+    for name, marker in (("photo", "profile-displayphoto"), ("banner", "displaybackgroundimage")) if plan.get("want_images") else ():
+        found = sorted((i for i in dump["images"] if marker in i["src"]), key=lambda i: i["width"] * i["height"])
+        if found:  # an image request with the window's own session, not a page load
+            reply = page.context.request.get(found[-1]["src"])
+            if reply.ok:
+                files[name] = base64.b64encode(reply.body()).decode("ascii")
+    if plan.get("screenshot"):
+        page.evaluate("() => { const main = document.querySelector('main'); if (main) main.scrollTop = 0; window.scrollTo(0, 0); }")
+        page.screenshot(path=plan["screenshot"])
+    return {"ok": True, "url_path": urlsplit(page.url).path, "dump": dump, "files": files, "is_complete": stable >= POSTS_STABLE_ROUNDS}
+
+
+ACCOUNT_READS = {"profile-page": read_profile_page, "photo-current": read_photo_current, "posts": read_posts, "post-stats": read_post_stats, "viewers": read_viewers,
                  "notifications": read_notifications}

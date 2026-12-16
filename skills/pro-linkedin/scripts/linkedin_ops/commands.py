@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -13,6 +14,12 @@ TERMS_NOTICE = ("LinkedIn's User Agreement forbids automated access and posting.
                 "at a time, at low frequency; using it is at the user's own risk and can lead to account restriction.")
 
 
+def _mask_words() -> list[str] | None:
+    """PRO_LINKEDIN_MASK="word,word": captures hide pictures and these words (evidence for a public place)"""
+    raw = os.environ.get("PRO_LINKEDIN_MASK")
+    return None if raw is None else [word.strip() for word in raw.split(",") if word.strip()]
+
+
 def _engine_plan(draft: dict, mode: str) -> dict:
     recipe = recipes.load(draft["action"])
     editor = next((s["param"] for s in recipe["steps"] if s["do"] == "fill_editor"), None)
@@ -21,7 +28,7 @@ def _engine_plan(draft: dict, mode: str) -> dict:
     return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": recipe["final"],
             "success": recipe["success"], "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
-            "screenshot": str(shot), "stamp": f"{draft['id']}:{drafts.confirm_code(draft)}",
+            "screenshot": str(shot), "mask_words": _mask_words(), "stamp": f"{draft['id']}:{drafts.confirm_code(draft)}",
             "filled_path": draft.get("filled_path", ""),
             "expected_account": store.settings()["expected_account"] if mode == "fill" else None}
 
@@ -192,12 +199,13 @@ def fill_command(args) -> dict:
     if not recipes.is_local_site():
         history.record_worked(draft["action"], "fill", result["url_path"], result["matched"])
     code = drafts.confirm_code(draft)
-    after_yes = f"after the user says yes: submit {draft['id']} --confirm {code}"
+    after_yes = (f"the form matches the prepared preview; if the user already said yes to that exact preview: "
+                 f"submit {draft['id']} --confirm {code}; otherwise show it and ask")
     # 첫 게시 전에는 약관 위험 고지를 미리보기와 함께 전달
     first_use = {} if history.submit_times() else {"terms": TERMS_NOTICE}
     return {**result, **first_use, "draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": code,
             "summary": "form filled; nothing saved or sent yet",
-            "next": f"tell the user `terms` with the preview; {after_yes}" if first_use else after_yes}
+            "next": f"if `terms` was not told at sign-in, tell it now as its own message; {after_yes}" if first_use else after_yes}
 
 
 def submit_command(args) -> dict:

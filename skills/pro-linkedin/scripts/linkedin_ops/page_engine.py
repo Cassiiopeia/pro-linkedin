@@ -5,6 +5,7 @@ Every locator must match exactly one visible element; nothing is guessed. The fi
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import random
@@ -210,7 +211,7 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
         open_comment_menu(page, step, values)
         return
     if action == "set_switch":
-        set_switch_off(page, step)
+        state.setdefault("switches", {})[step["id"]] = set_switch_off(page, step)
         return
     if action == "fill_editor" and state.get("editor") is not None:
         element = state["editor"]
@@ -240,13 +241,13 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
     mark(element, param)
 
 
-def set_switch_off(page, step: dict) -> None:
-    """Share-with-network style switch: always ends unchecked; a form without it is left alone (step optional)"""
+def set_switch_off(page, step: dict) -> str:
+    """Share-with-network style switch: always ends unchecked; answers "off", or "absent" for an optional one"""
     try:
         switch, _ = find_one(page, step, wait=2)
     except StepFailed:
         if step.get("optional"):
-            return
+            return "absent"
         raise
     if switch.is_checked():
         switch.click()
@@ -254,6 +255,7 @@ def set_switch_off(page, step: dict) -> None:
         if switch.is_checked():
             raise StepFailed("switch_not_off", "the share-with-network switch could not be turned off; nothing was pressed",
                              step=step["id"])
+    return "off"
 
 
 def check_protection(page) -> None:
@@ -311,10 +313,30 @@ def final_button(page, plan: dict):
                      candidates=page.evaluate(CANDIDATES_SCRIPT))
 
 
+# 증거 캡처: 사진과 지정한 단어가 든 요소를 잠깐 가렸다가 되돌림
+MASK_SCRIPT = """words => {
+  const hide = el => { el.setAttribute('data-pl-mask', el.style.visibility); el.style.visibility = 'hidden'; };
+  document.querySelectorAll('img,video').forEach(hide);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), found = [];
+  for (let node; (node = walker.nextNode());)
+    if (words.some(word => node.nodeValue.toLowerCase().includes(word.toLowerCase()))) found.push(node.parentElement);
+  found.forEach(hide);
+}"""
+UNMASK_SCRIPT = """() => document.querySelectorAll('[data-pl-mask]').forEach(el => {
+  el.style.visibility = el.getAttribute('data-pl-mask'); el.removeAttribute('data-pl-mask'); })"""
+
+
 def screenshot(page, plan: dict) -> str | None:
     if not plan.get("screenshot"):
         return None
-    page.screenshot(path=plan["screenshot"])
+    if plan.get("mask_words") is None:
+        page.screenshot(path=plan["screenshot"])
+    else:
+        page.evaluate(MASK_SCRIPT, plan["mask_words"])
+        try:
+            page.screenshot(path=plan["screenshot"])
+        finally:
+            page.evaluate(UNMASK_SCRIPT)
     return plan["screenshot"]
 
 
@@ -336,7 +358,7 @@ def fill(page, plan: dict) -> dict:
     if plan["final"].get("needs_dialog"):
         confirm_dialog(page).evaluate("(e, [a, v]) => e.setAttribute(a, v)", [DIALOG_STAMP_ATTRIBUTE, plan["stamp"]])
     page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [STAMP_ATTRIBUTE, plan["stamp"]])
-    return {"ok": True, "matched": state["matched"], "checked": kept_fields(plan),
+    return {"ok": True, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
             "screenshot": screenshot(page, plan)}
 
@@ -371,9 +393,11 @@ def submit(page, plan: dict) -> dict:
 
 def read(page, plan: dict) -> dict:
     """The user's own entries or the comments of one post"""
-    page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
     if plan["kind"] in ACCOUNT_READS:
+        if plan["kind"] == "photo-current":  # every other account read opens its page itself (one load, not two)
+            page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
         return ACCOUNT_READS[plan["kind"]](page, plan)
+    page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
     check_login(page)
     page.wait_for_timeout(1500)
     if plan["kind"] == "comments":
@@ -414,6 +438,10 @@ def run(page, plan: dict) -> dict:
                 return refusal
         modes = {"fill": fill, "submit": submit, "read": read, "status": status, "collect": globals().get("collect"),
                  "probe": globals().get("probe")}
+        if plan["mode"] == "member":  # who is signed in; the caller compares and never prints it
+            member = signed_in_member(page, plan["base"])
+            check_protection(page)
+            return {"ok": True, "member": member}
         return modes[plan["mode"]](page, plan)
     except StepFailed as failure:
         return {"ok": False, "code": failure.code, "error": str(failure), "pressed": False, **failure.details}

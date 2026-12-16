@@ -21,7 +21,7 @@ ENTRY_KINDS = {
     "award-add": ("honors", "title", "award-delete"),
     "cert-add": ("certifications", "name", "cert-delete"),
     "education-add": ("education", "school", "education-delete"),
-    "featured-add": ("featured", "title", "featured-delete"),
+    "featured-add": ("featured", "title", None),  # no delete recipe yet: the user removes it by hand
 }
 # brag section name > action; month and year come from the section's `issue_date`
 SECTION_ACTIONS = {"honors_awards": "award-add", "licenses_certifications": "cert-add", "featured": "featured-add"}
@@ -128,8 +128,13 @@ def _run_entry(entry: dict) -> dict:
     entry["page_loads"] = loads
     if not filled.get("ok", True):
         return filled
+    entry["switches"], entry["shots"] = filled.get("switches") or {}, [filled.get("screenshot")]
+    if "absent" in entry["switches"].values():  # (저장 전) 알림 스위치를 OFF 로 읽지 못하면 누르지 않음
+        return {"ok": False, "code": "switch_not_proven", "error": "the share-with-network switch was not found and read as off; nothing was saved",
+                "next": "look at the form, record the switch label, then resume"}
     submitted = commands.submit_command(argparse.Namespace(draft=prepared["draft"], confirm=filled["confirm_code"]))
     entry["page_loads"] = loads + submitted.get("page_loads", 0)
+    entry["shots"].append(submitted.get("screenshot"))
     if submitted.get("code") == "result_unknown":
         entry["status"] = "unknown"
     return submitted if not submitted.get("ok", True) else None
@@ -150,6 +155,9 @@ def _read_back(state: dict) -> None:
                 row = matches[0] if kind == "posts" else matches[-1]
                 entry["created_id"] = row.get("activity") or row.get("id")
                 undo_action = ENTRY_KINDS[entry["action"]][2]
+                if not undo_action:
+                    entry["undo_note"] = "no undo action yet: remove this entry by hand on the site"
+                    continue
                 entry["undo"] = {"action": undo_action, "values": (
                     {"activity": entry["created_id"], "quote": wanted} if kind == "posts"
                     else {"id": entry["created_id"], ENTRY_KINDS[entry["action"]][1]: entry["values"][ENTRY_KINDS[entry["action"]][1]]})}
@@ -157,7 +165,7 @@ def _read_back(state: dict) -> None:
 
 def _summary(state: dict, stop: dict | None) -> dict:
     left = [e["n"] for e in state["entries"] if e["status"] != "done"]
-    rows = [{k: e.get(k) for k in ("n", "action", "status", "seconds", "page_loads", "is_read_back", "created_id", "undo")}
+    rows = [{k: e.get(k) for k in ("n", "action", "status", "seconds", "page_loads", "is_read_back", "created_id", "undo", "undo_note", "switches", "shots")}
             for e in state["entries"]]
     base = {"entries": rows, "page_loads": state["page_loads"], "seconds": round(state["seconds"], 1), "left": left,
             "page_loads_24h": len(load_guard.loads_last_day())}
@@ -169,7 +177,11 @@ def _summary(state: dict, stop: dict | None) -> dict:
             "error": (stop or {}).get("error"), "next": (stop or {}).get("next") or "profile apply --resume"}
 
 
-def apply(confirm: str | None, is_resume: bool, resolved: str | None) -> dict:
+# 이 멈춤 뒤에는 읽지 않음 (사이트를 더 열지 않음)
+NO_READ_BACK_CODES = ("forced_stop", "protection_check", "paused_after_check", "page_load_ceiling", "run_cap_reached")
+
+
+def apply(confirm: str | None, is_resume: bool, resolved: str | None, stop_after: int | None = None) -> dict:
     state = store.read_json(_state_path(), None)
     if not state:
         return {"ok": False, "code": "no_plan", "summary": "no saved plan", "next": "profile apply --plan FILE"}
@@ -189,6 +201,9 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None) -> dict:
             break
         if entry["status"] == "done":
             continue
+        if stop_after is not None and entry["n"] > stop_after:
+            stop = {"code": "forced_stop", "error": f"stopped after entry {stop_after} as asked", "next": "profile apply --resume"}
+            break
         started = time.time()
         try:
             failed = _run_entry(entry)
@@ -203,7 +218,8 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None) -> dict:
         entry["status"] = "done"
         store.write_json(_state_path(), state)  # saved after every entry: a stop never loses what is done
     started = time.time()
-    _read_back(state)
+    if (stop or {}).get("code") not in NO_READ_BACK_CODES:
+        _read_back(state)
     state["seconds"] += time.time() - started
     store.write_json(_state_path(), state)
     history.log_run({"action": "profile-apply", "stage": "apply", "ok": not stop, "code": (stop or {}).get("code"),
@@ -213,6 +229,9 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None) -> dict:
 
 def apply_command(args) -> dict:
     """profile apply --plan F (preview) | --confirm CODE (run) | --resume [--resolve N:done|retry]"""
+    if args.plan and (args.confirm or args.resume):
+        return {"ok": False, "code": "bad_args", "error": "--plan only previews; run it with --confirm or --resume alone",
+                "next": "profile apply --confirm CODE"}
     if args.plan:
         return preview(load_plan(args.plan))
-    return apply(args.confirm, args.resume, args.resolve)
+    return apply(args.confirm, args.resume, args.resolve, args.stop_after)

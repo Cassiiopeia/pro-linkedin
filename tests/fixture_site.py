@@ -157,7 +157,7 @@ def profile_sections():
             + f"setTimeout(() => main.insertAdjacentHTML('beforeend', {json.dumps(lazy)}), 300); }});</script>")
 
 
-PHOTO = """<main style="height:600px;overflow:auto"><a href="#" aria-label="Profile photo" onclick="a.showModal();return false"><img src="/__photo.png" width=40 height=40 alt="me"></a>@@SECTIONS@@</main>
+PHOTO = """<nav><a href="/in/me/edit/forms/intro/new/">Edit intro</a><a href="/in/me/edit/forms/summary/new/">Edit about</a><a href="/in/me/details/featured/">Featured</a></nav><main style="height:600px;overflow:auto"><a href="#" aria-label="Profile photo" onclick="a.showModal();return false"><img src="/__photo.png" width=40 height=40 alt="me"></a>@@SECTIONS@@</main>
 <dialog id=a><a tabindex=0 onclick="c.hidden=false">Update</a>
 <div id=c hidden><button onclick="f.hidden=false">Upload photo</button></div>
 <input type=file id=f hidden onchange="preview(f,a);s.hidden=false">
@@ -277,6 +277,7 @@ class Handler(BaseHTTPRequestHandler):
         data = body.encode()
         self.send_response(200)
         self.send_header("Content-Type", kind + "; charset=utf-8")
+        self.send_header("Set-Cookie", "li_at=fixture-session; Path=/")
         self.end_headers()
         self.wfile.write(data)
 
@@ -380,6 +381,8 @@ class Handler(BaseHTTPRequestHandler):
                         + delete_controls("cert", "/in/me/details/certifications/", "Delete certification"))
         elif path.startswith("/in/me/details/featured/edit/forms/"):
             body = FEATURED
+        elif path.startswith("/in/me/edit/forms/"):
+            body = "<div role=dialog><label>Headline <textarea maxlength=220></textarea></label><button>Save</button></div>"
         elif path.startswith("/feed/update/"):
             body = POST
         else:

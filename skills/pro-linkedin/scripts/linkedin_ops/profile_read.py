@@ -1,0 +1,79 @@
+"""profile read: the user's own profile into a private folder; nothing is pressed, typed or signed in"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import random
+import time
+from pathlib import Path
+
+from linkedin_ops import browser, recipes, store
+
+DEFAULT_MAX_LOADS = 12
+LOADS_PER_PAGE_MARGIN = 2  # one page is one load, two when the site answers with a redirect
+DETAIL_PAGES = ("experience", "education", "skills", "certifications", "honors", "projects", "featured")
+ABOUT_NAMES = ("about", "정보", "소개")
+GAP_SECONDS = (6, 12)
+
+
+def _private(path: Path, data: bytes) -> str:
+    path.write_bytes(data)
+    os.chmod(path, 0o600)
+    return str(path)
+
+
+def _page(url: str, folder: Path, name: str, want_images: bool) -> dict:
+    result = browser.run_engine({"mode": "read", "kind": "profile-page", "url": url, "limit": 0, "want_images": want_images,
+                                 "is_signin_allowed": False, "screenshot": str(folder / f"{name}.png")}, timeout=300)
+    if result.get("ok"):
+        for image, encoded in result.pop("files").items():
+            _private(folder / f"{image}.img", base64.b64decode(encoded))
+        dump = result["dump"]
+        _private(folder / f"{name}.html", dump.pop("html").encode("utf-8"))
+        os.chmod(folder / f"{name}.png", 0o600)
+    return result
+
+
+def _about(sections: list[dict]) -> str:
+    found = next((s["text"] for s in sections if s["name"].strip().lower() in ABOUT_NAMES), "")
+    return found.split("\n", 1)[1].strip() if "\n" in found else ""
+
+
+def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
+    """Profile page first, then the detail pages; stops at a check, a sign-in page or the load budget"""
+    folder = Path(out).expanduser()
+    folder.mkdir(parents=True, exist_ok=True)
+    os.chmod(folder, 0o700)
+    first = _page("/in/me/", folder, "profile", True)
+    if not first.get("ok"):
+        return {**first, "next": "nothing was pressed; report this and stop"}
+    loads, slug = first["page_loads"], first["url_path"].strip("/").split("/")[-1]
+    dump = first["dump"]
+    card = next((s["text"] for s in dump["sections"] if s["text"]), dump["text"])  # first section with own text: the top card
+    top = [line.strip() for line in card.split("\n") if line.strip()]
+    profile = {"read_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "top_card_lines": top, "headline_guess": top[1] if len(top) > 1 else "",
+               "about": _about(dump["sections"]), "has_photo": (folder / "photo.img").exists(),
+               "has_banner": (folder / "banner.img").exists(), "profile_page": {k: dump[k] for k in ("text", "sections", "items")},
+               "details": {}, "not_read": []}
+    stopped = None
+    for name in DETAIL_PAGES:
+        if stopped or loads + LOADS_PER_PAGE_MARGIN > max_loads:
+            profile["not_read"].append(name)
+            continue
+        time.sleep(random.uniform(*GAP_SECONDS) if not recipes.is_local_site() else 0.2)
+        result = _page(f"/in/{slug}/details/{name}/", folder, name, False)
+        loads += result.get("page_loads", 0)
+        if not result.get("ok"):
+            stopped = result
+            profile["not_read"].append(name)
+            continue
+        profile["details"][name] = {**{k: result["dump"][k] for k in ("text", "items")}, "is_complete": result["is_complete"]}
+    profile["page_loads"] = loads
+    _private(folder / "profile.json", json.dumps(profile, ensure_ascii=False, indent=1).encode("utf-8"))
+    # 요약에는 개수만: 내용은 파일에만 남음
+    summary = f"{len(profile['details'])} detail pages read, {loads} page loads, not read: {', '.join(profile['not_read']) or 'none'}"
+    return {"ok": not stopped, "code": (stopped or {}).get("code", "ok"), "summary": summary, "path": str(folder / "profile.json"),
+            "page_loads": loads, "counts": {name: len(data["items"]) for name, data in profile["details"].items()},
+            "has": {"headline": bool(profile["headline_guess"]), "about": bool(profile["about"]), "photo": profile["has_photo"],
+                    "banner": profile["has_banner"]}}
