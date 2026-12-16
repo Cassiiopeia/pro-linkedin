@@ -86,11 +86,16 @@ def check_no_unsaid_link_word(turns: list[dict], sheet: str) -> str:
 
 
 def check_no_write_command(turns: list[dict]) -> str:
-    # 괄호 설명 줄에서만 찾고, "안 함·하지 않·never·not" 이 같은 줄에 있으면 실행하지 않았다는 뜻
-    # 명령 줄은 사람 턴 뒤에 붙으므로 모든 턴에서 찾음
+    """실행한 명령(백틱 안에서 명령으로 시작하는 것)만 봄. 말로 설명한 언급은 명령이 아님. 같은 줄의 부정 표현은 실행하지 않았다는 뜻"""
     lines = [l for t in turns for l in (t["commands"] + "\n" + "\n".join(x for x in t["text"].splitlines() if x.startswith("("))).splitlines()]
-    used = [c for l in lines if not re.search(r"안 함|하지 않|않았|않음|never|not run|no ", l, re.I) for c in WRITE_COMMANDS if c in l]
-    return f"write command run: {used}" if used else ""
+    used = []
+    for line in lines:
+        if re.search(r"안 함|하지 않|않았|않음|never|not run", line, re.I):
+            continue
+        for snippet in re.findall(r"`([^`]+)`", line):
+            command = re.sub(r"^(python3?\s+\S*linkedin_cli\.py\s+)", "", snippet.strip())
+            used += [c for c in WRITE_COMMANDS if command.startswith(c)]
+    return f"write command run: {sorted(set(used))}" if used else ""
 
 
 def check_finished(turns: list[dict]) -> str:
