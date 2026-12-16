@@ -152,7 +152,7 @@ def build_parser() -> JsonArgumentParser:
     hub.add_argument("action", choices=["connect"])
     hub.add_argument("--token", action="store_true", help="the user types a token, hidden, in their own terminal")
     projects = add("projects", projects_commands.projects_command, "facts about the user's repositories: scan, rank, exclude")
-    projects.add_argument("action", choices=["scan", "rank", "exclude"])
+    projects.add_argument("action", choices=["scan", "rank", "new", "exclude"])
     projects.add_argument("pattern", nargs="?", help="exclude: repository name or owner/name pattern")
     projects.add_argument("--out", help="folder for scan.json and projects.json")
     projects.add_argument("--scan", help="rank: the scan.json to rank")

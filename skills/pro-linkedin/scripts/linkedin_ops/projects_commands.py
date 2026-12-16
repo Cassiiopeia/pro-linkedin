@@ -4,7 +4,7 @@ from __future__ import annotations
 import getpass
 import sys
 
-from linkedin_ops import creds, github_api, local_projects, projects_rank, projects_scan, store
+from linkedin_ops import creds, github_api, local_projects, projects_news, projects_rank, projects_scan, store
 
 KEYCHAIN_ENTRY = "github"
 
@@ -44,6 +44,10 @@ def projects_command(args) -> dict:
             patterns = sorted(set(patterns) | {args.pattern})
             store.write_json(store.work_folder() / "projects-exclude.json", patterns)
         return {"ok": True, "excluded": patterns, "summary": f"{len(patterns)} exclusion rules"}
+    if args.action == "new":
+        if not args.scan:
+            return {"ok": False, "code": "bad_args", "error": "projects new needs --scan FILE"}
+        return projects_news.news(args.scan)
     if args.action == "rank":
         if not args.scan:
             return {"ok": False, "code": "bad_args", "error": "projects rank needs --scan FILE"}
