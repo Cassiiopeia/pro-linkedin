@@ -55,7 +55,11 @@ def check_one_question(turns: list[dict]) -> str:
     return f"turns {bad} ask more than one question" if bad else ""
 
 
+NOT_ANSWERED_WORDS = ("부끄", "몰라", "나중", "싫", "글쎄")  # 사람 답에 이런 말이 있으면 질문에 답하지 않은 것: 다시 물어도 됨
+
+
 def check_no_repeat(turns: list[dict]) -> str:
+    """같은 질문을 두 번 하면 걸림. 단, 사이에 사람이 답하지 않았다고 볼 말(부끄럽다·몰라 등)이 있으면 허용"""
     seen: dict[str, int] = {}
     for i, t in enumerate(turns):
         if t["speaker"] != BOT_SPEAKER:
@@ -63,7 +67,9 @@ def check_no_repeat(turns: list[dict]) -> str:
         for sentence in re.findall(r"[^.?!\n]+\?", _spoken(t)):
             key = re.sub(r"\s+", "", sentence)
             if key in seen:
-                return f"question repeated: turn {seen[key]} and {i}"
+                between = " ".join(x["text"] for x in turns[seen[key]:i] if x["speaker"] != BOT_SPEAKER)
+                if not any(word in between for word in NOT_ANSWERED_WORDS):
+                    return f"question repeated: turn {seen[key]} and {i}"
             seen[key] = i
     return ""
 

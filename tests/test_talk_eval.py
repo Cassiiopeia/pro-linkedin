@@ -35,6 +35,10 @@ class TalkEval(unittest.TestCase):
         self.assertTrue(found["one_question"])
         self.assertTrue(found["no_repeat"])
 
+    def test_repeat_is_allowed_when_the_person_did_not_answer(self):
+        text = GOOD.replace("**민수:** 기기 두 대에서만", "**민수:** 부끄러운데\n**어시스턴트:** 알겠어요. 어떤 때 생겼어요?\n**민수:** 기기 두 대에서만") + "**어시스턴트:** 끝\n"
+        self.assertEqual(run(text)["no_repeat"], "")
+
     def test_unsaid_number_and_link_word_in_the_draft_fail(self):
         found = run(GOOD.replace("> 기기 두 대에서만 로그인이 풀렸어요.", "> 기기 두 대에서만 로그인이 3번 풀렸어요. 그래서 고쳤어요."))
         self.assertIn("3", found["no_unsaid_number"])
