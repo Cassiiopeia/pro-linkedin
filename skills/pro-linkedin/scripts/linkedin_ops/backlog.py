@@ -93,6 +93,8 @@ def change(topic_id: str, **values) -> dict:
     if values.get("status") and values["status"] not in STATUSES:
         raise store.SettingError("status must be one of " + ", ".join(STATUSES))
     backlog[topic_id].update({k: v for k, v in values.items() if v not in (None, "")})
+    if values.get("status") == "posted":
+        backlog[topic_id]["posted_at"] = dt.date.today().isoformat()  # 글 올린 날: 제안 침묵 기간 계산용
     if values.get("status") == "later":
         # 미뤄 둠: 날짜와 새 사실 표시를 새로 시작 (사유·부족한 것은 주어진 값으로)
         backlog[topic_id].update(later_since=dt.date.today().isoformat(), later_new_facts=[])

@@ -33,6 +33,7 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 | Profile decorated, "링꾸해줘" | `profile check` | `references/conversation.md`, `references/profile.md` |
 | A post, "올릴 거 있어?" | `topics list`, `memory recall` (`brag plan` only once the facts are in) | `references/conversation.md`, `references/posts.md`, `references/post-kinds.md` |
 | Find the user's projects, what is new, the one thing to add next | `github connect`, `projects scan`, `next` | `references/projects.md` |
+| Finished a release, merged feature, hard bug or award during project work | `topics nudge` | `references/nudge.md` |
 | Comment, reply, photo, delete, read viewers or numbers, topics, voice | `actions`, `show <action>` | `references/actions.md` |
 | Publish or change one thing | `prepare <action> --input -` > show preview, one yes > `fill <draft>` > `submit <draft> --confirm <code>` | `references/actions.md` |
 | Several profile entries at once | `profile apply --plan FILE` > `profile apply --confirm CODE` | `references/profile.md` |

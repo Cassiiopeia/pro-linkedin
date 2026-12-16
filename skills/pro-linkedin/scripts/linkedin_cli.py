@@ -95,8 +95,8 @@ def build_parser() -> JsonArgumentParser:
     for name, handler, actions, flags, help_text in (
             ("writing", writing_commands.setup, ["show", "set", "unset"], ["key", "value"],
              "choose sources, themes and disclosure rules"),
-            ("topics", writing_commands.topics, ["list", "refresh", "add", "set"],
-             ["sources", "title", "date", "category", "theme", "series", "status", "id", "reason", "missing"], "the backlog of things to post"),
+            ("topics", writing_commands.topics, ["list", "refresh", "add", "set", "nudge"],
+             ["sources", "title", "date", "category", "theme", "series", "status", "id", "reason", "missing", "repo", "session"], "the backlog of things to post"),
             ("series", writing_commands.series, ["add", "calendar"], ["name", "ids"], "group topics and plan dates"),
             ("voice", writing_commands.voice, ["show", "set", "unset"], ["key", "value"], "the user's tone and rules"),
             ("memory", memory.command, ["recall", "learn", "forget", "tidy"],
@@ -110,6 +110,7 @@ def build_parser() -> JsonArgumentParser:
             command.add_argument("--limit", type=int, default=20)
         if name == "topics":
             command.add_argument("--days", type=int)
+            command.add_argument("--is-private", action="store_true", help="nudge: the repository is private")
         if name == "series":
             command.add_argument("--weeks", type=int, default=4)
             command.add_argument("--per-week", type=int)
