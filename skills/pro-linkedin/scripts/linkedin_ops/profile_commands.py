@@ -1,8 +1,9 @@
 """CLI handlers of the profile side: check now; read, plan and apply come with the recipes"""
 import json
 import sys
+import time
 
-from linkedin_ops import profile_apply, profile_check, profile_entries, profile_read, profile_text
+from linkedin_ops import paths, profile_apply, profile_check, profile_entries, profile_read, profile_text, store
 
 
 def check_command(args) -> dict:
@@ -21,9 +22,13 @@ def check_command(args) -> dict:
 def profile_command(args) -> dict:
     """profile check | text-plan | text-check | entries | apply"""
     if args.action == "read":
-        if not args.out:
-            return {"ok": False, "code": "bad_args", "error": "profile read needs --out DIR (a private folder)"}
-        return profile_read.read_profile(args.out, args.max_loads)
+        out = args.out or str(store.work_folder() / "profile" / time.strftime("%Y%m%d-%H%M%S"))
+        result = profile_read.read_profile(out, args.max_loads)
+        if result["ok"]:
+            cli = paths.cli_command()
+            result["next"] = (f"{cli} github connect (their own work, for better suggestions), then "
+                              f"{cli} recommend --input {result['path']} [--facts projects.json] --lang ko|en")
+        return result
     return profile_apply.apply_command(args) if args.action == "apply" else check_command(args)
 
 

@@ -9,7 +9,7 @@ Read when building or changing the profile. Flow and wording: `conversation.md`.
 3. **Recommend, one section at a time** (`conversation.md`): what you found, why it helps, the text, one question. Keep only what got a yes.
    Commands: `recommend` (below) covers the whole list; single checks: `profile check --input -` (gaps by level) > `profile text-plan` (headline, About facts) > `profile entries` (featured, projects, skills, experience) > `banner check` > `brag plan`.
 4. **Show before and after in the chat.** Run `profile text-check`, `brag check`, `banner render`, `brag card`, `brag preview`; put the full texts in the message and send pictures into the chat.
-5. **One permission for the list.** The person may take the texts and put them in alone, or let you:
+5. **One permission for the list.** You put them in:
    `profile apply --plan <file>` (preview and a `confirm_code`) > `profile apply --confirm <code>` (no `--plan` there: with it the command only previews again).
    If it stops halfway: `profile apply --resume`, or `--resolve N:done|retry` for the step that stopped. Do not press anything in the browser by hand.
 6. **Read back, show the result, offer undo.**
@@ -30,7 +30,7 @@ After `profile read`: `recommend --input DIR/profile.json [--facts projects.json
 entries in one run, with a read-back per section and undo data per entry. Headline and About only from the approved list:
 `profile apply --approved` (preview, one yes) > `profile apply --confirm CODE`; `profile apply --undo` puts the old texts back (its own yes).
 **Refused on the real site until a learning run
-proves them:** featured, headline, About (`not_learned`). For headline and About say the card's `note` before working on the text; `recommend final` and `profile apply --approved` give `say` with the text and where to paste it. Never say it was put in. **Not applied at all, tell the user to do these by hand:** banner upload, skills, experience edits and bullets (experience is not learned yet), recommendations.
+proves them:** featured, headline, About (`not_learned`). For headline and About say the card's `note` before working on the text; `recommend final` and `profile apply --approved` give `say` with the text and where to paste it. Never say it was put in. The banner goes in with `form` (`forms.md`).
 
 **Not yet proven on the real site:** `profile apply` itself and the read-back; every profile entry action; the banner's
 crop on a phone; the limits taken from third-party sources (banner 1584x396, headline 220, skills 100, Featured
@@ -39,36 +39,6 @@ voice memory on real edits. Say so to the user before the first real apply, and 
 
 `brag_plan` in a plan file always brings the award or certificate entry with the post. If the user wants only the post, use
 `{"entries":[{"action":"post","values":{"text":"..."}}]}`.
-
-## Changes the user makes by hand
-
-| Section | Can the tool apply it now |
-|---|---|
-| Post, award, certificate, education | Yes, proven on the local test site only |
-| Featured (대표 작업) | No on the real site (labels not learned) |
-| Headline, About | Local test site only (`profile apply --approved`); not on the real site yet |
-| Banner, skills, experience | No: the real edit forms have not been looked at yet |
-
-Say which change the tool cannot do when that section comes up, and once in the approval message. Give the steps for one item, wait, then the next.
-The person is often on a phone: give the steps for the LinkedIn phone app first (tap the profile picture > View Profile, then the
-pencil or **Add section** button), the desktop steps below only when they say they are at a computer. Labels and places may differ
-(not proven by this tool), so say so and let the user tell you what they see. The user presses; you never do.
-
-| Item | Steps |
-|---|---|
-| Headline | Me (top bar) > View Profile > pencil icon on the top card > **Headline** field > paste > Save |
-| About | View Profile > pencil on the About card (no card yet: **Add profile section** > About) > paste > Save |
-| Banner | View Profile > pencil or camera icon on the top picture > **Change photo** > pick the file you made (1584x396) > Save |
-| Featured (대표 작업) | View Profile > **Add profile section** > Recommended > Add featured > Add a link (or post, media) > paste > Save |
-| Projects | View Profile > **Add profile section** > Additional > Add projects > fill name, description, link > Save |
-| Skills | View Profile > **Add profile section** > Skills > type one, pick it from the list, Save; repeat |
-
-Give the text in its own block so it can be copied as is, and send a picture into the chat (never only a path on the computer). After they say done, read the
-profile again (`profile check`) instead of assuming.
-
-## While a section cannot be put in by the tool
-Say this once in the whole talk, after the first yes to such a section (not inside a proposal), then give the steps: "이 항목은 아직 제가 바꿀 수 없어요. 휴대폰에서 바꾸는 방법을 알려 드릴게요."
-This sentence lives only here; delete this section when `profile apply` covers every section.
 
 ## `profile apply`
 

@@ -4,7 +4,7 @@ import os
 import sys
 import unittest
 
-from fixture_case import FixtureCase
+from fixture_case import ROOT, FixtureCase
 
 
 class ProfileRead(FixtureCase):
@@ -36,6 +36,14 @@ class ProfileRead(FixtureCase):
         profile = json.loads((self.home / "small" / "profile.json").read_text(encoding="utf-8"))
         self.assertIn("not_read", profile["sections"].values())  # "not read" is never "empty"
         self.assertNotEqual(profile["sections"]["honors"], "empty")
+
+    def test_3_text_without_a_list_is_never_zero_entries(self):
+        sys.path.insert(0, str(ROOT / "skills" / "pro-linkedin" / "scripts"))
+        from linkedin_ops import profile_read
+        section = {"items": [], "text": "경력\nBackend developer\nExample Company\n2022년 - 현재\n모두 보기"}
+        self.assertEqual(profile_read.entries_of(section, "experience"), (["Backend developer\nExample Company\n2022년 - 현재"], False))
+        self.assertEqual(profile_read.entries_of({"items": [], "text": "학력"}, "education"), ([], True))
+        self.assertEqual(profile_read.entries_of({"items": ["a"], "text": "x"}, "education"), (["a"], True))
 
 
 if __name__ == "__main__":

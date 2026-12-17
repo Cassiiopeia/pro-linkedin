@@ -3,8 +3,8 @@
 ## Commands
 | Goal | Command |
 |---|---|
-| See which GitHub sign-in is used (read only) | `github connect` (`--token` is typed by the user in their own terminal) |
-| Look at the user's repositories, own and organizations | `projects scan --out DIR [--user NAME] [--fresh]` |
+| Which GitHub account is signed in here, and the question to ask about it | `github connect` (`--token` is typed by the user in their own terminal) |
+| Look at the user's repositories, own and organizations | `projects scan --user NAME [--out DIR] [--fresh]` (the name the user confirmed) |
 | Order them, with reasons | `projects rank --scan DIR/scan.json [--lang ko] [--top N]` > `DIR/projects.json` |
 | Real pictures of the projects (store screens, site captures) | `projects shots --scan DIR/scan.json --out DIR [--only NAME] [--fresh]` (after `scan`) |
 | Never look at some repositories | `projects exclude PATTERN` |
@@ -14,7 +14,9 @@
 | Remember the answer | `next --answer done\|skip\|later\|none --id "ID"` |
 
 ## Rules for the agent
-- Look first, ask second: run scan or local connect before asking what the user can do.
+- GitHub: `github connect`, its `ask_user`, a yes, then scan. Never mention an account without saying where you found it.
+- The scan covers own repositories, all organizations and others' repositories with the user's commits. Show the best few, then ask `ask_more` once; what they name goes in with `--repo`. Work that is not on GitHub counts too: take a link or their words.
+- Look first, ask second: after that yes, scan before asking what the user can do.
 - `next` gives one item: say `why`, then `found`, then `question` in your own short words. One item per message. `item: null` = nothing left.
 - `skip` and `none` are never asked again; `later` comes back after 7 days. `score_now` > `score_after` is the progress to show.
 - Profile pictures: real screens from `projects shots` first; painted or generated art only when the person asks.

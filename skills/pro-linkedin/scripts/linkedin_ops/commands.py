@@ -169,7 +169,7 @@ def close_command(args) -> dict:
 INTERNAL_READS = ("featured",)
 # fill 실패 코드별 다음 행동 (그 외는 references/failures.md)
 FILL_NEXT_STEPS = {"not_found": "record the new label with `override`, then fill again",
-                   "sign_in_yourself": "the user signs in in the window, then `status`, then fill again",
+                   "sign_in_yourself": "say `ask_user`, `login --wait 100` until they are in, then fill again",
                    "not_logged_in": "`login`, then fill again"}
 
 

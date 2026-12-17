@@ -213,6 +213,7 @@ def read_photo_current(page, plan: dict) -> dict:
 
 # 프로필 한 화면의 원문: 읽기만 함 (누르기·입력 없음)
 PROFILE_DUMP_SCRIPT = """() => {
+  const entry = "li, [role=listitem], [componentkey*='entity-collection-item']";
   const root = document.querySelector('main') || document.body;
   const own = section => {
     let text = section.innerText;
@@ -222,9 +223,9 @@ PROFILE_DUMP_SCRIPT = """() => {
   return {
     text: root.innerText, html: root.outerHTML,
     sections: [...root.querySelectorAll('section')].map(s => ({name: ((s.querySelector('h1,h2,h3') || {}).innerText || '').split('\\n')[0].trim(), text: own(s),
-      items: [...s.querySelectorAll('li, [role=listitem]')].filter(i => i.closest('section') === s && !i.parentElement.closest('li, [role=listitem]'))
+      items: [...s.querySelectorAll(entry)].filter(i => i.closest('section') === s && !i.parentElement.closest(entry))
         .map(i => i.innerText.trim()).filter(Boolean)})),
-    items: [...root.querySelectorAll('li, [role=listitem]')].filter(i => !i.parentElement.closest('li, [role=listitem]'))
+    items: [...root.querySelectorAll(entry)].filter(i => !i.parentElement.closest(entry))
       .map(i => i.innerText.trim()).filter(Boolean),
     images: [...root.querySelectorAll('img')].map(i => ({src: i.currentSrc || i.src, alt: i.alt, width: i.naturalWidth, height: i.naturalHeight}))
   };

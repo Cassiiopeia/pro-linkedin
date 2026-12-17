@@ -38,7 +38,7 @@ def open_window(url_path: str) -> dict:
     return {"ok": True}
 
 
-def sign_in(wait_seconds: int = signin.DEFAULT_WAIT_SECONDS) -> dict:
+def sign_in(wait_seconds: int | None = None) -> dict:
     chrome.start()
     with chrome.playwright_session() as playwright:
         return signin.run(chrome.current_page(chrome.connect(playwright)), recipes.base_url(), wait_seconds)

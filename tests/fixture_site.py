@@ -365,6 +365,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Location", "/login/")
             self.end_headers()
             return
+        if path == "/login/" and "signs_in" in MODE:  # the person finishes on the sign-in screen
+            return self._send('<meta http-equiv="refresh" content="2;url=/feed/">')
         if path == "/__photo.png":
             self.send_response(200)
             self.send_header("Content-Type", "image/png")

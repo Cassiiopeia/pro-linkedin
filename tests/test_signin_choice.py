@@ -1,4 +1,4 @@
-"""Sign-in asks which account when nothing was chosen, on the fixture site with a fake keychain"""
+"""Sign-in: the person's own window first, stored sign-ins on request; fixture site, fake keychain"""
 import json
 import os
 import shutil
@@ -55,19 +55,33 @@ class SignInChoice(unittest.TestCase):
         source.write_text(json.dumps({"user": "sam.example@example.invalid", "password": "not-a-real-password"}))
         self.assertTrue(self.call("cred", "set", name, "--from-file", str(source))["ok"])
 
-    def mode(self, name=""):
-        urllib.request.urlopen(f"{BASE}/__mode?{name}").read()
+    def mode(self, *names):
+        urllib.request.urlopen(f"{BASE}/__mode?" + "&".join(names)).read()
 
-    def test_asks_until_an_answer_is_given(self):
+    def test_2_the_window_opens_and_the_sign_in_is_noticed(self):
         self.mode()
-        self.assertEqual(self.call("login", "--wait", "0")["code"], "ok")  # an open session needs no question
+        self.assertEqual(self.call("login")["code"], "ok")  # an open session needs nothing
         self.mode("signed_out")
         stale = self.call("status")  # the window still shows the old signed-in page
         self.assertEqual((stale["session"], stale["is_logged_in"]), ("signed_out", False), stale)
-        asked = self.call("login", "--wait", "0")
-        self.assertEqual(asked["code"], "account_not_chosen", asked)
-        self.assertIn("ask_user", asked)
-        self.assertIn("--method manual", asked["choices"][-1]["command"])
+        opened = self.call("login")
+        self.assertEqual(opened["code"], "sign_in_yourself", opened)
+        for way in ("Google", "Microsoft", "Apple", "이메일"):
+            self.assertIn(way, opened["ask_user"]["ko"])
+        self.assertIn("login --wait", opened["next"])
+        self.assertEqual(self.call("login", "--wait", "1")["code"], "sign_in_yourself")  # still typing
+
+    def test_1_waits_until_the_person_is_in(self):
+        self.mode("signs_in", "signed_out")
+        self.call("browser", "shot")
+        self.assertEqual(self.call("login")["code"], "sign_in_yourself")
+        self.mode("signs_in")
+        self.assertTrue(self.call("login", "--wait", "20")["ok"])
+        self.mode()
+
+    def test_3_stored_sign_ins_are_offered_on_request(self):
+        self.mode("signed_out")
+        self.assertEqual(self.call("login", "--ask")["choices"][0]["method"], "manual")
         self.store_account("work")
         self.store_account("home")
         asked = self.call("login", "--method", "google", "--wait", "0")  # two stored: which one?
@@ -77,10 +91,7 @@ class SignInChoice(unittest.TestCase):
         missing = self.call("login", "--method", "password", "--account", "other", "--wait", "0")
         self.assertEqual(missing["code"], "credential_missing", missing)
         self.assertIn("cred set other", missing["next"])
-        by_hand = self.call("login", "--method", "manual", "--wait", "0")
-        self.assertEqual(by_hand["code"], "sign_in_yourself", by_hand)
-        self.assertEqual(self.call("login", "--wait", "0")["code"], "sign_in_yourself")  # the answer is kept
-        self.assertEqual(self.call("login", "--ask")["code"], "account_not_chosen")
+        self.assertEqual(self.call("login", "--method", "manual")["code"], "sign_in_yourself")
         self.assertEqual(self.call("login", "--account", "work")["code"], "bad_args")
         self.mode()
 
