@@ -1,4 +1,5 @@
 """Banner: put in, show, one yes, save, see it on the profile, take it back (test site, English and Korean)"""
+import json
 import unittest
 
 from fixture_case import FixtureCase
@@ -36,6 +37,19 @@ class BannerForm(FixtureCase):
                 self.assertEqual(self.state()[-1]["bytes"], self.picture.stat().st_size)
                 self.assertEqual(self.call("form", "save", "--confirm", opened["confirm_code"])["code"], "not_ready", "never saved twice")
                 self.assertEqual(self.saved(), before + 1)
+
+    def test_the_set_command_enters_it_once_and_keeps_the_old_one(self):
+        self.mode("real_path", "first_window_back")
+        before = self.saved()
+        asked = self.call("profile", "set", "--plan", "-", stdin=json.dumps({"banner": {"image": str(self.picture)}}))
+        done = self.call("profile", "set", "--confirm", asked["confirm_code"])
+        self.assertTrue(done["ok"], done)
+        self.assertEqual((done["done"][0]["item"], self.saved()), ("Banner", before + 1))
+        again = self.call("profile", "set", "--plan", "-", stdin=json.dumps({"entries": [{"section": "banner", "values": {"image": str(self.picture)}, "action": "again"}]}))
+        there = self.call("profile", "set", "--confirm", again["confirm_code"])
+        self.assertEqual((there["done"][0]["status"], self.saved()), ("already_there", before + 1), there)
+        self.mode()
+        self.assertIn("confirm_code", self.call("form", "undo"))
 
     def test_undo_puts_the_old_banner_back_after_its_own_yes(self):
         first = self.put_in()

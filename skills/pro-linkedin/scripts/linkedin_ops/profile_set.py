@@ -1,0 +1,222 @@
+"""profile set: everything one yes covers goes onto the profile with one command, in one window.
+--plan FILE shows the list and its code; --confirm CODE enters it; --resume goes on with what is left. Nothing is entered twice"""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+from linkedin_ops import browser, form_session, history, paths, realtest, recipes, set_plan, store
+
+VALUE_NAMES = {"link": "url", "picture": "image"}  # 카드 파일의 이름 > 계획의 이름
+DONE = ("saved", "already_there")
+WAIT_STEP_SECONDS = 5
+
+
+def _state_path() -> Path:
+    return paths.work_dir("form", "set-state.json")
+
+
+def _sections() -> dict:
+    """Sections this command enters"""
+    return {name: recipe for name, recipe in form_session.sections()["sections"].items() if "roles" in recipe or name == "banner"}
+
+
+def _rows(raw) -> list[dict]:
+    """Entries of a plan file: {"entries": [{section, values}]}, or the shape of `featured preview` ({"banner", "cards"})"""
+    if isinstance(raw, list):
+        return raw
+    rows = [{"section": "banner", "values": {"image": raw["banner"]["image"]}}] if raw.get("banner") else []
+    rows += [{"section": "featured", "values": {name: value for name, value in card.items() if name in ("title", "description", "link", "url", "image", "picture")}}
+             for card in raw.get("cards", [])]
+    return rows + raw.get("entries", [])
+
+
+def _checked(rows: list[dict]) -> tuple[list[dict], list[str]]:
+    """(entries ready for the plan, what is wrong with them)"""
+    entries, problems, seen = [], [], set()
+    for n, row in enumerate(rows, 1):
+        recipe = _sections().get(row.get("section"))
+        if recipe is None:
+            problems.append(f"{n}: section {row.get('section')!r} is not entered here; known: {', '.join(_sections())}")
+            continue
+        roles, main_role = recipe.get("roles", {}), recipe.get("main_role", "image")
+        values = {VALUE_NAMES.get(name, name): value for name, value in row["values"].items() if value not in (None, "")}
+        unknown = [name for name in values if name not in roles and name != "image"]
+        missing = [name for name in [main_role, *recipe.get("needed", [])] if not values.get(name)]
+        problems += [f"{n}: unknown {', '.join(unknown)}; known: {', '.join(roles)}, image"] if unknown else []
+        problems += [f"{n}: {', '.join(dict.fromkeys(missing))} is missing"] if missing else []
+        if values.get("image"):
+            record = form_session.file_record(values["image"])
+            values["image"] = str(Path(record["path"]).resolve())
+            problem = form_session.banner_problem(record) if row["section"] == "banner" else None
+            problems += [f"{n}: {problem}"] if problem else []
+        key = (row["section"], str(values.get(main_role)))
+        problems += [f"{n}: {key[1]!r} is in the set twice"] if key in seen else []
+        seen.add(key)
+        entries.append({**{name: row[name] for name in ("action", "before") if name in row}, "section": row["section"], "values": values})
+    return entries, problems
+
+
+def plan(source: str | None) -> dict:
+    """The set as it will be entered, and its code. Nothing is opened"""
+    entries, problems = _checked(_rows(form_session.read_json_input(source)))
+    if problems or not entries:
+        return {"ok": False, "code": "bad_plan", "problems": problems or ["the set is empty"], "error": "the set cannot be entered as it is",
+                "next": "fix it and run profile set --plan again; nothing was opened"}
+    data = set_plan.write(store.settings()["expected_account"], entries)
+    return {"entries": [{"n": n, "section": e["section"], **e["values"]} for n, e in enumerate(entries, 1)], "confirm_code": data["code"],
+            "summary": f"{len(entries)} items, nothing is entered",
+            "next": f"show every item in full, one yes for the whole set; then profile set --confirm {data['code']} (in the background)"}
+
+
+def _load(confirm: str | None, is_resume: bool) -> tuple[dict | None, dict | None]:
+    """(state of the newest plan, None) or (None, refusal)"""
+    data, why = set_plan.load()
+    state = store.read_json(_state_path(), None)
+    if data is None:
+        return None, {"ok": False, "code": "not_approved", "error": why, "next": "show the set again and ask"}
+    wanted = state["code"] if is_resume and state and not confirm else confirm
+    if data["code"] != wanted:
+        return None, {"ok": False, "code": "confirm_mismatch", "error": "this is not the code of the newest set; an older set is not entered",
+                      "next": "show the newest set (profile set --plan FILE or featured preview) and ask"}
+    if data["account"] != store.settings()["expected_account"]:
+        return None, {"ok": False, "code": "confirm_mismatch", "error": "the set was shown for another account", "next": "show the set again and ask"}
+    if state and state["code"] == data["code"]:
+        return state, None
+    entries, problems = _checked(data["entries"])
+    if problems:
+        return None, {"ok": False, "code": "bad_plan", "problems": problems, "error": "the set cannot be entered as it is", "next": "fix it, show it again"}
+    return {"code": data["code"], "is_counted": False, "entries": [{"n": n, **e, "picture_hash": row.get("picture_hash"), "status": "pending"}
+                                                                  for n, (e, row) in enumerate(zip(entries, data["entries"]), 1)]}, None
+
+
+def _name(entry: dict, recipe: dict) -> str:
+    if entry["section"] == "banner":
+        return "Banner"
+    return f"{recipe['title']}: {' '.join(str(entry['values'][recipe['main_role']]).split())}"
+
+
+def _show(text: str) -> None:
+    """Progress for the one who watches; the answer itself is the JSON at the end"""
+    print(text, file=sys.stderr, flush=True)
+
+
+def _wait_for_pace() -> dict | None:
+    """The whole set counts as one action: one gap before it, none inside"""
+    while True:
+        refusal = history.pacing_refusal(store.settings(), recipes.is_local_site())
+        if not refusal or refusal["code"] != "too_soon":
+            return refusal
+        _show(f"starts in {refusal['wait_seconds']} s")
+        time.sleep(min(refusal["wait_seconds"] + 1, WAIT_STEP_SECONDS))
+
+
+def _known_banner(entry: dict) -> str | None:
+    """Key of the banner that this same picture got when it was saved earlier"""
+    known = form_session.ways().get("banner", {})
+    return known.get("key") if entry["section"] == "banner" and known.get("picture_hash") == entry["picture_hash"] else None
+
+
+def _teller(state: dict, recipes_of: dict):
+    """Stores each step before the next one starts, so that a stop anywhere loses nothing"""
+    by_number, total = {entry["n"]: entry for entry in state["entries"]}, len(state["entries"])
+
+    def tell(number: int, **facts) -> None:
+        entry = by_number[number]
+        for name in ("code", "error", "labels", "buttons", "missing", "complaints", "screenshot"):
+            entry.pop(name, None)
+        entry.update(facts)
+        if facts["status"] == "unknown" and not state["is_counted"]:  # (첫 저장 직전: 세트 전체가 한 번으로 셈)
+            state["is_counted"] = True
+            if not recipes.is_local_site():
+                history.record_submit()
+        store.write_json(_state_path(), state)
+        store.keep_action_lock()
+        if entry.get("banner_key"):
+            form_session.learn("banner", key=entry["banner_key"], picture_hash=entry["picture_hash"])
+        if "seconds" in facts:
+            _show(f"{number}/{total} {_name(entry, recipes_of[entry['section']])}: {facts['status'].replace('_', ' ')}"
+                  + (f" ({facts['code']})" if facts.get("code") else "") + f", {facts['seconds']} s")
+
+    return tell
+
+
+def run(confirm: str | None, is_resume: bool, names: dict, retry: int | None) -> dict:
+    state, refused = _load(confirm, is_resume)
+    refused = refused or realtest.refusal_for({"action": "profile-set", "values": {}})
+    if refused:
+        return refused
+    recipes_of = _sections()
+    for entry in state["entries"]:
+        if entry["n"] == retry and entry["status"] == "unknown":
+            entry["status"] = "pending"
+    todo = [{**entry, "names": names.get(entry["section"]), "known_banner_key": _known_banner(entry)} for entry in state["entries"] if entry["status"] not in DONE]
+    if not todo:
+        return _answer(state, recipes_of, {"ok": True}, 0)
+    refused = None if state["is_counted"] else _wait_for_pace()
+    if refused:
+        return refused
+    started, tell = time.time(), _teller(state, recipes_of)
+    store.write_json(_state_path(), state)
+    session = {"id": f"set-{state['code']}", "section": todo[0]["section"]}
+    kept = paths.work_dir("form", f"banner-{state['code']}")
+    by_number = {entry["n"]: entry for entry in state["entries"]}
+    result = form_session.run_plan(form_session.engine_plan(
+        session, "form-set", items=todo, sections=recipes_of, ways=form_session.ways(), keep_banner=str(kept), tell=tell,
+        status_of=lambda number: by_number[number]["status"], is_signin_allowed=True))
+    form_session.log(session, "set", result)
+    for entry in state["entries"]:
+        if entry["section"] == "banner" and entry["status"] == "saved" and not entry.get("can_undo"):
+            entry["can_undo"] = bool(entry.get("kept_file"))
+            form_session.remember_saved({"id": session["id"], "section": "banner", "shown": {}, "before": {}, "kept_file": entry.get("kept_file")}, {})
+            store.write_json(_state_path(), state)
+    if "sections" not in result:
+        return {**result, "ok": False}
+    for name, facts in result["sections"].items():
+        form_session.learn(name, list_way=facts.get("list_way"))
+    return _answer(state, recipes_of, result, round(time.time() - started, 1))
+
+
+def _order(state: dict, recipes_of: dict, result: dict) -> dict:
+    """Do the entries stand as approved; a list that grows on the other side than expected is remembered for the next set"""
+    wrong = []
+    for name, facts in result.get("sections", {}).items():
+        recipe, titles = recipes_of[name], facts.get("titles") or []
+        wanted = [" ".join(str(e["values"][recipe["main_role"]]).split()) for e in state["entries"] if e["section"] == name] if recipe.get("order") else []
+        shown = [title for title in titles if title in wanted]
+        expected = [title for title in wanted if title in shown]
+        if list(dict.fromkeys(shown)) != expected:
+            wrong.append({"section": name, "shown": shown})
+            if len(expected) > 1 and shown == expected[::-1]:
+                form_session.learn(name, order="oldest_first" if recipe["order"] == "newest_first" else "newest_first")
+    return {"is_in_order": not wrong, **({"order_shown": wrong} if wrong else {})}
+
+
+def _answer(state: dict, recipes_of: dict, result: dict, seconds: float) -> dict:
+    """What is on the profile, what is not and why; details only for what needs a repair"""
+    done = [{"n": e["n"], "item": _name(e, recipes_of[e["section"]]), "status": e["status"], "seconds": e.get("seconds", 0)} for e in state["entries"] if e["status"] in DONE]
+    left = [{"n": e["n"], "item": _name(e, recipes_of[e["section"]]), **{name: e[name] for name in
+             ("status", "code", "error", "missing", "complaints", "labels", "buttons", "tries") if e.get(name)}} for e in state["entries"] if e["status"] not in DONE]
+    pictures = [e["screenshot"] for e in state["entries"] if e["status"] not in DONE and e.get("screenshot")]
+    base = {"done": done, "not_done": left, "seconds": seconds, "page_loads": result.get("page_loads", 0), **_order(state, recipes_of, result)}
+    if not left:
+        return {**base, "summary": f"all {len(done)} items are on the profile", "next": "tell the user what was read back"
+                + ("" if base["is_in_order"] else "; the order differs: after a yes take them out with form remove and run a new set, the right side is remembered now")}
+    unknown = [row["n"] for row in left if row["status"] == "unknown"]
+    steps = [result["next"]] if result.get("next") else []
+    steps += [f"look whether {unknown} are on the profile; only an item that is not there: add --retry N"] if unknown else []
+    steps += ["a field was not recognised: add --names '{\"SECTION\": {\"role in missing\": \"label from labels\"}}'"] if any(row.get("missing") for row in left) else []
+    return {"ok": False, "code": result.get("code") or ("not_all_done" if done else left[0].get("code") or "not_done"), **base,
+            **({"error": result["error"]} if result.get("error") else {}), **({"screenshot": pictures[0], "picture_text": "the form of the item that did not go in"} if pictures else {}),
+            "summary": f"{len(done)} of {len(state['entries'])} items are on the profile", "next": "; ".join([*steps, "profile set --resume enters only what is left"])}
+
+
+def command(args) -> dict:
+    """profile set --plan FILE | --confirm CODE | --resume [--names JSON] [--retry N]"""
+    if args.plan:
+        return plan(args.plan)
+    if not args.confirm and not args.resume:
+        return {"ok": False, "code": "bad_args", "error": "profile set needs --plan FILE, --confirm CODE or --resume", "next": "profile set --plan FILE"}
+    return run(args.confirm, args.resume, json.loads(args.names) if args.names else {}, args.retry)

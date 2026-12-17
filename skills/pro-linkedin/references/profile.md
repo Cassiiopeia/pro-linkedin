@@ -29,7 +29,7 @@ After `profile read`: `recommend --input DIR/profile.json [--facts projects.json
 **What `profile apply` does now (proven only on the local test site):** post, award, certificate, education and featured
 entries in one run, with a read-back per section and undo data per entry. Headline and About only from the approved list:
 `profile apply --approved` (preview, one yes) > `profile apply --confirm CODE`; `profile apply --undo` puts the old texts back (its own yes).
-**Headline and About run on the real site** after the yes. A box whose label is not recognised is taken only when exactly one holds the text read before. If it stops, nothing is saved: go on as `forms.md` says. The banner goes in with `form` (`forms.md`).
+**Headline and About run on the real site** after the yes. A box whose label is not recognised is taken only when exactly one holds the text read before. If it stops, nothing is saved: go on as `forms.md` says. Banner and Featured go in with `profile set` (`forms.md`).
 
 Users mix up 소개 and 한 줄 소개. In questions and cards name the place: 헤드라인 is the one line under the name, 소개 is the longer text in the middle of the profile.
 
@@ -52,7 +52,7 @@ After one yes for the picture: `profile set --confirm CODE`. Nothing that is not
 
 One plan file (entries `{action, values}`, a `brag plan` result with `post_text`, or a `profile entries` plan). `profile apply --plan FILE` prints the preview and a code and sends nothing. After the user's one yes: `profile apply --confirm CODE` runs the entries one by one through the same guarded prepare, fill and submit (account check before every write), reads each section back once, and returns undo data per entry, seconds and page loads. A stop (check, limit, unknown result) saves the plan: `profile apply --resume` goes on with the entries left; an entry whose result is unknown is never sent again (`--resolve N:done|retry` after looking at the site). Entries without a proven recipe (`featured-add` so far) are refused on the real site until a learning run proves them.
 
-**Undo one entry:** each finished entry has `undo` `{action, values}`; run exactly that with `prepare` > `fill` > `show` the user > `submit --confirm`, one yes for that entry. `profile apply` itself does not undo. Featured cannot be undone by the tool (no `featured-delete` action yet): the user removes it by hand. A post that announces an award is a separate entry: ask whether it goes too (`post-delete`). `read featured` is not available; featured is checked by the apply read-back only.
+**Undo one entry:** each finished entry has `undo` `{action, values}`; run exactly that with `prepare` > `fill` > `show` the user > `submit --confirm`, one yes for that entry. `profile apply` itself does not undo. A Featured card comes out with `form remove featured --entry TITLE`. A post that announces an award is a separate entry: ask whether it goes too (`post-delete`). `read featured` is not available; featured is checked by the apply read-back only.
 
 ## Input shapes (JSON on stdin, `--input -`)
 

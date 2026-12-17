@@ -3,7 +3,7 @@ import json
 import sys
 import time
 
-from linkedin_ops import paths, profile_apply, profile_check, profile_entries, profile_read, profile_text, store
+from linkedin_ops import paths, profile_apply, profile_check, profile_entries, profile_read, profile_set, profile_text, store
 
 
 def check_command(args) -> dict:
@@ -20,7 +20,9 @@ def check_command(args) -> dict:
 
 
 def profile_command(args) -> dict:
-    """profile check | text-plan | text-check | entries | apply"""
+    """profile check | text-plan | text-check | entries | apply | set"""
+    if args.action == "set":
+        return profile_set.command(args)
     if args.action == "read":
         out = args.out or str(store.work_folder() / "profile" / time.strftime("%Y%m%d-%H%M%S"))
         result = profile_read.read_profile(out, args.max_loads)

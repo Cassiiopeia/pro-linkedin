@@ -3,6 +3,9 @@ browser.py appends this file to page_engine.py"""
 
 FORM_ADD_SECTION_WORDS = r"^add (profile )?section|^add to profile|프로필 섹션 추가|섹션 추가|프로필 항목 추가"
 FORM_OPENER_TRIES = 3
+FORM_FIRST_PRESS_SECONDS = 3
+FORM_EMPTY_LIST_SECONDS = 6
+FORM_EMPTY_WORDS = re.compile(r"nothing to see for now|items you add will appear here", re.IGNORECASE)
 FORM_ROW_CHARS = 160
 FORM_ROWS_SCRIPT = """() => {
   const controls = [...(document.querySelector('main') || document.body).querySelectorAll('a, button')].filter(e => {
@@ -44,8 +47,14 @@ def form_go(page, plan: dict, path: str) -> None:
 
 
 def form_rows(page) -> list[dict]:
+    """An empty list is looked at longer: cards that come late must never be taken for missing ones, or they go in twice"""
     form_settle(page)
-    return page.evaluate(FORM_ROWS_SCRIPT)
+    rows = page.evaluate(FORM_ROWS_SCRIPT)
+    if not rows and "/details/" in page.url and not FORM_EMPTY_WORDS.search(page.inner_text("body")):
+        form_until(page, lambda: page.evaluate(FORM_ROWS_SCRIPT), FORM_EMPTY_LIST_SECONDS)
+        form_settle(page)
+        rows = page.evaluate(FORM_ROWS_SCRIPT)
+    return rows
 
 
 def form_page_lines(page) -> list[str]:
@@ -75,16 +84,19 @@ def form_is_on_list(page, section: dict) -> bool:
 
 def form_reach_list(page, plan: dict) -> list[dict]:
     """Entries of the section. Where its address only answers with the profile, the section's pencil there leads to them"""
-    section = plan["section"]
+    section, is_by_pencil = plan["section"], plan.get("list_way") == "pencil"
     is_on_profile = page_key(page.url) == page_key(OWN_PROFILE_PATH)
-    if plan.get("list_way") != "pencil" or not is_on_profile:
-        form_go(page, plan, OWN_PROFILE_PATH if plan.get("list_way") == "pencil" else section["list"])
+    if not is_by_pencil or not is_on_profile:
+        form_go(page, plan, OWN_PROFILE_PATH if is_by_pencil else section["list"])
     rows = form_rows(page)
     if form_is_on_list(page, section):
         plan["list_way"] = "address"
         return rows
     plan["list_way"] = "pencil"
     found = [r for r in form_button_rows(page) if section.get("list_opener") and re.search(section["list_opener"], r["name"], re.IGNORECASE)]
+    if not found and is_by_pencil:  # (지난번의 길이 없어짐: 주소부터 다시)
+        plan["list_way"] = None
+        return form_reach_list(page, plan)
     if not found:  # (아직 항목이 없는 섹션은 프로필에 없음)
         return []
     address, text = page.url, page.inner_text("body")
@@ -134,8 +146,11 @@ def form_press_opener(page, section: dict) -> bool:
     """The section's own add or pencil button; True when a form or its menu came up"""
     for row in form_opener_rows(page, section)[:FORM_OPENER_TRIES]:
         before, address = form_buttons(page), page.url
-        form_press_control(row["element"])
-        answer = form_wait_answer(page, section, before, address)
+        for seconds in (FORM_FIRST_PRESS_SECONDS, FORM_WAIT_SECONDS):  # (그려지는 중인 페이지는 첫 누름을 놓침)
+            form_press_control(row["element"])
+            answer = form_wait_answer(page, section, before, address, seconds)
+            if answer or page.url != address:
+                break
         if answer in ("form", "menu"):
             return True
         if answer == "list" or page.url != address:
