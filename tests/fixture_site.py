@@ -141,6 +141,15 @@ function reply(button) {
 PROFILE_SECTIONS = {"About": "About text", "Experience": "Example Corp", "Analytics": "viewers 12"}
 
 
+def late_carousel() -> str:
+    """추천 칸: 카드 줄이 따로 감싼 section 이고, 늦게 두 장만 뜬 뒤 다음을 눌러야 나머지가 옴"""
+    cards = [f"<li><p>Link</p><p>Made-up product {n}</p></li>" for n in range(1, 7)]
+    return ("<section><h2>Featured</h2><section data-testid=carousel><ul id=row></ul></section>"
+            "<button aria-label=Next onclick='more()'>&gt;</button></section>"
+            f"<script>const cards={json.dumps(cards)};let shown=0;function more(){{if(shown<cards.length)row.insertAdjacentHTML('beforeend',cards[shown++])}}"
+            "setTimeout(()=>{more();more()},1500);</script>")
+
+
 def profile_sections():
     """As on the real page: one section wraps the rest and moves by itself, the last one loads only on scroll.
     'profile_changed' changes a section, 'late_changed' the lazy one, 'counters_moved' only numbers of others"""
@@ -153,7 +162,8 @@ def profile_sections():
     followers = 1200 if moved else 900
     impressions, age = (340, "1h \u2022 ") if moved else (334, "2mo \u2022 ")
     lazy = "<section><h2>Honors &amp; awards</h2><p>Best paper" + (" edited" if "late_changed" in MODE else "") + "</p></section>"
-    inner += f"<section><h2>Featured</h2><p>{age}</p><p>My pinned words</p><p>{impressions} impressions</p><p>{impressions % 97}</p></section>"
+    inner += (late_carousel() if "carousel" in MODE else
+              f"<section><h2>Featured</h2><ul><li><p>{age}</p><p>My pinned words</p><p>{impressions} impressions</p><p>{impressions % 97}</p></li></ul></section>")
     return (f"<section><h2>Me</h2><p>{followers} followers</p>{inner}<div style='height:900px'></div></section>"
             + "<script>const main = document.querySelector('main');"
             + "main.addEventListener('scroll', () => { if (main.dataset.loaded) return; main.dataset.loaded = 1;"
@@ -354,6 +364,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/feed/" and "protection" in MODE:
             self.send_response(302)
             self.send_header("Location", "/checkpoint/challenge/")
+            self.end_headers()
+            return
+        if "carousel" in MODE and "featured_list" not in MODE and path == "/in/me/details/featured/":
+            self.send_response(302)  # 실제 사이트처럼 프로필로 되돌아감
+            self.send_header("Location", "/in/me/")
             self.end_headers()
             return
         if "captcha_in_place" in MODE and path.startswith(("/feed/", "/in/me/edit/forms/")):

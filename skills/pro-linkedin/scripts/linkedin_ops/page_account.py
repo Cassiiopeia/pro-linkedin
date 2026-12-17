@@ -38,7 +38,7 @@ SCROLL_PAUSE_MILLISECONDS = 1200
 PREMIUM_MARKS = ("unlock all", "try premium", "browse up to", "premium으로", "premium 무료", "프리미엄")
 
 
-def open_read(page, plan: dict, ready: str) -> None:
+def open_read(page, plan: dict, ready: str, settle: int = 1500) -> None:
     """Go to the page and give its content time to arrive; a paywall redirect is its own answer"""
     page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
     check_login(page)
@@ -48,7 +48,7 @@ def open_read(page, plan: dict, ready: str) -> None:
         page.wait_for_selector(ready, timeout=STEP_WAIT_SECONDS * 1000, state="attached")
     except Exception:  # an empty list is a valid page; the caller decides from the content
         pass
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(settle)
 
 
 def page_lines(page) -> list[str]:
@@ -215,15 +215,17 @@ def read_photo_current(page, plan: dict) -> dict:
 PROFILE_DUMP_SCRIPT = """() => {
   const entry = "li, [role=listitem], [componentkey*='entity-collection-item']";
   const root = document.querySelector('main') || document.body;
+  // 카드 줄(carousel)은 따로 감싼 section 이어도 제목 있는 바깥 section 의 것
+  const whole = 'section:not([data-testid=carousel])';
   const own = section => {
     let text = section.innerText;
-    for (const inner of section.querySelectorAll('section')) if (inner.innerText) text = text.split(inner.innerText).join('');
+    for (const inner of section.querySelectorAll(whole)) if (inner.innerText) text = text.split(inner.innerText).join('');
     return text.trim();
   };
   return {
     text: root.innerText, html: root.outerHTML,
-    sections: [...root.querySelectorAll('section')].map(s => ({name: ((s.querySelector('h1,h2,h3') || {}).innerText || '').split('\\n')[0].trim(), text: own(s),
-      items: [...s.querySelectorAll(entry)].filter(i => i.closest('section') === s && !i.parentElement.closest(entry))
+    sections: [...root.querySelectorAll(whole)].map(s => ({name: ((s.querySelector('h1,h2,h3') || {}).innerText || '').split('\\n')[0].trim(), text: own(s),
+      items: [...s.querySelectorAll(entry)].filter(i => i.closest(whole) === s && !i.parentElement.closest(entry))
         .map(i => i.innerText.trim()).filter(Boolean)})),
     items: [...root.querySelectorAll(entry)].filter(i => !i.parentElement.closest(entry))
       .map(i => i.innerText.trim()).filter(Boolean),
@@ -232,20 +234,64 @@ PROFILE_DUMP_SCRIPT = """() => {
 }"""
 
 
+PROFILE_SETTLE_MILLISECONDS = 500
+PROFILE_PAUSE_MILLISECONDS = 350  # 바닥에서 글이 3번 연속 그대로면 다 뜬 것
+CAROUSEL = "section[data-testid=carousel]"
+CAROUSEL_ROUNDS = 30
+CARD_WAIT_SECONDS = 8
+NEXT_CARD_BUTTONS = "button[aria-label='Next'], button[aria-label='다음']"
+
+
+def walk_carousels(page) -> dict:
+    """Heading of each section with a row of cards > {cards, is_complete}; the row loads late and only in part.
+    Only the row is scrolled and its Next arrow used; nothing is opened or saved"""
+    found = {}
+    for carousel in page.locator(f"main {CAROUSEL}").all():
+        holder = carousel.locator("xpath=ancestor::section[.//h2][1]")
+        if not holder.count():
+            continue
+        name = (holder.locator("h2").first.inner_text() or "").split("\n")[0].strip()
+        carousel.scroll_into_view_if_needed()
+        try:
+            carousel.locator("li").first.wait_for(timeout=CARD_WAIT_SECONDS * 1000)
+        except Exception:  # 카드가 끝내 없으면 읽지 못한 것
+            pass
+        cards, stable = [], 0
+        for _ in range(CAROUSEL_ROUNDS):
+            shown = [text.strip() for text in carousel.locator("li").all_inner_texts()]
+            fresh = [text for text in shown if text and text not in cards]
+            cards += fresh
+            stable = 0 if fresh else stable + 1
+            if stable >= POSTS_STABLE_ROUNDS:
+                break
+            following = [button for button in visible(holder.locator(NEXT_CARD_BUTTONS)) if button.is_enabled()]
+            if following:
+                following[0].click()
+            if carousel.locator("li").count():
+                carousel.locator("li").last.evaluate("e => e.scrollIntoView({inline: 'end', block: 'nearest'})")
+            page.wait_for_timeout(PROFILE_PAUSE_MILLISECONDS)
+        found[name] = {"cards": cards, "is_complete": bool(cards) and stable >= POSTS_STABLE_ROUNDS}
+    return found
+
+
 def read_profile_page(page, plan: dict) -> dict:
     """One profile or detail page, scrolled until it stops growing; photo and banner files come along when present"""
-    open_read(page, plan, "main section, main li, main")
+    open_read(page, plan, "main section, main li, main", PROFILE_SETTLE_MILLISECONDS)
     previous, stable = -1, 0
     for _ in range(POSTS_SCROLL_ROUNDS):
-        is_at_bottom = scroll_down(page)
-        page.wait_for_timeout(600)
+        is_at_bottom = page.evaluate(SCROLL_DOWN_SCRIPT)
+        page.wait_for_timeout(PROFILE_PAUSE_MILLISECONDS)
         length = page.evaluate("() => (document.querySelector('main') || document.body).innerText.length")
         stable = stable + 1 if is_at_bottom and length == previous else 0
         previous = length
         if stable >= POSTS_STABLE_ROUNDS:
             break
     check_protection(page)
+    rows = walk_carousels(page)
     dump = page.evaluate(PROFILE_DUMP_SCRIPT)
+    for section in dump["sections"]:
+        if section["name"] in rows:
+            section["items"], section["is_walked"] = rows[section["name"]]["cards"], rows[section["name"]]["is_complete"]
     files = {}
     for name, marker in (("photo", "profile-displayphoto"), ("banner", "displaybackgroundimage")) if plan.get("want_images") else ():
         found = sorted((i for i in dump["images"] if marker in i["src"]), key=lambda i: i["width"] * i["height"])

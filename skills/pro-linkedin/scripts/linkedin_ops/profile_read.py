@@ -22,7 +22,9 @@ SECTION_NAMES = {"experience": ("experience", "경력"), "skills": ("skills", "�
                  "certifications": ("licenses & certifications", "자격증 및 수료증", "자격증")}
 CUT_OFF_WORDS = ("show all", "see all", "모두 보기", "전체 보기")
 ABOUT_NAMES = ("about", "정보", "소개")
-GAP_SECONDS = (6, 12)
+# 카드 첫 줄이 종류 이름이면 제목은 다음 줄
+CARD_KINDS = ("link", "post", "article", "newsletter", "media", "document", "image", "링크", "게시물", "글", "뉴스레터", "미디어", "문서", "이미지")
+GAP_SECONDS = (0.8, 1.6)  # 화면 사이 간격: 화면이 다 뜬 뒤의 짧은 쉼
 
 
 def _private(path: Path, data: bytes) -> str:
@@ -80,12 +82,19 @@ def snapshot_of(profile: dict) -> dict:
         return [row.split("\n")[0].strip() for row in rows(name)]
 
     contact = {"contact_links": profile["contact_links"]} if "contact_links" in profile else {}
-    return {**contact, "education": titles("education"), "headline": profile["headline_guess"], "about": profile["about"], "has_custom_photo": profile["has_photo"],
+    featured = [_card_title(row) for row in rows("featured")]
+    # 못 읽은 추천 칸은 개수 0 으로 말하지 않음
+    pinned = {} if profile.get("sections", {}).get("featured") == "not_read" else {"featured": featured, "featured_count": len(featured)}
+    return {**contact, **pinned, "education": titles("education"), "headline": profile["headline_guess"], "about": profile["about"], "has_custom_photo": profile["has_photo"],
             "has_custom_banner": profile["has_banner"], "skills": titles("skills"),
             "experience": [{"lines": row.split("\n")} for row in rows("experience")],
             "projects": [{"name": t} for t in titles("projects")], "awards": [{"title": t} for t in titles("honors")],
-            "featured": titles("featured"), "featured_count": len(titles("featured")),
             "education_count": len(titles("education")), "certification_count": len(titles("certifications"))}
+
+
+def _card_title(card: str) -> str:
+    lines = [line.strip() for line in card.split("\n") if line.strip()]
+    return lines[1] if len(lines) > 1 and lines[0].lower() in CARD_KINDS else lines[0]
 
 
 def _entries(profile: dict, section: dict, name: str) -> list[str]:
@@ -103,6 +112,7 @@ def _detail_section(dump: dict, name: str) -> dict:
 
 def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
     """Profile page first, then the detail pages; stops at a check, a sign-in page or the load budget"""
+    started = time.time()
     folder = Path(out).expanduser()
     folder.mkdir(parents=True, exist_ok=True)
     os.chmod(folder, 0o700)
@@ -132,8 +142,14 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
         if section is None and is_known_page:
             profile["sections"][name], profile["details"][name] = "empty", {"text": "", "items": [], "is_complete": True}
             continue
-        if section and not any(word in section["text"].lower() for word in CUT_OFF_WORDS):
-            profile["sections"][name], profile["details"][name] = "read", {"text": section["text"], "items": _entries(profile, section, name), "is_complete": True}
+        # 추천 칸은 첫 화면에 일부만 뜸: 전용 목록을 열고, 안 열리면 카드 줄을 씀
+        if section and name != "featured" and not any(word in section["text"].lower() for word in CUT_OFF_WORDS):
+            items = _entries(profile, section, name)
+            if items:
+                profile["sections"][name], profile["details"][name] = "read", {"text": section["text"], "items": items, "is_complete": True}
+            else:  # 제목만 있고 항목이 없음: 빈 칸이 아니라 못 읽음
+                profile["sections"][name] = "not_read"
+                profile["not_read"].append(name)
             continue
         if stopped or loads + LOADS_PER_PAGE_MARGIN > max_loads:
             profile["sections"][name] = "not_read"
@@ -147,9 +163,16 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
             profile["sections"][name] = "not_read"
             profile["not_read"].append(name)
             continue
-        items = _entries(profile, _detail_section(result["dump"], name), name)
-        profile["sections"][name] = "read" if items else "empty"
-        profile["details"][name] = {"text": result["dump"]["text"], "items": items, "is_complete": result["is_complete"]}
+        # 상세 주소가 프로필로 되돌아오면 그 화면의 항목은 이 칸의 것이 아님
+        is_opened = f"/details/{name}" in result["url_path"]
+        items = _entries(profile, _detail_section(result["dump"], name), name) if is_opened else []
+        is_complete = result["is_complete"]
+        if name == "featured" and section and len(section["items"]) > len(items):
+            items, is_complete = section["items"], section.get("is_walked", False)
+        profile["sections"][name] = "read" if items else "not_read" if section else "empty"
+        if not items and section:
+            profile["not_read"].append(name)
+        profile["details"][name] = {"text": result["dump"]["text"], "items": items, "is_complete": is_complete}
     profile["page_loads"] = loads
     profile["snapshot"] = snapshot_of(profile)
     _private(folder / "profile.json", json.dumps(profile, ensure_ascii=False, indent=1).encode("utf-8"))
@@ -159,6 +182,6 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
     if profile["not_split"]:
         summary += f"; one text each, read it in profile.json under details.<name>.text: {', '.join(profile['not_split'])}"
     return {"ok": not stopped, "code": (stopped or {}).get("code", "ok"), "summary": summary, "path": str(folder / "profile.json"),
-            "page_loads": loads, "counts": {name: len(data["items"]) for name, data in profile["details"].items()},
+            "page_loads": loads, "seconds": round(time.time() - started, 1), "counts": {name: len(data["items"]) for name, data in profile["details"].items()},
             "has": {"headline": bool(profile["headline_guess"]), "about": bool(profile["about"]), "photo": profile["has_photo"],
                     "banner": profile["has_banner"]}}
