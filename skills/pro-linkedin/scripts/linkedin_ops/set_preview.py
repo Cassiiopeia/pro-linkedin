@@ -21,7 +21,7 @@ def _folder() -> Path:
 
 
 def _before() -> dict:
-    """프로필에서 읽어 둔 현재 헤드라인·소개"""
+    """프로필에서 읽어 둔 현재 헤드라인과 소개"""
     saved = store.read_json(store.work_folder() / "recommend.json", {})
     return {i["section"]: i["before"] for i in saved.get("items", []) if i["section"] in ("headline", "about")}
 
@@ -90,7 +90,7 @@ body{{margin:0;width:{PAGE_WIDTH}px;background:#f4f2ee;font:15px/1.5 'Apple SD G
 .title,.description{{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 .description,small{{color:#666;font-size:13px}} small{{overflow-wrap:anywhere}} .whole{{font-size:12px;color:#888}}
 </style>{''.join(blocks)}<pre id="measure" hidden></pre><script>
-// 잘려 보이는 제목·설명은 전체 글을 아래에 함께 보여 줌 (yes 는 보인 것에만)
+// 잘려 보이는 제목이나 설명은 전체 글을 아래에 함께 보여 줌 (yes 는 보인 것에만)
 for (const card of document.querySelectorAll('.card')) {{
   const cut = [...card.querySelectorAll('.title,.description')].filter(e => e.scrollHeight > e.clientHeight + 1);
   card.querySelector('.whole').textContent = cut.length ? '전체: ' + cut.map(e => e.textContent).join(' / ') : '';
