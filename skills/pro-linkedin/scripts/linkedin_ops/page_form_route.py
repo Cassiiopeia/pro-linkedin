@@ -47,14 +47,14 @@ def form_go(page, plan: dict, path: str) -> None:
 
 
 def form_rows(page) -> list[dict]:
-    """An empty list is looked at longer: cards that come late must never be taken for missing ones, or they go in twice"""
+    """The list is left still until its entries are there: scrolled too early it is drawn without their buttons.
+    An empty list is looked at longer, because entries taken for missing ones would go in twice"""
+    if "/details/" in urlsplit(page.url).path:
+        form_until(page, lambda: page.evaluate(FORM_ROWS_SCRIPT) or FORM_EMPTY_WORDS.search(page.inner_text("body")), FORM_EMPTY_LIST_SECONDS)
     form_settle(page)
-    rows = page.evaluate(FORM_ROWS_SCRIPT)
-    if not rows and "/details/" in page.url and not FORM_EMPTY_WORDS.search(page.inner_text("body")):
-        form_until(page, lambda: page.evaluate(FORM_ROWS_SCRIPT), FORM_EMPTY_LIST_SECONDS)
-        form_settle(page)
-        rows = page.evaluate(FORM_ROWS_SCRIPT)
-    return rows
+    page.evaluate("() => [document.scrollingElement, document.querySelector('main')].forEach(e => e && (e.scrollTop = 0))")
+    page.wait_for_timeout(FORM_LOOK_MILLISECONDS)  # (맨 위로 돌아온 뒤 누름: 움직이는 중에 열린 메뉴는 바로 닫힘)
+    return page.evaluate(FORM_ROWS_SCRIPT)
 
 
 def form_page_lines(page) -> list[str]:
