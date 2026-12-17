@@ -54,6 +54,7 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 | Finished a release, merged feature, hard bug or award during project work | `topics nudge` | `references/nudge.md` |
 | Comment, reply, photo, delete, read viewers or numbers, topics, voice | `actions`, `show <action>` | `references/actions.md` (comments also `references/writing.md`) |
 | Banner, Featured cards, skills, experience, projects, education, certificates, awards: one or all | `featured preview --input set.json` > show its picture, one yes > `profile set --confirm CODE` in the background, once for everything | `references/forms.md` |
+| Shorter or other title, text or picture on cards that are there, one or many | `profile set --plan FILE` with `change` > one yes > `profile set --confirm CODE`, once for all | `references/forms.md` |
 | One Featured card out again | `form remove featured --entry TITLE` | `references/forms.md` |
 | Publish or change one thing | `prepare <action> --input -` > show preview, one yes > `fill <draft>` > `submit <draft> --confirm <code>` | `references/actions.md` |
 | Headline and About, or a post together with its award | `profile apply --plan FILE` > `profile apply --confirm CODE` | `references/profile.md` |

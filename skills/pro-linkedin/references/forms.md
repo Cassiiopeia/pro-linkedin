@@ -14,6 +14,10 @@
 4. `not_done`: follow `next`. `profile set --resume` enters only what is left; nothing goes in twice. A field was not recognised:
    `--names '{"featured": {"title": "LABEL FROM labels"}}'`. `status` `unknown`: look first, then `--retry N` only when it is not there.
 
+An entry that is there already, new values only: `{"section": "featured", "change": "EXACT PRESENT TITLE", "values": {"title", "description", "image"}}`,
+any number of them in the same file, also next to new cards, through `profile set --plan FILE`. What is not named stays; a card whose link
+is wrong comes out and goes in again. `profile set --undo` answers the code that puts the old texts back (not a picture).
+
 Something changed after the yes: make the preview again. Only the newest set is entered.
 A card out again: `form remove featured --entry "EXACT TITLE"` answers a code; after a yes the same command with `--confirm CODE`.
 The old banner back: `form undo`; after a new yes, `form save --confirm CODE`.
