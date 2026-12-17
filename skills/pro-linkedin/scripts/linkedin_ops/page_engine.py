@@ -357,8 +357,11 @@ def submit(page, plan: dict) -> dict:
     try:
         button.click()
         confirmed = wait_for_confirmation(page, plan, before)
-        picture = {"picture": picture_state(page, plan)} if confirmed and plan.get("image") \
-            and plan["success"]["kind"] in ("listed", "new_text") else {}
+        kind = plan["success"]["kind"]
+        state = picture_state(page, plan) if confirmed and (kind == "new_text" or (kind == "listed" and plan.get("image"))) else None
+        picture = {"picture": state} if state and plan.get("image") else {}
+        if "post_url" in plan:
+            picture["post_page"] = read_post(page, plan["post_url"])
         return {"ok": True, "pressed": True, "confirmed": confirmed, **picture, **({"post_url": plan["post_url"]} if "post_url" in plan else {}), "url_path": urlsplit(page.url).path,
                 "screenshot": screenshot(page, plan)}
     except Exception as error:

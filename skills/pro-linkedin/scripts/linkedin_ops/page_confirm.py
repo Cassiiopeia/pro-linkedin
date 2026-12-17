@@ -83,6 +83,20 @@ def picture_state(page, plan: dict) -> str:
         other.close()
 
 
+def read_post(page, url: str) -> dict:
+    """The published post on its own page: whole text, number of pictures, sizes of the tiles shown"""
+    other = page.context.new_page()
+    try:
+        other.goto(url, wait_until="domcontentloaded")
+        other.wait_for_timeout(3000)
+        check_login(other)
+        body = other.locator("main").first
+        sizes = body.locator("img[src*='feedshare']").evaluate_all("(all) => all.map(i => [i.naturalWidth, i.naturalHeight])")
+        return {"text": body.inner_text(), "pictures": len(sizes) + (hidden_count(body) if sizes else 0), "sizes": sizes}
+    finally:
+        other.close()
+
+
 def wait_for_confirmation(page, plan: dict, before: int) -> bool:
     """Only new, visible proof counts. Anything unclear is reported as unconfirmed"""
     kind = plan["success"]["kind"]
