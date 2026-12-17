@@ -77,6 +77,23 @@ class StoryTest(unittest.TestCase):
         answer = self.check(GOOD_TEXT + "\n\n보고서를 제출했다. 영상을 제작했다. 시험을 진행했다.")
         self.assertTrue(any(note.startswith("activity_list") for note in answer["notes"]))
 
+    def test_check_names_what_went_away_since_the_last_shown_text(self):
+        self.check(GOOD_TEXT)
+        story.keep({"title": TITLE, "text": GOOD_TEXT})
+        shorter = GOOD_TEXT.replace(" 그날 화면 4개를 지웠다.", "")
+        changes = story.check(TITLE, shorter, self.kept["stories"][TITLE])["since_last_shown"]
+        self.assertEqual((changes["gone"], changes["new"]), (["그날 화면 4개를 지웠다."], []))
+        self.assertGreater(changes["shorter_percent"], 0)
+
+    def test_earlier_version_comes_back_word_for_word(self):
+        self.check(GOOD_TEXT)
+        story.keep({"title": TITLE, "text": GOOD_TEXT})
+        answer = story.keep({"title": TITLE, "text": "다른 글", "is_accepted": True})
+        self.assertEqual((answer["version"], answer["accepted_version"]), (2, 2))
+        shown = story.command(mock.Mock(action="show", title=TITLE, version=1))
+        self.assertEqual(shown["text"], GOOD_TEXT)
+        self.assertEqual(story.command(mock.Mock(action="show", title=TITLE, version=0))["versions_kept"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
