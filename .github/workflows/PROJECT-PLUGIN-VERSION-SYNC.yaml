@@ -11,6 +11,8 @@
 # - gemini-extension.json                  (Gemini CLI, Qwen Code)
 # Users of these tools get a new copy only when this version changes.
 # Same idea as projectops' PROJECT-TEMPLATE-PLUGIN-VERSION-SYNC.
+# It writes to the default branch, because that is the branch the agents
+# install from (same as PROJECT-COMMON-README-VERSION-UPDATE).
 #
 # Triggers: push to main (a release merge made with GITHUB_TOKEN wakes it
 # through workflow_dispatch, see dispatch_downstream.py)
@@ -38,7 +40,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          ref: main
+          ref: ${{ github.event.repository.default_branch || 'main' }}
 
       - name: Read version from version.yml
         id: version
@@ -68,6 +70,7 @@ jobs:
       - name: Commit and push
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          BRANCH: ${{ github.event.repository.default_branch || 'main' }}
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
@@ -79,10 +82,10 @@ jobs:
             exit 0
           fi
           git commit -m "Sync plugin manifest versions: $VERSION [skip ci]"
-          # Other version workflows push main at the same time: pull-rebase and retry (up to 3 times)
+          # Other version workflows push the same branch at the same time: pull-rebase and retry (up to 3 times)
           for attempt in 1 2 3; do
-            if git push; then echo "pushed"; exit 0; fi
-            git pull --rebase origin main || { git rebase --abort 2>/dev/null || true; exit 1; }
+            if git push origin "HEAD:$BRANCH"; then echo "pushed to $BRANCH"; exit 0; fi
+            git pull --rebase origin "$BRANCH" || { git rebase --abort 2>/dev/null || true; exit 1; }
           done
           echo "::error::Push failed after 3 attempts"
           exit 1
