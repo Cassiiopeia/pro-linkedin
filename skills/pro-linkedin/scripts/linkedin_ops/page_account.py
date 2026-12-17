@@ -251,6 +251,8 @@ def walk_carousels(page) -> dict:
         if not holder.count():
             continue
         name = (holder.locator("h2").first.inner_text() or "").split("\n")[0].strip()
+        if name.lower() not in ("featured", "추천"):  # 맨 위 카드의 안내 줄은 걷지 않음
+            continue
         carousel.scroll_into_view_if_needed()
         try:
             carousel.locator("li").first.wait_for(timeout=CARD_WAIT_SECONDS * 1000)

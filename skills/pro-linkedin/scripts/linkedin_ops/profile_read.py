@@ -169,6 +169,8 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
         is_complete = result["is_complete"]
         if name == "featured" and section and len(section["items"]) > len(items):
             items, is_complete = section["items"], section.get("is_walked", False)
+        if name == "featured":  # 광고 같은 다른 줄 제외: 카드는 첫 줄이 종류 이름
+            items = [i for i in items if i.split("\n")[0].strip().lower() in CARD_KINDS] or items
         profile["sections"][name] = "read" if items else "not_read" if section else "empty"
         if not items and section:
             profile["not_read"].append(name)
