@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, brag, certificate_photo, creds, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, brag, certificate_photo, creds, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -43,11 +43,10 @@ def build_parser() -> JsonArgumentParser:
     add("doctor", commands.doctor_command, "check the browser, packages and settings").add_argument(
         "--site", action="store_true", help="also look for each page's first control on the live site")
     login = add("login", commands.login_command, "open the browser window and sign in")
-    login.add_argument("--wait", type=int, default=signin.DEFAULT_WAIT_SECONDS,
-                       help="seconds to wait for a phone or app approval (0: answer at once)")
-    login.add_argument("--method", choices=signin_choice.METHODS, help="save how to sign in, then sign in")
+    login.add_argument("--wait", type=int, help="seconds to wait until the user is signed in (window: answers at once by default; stored sign-in: 180)")
+    login.add_argument("--method", choices=signin_choice.METHODS, help="manual: in the window, any way LinkedIn offers (default); google or password: a stored sign-in")
     login.add_argument("--account", help="name of the stored sign-in (google and password)")
-    login.add_argument("--ask", action="store_true", help="ask again which account to use")
+    login.add_argument("--ask", action="store_true", help="ask the user whether later sign-ins should run by themselves")
     add("status", commands.status_command, "is the window signed in")
     realtest_command = add("realtest", realtest.command, "real-account test mode: baseline, one connections-only test post, comparison")
     realtest_command.add_argument("action", choices=["start", "status", "find", "finish"])

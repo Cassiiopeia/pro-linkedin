@@ -27,10 +27,9 @@ By hand (the skill folder is under your agent's skills directory; every command 
 
 1. `setup` — creates `~/.pro-linkedin/` with Playwright and the keychain library (once).
 2. `doctor` — says exactly what is missing (Chrome, a package, a stored credential) and the command to fix it.
-3. `login` — asks which account and how (Google, LinkedIn password, or by hand in the window), then
-   `login --method google|password --account <name>` or `login --method manual` saves your answer.
-4. For google/password: `cred set <name>` in your own terminal first (the password is typed hidden, never an argument).
-5. If your phone or the LinkedIn app must approve, `login` says so and waits (`--wait 0` to not wait).
+3. `login` — opens LinkedIn's sign-in window. Sign in the way you always do: Google, Microsoft, Apple or email. You stay signed in.
+
+Want later sign-ins to run by themselves? `login --ask` offers to keep a Google or LinkedIn password in your system keychain.
 
 Requirements: Python 3.9+, Chrome (or Edge/Chromium), macOS, Windows or Linux.
 

@@ -60,6 +60,17 @@ def headline_of(top: list[str]) -> str:
     return "" if COUNT_LINE.match(line) else line
 
 
+def entries_of(section: dict, name: str) -> tuple[list[str], bool]:
+    """(entries, can they be told apart). No list on the page > the section's text as one entry, never 0 entries"""
+    if section["items"]:
+        return section["items"], True
+    lines = [line.strip() for line in section["text"].split("\n") if line.strip()]
+    while lines and lines[0].lower() in SECTION_NAMES[name]:
+        lines.pop(0)
+    lines = [line for line in lines if not any(word in line.lower() for word in CUT_OFF_WORDS)]
+    return (["\n".join(lines)], False) if lines else ([], True)
+
+
 def snapshot_of(profile: dict) -> dict:
     """Read pages > the snapshot `profile check`, `next` and `recommend` take"""
     def rows(name: str) -> list[str]:
@@ -77,6 +88,19 @@ def snapshot_of(profile: dict) -> dict:
             "education_count": len(titles("education")), "certification_count": len(titles("certifications"))}
 
 
+def _entries(profile: dict, section: dict, name: str) -> list[str]:
+    items, is_split = entries_of(section, name)
+    if not is_split:
+        profile["not_split"].append(name)
+    return items
+
+
+def _detail_section(dump: dict, name: str) -> dict:
+    """Entries of a detail page; without a list only the section with the page's own title, never the whole page's text"""
+    named = next((s for s in dump["sections"] if s["name"].strip().lower() in SECTION_NAMES[name]), None)
+    return {"items": dump["items"], "text": named["text"] if named else ""}
+
+
 def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
     """Profile page first, then the detail pages; stops at a check, a sign-in page or the load budget"""
     folder = Path(out).expanduser()
@@ -92,7 +116,7 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
     profile = {"read_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "account": slug, "sections": {}, "top_card_lines": top, "headline_guess": headline_of(top),
                "about": _about(dump["sections"]), "has_photo": (folder / "photo.img").exists(),
                "has_banner": (folder / "banner.img").exists(), "profile_page": {k: dump[k] for k in ("text", "sections", "items")},
-               "details": {}, "not_read": []}
+               "details": {}, "not_read": [], "not_split": []}
     found = {name: next((s for s in dump["sections"] if s["name"].strip().lower() in words), None) for name, words in SECTION_NAMES.items()}
     is_known_page = any(found.values()) or bool(profile["about"])  # 아는 제목이 하나도 없으면 "없음"으로 단정하지 않고 상세 화면을 확인
     stopped = None
@@ -109,7 +133,7 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
             profile["sections"][name], profile["details"][name] = "empty", {"text": "", "items": [], "is_complete": True}
             continue
         if section and not any(word in section["text"].lower() for word in CUT_OFF_WORDS):
-            profile["sections"][name], profile["details"][name] = "read", {"text": section["text"], "items": section["items"], "is_complete": True}
+            profile["sections"][name], profile["details"][name] = "read", {"text": section["text"], "items": _entries(profile, section, name), "is_complete": True}
             continue
         if stopped or loads + LOADS_PER_PAGE_MARGIN > max_loads:
             profile["sections"][name] = "not_read"
@@ -123,7 +147,7 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
             profile["sections"][name] = "not_read"
             profile["not_read"].append(name)
             continue
-        items = result["dump"]["items"]
+        items = _entries(profile, _detail_section(result["dump"], name), name)
         profile["sections"][name] = "read" if items else "empty"
         profile["details"][name] = {"text": result["dump"]["text"], "items": items, "is_complete": result["is_complete"]}
     profile["page_loads"] = loads
@@ -132,6 +156,8 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
     # 요약에는 개수만: 내용은 파일에만 남음
     empty = [n for n, state in profile["sections"].items() if state == "empty"]
     summary = f"{loads} page loads, empty: {', '.join(empty) or 'none'}, not read: {', '.join(profile['not_read']) or 'none'}"
+    if profile["not_split"]:
+        summary += f"; one text each, read it in profile.json under details.<name>.text: {', '.join(profile['not_split'])}"
     return {"ok": not stopped, "code": (stopped or {}).get("code", "ok"), "summary": summary, "path": str(folder / "profile.json"),
             "page_loads": loads, "counts": {name: len(data["items"]) for name, data in profile["details"].items()},
             "has": {"headline": bool(profile["headline_guess"]), "about": bool(profile["about"]), "photo": profile["has_photo"],

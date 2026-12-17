@@ -3,10 +3,23 @@ from __future__ import annotations
 
 import getpass
 import sys
+from pathlib import Path
 
-from linkedin_ops import creds, github_api, local_projects, projects_news, projects_rank, projects_scan, projects_shots, store
+from linkedin_ops import creds, github_api, local_projects, paths, projects_news, projects_rank, projects_scan, projects_shots, store
 
 KEYCHAIN_ENTRY = "github"
+# where the account was found, in words a person knows
+SOURCE_WORDS = {"gh sign-in": ("GitHub CLI", "GitHub CLI"), "git credential": ("Git", "Git")}
+
+
+def _whose_account(login: str, source: str) -> dict:
+    """The user never told us this account: say which one it is and where it came from, then ask"""
+    ko, en = SOURCE_WORDS.get(source, ("저장해 둔 로그인", "a saved sign-in"))
+    return {"ask_user": {"ko": f"이 컴퓨터의 {ko} 설정에서 GitHub 계정을 찾았어요: {login}. 여기에 올리신 작업을 살펴볼까요? "
+                               "다른 계정이면 이름을 알려 주세요.",
+                         "en": f"I found the GitHub account {login}, signed in on this computer through {en}. "
+                               "May I look at the work there? If it is another account, tell me its name."},
+            "next": f"ask; then {paths.cli_command()} projects scan --user {login} (or the name they give)"}
 
 
 def github_command(args) -> dict:
@@ -34,7 +47,7 @@ def github_command(args) -> dict:
     wide = [scope for scope in client.scopes.replace(" ", "").split(",") if scope in ("repo", "admin:org", "delete_repo", "workflow")]
     return {"ok": True, "is_connected": True, "user": login, "organizations": organizations, "source": source,
             "note": f"this sign-in can also write ({', '.join(wide)}); only reading is done" if wide else "read only",
-            "summary": f"connected as {login} through {source}; {len(organizations)} organizations", "next": "projects scan --out DIR"}
+            "summary": f"connected as {login} through {source}; {len(organizations)} organizations", **_whose_account(login, source)}
 
 
 def projects_command(args) -> dict:
@@ -56,6 +69,8 @@ def projects_command(args) -> dict:
         if not args.scan:
             return {"ok": False, "code": "bad_args", "error": "projects rank needs --scan FILE"}
         return projects_rank.rank(args.scan, args.out, args.lang, args.top)
-    if not args.out:
-        return {"ok": False, "code": "bad_args", "error": "projects scan needs --out DIR"}
-    return projects_scan.scan(args.out, args.user, args.clones, args.fresh)
+    out = args.out or str(store.work_folder() / "projects")
+    result = projects_scan.scan(out, args.user, args.clones, args.fresh)
+    if result.get("ok"):
+        result["next"] = f"{paths.cli_command()} projects rank --scan {Path(out).expanduser() / 'scan.json'} --lang ko|en"
+    return result

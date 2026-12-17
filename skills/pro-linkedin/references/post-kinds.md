@@ -80,7 +80,7 @@
 - **Thin topic** (`recommendation.thin`): when there are no found facts it carries `question` = the first fact question of its kind; ask it. On "몰라" say `if_dont_know` and keep it for later. A topic with real facts and a good score has `thin: null`.
 - **Repeating a question**: only when the person hesitated instead of answering ("부끄러운데"): answer that first, then ask once more. After "몰라" never ask the same question again: draft from the confirmed facts, or offer "나중에" when something essential is missing.
 - **"너무 가벼운데" / "딱딱해"**: a request to change the tone. Say "말씀하신 내용은 그대로 두고 말투만 바꿔 볼게요." and show the revised text. Only when the person mentioned a difficulty first, and only if needed, ask "어떤 점이 어려우셨어요?".
-- **What you tell about safety, in plain words**: "올리기 전에 보여 드릴게요. 올려도 된다고 하실 때만 게시해요." The automation-terms sentence is said before sign-in (`SKILL.md` gate 5); do not use technical words like "로그인 단계에서 한 번 더 확인" in the talk.
+- **What you tell about safety, in plain words**: "올리기 전에 보여 드릴게요. 올려도 된다고 하실 때만 게시해요." Do not use technical words like "로그인 단계에서 한 번 더 확인" in the talk.
 - **Numbers in a "got faster / better" post**: a story about a fix asks "얼마나 빨라졌어요?" only when the person said it improved something; `brag` news with no result number stays without one.
 - **One word per argument**: run `linkedin_cli.py topics list` as separate words, never `"topics list"` in one quote (`bad_args`). There is no `series list` (only `series add` and `series calendar`).
 - **A fact already said is not asked again**: a brag kind (`ask: none`) with its fact in the person's first message goes straight to the draft. An existing topic that matches is reused (`topics set`), not added twice.

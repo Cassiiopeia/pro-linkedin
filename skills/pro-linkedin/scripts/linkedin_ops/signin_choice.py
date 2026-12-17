@@ -1,4 +1,4 @@
-"""Which account signs in: asked when nothing was chosen, saved when the user answers"""
+"""Sign-ins that later run by themselves: offered on request, saved when the user answers"""
 from __future__ import annotations
 
 from linkedin_ops import paths, store
@@ -10,19 +10,15 @@ def question() -> dict:
     """Never guesses: the choices and the command for each"""
     cli = paths.cli_command()
     accounts = store.known_accounts()
-    choices = [{"method": method, "account": name, "command": f"{cli} login --method {method} --account {name}"}
-               for name in accounts for method in ("google", "password")]
-    choices += [{"method": method, "account": None, "command": f"{cli} login --method {method} --account <name>"}
-                for method in ("google", "password") if not accounts]
-    choices.append({"method": "manual", "account": None, "command": f"{cli} login --method manual"})
+    choices = [{"method": "manual", "account": None, "command": f"{cli} login --method manual"}]
+    choices += [{"method": method, "account": name, "command": f"{cli} login --method {method} --account {name}"}
+                for name in accounts or ["<name>"] for method in ("google", "password")]
     stored = f"Stored sign-ins: {', '.join(accounts)}. " if accounts else "No sign-in is stored yet. "
-    return {"ok": False, "code": "account_not_chosen", "is_logged_in": False, "error": "no sign-in was chosen yet",
-            "ask_user": stored + "Which account signs in to LinkedIn, and how: Google, a LinkedIn password, "
-                        "or by hand in the window?",
+    return {"ok": False, "code": "account_not_chosen", "is_logged_in": False, "error": "the user has not answered yet",
+            "ask_user": stored + "Sign in yourself in the window (Google, Microsoft, Apple or email), or store a Google or "
+                        "LinkedIn password so that later sign-ins run by themselves?",
             "choices": choices,
-            "tell_user": "The first sign-in is done once at the computer; after that the phone is enough "
-                         "until LinkedIn asks again.",
-            "next": f"{cli} login --method <google|password|manual> --account <name>"}
+            "next": f"{cli} login"}
 
 
 def apply(method: str, account: str | None) -> dict | None:

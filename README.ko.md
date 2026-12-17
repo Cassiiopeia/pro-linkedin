@@ -26,9 +26,9 @@ npx skills add Cassiiopeia/pro-linkedin -g -a claude-code    # 또는 -a codex; 
 
 1. `setup`을 한 번 실행하면 `~/.pro-linkedin/`에 Playwright와 키체인 라이브러리가 설치됩니다.
 2. `doctor`는 Chrome과 필요한 패키지, 저장한 로그인 정보를 점검하고 문제가 있으면 해결할 명령을 보여 줍니다.
-3. `login`을 실행해 로그인 방법을 고르세요. 브라우저에서 로그인하려면 `login --method manual`을 실행하세요.
-4. Google 계정이나 LinkedIn 비밀번호로 로그인하려면 먼저 터미널에서 `cred set <이름>`을 실행하세요. 비밀번호는 입력하라는 안내가 나오면 입력하세요. 화면에는 표시되지 않습니다. Google 계정은 `login --method google --account <이름>`, LinkedIn 비밀번호는 `login --method password --account <이름>`을 쓰세요. 두 명령의 `<이름>`에는 앞서 저장한 계정 이름을 넣으세요.
-5. 휴대폰이나 LinkedIn 앱에서 승인이 필요하면 `login`이 안내한 뒤 기다립니다. `--wait 0`을 쓰면 기다리지 않습니다.
+3. `login`을 실행하면 LinkedIn 로그인 창이 열립니다. Google, Microsoft, Apple, 이메일 중 평소 쓰던 방법으로 로그인하세요. 로그인은 계속 유지됩니다.
+
+다음 로그인부터 자동으로 하고 싶다면 `login --ask`를 실행하세요. Google이나 LinkedIn 비밀번호를 시스템 키체인에 저장해 둘 수 있습니다.
 
 필요한 것: Python 3.9+, Chrome(또는 Edge/Chromium), macOS, Windows, Linux.
 

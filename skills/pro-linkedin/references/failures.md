@@ -3,13 +3,13 @@
 | `code` | Next step |
 |---|---|
 | `setup_needed` · `chrome_not_found` | `setup`, or install Chrome |
-| `sign_in_yourself` | Ask the user to sign in in the window, then `status`; if they are not at the computer, send `browser shot` |
-| `needs_phone_approval` · `needs_linkedin_app_approval` · `needs_verification` | Tell the user what to approve (phone prompt: tap Yes; LinkedIn app: approve); `login --wait` waits for it. Do not start another login meanwhile |
+| `sign_in_yourself` | Say `ask_user`, then `login --wait 100` until they are in; if they are not at the computer, send `browser shot` |
+| `needs_phone_approval` · `needs_linkedin_app_approval` · `needs_verification` | Say `ask_user` at once, then `login --wait 100` (repeat): it waits on the open step, notices an approval the window missed, and has the prompt sent again after a minute. Also when the user says they approved. No `status`, no captures, no new login meanwhile |
 | `account_not_chosen` | Ask the user with `ask_user`; run the chosen command from `choices` |
 | `credential_not_chosen` · `credential_missing` | Ask the user which account and method; they run the printed `cred set` command in their terminal; then `login` |
 | `stats_incomplete` | Discovery numbers did not load in time; read again later |
 | `choice_mismatch` | The audience label and the checked option disagree; nothing was sent. Look at the window |
-| `signin_failed` · `signin_screen_changed` | The user checks the credential; `signin reset`, then `login` once |
+| `signin_failed` · `signin_screen_changed` | Say `ask_user`: the person finishes in the open window, `login --wait 100` goes on. Never click through the window with your own script |
 | `account_not_saved` | Ask the user the `ask_user` question; after a yes run the printed `config set --key expected_account --value <name>` |
 | `wrong_account` · `account_unreadable` | Nothing was done. Tell the user which member is signed in; never write until it is the saved one |
 | `protection_check` | LinkedIn is checking the browser. Stop, tell the user in plain words, do not retry. When LinkedIn lifts it is unknown: say so. The tool stays off the site for about a day |
