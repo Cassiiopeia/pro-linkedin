@@ -82,6 +82,19 @@ class Projects(unittest.TestCase):
         connect = self.call("github", "connect")
         self.assertFalse(connect["is_connected"], connect)
 
+    def test_5_the_machines_account_is_named_with_its_source(self):
+        from unittest import mock
+        sys.path.insert(0, str(CLI.parent))
+        from linkedin_ops import projects_commands
+        told = projects_commands._whose_account("maker", "gh sign-in")
+        self.assertIn("GitHub CLI", told["ask_user"]["ko"])
+        self.assertIn("maker", told["ask_user"]["en"])
+        self.assertIn("projects scan --user maker", told["next"])
+        with mock.patch.dict(os.environ, {"PRO_LINKEDIN_HOME": tempfile.mkdtemp()}), \
+                mock.patch.object(projects_commands.projects_scan, "scan", return_value={"ok": True}):
+            args = mock.Mock(action="scan", user=None, out=None, clones=None, fresh=False)
+            self.assertIn("projects rank --scan", projects_commands.projects_command(args)["next"])  # a folder is chosen
+
 
 if __name__ == "__main__":
     unittest.main()

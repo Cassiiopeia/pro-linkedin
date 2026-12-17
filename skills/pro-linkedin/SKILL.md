@@ -68,11 +68,14 @@ Real screens and plain type come first. Painted or generated art only when the p
 
 ## First run
 
-`setup` (once) > `doctor` > `login`. With nothing chosen yet, `login` answers `account_not_chosen` with `ask_user` and
-the exact command per choice: ask the user which account and how, never pick for them. Then
-`login --method google|password --account <name>` or `login --method manual`; the answer is saved. For google/password the
-user first runs the `cred set <name>` command that is printed, in their own terminal (hidden input). `login --ask` asks
-again (the window stays signed in until the user signs out there).
+`setup` (once) > `doctor` > `login`. Do `setup` and `doctor` yourself without reporting them; the user hears one thing: the
+sign-in window is open. `login` opens LinkedIn's own sign-in screen and answers at once with `ask_user`. Say it, then run
+`login --wait 100`, again while they are still signing in; it notices the sign-in, and you go straight on to what they asked
+for. Every way on that screen works (Google, Microsoft, Apple, email), so never make them choose a method, type a password
+in a terminal or read about settings first. The window stays signed in.
+
+Only when the user wants later sign-ins to run by themselves: `login --ask` (a stored Google or LinkedIn password, entered
+with the printed `cred set <name>` command in their own terminal, hidden input).
 
 The first write answers `account_not_saved` with the signed-in member: ask the user whether that is the account to write to,
 run the printed `config set --key expected_account` command after a yes, then go on (`profile apply --resume`).

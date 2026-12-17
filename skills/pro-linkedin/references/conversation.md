@@ -16,8 +16,8 @@ Every item gets its own yes, change, no or later. Nothing joins the plan through
 
 The person often does not know what a profile can hold. You find out and propose.
 
-1. **Ask once before reading** ("로그인됐어요. 프로필과 GitHub에 올리신 작업을 비교해 봐도 될까요?"). Then `profile read --out DIR` (a private folder, nothing is pressed; it is also the copy for undo), and the person's own work (`references/projects.md`).
-2. **First message** starts with what you read, never with a warning (the terms sentence was said once before sign-in): what stood out in the profile, what to fix first and why, one question. More suggestions, if any: three at most.
+1. **Ask once before reading** ("로그인됐어요. 프로필부터 읽어 볼까요?"). Then `profile read` (a private folder, nothing is pressed; it is also the copy for undo). For the person's own work run `github connect` and say its `ask_user`: they never told you the account, so name it and where it was found. Then follow `next` (`references/projects.md`).
+2. **First message** starts with what you read, never with a warning: what stood out in the profile, what to fix first and why, one question. More suggestions, if any: three at most.
    No score, no list of every section.
 3. **Then one section at a time**, best effect first. A proposal draws on what you found (and where), why it helps,
    the text and one question; do not repeat what you already explained. Direction is a proposal too:

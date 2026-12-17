@@ -179,5 +179,5 @@ def scan(out: str, user: str | None = None, clones: str | None = None, is_fresh:
     os.chmod(path, 0o600)
     return {"ok": True, "path": str(path), "projects": len(projects), "left_out": len(left_out), "organizations": len(organizations),
             "skills": len(result["skills"]["suggested"]), "requests": client.requests, "seconds": round(time.time() - started, 1),
-            "sign_in": source, "summary": f"{len(projects)} projects of {len(repos)} repositories, {len(organizations)} organizations, "
+            "user": login, "sign_in": source, "summary": f"{login}: {len(projects)} projects of {len(repos)} repositories, {len(organizations)} organizations, "
                                           f"{round(time.time() - started, 1)} s", "next": f"projects rank --scan {path}"}
