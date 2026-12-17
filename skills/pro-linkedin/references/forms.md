@@ -4,12 +4,19 @@
 
 1. `featured preview --input set.json` makes one picture of the set (`profile.md`), or `profile set --plan FILE` takes
    `{"entries": [{"section": "banner", "values": {"image"}}, {"section": "featured", "values": {"title", "description", "url", "image"}}]}`
-   (first card = leftmost). Both answer the code of the whole set. Show everything, one yes.
+   (first card = leftmost), plus skills (`name`), experience (`title, company, start_date "2024-03", end_date, location, employment_type,
+   description`), projects (`name, description, start_date, end_date`), education (`school, degree, field_of_study, start_year, end_year,
+   grade, activities, description`), certificates (`name, organization, month, year, expiry_month, expiry_year, credential_id, url`),
+   awards (`title, issuer, month, year, description`). Without an end date the entry stands as current. Both answer the code of the whole set. Show everything, one yes.
 2. `profile set --confirm CODE`, in the background, once. It enters every item in one window, tries a failed one again by itself,
    goes on with the rest and reads each section back. No command between the items.
 3. The answer: `done`, `not_done` with the reason, `is_in_order`. Tell the user that, in one message.
 4. `not_done`: follow `next`. `profile set --resume` enters only what is left; nothing goes in twice. A field was not recognised:
    `--names '{"featured": {"title": "LABEL FROM labels"}}'`. `status` `unknown`: look first, then `--retry N` only when it is not there.
+
+An entry that is there already, new values only: `{"section": "featured", "change": "EXACT PRESENT TITLE", "values": {"title", "description", "image"}}`,
+any number of them in the same file, also next to new cards, through `profile set --plan FILE`. What is not named stays; a card whose link
+is wrong comes out and goes in again. `profile set --undo` answers the code that puts the old texts back (not a picture).
 
 Something changed after the yes: make the preview again. Only the newest set is entered.
 A card out again: `form remove featured --entry "EXACT TITLE"` answers a code; after a yes the same command with `--confirm CODE`.

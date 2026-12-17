@@ -7,19 +7,34 @@ FORM_TRY_AGAIN_SECONDS = (1, 4)  # 다시 누르기 전의 쉼, 횟수만큼 시
 FORM_STEP_WAIT_SECONDS = 20  # 주소의 미리보기를 LinkedIn 이 가져오는 시간
 
 
+def form_labelled(fields: list[dict], words: str) -> list[dict]:
+    pattern = re.compile(words, re.IGNORECASE)
+    return [f for f in fields if pattern.search(f["label"]) or f.get("group") and pattern.search(f"{f['group']} {f['label']}")]
+
+
+def form_twin_field(fields: list[dict], role: dict) -> list[dict]:
+    """Two fields with one label (Month, Month): the first is the start, the last the end. A lone one is never taken for the end"""
+    for n, words in enumerate(role["words"]):
+        found = form_labelled(fields, words)
+        if found and (n == 0 or role["pick"] == "first" or len(found) > 1):
+            return [found[0] if role["pick"] == "first" else found[-1]]
+    return []
+
+
 def form_role_fields(fields: list[dict], roles: dict, values: dict, names: dict) -> dict:
     """role > field. The agent's own naming first, then the words of the role; a role that fits several fields takes a labelled one"""
     found, taken = {}, set()
+    fields = [f for f in fields if not f.get("is_network_notice")]
     for role in [name for name in values if name != "image"]:
-        pattern = re.compile(roles.get(role, re.escape(role)), re.IGNORECASE)
-        free = [f for f in fields if f["id"] not in taken and not f.get("is_network_notice")]
+        words, free = roles.get(role, re.escape(role)), [f for f in fields if f["id"] not in taken]
         if names.get(role):
             fitting = form_field_named(free, names[role])
+        elif isinstance(words, dict):
+            fitting = form_twin_field(fields, words)
         else:
-            labelled = [f for f in free if pattern.search(f"{f.get('group', '')} {f['label']}")]
-            fitting = labelled or [f for f in free if pattern.search(" ".join([f.get("placeholder", ""), f.get("nearby", "")]))]
-            exact = [f for f in fitting if pattern.fullmatch(f["label"])]
-            fitting = exact or fitting
+            pattern = re.compile(words, re.IGNORECASE)
+            fitting = form_labelled(free, words) or [f for f in free if pattern.search(f.get("placeholder", "")) or pattern.search(f.get("nearby", ""))]
+            fitting = [f for f in fitting if pattern.fullmatch(f["label"])] or fitting
         if len(fitting) == 1 or (fitting and fitting[0]["kind"] != "file" and len({f["label"] for f in fitting}) == len(fitting)):
             found[role] = fitting[0]
             taken.add(fitting[0]["id"])
@@ -47,12 +62,12 @@ def form_wait_enabled(page, element, seconds: int = 10) -> bool:
 
 def form_wait_change(page, plan: dict, before: tuple) -> bool:
     """Wait for other fields or buttons than before, then until they stay the same"""
-    deadline, last = time.time() + FORM_STEP_WAIT_SECONDS, None
+    deadline, last, started = time.time() + FORM_STEP_WAIT_SECONDS, None, time.time()
     while time.time() < deadline:
         page.wait_for_timeout(FORM_LOOK_MILLISECONDS * 2)
         check_login(page)
         now = ([f["key"] for f in form_fields(page)], form_buttons(page))
-        if now != before and now == last:
+        if now != before and now == last and (now[0] or time.time() - started > 3):  # (창이 먼저, 칸은 나중에)
             return True
         last = now
         if [text for text in form_complaints(page) if text not in plan["complaints_seen"]]:
@@ -82,18 +97,24 @@ def form_fields_fit(page, plan: dict) -> bool:
 
 
 def form_put_roles(page, plan: dict, waiting: dict) -> None:
-    """Fill every role this window has a field for; what is done leaves `waiting`"""
+    """Fill every role this window has a field for, in the order of the recipe; what is done leaves `waiting`.
+    Looked at again while something went in: one value may bring the field of another (no longer there > end date)"""
     if form_window(page) is None and "/edit/" not in urlsplit(page.url).path:
         return  # (창이 없을 때 보이는 칸은 검색 칸 같은 페이지의 것)
-    for role in list(waiting):
-        place = form_role_fields(form_fields(page), plan["section"]["roles"], waiting, plan["names"]).get(role)
-        if place is None:
-            continue
-        answer = form_set(page, place, waiting[role])
-        if answer.get("problem"):
-            raise form_unclear(page, plan, "value_not_taken", f"{role}: {answer['problem']}", role=role, **{k: v for k, v in answer.items() if k != "problem"})
-        wanted = waiting.pop(role)
-        plan["placed"][role] = {"key": place["key"], "value": wanted, "picked": answer.get("picked")}
+    roles, count = plan["section"]["roles"], len(waiting) + 1
+    while waiting and len(waiting) < count:
+        count = len(waiting)
+        for role in sorted(waiting, key=lambda name: list(roles).index(name) if name in roles else len(roles)):
+            place = form_role_fields(form_fields(page), roles, waiting, plan["names"]).get(role)
+            if place is None:
+                continue
+            answer = form_set(page, place, waiting[role])
+            if answer.get("problem"):
+                raise form_unclear(page, plan, "value_not_taken", f"{role}: {answer['problem']}", role=role, **{k: v for k, v in answer.items() if k != "problem"})
+            wanted = waiting.pop(role)
+            plan["placed"][role] = {"key": place["key"], "value": wanted, "picked": answer.get("picked")}
+            if isinstance(wanted, bool):
+                page.wait_for_timeout(FORM_LOOK_MILLISECONDS * 2)  # (켜고 끄면 다른 칸이 생기거나 사라짐)
 
 
 def form_put_picture(page, plan: dict, waiting: dict) -> None:
@@ -232,7 +253,7 @@ def form_save_checked(page, plan: dict) -> dict:
         if form_plain(shown[place["key"]]) != normalize(str(place["value"])) and " | select | " not in place["key"]:
             raise form_unclear(page, plan, "values_differ", f"{role} does not show the approved text", role=role, shown_value=shown[place["key"]])
     plan.update(shown=shown, picked=[], changed={p["key"]: shown[p["key"]] for p in plan["placed"].values() if p["key"] in shown and " | file | " not in p["key"]},
-                proof_line=normalize(str(plan["values"][plan["section"]["main_role"]])))
+                proof_line=normalize(str(plan["values"].get(plan["section"]["main_role"], plan.get("change")))))
     return form_save(page, plan)
 
 

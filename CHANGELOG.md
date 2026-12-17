@@ -2,7 +2,13 @@
 
 Entries follow the `feat` and `fix` commits. Versions follow [SemVer](https://semver.org/).
 
-## [0.3.0]
+## [0.3.2]
+
+### Added
+- `profile set` also enters skills, experience, projects, education, certificates and awards
+- Title, text or picture of Featured cards that are already there: several at once, one yes, with undo
+
+## [0.3.1]
 
 You talk, Linkku does the rest: your stories become posts, and one yes fills your profile.
 

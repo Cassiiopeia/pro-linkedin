@@ -88,7 +88,7 @@ def form_wait_open(page, seconds: int = FORM_WAIT_SECONDS) -> bool:
         if form_menu(page) is not None:
             return False  # (폼 대신 고르는 목록이 열림)
         count = len(form_fields(page)) if form_is_open(page) else None
-        if count is not None and count == before:
+        if count and count == before:
             return True
         before = count
         page.wait_for_timeout(FORM_LOOK_MILLISECONDS)

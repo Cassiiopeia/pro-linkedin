@@ -108,8 +108,9 @@ def form_mark_window(page) -> list[str]:
 
 
 def form_still_shown(page, ids: list[str]) -> bool:
-    if visible(page.locator(f"[{FORM_WINDOW_ATTRIBUTE}]")):
-        return True
+    """By its fields: LinkedIn may put its next question into the same window"""
+    if not ids:
+        return bool(visible(page.locator(f"[{FORM_WINDOW_ATTRIBUTE}]")))
     return any(visible(page.locator(f"[{FORM_FIELD_ATTRIBUTE}='{field_id}']")) for field_id in ids)
 
 
