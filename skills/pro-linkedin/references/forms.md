@@ -10,6 +10,16 @@ The open window keeps LinkedIn's form between calls. Every answer holds the fiel
 3. `form save --confirm CODE` saves it and looks at the profile again. `proof` says what was seen: tell the user that.
 4. Take it back: `form undo` puts the kept old picture into the editor; after a new yes, `form save --confirm CODE`.
 
+## Featured: all cards with one yes
+
+1. `form plan featured --values FILE` with `{"cards": [{"title", "description", "link", "picture"}]}` in the order the visitor
+   sees (first = leftmost; `picture` is a file, leave it out to keep the page's own). It answers the whole list and `confirm_code`.
+2. Show every card, one yes for the list. `form run featured --confirm CODE`, in the background: it enters, saves and reads back
+   card by card. After a stop the same command goes on; nothing goes in twice. `entries` and `is_in_order` say what is there.
+3. A card out again: `form remove featured --entry "EXACT TITLE"` answers a code; after a yes the same command with `--confirm CODE`.
+
+`fields_unclear`: give the field yourself, `--names '{"title": "LABEL FROM fields"}'`, and run again.
+
 ## When a step stops
 
 | Answer | Do |

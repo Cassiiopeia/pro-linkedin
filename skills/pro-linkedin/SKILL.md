@@ -36,6 +36,11 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
   this computer. If the chat cannot show files, say so and describe it.
 - Before a step that takes longer than about 15 seconds (reading pages, scanning, drawing), send one short line of what
   you are doing.
+- **Small things get small effort.** A photo, a date, a link: look where it is cheapest (what you already read, `memory`, text
+  before pictures), then at most two more tries, about a minute in all. Not found: say what you know and where it probably is,
+  and go on with the draft without it. Never page or scroll through an app to look for something.
+- The user's screen or another app is used only after one sentence saying why and for how long. What they write comes before
+  whatever you are running: stop it and answer.
 - Never invent a fact, number or feeling. If only they know it, ask once; without an answer go on without it.
 
 ## What the user wants
@@ -48,6 +53,7 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 | Finished a release, merged feature, hard bug or award during project work | `topics nudge` | `references/nudge.md` |
 | Comment, reply, photo, delete, read viewers or numbers, topics, voice | `actions`, `show <action>` | `references/actions.md` (comments also `references/writing.md`) |
 | The banner on the profile | `banner render` > show it, one yes > `form open banner --file PNG` > `form save --confirm CODE` | `references/forms.md` |
+| Cards in Featured, or one out again | `form plan featured --values FILE` > show, one yes > `form run featured --confirm CODE`; `form remove featured --entry TITLE` | `references/forms.md` |
 | Publish or change one thing | `prepare <action> --input -` > show preview, one yes > `fill <draft>` > `submit <draft> --confirm <code>` | `references/actions.md` |
 | Several profile entries at once | `profile apply --plan FILE` > `profile apply --confirm CODE` | `references/profile.md` |
 | A failure `code` you do not know how to answer | follow `next` | `references/failures.md` |

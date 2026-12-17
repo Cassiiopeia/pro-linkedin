@@ -6,11 +6,12 @@ FORM_WINDOW_ATTRIBUTE = "data-pl-form-window"
 FORM_WAIT_SECONDS = 8
 FORM_SAVE_WAIT_SECONDS = 20
 FORM_BUTTONS_SHOWN = 40
+FORM_ADD_SECTION_WORDS = r"^add (profile )?section|^add to profile|프로필 섹션 추가|섹션 추가|프로필 항목 추가"
 FORM_OPENER_TRIES = 2
 FORM_ROW_CHARS = 160
 FORM_FILE_PRESSES = 4  # 파일 선택 창까지 누르는 버튼 수의 상한 (연필 > 사진 변경 > 업로드)
 FORM_BUTTONS = "button, [role=button], [role=menuitem], a[href]"
-FORM_COMPLAINTS = ("[role=alert], [aria-live=assertive], [class*=error i], [class*=invalid-feedback i], "
+FORM_COMPLAINTS = ("[role=alert], [class*=error i], [class*=invalid-feedback i], "
                    "[id*=error i]")
 # 사람의 yes 없이 누르지 않는 버튼: 저장·보내기는 `form save`, 삭제와 다른 사람에게 가는 버튼은 누르지 않음
 FORM_SENDING_WORDS = re.compile(r"^(save( changes)?|apply|done|add|submit|post|publish|send|confirm|저장|변경 ?사항 저장|적용|완료|추가|제출|게시|보내기|확인)$", re.IGNORECASE)
@@ -73,6 +74,8 @@ def form_wait_open(page, seconds: int = FORM_WAIT_SECONDS) -> bool:
     deadline, before = time.time() + seconds, None
     while time.time() < deadline:
         check_login(page)
+        if visible(page.locator("[role=menu]:not(.msg-overlay-container *)")):
+            return False  # (폼 대신 고르는 목록이 열림)
         count = len(form_fields(page)) if form_is_open(page) else None
         if count is not None and count == before:
             return True
@@ -183,28 +186,52 @@ def form_press_opener(page, section: dict) -> bool:
     if not found and section.get("opener_href"):
         found = [r for r in rows if re.search(section["opener_href"], r["href"], re.IGNORECASE)]
     found.sort(key=lambda r: re.search(r"^view\b|보기$", r["name"], re.IGNORECASE) is not None)  # (수정 버튼이 보기보다 먼저)
-    found = [r for r in found if not FORM_FORBIDDEN_WORDS.search(r["name"])]
+    is_profile = page_key(page.url) == page_key(OWN_PROFILE_PATH) and form_window(page) is None
+    found = [r for r in found if not FORM_FORBIDDEN_WORDS.search(r["name"]) and not (is_profile and FORM_SENDING_WORDS.match(r["name"]))]
+    before = form_buttons(page)
     for row in found[:FORM_OPENER_TRIES]:
         row["element"].click()
-        if form_wait_open(page):
+        if form_wait_open(page) or form_menu_came(page, section, before):
             return True
     return False
+
+
+def form_menu_came(page, section: dict, before: list[str]) -> bool:
+    """The button opened a choice instead of a form (add a post, a link, a picture)"""
+    new = [name for name in form_buttons(page) if name not in before]
+    return any(re.search(words, name, re.IGNORECASE) for words in section.get("further", []) for name in new)
 
 
 def form_reach_new(page, plan: dict) -> str | None:
     """Direct address > button on the section's list > button on the profile. Answers how it opened"""
     section = plan["section"]
-    for path in section["forms"]:
+    for path in [] if plan.get("known_way") == "button" else section["forms"]:
         form_go(page, path)
         if form_wait_open(page):
             return path
-    for path in [p for p in (section.get("list"), OWN_PROFILE_PATH) if p]:
-        if page_key(page.url) != page_key(path):
-            form_go(page, path)
-            page.wait_for_timeout(1500)
+    if section["forms"] and section.get("list"):
+        form_reach_list(page, plan)
+    if form_press_opener(page, section):
+        return "button"
+    if page_key(page.url) != page_key(OWN_PROFILE_PATH):
+        form_go(page, OWN_PROFILE_PATH)
+        page.wait_for_timeout(1500)
+        scroll_to_end(page)
         if form_press_opener(page, section):
             return "button"
-    return None
+    return "button" if form_add_section(page, section) else None
+
+
+def form_add_section(page, section: dict) -> bool:
+    """A section that is not on the profile yet: Add profile section > its group > its own line"""
+    for words in (FORM_ADD_SECTION_WORDS, section.get("add_group")):
+        found = [r for r in form_button_rows(page) if words and re.search(words, r["name"], re.IGNORECASE)]
+        if found:
+            found[0]["element"].click()
+            page.wait_for_timeout(1500)
+        if found and form_press_opener(page, section):
+            return True
+    return False
 
 
 def form_reach_entry(page, plan: dict, rows: list[dict]) -> str | None:
@@ -289,6 +316,31 @@ def form_wait_picture(page, plan: dict) -> bool:
     return False
 
 
+def form_reach_list(page, plan: dict) -> list[dict]:
+    """Entries of the section. Where its address only answers with the profile, the section's pencil there leads to them"""
+    section = plan["section"]
+    is_on_profile = urlsplit(page.url).path.rstrip("/").count("/") == 2 and urlsplit(page.url).path.startswith("/in/")
+    if plan.get("list_way") != "pencil" or not is_on_profile:
+        page.goto(plan["base"] + (OWN_PROFILE_PATH if plan.get("list_way") == "pencil" else section["list"]), wait_until="domcontentloaded")
+        check_login(page)
+    rows = form_rows(page)
+    if page_key(page.url) == page_key(section["list"]):
+        plan["list_way"] = "address"
+        return rows
+    plan["list_way"] = "pencil"
+    found = [r for r in form_button_rows(page) if section.get("list_opener") and re.search(section["list_opener"], r["name"], re.IGNORECASE)]
+    if not found:  # (아직 항목이 없는 섹션은 프로필에 없음)
+        return []
+    found[0]["element"].click()
+    page.wait_for_timeout(2000)
+    return form_rows(page)
+
+
+def form_page_lines(page) -> list[str]:
+    """Text lines of the list page: proof for lists whose entries have no edit button"""
+    return [normalize(line) for line in page.locator("body").inner_text().splitlines() if line.strip()]
+
+
 def form_open(page, plan: dict) -> dict:
     """Account check, what is there now, then the form with its fields"""
     page.on("filechooser", lambda chooser: None)  # (시스템 파일 창이 뜨지 않게)
@@ -301,8 +353,8 @@ def form_open(page, plan: dict) -> dict:
         source, file = form_keep_banner(page, plan)
         kept = {"banner_before": source, "kept_file": file}
     if section.get("list"):
-        form_go(page, section["list"])
-        rows = form_rows(page)
+        rows = form_reach_list(page, plan)
+        plan["lines_before"] = form_page_lines(page)
     opened = form_reach_entry(page, plan, rows) if plan.get("entry") else form_reach_new(page, plan)
     turned_off, _ = form_quiet_notices(page, []) if opened else ([], [])
     form_stamp(page, plan)
@@ -314,5 +366,5 @@ def form_open(page, plan: dict) -> dict:
         else:
             kept["is_picture_shown"] = form_wait_picture(page, plan)
             kept["picture_marks"] = form_picture_marks(page)
-    return {"ok": True, "is_form_open": opened is not None, "opened_by": opened, "entry_id": plan.get("entry_id"), "entries": [{"id": row["id"], "text": row["text"][:FORM_ROW_CHARS]} for row in rows],
+    return {"ok": True, "is_form_open": opened is not None and form_is_open(page), "opened_by": opened, "list_way": plan.get("list_way"), "entry_id": plan.get("entry_id"), "entries": [{"id": row["id"], "text": row["text"][:FORM_ROW_CHARS]} for row in rows],
             "switched_off": turned_off, **kept, **form_state(page, plan), "screenshot": form_picture(page, plan)}
