@@ -18,7 +18,7 @@
 - The scan covers own repositories, all organizations and others' repositories with the user's commits. Show the best few, then ask `ask_more` once; what they name goes in with `--repo`. Work that is not on GitHub counts too: take a link or their words.
 - Look first, ask second: after that yes, scan before asking what the user can do.
 - `next` gives one item: say `why`, then `found`, then `question` in your own short words. One item per message. `item: null` = nothing left.
-- Answers are notes: `skip` and `none` move the item down (see its `note`), `later` waits 7 days; only `never` and `done` close it, `open` reopens. `score_now` > `score_after` is the progress to show.
+- Answers are notes: `skip`, `none` and `later` set it aside for 7 days (listed in `noted`: bring one back with `open` when something new speaks for it); only `never` and `done` close it, `open` reopens. `score_now` > `score_after` is the progress to show.
 - Profile pictures: real screens from `projects shots` first; painted or generated art only when the person asks.
 - `needs_ok: true` (private): name it to the user only, propose nothing of it without a yes.
 - `local connect` only for a folder the user named. Tell them what was read (`read`). For `ask_first`, ask whether it is an employer's work; add `--include` only on a yes. Nothing leaves the computer.

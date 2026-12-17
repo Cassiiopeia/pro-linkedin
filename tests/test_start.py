@@ -38,11 +38,11 @@ class StartTest(unittest.TestCase):
             other = run(home, "next", stdin=snapshot)
             self.assertNotEqual(other["item"]["id"], first)
             self.assertIn(first, [row["id"] for row in run(home, "start")["put_off"]])
-            total = other["left"]
+            self.assertEqual([(row["id"], row["words"]) for row in other["noted"]], [(first, "그건 다음에")])
             run(home, "next", "--answer", "never", "--id", first)
-            self.assertEqual(run(home, "next", stdin=snapshot)["left"], total - 1)
+            self.assertNotIn("noted", run(home, "next", stdin=snapshot))
             run(home, "next", "--answer", "open", "--id", first)
-            self.assertEqual(run(home, "next", stdin=snapshot)["left"], total)
+            self.assertEqual(run(home, "next", stdin=snapshot)["item"]["id"], first)
 
 
 if __name__ == "__main__":

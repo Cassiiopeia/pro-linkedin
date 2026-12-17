@@ -140,7 +140,8 @@ def _is_closed(answer: dict | None, later_days: int) -> bool:
         return False
     if answer["answer"] in ("done", "never"):
         return True
-    return answer["answer"] == "later" and (dt.date.today() - dt.date.fromisoformat(answer["date"])).days < later_days
+    # skip, none, later 는 메모: 기간 동안만 뒤로 빠지고 다시 나옴
+    return (dt.date.today() - dt.date.fromisoformat(answer["date"])).days < later_days
 
 
 def next_gap(profile: dict, facts: dict | None, language: str = "en", given_level: str | None = None) -> dict:
@@ -157,7 +158,8 @@ def next_gap(profile: dict, facts: dict | None, language: str = "en", given_leve
             item["note"] = answers[item["id"]]
     # 점수 상승 > 찾은 것이 있는 항목 > 수준별 칸 순서 (같으면 만든 순서 = 강한 것 먼저)
     open_items.sort(key=lambda i: (i.get("note", {}).get("answer") in DEMOTED, -(i["score_after"] - now), not i["found"], order.index(i["section"]) if i["section"] in order else len(order)))
-    result = {"ok": True, "level": level, "score_now": now, "left": len(open_items)}
+    noted = [{"id": key, **row} for key, row in answers.items() if row["answer"] in DEMOTED]
+    result = {"ok": True, "level": level, "score_now": now, "left": len(open_items), **({"noted": noted} if noted else {})}
     if not open_items:
         return {**result, "item": None, "summary": f"score {now} of 100; nothing useful left to ask"}
     item = {k: v for k, v in open_items[0].items() if k != "change"}
