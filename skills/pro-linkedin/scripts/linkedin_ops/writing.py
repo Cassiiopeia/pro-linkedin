@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from linkedin_ops import paths, store
+from linkedin_ops import natural, paths, store
 
 # Phrases that read as machine-written or as advertising, in the two supported languages
 STOCK_PHRASES = ["delve", "game-changer", "game changer", "unlock", "leverage", "seamless", "cutting-edge",
@@ -36,7 +36,7 @@ def change_voice(key: str, value: str, is_removal: bool = False) -> dict:
     return voice()
 
 
-def check(text: str, banned: list[str] | None = None) -> list[dict]:
+def check(text: str, banned: list[str] | None = None, said: str = "") -> list[dict]:
     banned = voice()["banned"] if banned is None else banned
     lines = [line for line in text.splitlines() if line.strip()]
     bullets = sum(bool(re.match(r"\s*([-•·▶✅✔]|\d+\.)\s", line)) for line in lines)
@@ -55,4 +55,5 @@ def check(text: str, banned: list[str] | None = None) -> list[dict]:
     first = lines[0] if lines else ""
     if len(first) > 150:
         flags.append(("slow_hook", "the first line is cut at 'see more'"))
+    flags += [(problem["check"], problem["detail"]) for problem in natural.check(text, said, "comment")]
     return [{"rule": rule, "found": found} for rule, found in flags]

@@ -1,5 +1,5 @@
 {
-  "note": "General guidance for developer posts. Structure advice is editorial; numbers come from the listed public reports, mostly about company pages, so treat them as hints. The user's own network report overrides this file.",
+  "note": "General guidance for developer posts. Structure lists are ideas, never a skeleton to fill (references/writing.md); numbers come from the listed public reports, mostly about company pages, so treat them as hints. The user's own network report overrides this file.",
   "sources": [
     {"id": "socialinsider-2026", "url": "https://www.socialinsider.io/social-media-benchmarks/linkedin", "says": "Company pages: documents 7.0%, multi-image 6.45%, video 6.0%, image 5.3%, text 4.5%, poll 4.2% average engagement"},
     {"id": "metricool-2026", "url": "https://metricool.com/linkedin-trends", "says": "Carousels get far more interactions than single images on company pages; personal profiles use video most but it underperforms carousels and images"},
@@ -7,7 +7,7 @@
     {"id": "metricool-algorithm", "url": "https://metricool.com/linkedin-algorithm/", "says": "Dwell time and thoughtful comments matter most; posting frequency advice conflicts (about 2-5 a week)"}
   ],
   "common": {
-    "hook": "The first two lines show before 'see more': state the result, the surprise or the question there",
+    "hook": "The first two lines show before 'see more': start with what happened, not with a staged scene or a question",
     "length": "A personal post: at most 1200 characters; short and true is fine, never padded; short paragraphs of one or two sentences",
     "hashtags": "0-4 specific ones at the end",
     "links": "One link, at the end of the body; say what the reader finds there",
@@ -31,6 +31,6 @@
     "learned": {"say": {"ko": "배운 걸 정리하는 글로"}, "label": {"ko": "배운 것 정리", "en": "Lesson learned"}, "occasion": "a solved problem others meet too", "must_have": ["problem", "cause", "way out"], "length": [10, 1200], "from_categories": ["learning"], "brag_types": ["learned"]},
     "brag": {"say": {"ko": "가볍게 자랑하는 글로"}, "label": {"ko": "가벼운 자랑", "en": "Light brag"}, "occasion": "a number, a finished thing, a streak", "must_have": ["one fact", "a picture"], "length": [10, 300], "from_categories": ["milestone"], "brag_types": ["small"]},
     "thought": {"say": {"ko": "요즘 생각으로"}, "label": {"ko": "요즘 드는 생각", "en": "A thought of these days"}, "occasion": "a theme that repeats in work or chat", "must_have": ["own experience", "own words"], "length": [10, 700], "from_categories": ["opinion"], "brag_types": ["thought"]},
-    "belief": {"say": {"ko": "일하는 방식에 대한 생각으로"}, "label": {"ko": "개발자로서의 생각", "en": "Belief as a developer"}, "occasion": "a virtue or a way of working", "must_have": ["one own episode", "own words"], "length": [10, 700], "from_categories": [], "brag_types": ["belief"]}
+    "belief": {"say": {"ko": "일하는 방식 이야기로"}, "label": {"ko": "일하는 방식 이야기", "en": "Belief as a developer"}, "occasion": "a virtue or a way of working", "must_have": ["one own episode", "own words"], "length": [10, 700], "from_categories": [], "brag_types": ["belief"]}
   }
 }

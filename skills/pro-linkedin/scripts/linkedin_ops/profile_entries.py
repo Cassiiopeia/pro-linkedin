@@ -3,7 +3,7 @@ Level rules shorten (senior) or ask for material (beginner); a number must be in
 import json
 from pathlib import Path
 
-from linkedin_ops import brag, profile_check
+from linkedin_ops import brag, natural, profile_check
 
 RULES_PATH = Path(__file__).with_name("profile_entries_rules.json")
 
@@ -28,6 +28,12 @@ def _text_of(item: dict) -> str:
 def _numbers_not_in_source(item: dict) -> list[str]:
     source_numbers = {int(run) for run in brag.DIGIT_RUN.findall(str(item.get("source", "")))}
     return sorted({run for run in brag.DIGIT_RUN.findall(_text_of(item)) if int(run) not in source_numbers})
+
+
+def _unnatural(item: dict) -> str:
+    """설명·항목 글의 자연스러움 문제 > 사유 문장 (없으면 빈 문자열)"""
+    problems = natural.check(_text_of(item), str(item.get("source", "")), "experience")
+    return "; ".join(f"{p['check']} {p['detail']}" for p in problems)
 
 
 def _shorten(section_name: str, items: list[dict], level: str, level_rules: dict, rules: dict, left_out: list, language: str) -> list[dict]:
@@ -95,6 +101,8 @@ def build_plan(plan_input: dict) -> dict:
                 refused.append({"section": name, "item": _key(section, item), "reason": rules["reasons"]["source_missing"][language]})
             elif _numbers_not_in_source(item):
                 refused.append({"section": name, "item": _key(section, item), "reason": rules["reasons"]["number_not_in_source"][language] + ": " + ", ".join(_numbers_not_in_source(item))})
+            elif _unnatural(item):
+                refused.append({"section": name, "item": _key(section, item), "reason": _unnatural(item)})
             else:
                 accepted.append(item)
         accepted = _shorten(name, accepted, level, level_rules, rules, left_out, language)

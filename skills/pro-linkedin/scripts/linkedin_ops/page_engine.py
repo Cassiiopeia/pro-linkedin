@@ -140,8 +140,7 @@ def upload(page, step: dict, plan: dict) -> None:
 
 def select_option(element, step: dict, wanted: str) -> None:
     options = element.evaluate("(e) => [...e.options].map(o => [o.value, o.text.trim()])")
-    match = next((value for value, _ in options if value == wanted), None) or \
-        next((value for value, text in options if text == wanted), None)
+    match = next((option[0] for column in (0, 1) for option in options if option[column] == wanted), None)
     if match is None:
         raise StepFailed("option_not_found", f"{step['param']}: {wanted} is not offered", step=step["id"],
                          offered=[text for value, text in options if value][:60],

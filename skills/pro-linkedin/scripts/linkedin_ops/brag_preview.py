@@ -23,18 +23,18 @@ def _escape(text: str) -> str:
 def _section_html(entry: dict, types: dict) -> str:
     rows = "".join(f"<div class='row'><span>{_escape(types['field_labels_ko'].get(field, field))}</span><b>{_escape(brag.format_date_ko(value) if field.endswith('date') else value)}</b></div>"
                    for field, value in entry["fields"].items())
-    return (f"<div class='card'><h3>프로필에 추가될 항목 · {_escape(types['section_labels_ko'][entry['section']])}</h3>{rows}</div>")
+    return (f"<div class='card'><h3>프로필에 추가될 항목: {_escape(types['section_labels_ko'][entry['section']])}</h3>{rows}</div>")
 
 
 def _consequence_html(entry: dict | None, types: dict) -> str:
     steps = ["위 글을 올립니다."] + ([f"프로필 '{types['section_labels_ko'][entry['section']]}'에 위 항목을 추가합니다."] if entry else []) + ["올라간 것을 다시 읽어 확인해 알려드립니다."]
     undo = ["올린 글은 삭제할 수 있습니다."]
     if entry and entry["section"] in SECTIONS_WITHOUT_DELETE:
-        undo.append(f"'{types['section_labels_ko'][entry['section']]}' 항목은 도구로 지울 수 없어 직접 지우셔야 합니다.")
+        undo.append(f"'{types['section_labels_ko'][entry['section']]}' 항목은 도구로 지울 수 없어 손으로 지우셔야 합니다.")
     elif entry:
         undo.append("추가한 항목은 다시 제거할 수 있습니다.")
     settings = store.settings()
-    audience = (f"<p class='no'>공개 범위: {AUDIENCE_LABELS_KO[settings['post_visibility']]} · "
+    audience = (f"<p class='no'>공개 범위: {AUDIENCE_LABELS_KO[settings['post_visibility']]}, "
                 f"댓글: {AUDIENCE_LABELS_KO[settings['post_comments']]}</p>")
     items = lambda lines: "".join(f"<li>{_escape(line)}</li>" for line in lines)
     return (f"<div class='card plain'>{audience}<h3>'예'를 누르면</h3><ol>{items(steps)}</ol><h3>되돌리려면</h3><ul>{items(undo)}</ul>"
@@ -64,7 +64,8 @@ ol,ul{{margin:0 0 10px;padding-left:20px}} .no{{margin:0;color:rgba(0,0,0,.6)}}
 def build_preview(plan_input: dict, out_path: str | None) -> dict:
     """post + card + section entry > one Korean page (HTML, and PNG next to it); refused if the post fails the check"""
     types = brag.load_types()
-    verdict = brag.check_text(plan_input.get("text", ""), brag.clean_facts(plan_input.get("facts", {})), plan_input.get("language", "ko"))
+    verdict = brag.check_text(plan_input.get("text", ""), brag.clean_facts(plan_input.get("facts", {})), plan_input.get("language", "ko"), str(plan_input.get("said", "")), plan_input.get("is_wish_public") is True,
+                              plan_input.get("inside_numbers"), plan_input.get("is_numbers_public") is True)
     if not verdict["ok"]:
         return {**verdict, "summary": "no preview: " + verdict["summary"]}
     work = Path(tempfile.mkdtemp(prefix="pro-linkedin-preview-"))

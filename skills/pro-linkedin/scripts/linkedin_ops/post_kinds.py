@@ -65,14 +65,14 @@ def found_facts(row: dict) -> list[dict]:
 
 
 QUESTION_BY_FACT = {
-    "release": "{project} {value} 낼 때 직접 맡은 부분이 어디였어요?",
+    "release": "{project} {value} 낼 때 어떤 부분을 맡으셨어요?",
     "solved": "{value}, 이걸 풀기 전에 가장 먼저 의심한 게 뭐였어요?",
     "stars": "{project}에 별이 {value}개 모였네요. 처음 써 준 사람이 어떤 사람이었어요?",
     "site": "{project} 사이트를 처음 열었을 때 가장 먼저 확인한 게 뭐였어요?",
 }
 
 
-FIRST_FACT_QUESTION_BY_KIND = {"news": "직접 맡은 부분이 뭐였어요?", "story": "어떤 때 생겼어요?", "learned": "원인이 뭐였어요?",
+FIRST_FACT_QUESTION_BY_KIND = {"news": "어떤 부분을 맡으셨어요?", "story": "언제 그런 문제가 생겼어요?", "learned": "원인이 뭐였어요?",
                                "brag": "무엇을 끝냈어요?", "thought": "그 생각이 든 장면이 있어요?", "belief": "그 생각이 든 장면이 있어요?"}
 
 
@@ -139,7 +139,7 @@ def _recommend(rows: list[dict], writer: dict) -> dict:
         if len(others) < MAX_OTHER_CHOICES and row["id"] != first["id"]:
             others.append({"id": row["id"], "title": row["title"], "kind": kind_of(row)})
     first_kind = kind_of(first)
-    reason = f"점수 {first.get('score', 0)}" + (" · 지난번에 고르신 종류" if first_kind in writer["liked"] else "")
+    reason = f"점수 {first.get('score', 0)}" + (", 지난번에 고르신 종류" if first_kind in writer["liked"] else "")
     alternative = SAMPLE_PAIR[first_kind]
     is_always_same_kind = writer["mostly"] == first_kind
     return {"first": {"id": first["id"], "title": first["title"], "kind": first_kind, "label": kinds()[first_kind]["label"],

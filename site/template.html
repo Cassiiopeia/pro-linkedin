@@ -40,7 +40,7 @@
         <p class="run opening" data-at="1100">linkedin_cli.py topics list</p>
         <p class="answer opening" data-at="1500">{{stage_answer}}</p>
         <p class="run" data-at="2600">linkedin_cli.py prepare post</p>
-        <div class="confirm" data-at="3100"><small>{{confirm_question}} · {{code_label}} 4f2a9c</small><b>{{post_first}}</b><span class="audience">{{audience_line}}</span></div>
+        <div class="confirm" data-at="3100"><small>{{confirm_question}}<br>{{code_label}} 4f2a9c</small><b>{{post_first}}</b>{{post_rest}}<span class="audience">{{audience_line}}</span></div>
         <p class="say" data-at="4500">{{yes}}</p>
         <p class="run" data-at="5000">linkedin_cli.py submit d7 <span>--confirm 4f2a9c</span></p>
       </div>
@@ -88,9 +88,9 @@
       <div class="agent" aria-hidden="true">
         <div class="bar">{{agent_name}}</div>
         <p class="say">{{post_say}}</p>
-        <div class="confirm old" data-at="400"><small>{{confirm_question}} · {{code_label}} 4f2a9c</small><b>{{post_first}}</b><span class="audience">{{audience_line}}</span></div>
+        <div class="confirm old" data-at="400"><small>{{confirm_question}}<br>{{code_label}} 4f2a9c</small><b>{{post_first}}</b>{{post_rest}}<span class="audience">{{audience_line}}</span></div>
         <p class="say" data-at="1300">{{post_change}}</p>
-        <div class="confirm" data-at="2000"><small>{{confirm_question}} · {{code_label}} b81e07</small><b>{{post_first_changed}}</b><span class="audience">{{audience_line}}</span></div>
+        <div class="confirm" data-at="2000"><small>{{confirm_question}}<br>{{code_label}} b81e07</small><b>{{post_first_changed}}</b>{{post_rest}}<span class="audience">{{audience_line}}</span></div>
         <p class="answer" data-at="2700">{{post_code_note}}</p>
       </div>
     </div>

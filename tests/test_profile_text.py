@@ -35,14 +35,15 @@ class ProfileText(unittest.TestCase):
         self.assertNotIn("variants", plan)
 
     def test_check_refuses_invented_numbers_titles_and_wrong_shapes(self):
-        a, b, c = JUNIOR["headline"]
-        self.assertIn("number_not_in_facts", problems_of("headline", [a.replace("1.8초", "9.9초"), b, c]))
-        self.assertIn("title_not_in_facts", problems_of("headline", ["시니어 백엔드 개발자 | Java · Spring · PostgreSQL", b, c]))
-        self.assertIn("variant_count", problems_of("headline", [a, b]))
-        self.assertIn("variants_too_alike", problems_of("headline", [a, a + " ", c]))
-        self.assertIn("banner_repeats_headline", problems_of("headline", [a, b, c], banner_text="Java · Spring · PostgreSQL"))
+        a, b = JUNIOR["headline"]
+        self.assertIn("number_not_in_facts", problems_of("headline", [a.replace("1.8초", "9.9초"), b]))
+        self.assertIn("title_not_in_facts", problems_of("headline", ["시니어 백엔드 개발자 | Java, Spring", b]))
+        self.assertNotIn("variant_count", problems_of("headline", [a]))  # 근거가 하나면 한 안
+        self.assertIn("variant_count", problems_of("headline", [a, b, a]))
+        self.assertIn("variants_too_alike", problems_of("headline", [a, a + " "]))
+        self.assertIn("banner_repeats_headline", problems_of("headline", ["백엔드 개발자 | Java, Spring, PostgreSQL", b], banner_text="Java, Spring, PostgreSQL"))
         long_first = "아주 긴 첫 문장입니다 " * 15 + "."
-        self.assertIn("first_sentence_long", problems_of("about", [long_first + " 주문 목록 응답 1.8초", JUNIOR["about"][1], JUNIOR["about"][2]]))
+        self.assertIn("first_sentence_long", problems_of("about", [long_first + " 주문 목록 응답 1.8초", JUNIOR["about"][1]]))
 
 
 if __name__ == "__main__":

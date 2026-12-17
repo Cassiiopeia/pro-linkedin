@@ -17,7 +17,7 @@ function paint() {
   document.getElementById("profile").innerHTML = renderProfile(state.person, state.style, state.mode);
   const btn = (key, val, label) => `<button data-k="${key}" data-v="${val}" aria-pressed="${state[key] === val}">${label}</button>`;
   document.getElementById("tools").innerHTML =
-    `<div class="group">${Object.keys(PEOPLE).map((id) => btn("person", id, PEOPLE[id].name[LANG] + " · " + PEOPLE[id].level)).join("")}</div>` +
+    `<div class="group">${Object.keys(PEOPLE).map((id) => btn("person", id, PEOPLE[id].name[LANG] + ", " + PEOPLE[id].level)).join("")}</div>` +
     `<div class="group">${Object.keys(STYLES).map((id) => btn("style", id, STYLES[id][LANG])).join("")}</div>` +
     `<div class="group">${btn("mode", "before", UI.before[LANG])}${btn("mode", "after", UI.after[LANG])}</div>` +
     `<div class="group">${btn("lang", "ko", "한국어")}${btn("lang", "en", "English")}</div><span class="note">${UI.note[LANG]}</span>`;

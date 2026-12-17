@@ -3,22 +3,22 @@
   "limits": {
     "headline_min_characters": 25,
     "headline_max_characters": 220,
-    "about_min_characters": 80,
+    "about_min_characters": 40,
     "about_max_characters": {"beginner": 900, "junior": 1500, "senior": 900},
     "about_hard_max_characters": 2000,
     "about_first_sentence_max_characters": 140,
     "third_party": ["headline_max_characters", "about_hard_max_characters", "about_first_sentence_max_characters"]
   },
-  "variant_count": 3,
+  "variant_count": 2,
+  "headline_separators": ["|", ",", "/", " - "],
   "angles": {
-    "proof": {"ko": "결과가 먼저: 한 일과 근거를 앞에", "en": "Result first: what you did and the proof up front"},
-    "person": {"ko": "누구인지가 먼저: 역할과 도구", "en": "Who you are first: role and tools"},
-    "direction": {"ko": "다음에 하고 싶은 일이 먼저", "en": "What you want next comes first"}
+    "made": {"ko": "만든 것: 지금 하는 일과 만든 것, 누가 쓰는지", "en": "What was built and for whom"},
+    "next": {"ko": "다음: 본인이 말한 하고 싶은 일, 말한 적 없으면 누가 어떻게 쓰는지", "en": "What the person wants next, only if they said it; else who uses the work"}
   },
   "structure": {
-    "beginner": {"headline": ["role or study year", "tools actually used", "one project", "what you look for next"], "about": ["first sentence: the project in plain words", "what you built with which tools", "what you look for next"]},
-    "junior": {"headline": ["role", "stack", "one result with a number the user stands behind"], "about": ["first sentence: the result", "how it was done", "what you want to do next"]},
-    "senior": {"headline": ["role and scope", "what you are trusted with", "one proof of scale"], "about": ["first sentence: the scope and the proof", "what you decide and how", "short, no list of every job"]}
+    "beginner": {"headline": ["what they make", "role or study year", "what they look for next, if said"], "about": ["what they make now and for whom", "one or two made things", "direction in their words, if said"]},
+    "junior": {"headline": ["role", "one thing made or one result"], "about": ["what they do now and for whom", "one or two made things or results", "direction, if said"]},
+    "senior": {"headline": ["role and scope", "one proof"], "about": ["what they are responsible for now", "one or two things made or changed, for whom", "direction, if said"]}
   },
   "title_words": ["senior", "시니어", "lead", "리드", "팀장", "cto", "principal", "staff", "스태프", "manager", "매니저", "founder", "창업자", "director", "이사"],
   "fact_keys": ["role", "company", "school", "skills", "proof", "project", "team", "looking_for", "years"]

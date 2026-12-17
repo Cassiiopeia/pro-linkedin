@@ -101,7 +101,7 @@ class Items:
 
     def headline(self) -> None:
         top = [row["skill"] for row in self.facts.get("skills", {}).get("suggested", [])[:self.rules["headline_skills"]]]
-        draft = " · ".join(top)
+        draft = ", ".join(top)
         self.add("headline", "headline", None, suggestion=draft, question=self.text("ask", "headline" if draft else "about"),
                  found=self.text("found", "skill", skill=top[0], count=len(self.facts["skills"]["suggested"][0]["projects"]),
                                  last=self.facts["skills"]["suggested"][0]["last_used"]) if top else "")
