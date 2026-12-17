@@ -20,11 +20,11 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, brag, certificate_photo, creds, install, local_projects, memory, next_gap, profile_commands, projects_commands, realtest, recommend, links_check, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, brag, certificate_photo, creds, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
-BRIEF_KEYS = ("ok", "code", "summary", "next", "error", "draft", "preview", "confirm_code", "ask_user")
+BRIEF_KEYS = ("ok", "code", "summary", "next", "error", "draft", "preview", "confirm_code", "ask_user", "attach", "attach_note")
 
 
 def build_parser() -> JsonArgumentParser:
@@ -53,6 +53,9 @@ def build_parser() -> JsonArgumentParser:
     realtest_command.add_argument("action", choices=["start", "status", "find", "finish"])
     realtest_command.add_argument("--allow-text", action="append", help="start: a text file the owner chose for a real post (repeatable)")
     realtest_command.add_argument("--allow-image", action="append", help="start: an image file the owner chose for a real post (repeatable)")
+    window = add("browser", phone.shot, "masked picture of the present window, to attach to the chat")
+    window.add_argument("action", choices=["shot"])
+    window.add_argument("--out")
     photo = add("award-photo", certificate_photo.command, "prepare a certificate photo and the award fields (no website is touched)")
     photo.add_argument("--image", required=True)
     photo.add_argument("--title", required=True, help="read from the certificate")
@@ -66,7 +69,7 @@ def build_parser() -> JsonArgumentParser:
     add("close", commands.close_command, "close the browser window")
     add("actions", commands.actions_command, "what can be done, and when it last worked here")
     add("show", commands.show_command, "steps and labels of one action").add_argument("action")
-    prepare = add("prepare", commands.prepare_command, "store a draft and print what the user must approve")
+    prepare = add("prepare", commands.prepare_for_approval, "store a draft and print what the user must approve")
     prepare.add_argument("action")
     prepare.add_argument("--input", required=True, help="JSON file of fields, or - for standard input")
     add("fill", commands.fill_command, "fill the form; saves and sends nothing").add_argument("draft")
@@ -212,6 +215,7 @@ def main(argv: list | None = None) -> int:
         payload = run(argv)
     except BadArgumentsExit as error:
         payload = bad_args_response(error)
+    payload = phone.with_attachments(argv[0] if argv else "", payload)
     payload.setdefault("ok", True)
     payload.setdefault("code", "ok" if payload["ok"] else "error")
     payload["summary"] = payload.get("summary") or payload.get("error") or "done"

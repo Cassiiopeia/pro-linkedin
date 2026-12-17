@@ -19,7 +19,10 @@ def question() -> dict:
     return {"ok": False, "code": "account_not_chosen", "is_logged_in": False, "error": "no sign-in was chosen yet",
             "ask_user": stored + "Which account signs in to LinkedIn, and how: Google, a LinkedIn password, "
                         "or by hand in the window?",
-            "choices": choices, "next": f"{cli} login --method <google|password|manual> --account <name>"}
+            "choices": choices,
+            "tell_user": "The first sign-in is done once at the computer; after that the phone is enough "
+                         "until LinkedIn asks again.",
+            "next": f"{cli} login --method <google|password|manual> --account <name>"}
 
 
 def apply(method: str, account: str | None) -> dict | None:

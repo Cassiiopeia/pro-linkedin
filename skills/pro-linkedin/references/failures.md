@@ -3,7 +3,7 @@
 | `code` | Next step |
 |---|---|
 | `setup_needed` · `chrome_not_found` | `setup`, or install Chrome |
-| `sign_in_yourself` | Ask the user to sign in in the window, then `status` |
+| `sign_in_yourself` | Ask the user to sign in in the window, then `status`; if they are not at the computer, send `browser shot` |
 | `needs_phone_approval` · `needs_linkedin_app_approval` · `needs_verification` | Tell the user what to approve (phone prompt: tap Yes; LinkedIn app: approve); `login --wait` waits for it. Do not start another login meanwhile |
 | `account_not_chosen` | Ask the user with `ask_user`; run the chosen command from `choices` |
 | `credential_not_chosen` · `credential_missing` | Ask the user which account and method; they run the printed `cred set` command in their terminal; then `login` |
@@ -23,7 +23,7 @@
 | `comment_not_unique` · `comment_not_found` | Ask which comment; use the exact author name and words |
 | `page_changed` · `values_differ` | Fill the draft again |
 | `too_soon` · `daily_limit_reached` | Wait; do not change the limits to get around it |
-| `protection_check` · `paused_after_check` | LinkedIn showed a security check: stop, tell the user to answer it in the window themselves; the tool stays off the site for a day, then `profile apply --resume` goes on |
+| `protection_check` · `paused_after_check` | LinkedIn showed a security check: stop, attach `browser shot`, the user answers it in the LinkedIn app or at the computer (never you); the tool stays off the site for a day, then `profile apply --resume` goes on |
 | `page_load_ceiling` | 150 page loads in 24 hours: stop for today, resume tomorrow |
 | `result_unknown` | Stop. The user checks the site. Photo changes always end this way |
 | `memory_full` | `memory tidy`, show the user its `similar` and `stale` lessons, `memory forget --id` what they drop |
