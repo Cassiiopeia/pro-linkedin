@@ -44,7 +44,7 @@ voice memory on real edits. Say so to the user before the first real apply, and 
 ## Featured and the whole set: one picture first
 `featured preview --input set.json` with `{"cards":[{"title","description","link","picture"?}], "banner":{"image"}?, "headline"?, "about"?}`
 (cards in row order, left first; `name` and `line` per card set what a made card says).
-`hidden_names`: LinkedIn cuts a title after about 39 latin characters; shorten the slogan so the product name shows. It picks each card's picture (the page's share image in the profile's language, else app or site
+`hidden_names`: LinkedIn cuts a title after about 27 latin characters on the profile page; shorten the slogan so the product name shows. It picks each card's picture (the page's share image in the profile's language, else app or site
 screens; a picture the wide frame would cut is placed whole beside the product name) and answers one picture of everything.
 Show that picture, and write product names as their own page does (`page_name`). One card differs: `featured preview --change N [--picture FILE]`.
 After one yes for the picture: `profile set --confirm CODE`. Nothing that is not in the picture is entered.
