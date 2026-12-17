@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="#181924">
+  <!-- 실제 사진 대신 헤드폰을 쓴 가상 개발자 -->
+  <circle cx="80" cy="80" r="80" fill="#ffda53"/>
+  <path d="M12 152q13-31 44-41c-29 3-42-13-32-34-24-20-4-57 20-52 11-28 50-20 53 1 46-6 60 61 33 88l-14 7q18 4 28 39H12"/>
+  <g stroke="#181924" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M61 97v17l-19 13q48 43 72 1l-19-11v-9Q129 108 122 61L94 39 66 60l-3 20c-5-13-18-6-17 4q0 13 15 13Z" fill="#fff6e1"/>
+    <path d="M114 40q-6 22-37 23 4-3 7-10-5 12-25 22l-5-29 37-20Z"/>
+    <path d="M125 60q0-38-39-39-45-1-45 55h10q0-47 35-47 28 0 39 31Z" fill="#fff"/>
+    <rect x="30" y="65" width="30" height="39" rx="14" fill="#344cfa"/>
+    <rect x="36" y="68" width="27" height="36" rx="13" fill="#536eff"/>
+    <path fill="#364efa" d="M21 160q5-34 33-43 14 21 46 3l16 4q15 3 23 36"/>
+    <path d="M71 78q4-14 17-9t6 19q-10 12-21 0Zm37-8q11-10 18 0t-3 15q-15 8-17-8Zm-10 5 8-1M61 74l10 4m30 2 3 6-4 1m-9 7q5 5 12 0" fill="none"/>
+    <path d="M86 76v4m30-6v4M43 144l5 16m58-19 6 19"/>
+  </g>
+  <path d="M32 41q-8-19 11-20 8-11 17 1 0 8-11 12-4 11-17 7" fill="#ff603a"/>
+  <circle cx="44" cy="85" r="5" fill="#fff"/>
+  <path d="M78 91h7m31-2h5" stroke-width="4" stroke-linecap="round" stroke="#ff855e"/>
+</svg>
