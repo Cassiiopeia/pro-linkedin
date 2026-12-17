@@ -139,7 +139,8 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
         profile["not_read"].append("contact")
     for name in DETAIL_PAGES:
         section = found[name]
-        if section is None and is_known_page:
+        # 추천 칸은 늦게 뜨는 경우가 있어 첫 화면에 없어도 전용 목록으로 확인
+        if section is None and is_known_page and name != "featured":
             profile["sections"][name], profile["details"][name] = "empty", {"text": "", "items": [], "is_complete": True}
             continue
         # 추천 칸은 첫 화면에 일부만 뜸: 전용 목록을 열고, 안 열리면 카드 줄을 씀
