@@ -36,5 +36,19 @@ class ByHandTest(unittest.TestCase):
             self.assertEqual(result["code"], "not_learned")
 
 
+    def test_first_write_asks_about_the_account_and_a_chat_draft_is_kept_for_later(self):
+        with tempfile.TemporaryDirectory() as home:
+            profile = Path(home) / "profile.json"
+            profile.write_text(json.dumps({"account": "made-up-member", "snapshot": {"headline": "Developer", "about": "I work hard."}}), encoding="utf-8")
+            run(home, "recommend", "--input", str(profile), "--lang", "ko")
+            run(home, "recommend", "draft", "--id", "headline", "--value", "재고를 다루는 도구를 만드는 개발자")
+            run(home, "recommend", "decide", "--id", "headline", "--answer", "네")
+            run(home, "recommend", "final")
+            self.assertEqual(run(home, "profile", "apply", "--approved")["code"], "account_not_saved")
+            added = run(home, "topics", "add", "--title", "made-up topic")["topic"]["id"]
+            run(home, "topics", "set", "--id", added, "--status", "later", "--text", "made-up draft")
+            self.assertEqual(run(home, "topics", "list")["later"][0]["text"], "made-up draft")
+
+
 if __name__ == "__main__":
     unittest.main()

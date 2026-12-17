@@ -28,8 +28,11 @@ def is_expired(yes_at: str, now: float | None = None) -> bool:
 def account_refusal(account: str) -> dict | None:
     """쓰기 계정 <-> 승인 때 읽은 계정. 실제 로그인 계정은 폼을 열 때 다시 대조"""
     expected = str(store.settings().get("expected_account") or "").strip().lower()
+    if not expected:  # 처음 쓰기: 읽은 계정이 본인 것인지 묻고 저장
+        return refusal("account_not_saved", f"no account is saved for writing yet; the profile that was read is {account}; nothing was written",
+                       f"ask the user whether {account} is theirs; after a yes: config set --key expected_account --value {account}, then the same command again")
     if expected != str(account).strip().lower():
-        return refusal("wrong_account", f"the approved list is for {account}, but the account saved for writing is {expected or 'none'}; "
+        return refusal("wrong_account", f"the approved list is for {account}, but the account saved for writing is {expected}; "
                        "nothing was written", "tell the user; do not change the saved account unless the user asks")
     return None
 
