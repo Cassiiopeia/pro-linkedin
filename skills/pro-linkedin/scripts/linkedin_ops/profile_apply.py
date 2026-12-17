@@ -264,7 +264,7 @@ def _summary(state: dict, stop: dict | None) -> dict:
             "take_back": "profile apply --undo" if done and not state.get("is_undo") else None, "entries": rows, "page_loads": state["page_loads"], "seconds": round(state["seconds"], 1), "left": left,
             "page_loads_24h": len(load_guard.loads_last_day())}
     if not stop and not left:
-        return {"ok": True, "code": "ok", **base, "summary": f"{len(done)} of {len(rows)} entries done and read back, "
+        return {"ok": True, "code": "ok", **base, "summary": f"{len(done)} of {len(rows)} entries done and read back (saved field reopened, the profile page was not read), "
                 f"{len(skipped)} left as they are, "
                 f"{state['page_loads']} page loads, {round(state['seconds'])} s"}
     why = (stop or {}).get("code", "stopped")

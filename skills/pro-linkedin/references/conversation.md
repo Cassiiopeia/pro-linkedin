@@ -65,6 +65,9 @@ GitHub에 학과 식단을 알려 주는 봇과 빈 강의실을 찾아 주는 �
 4. After applying: read back, show the result in the chat, offer to undo ("되돌릴 것 있으면 말해 주세요").
 - A section the tool cannot put in yet: the phone steps are in `profile.md` under "Changes the user makes by hand", the sentence to say right after them.
 - Before a public text: the job-search question and the one question about inside numbers (`profile.md`). That yes covers only the place it was asked for: ask again before the same number goes into a post.
+- After a write, claim only what was checked: the saved field was opened again ("저장한 칸을 다시 열어 확인했어요"). The profile page was not read unless `profile read` ran after it.
+- A company number: show the text without it first, then ask whether to add it. No draft with the number before that yes.
+- "지금" only right after a fresh read; else "앞서 프로필을 읽었을 때는".
 - A job title stays as the person or the profile says it (개발자 is not 백엔드 개발자): ask before narrowing it.
 - Say only what a tool answer shows: "가렸어요" only with `masked_count` above 0; who can see a text or picture is not checked, so do not state it; the account is unknown until a command names it.
 - A sign-in window asked for is not a window seen: ask "로그인 창이 따로 보이나요?". After a security check, when it can be retried is unknown.
