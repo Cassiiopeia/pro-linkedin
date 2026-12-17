@@ -25,7 +25,7 @@ class FeaturedList(FixtureCase):
         return self.call("form", "run", "featured", "--confirm", code, *more)
 
     def test_three_cards_stand_in_the_order_of_the_list(self):
-        for modes in (["empty"], ["empty", "ko", "slow"], ["empty", "address"]):
+        for modes in (["empty"], ["empty", "ko", "slow"], ["empty", "by_dialog"], ["empty", "pencil", "ko"], ["empty", "late_preview"]):
             with self.subTest(modes=modes):
                 self.mode(*modes)
                 code = self.plan(self.cards())
@@ -39,6 +39,16 @@ class FeaturedList(FixtureCase):
                 again = self.run_list(code)
                 self.assertTrue(again["ok"], again)
                 self.assertEqual(len(self.state()), 3, "the same list is never entered twice")
+
+    def test_without_an_open_form_no_box_of_the_page_is_named(self):
+        self.mode("empty")
+        opened = self.call("form", "open", "featured")
+        self.assertEqual((opened["code"], opened["fields"], opened["title"]), ("form_not_open_yet", [], ""), opened)
+        self.assertIn("Add a link", opened["buttons"])
+        link = self.call("form", "press", "Add a link")
+        self.assertEqual([field["label"] for field in link["fields"]], ["Paste or type a link to an article, file or video."], link)
+        self.assertNotIn("screenshot", link)
+        self.assertGreater(link["seconds"], 0)
 
     def test_the_approved_picture_goes_on_the_card(self):
         self.mode("empty")

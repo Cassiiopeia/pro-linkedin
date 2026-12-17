@@ -3,7 +3,6 @@
 FORM_FILL_ORDER = {"checkbox": 0, "switch": 0, "radio": 0, "file": 2}  # (스위치 먼저: 켜고 끄면 다른 칸이 생기거나 사라짐)
 FORM_SAVING_WORDS = re.compile(r"^\s*(saving|저장 중|저장하는 중)\b.{0,20}$", re.IGNORECASE)
 FORM_SAVING_WAIT_SECONDS = 120
-FORM_PICTURE_WAIT_SECONDS = 40  # 큰 그림은 올라가는 데 오래 걸림
 
 
 def form_shown(fields: list[dict]) -> dict:
@@ -49,7 +48,7 @@ def form_fill(page, plan: dict) -> dict:
             picked.append({"key": field["key"], "field": field["label"], "text": answer["picked"]})
         elif not answer.get("problem") and field["kind"] not in ("file", "select", "menu"):
             expected[field["key"]] = wanted["text"] if isinstance(wanted, dict) else wanted
-    page.wait_for_timeout(500)
+    page.wait_for_timeout(FORM_LOOK_MILLISECONDS)
     turned_off, still_on = form_quiet_notices(page, plan["notices_allowed"])
     state = form_state(page, plan)
     values = form_shown(state["fields"])
@@ -59,7 +58,7 @@ def form_fill(page, plan: dict) -> dict:
     empty = [f["label"] for f in state["fields"] if f.get("required") and f["value"] in ("", False) and f["kind"] not in ("file", "radio")]
     return {"ok": True, **state, "shown": values, "picked": picked, "problems": problems, "notes": notes,
             "required_empty": empty, "switched_off": turned_off, "notices_on": still_on, "notices_allowed": plan["notices_allowed"],
-            "screenshot": form_picture(page, plan)}
+            **({"screenshot": form_picture(page, plan)} if problems or state["complaints"] else {})}
 
 
 def form_press(page, plan: dict) -> dict:
@@ -80,8 +79,12 @@ def form_press(page, plan: dict) -> dict:
                              next=f"form fill --values FILE --button \"{row['name']}\", show it, then form save --confirm CODE")
         choosers = []
         page.on("filechooser", choosers.append)
-        row["element"].click()
-        page.wait_for_timeout(1500)
+        before = form_look_of_window(page)
+        form_press_control(row["element"])
+        form_until(page, lambda: choosers or form_look_of_window(page) != before, 4)
+        if plan.get("file") and not choosers:
+            page.wait_for_timeout(FORM_LOOK_MILLISECONDS * 2)
+        before = form_look_of_window(page)
         if plan.get("file"):
             if choosers:
                 choosers[0].set_files(plan["file"])
@@ -89,12 +92,12 @@ def form_press(page, plan: dict) -> dict:
                 page.locator("input[type=file]").last.set_input_files(plan["file"])
             else:
                 raise StepFailed("no_file_field", "that button opened no file picker", **form_state(page, plan))
-            page.wait_for_timeout(2500)
+            form_until(page, lambda: form_look_of_window(page) != before, 10)
         form_wait_open(page, 4)
     is_open = form_is_open(page)
     if is_open:
         form_quiet_notices(page, plan["notices_allowed"])
-    return {"ok": True, "is_form_open": is_open, **form_state(page, plan), "screenshot": form_picture(page, plan)}
+    return {"ok": True, "is_form_open": is_open, **form_state(page, plan), **({} if plan.get("press") else {"screenshot": form_picture(page, plan)})}
 
 
 def form_mark_window(page) -> list[str]:
@@ -118,14 +121,14 @@ def form_is_saving(page) -> bool:
 def form_wait_saving(page) -> None:
     deadline = time.time() + FORM_SAVING_WAIT_SECONDS
     while form_is_saving(page) and time.time() < deadline:
-        page.wait_for_timeout(1000)
+        page.wait_for_timeout(FORM_LOOK_MILLISECONDS)
 
 
 def form_wait_closed(page, ids: list[str], complaints_before: list[str]) -> tuple[str, list[str]]:
     """closed | complained (the page refused, nothing saved) | still_open"""
     started = time.time()
     while time.time() - started < (FORM_SAVING_WAIT_SECONDS if form_is_saving(page) else FORM_SAVE_WAIT_SECONDS):
-        page.wait_for_timeout(1000)
+        page.wait_for_timeout(FORM_LOOK_MILLISECONDS * 2)
         check_login(page)
         if not form_still_shown(page, ids):
             return "closed", []
@@ -151,10 +154,10 @@ def form_read_back(page, plan: dict) -> dict:
     try:
         for attempt in range(2):
             if attempt:
-                other.wait_for_timeout(3000)
+                other.wait_for_timeout(2000)
             if section["read_back"] == "banner":
                 other.goto(plan["base"] + OWN_PROFILE_PATH, wait_until="domcontentloaded")
-                other.wait_for_timeout(2000)
+                form_until(other, lambda: form_picture_key(other.evaluate(FORM_BANNER_SCRIPT)) not in ("", form_picture_key(plan.get("banner_before"))), 5)
                 source = other.evaluate(FORM_BANNER_SCRIPT)
                 if source and form_picture_key(source) != form_picture_key(plan.get("banner_before")):
                     return {"is_read_back": True, "proof": "the profile shows another banner picture"}
@@ -165,11 +168,10 @@ def form_read_back(page, plan: dict) -> dict:
                 continue
             rows = form_reach_list(other, plan)
             line = plan.get("proof_line")
-            lines = form_page_lines(other) if line else []
-            if line and lines.count(line) > plan.get("lines_before", []).count(line):
+            if line and form_count_title(other, line) > form_count_before(plan, line):
                 row = next((row for row in rows if line in normalize(row["text"])), {})
                 return {"is_read_back": True, "proof": f"the list now shows: {line}", "entry_id": row.get("id") if row.get("href") else None,
-                        "place": lines.index(line), "lines": lines}
+                        "lines": form_titles(other) if line in form_titles(other) else form_page_lines(other)}
             known = [row["text"] for row in plan["entries_before"]]
             for row in [] if line else rows:
                 if row["text"][:FORM_ROW_CHARS] in known:
@@ -180,29 +182,6 @@ def form_read_back(page, plan: dict) -> dict:
         return {"is_read_back": False}
     finally:
         other.close()
-
-
-def section_is_picture(plan: dict) -> bool:
-    return plan["section"]["read_back"] == "banner"
-
-
-def form_finish_picture(page, plan: dict, pressed: set, complaints_before: list[str]) -> tuple[str, list[str]]:
-    """Apply, then Save: the same picture and the same yes, so a save button that comes up next is pressed too (each name once)"""
-    started = time.time()
-    while time.time() - started < FORM_PICTURE_WAIT_SECONDS:
-        page.wait_for_timeout(1000)
-        check_login(page)
-        if form_window(page) is None:
-            return "closed", []
-        new = [text for text in form_complaints(page) if text not in complaints_before]
-        if new and time.time() - started > 2:
-            return "complained", new
-        rows = [row for row in form_button_rows(page) if row["name"] not in pressed and row["element"].is_enabled()]
-        following = next((row for word in plan["save_words"] for row in rows if names_pattern(word).match(row["name"])), None)
-        if following:
-            pressed.add(following["name"])
-            following["element"].click()
-    return "still_open", []
 
 
 def form_save(page, plan: dict) -> dict:
@@ -234,7 +213,7 @@ def form_save(page, plan: dict) -> dict:
     names_before = {button["name"] for button in form_button_rows(page) if button["element"].is_enabled()}
     if plan.get("before_press"):
         plan["before_press"]()  # (누르기 전 기록: 끊겨도 다시 누르지 않음)
-    row["element"].click()
+    form_press_control(row["element"])
     try:
         outcome, new_complaints = (form_finish_picture(page, plan, names_before, complaints) if section_is_picture(plan)
                                    else form_wait_closed(page, ids, complaints))
@@ -243,11 +222,13 @@ def form_save(page, plan: dict) -> dict:
             return {"ok": True, "pressed": True, "outcome": "complained", **form_state(page, plan), "complaints": new_complaints,
                     "screenshot": form_picture(page, plan)}
         form_wait_saving(page)
-        page.wait_for_timeout(1000)
+        if plan.get("is_read_back_later") and outcome == "closed":
+            return {"ok": True, "pressed": True, "outcome": "closed"}
         proof = form_read_back(page, plan)
         next_window = outcome == "closed" and not proof["is_read_back"] and form_window(page) is not None
         return {"ok": True, "pressed": True, "outcome": "another_window" if next_window else outcome, **proof,
-                **(form_state(page, plan) if next_window else {}), "screenshot": form_picture(page, plan)}
+                **(form_state(page, plan) if next_window else {}),
+                **({} if proof["is_read_back"] else {"screenshot": form_picture(page, plan)})}
     except Exception as error:  # (누른 뒤의 어떤 오류도 다시 누르는 이유가 되지 않음)
         code = getattr(error, "code", type(error).__name__)
         return {"ok": True, "pressed": True, "outcome": "unknown", "is_read_back": False, "reason": code,
