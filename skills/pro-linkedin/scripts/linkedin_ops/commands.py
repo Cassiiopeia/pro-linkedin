@@ -12,9 +12,6 @@ from pathlib import Path
 
 from linkedin_ops import browser, chrome, creds, drafts, history, load_guard, paths, realtest, recipes, signin_choice, store
 
-TERMS_NOTICE = ("LinkedIn's User Agreement forbids automated access and posting. This skill works one confirmed action "
-                "at a time, at low frequency; using it is at the user's own risk and can lead to account restriction.")
-
 
 def _mask_words() -> list[str] | None:
     """PRO_LINKEDIN_MASK="word,word": captures hide pictures and these words (evidence for a public place)"""
@@ -60,7 +57,7 @@ def doctor_command(args) -> dict:
     if missing:
         return {**missing, "checks": checks}
     return {"checks": checks, "cli": paths.cli_command(), "settings": _shown_settings(), "home": str(paths.home()), "base_url": recipes.base_url(),
-            "submits_last_24h": len(history.submit_times()), "terms": TERMS_NOTICE, "next": "login"}
+            "submits_last_24h": len(history.submit_times()), "next": "login"}
 
 
 def _shown_settings() -> dict:
@@ -110,10 +107,10 @@ def site_check() -> dict:
 
 def login_command(args) -> dict:
     """Open the window and sign in with the chosen method; asks first when nothing was chosen"""
-    if args.accept_risk:  # 사용자가 yes 한 뒤 1회 기록
-        store.record_risk_accepted(dt.date.today().isoformat())
-    elif not store.settings().get("risk_accepted_at"):
-        return signin_choice.risk_question()
+    if args.notice_said:  # 안내 문장을 말하고 사용자가 로그인하자고 한 뒤 1회 기록
+        store.record_notice_said(dt.date.today().isoformat())
+    elif not store.settings().get("notice_said_at"):
+        return signin_choice.notice_question()
     if args.ask:
         return signin_choice.question()
     if args.method:
@@ -124,8 +121,8 @@ def login_command(args) -> dict:
         return {"ok": False, "code": "bad_args", "error": "--account needs --method google or password"}
     result = browser.sign_in(args.wait)
     if result["ok"]:
-        return {"summary": "signed in", "terms": TERMS_NOTICE, "next": "actions"}
-    return {"next": "status", "ask_user": result["error"], **result, "terms": TERMS_NOTICE}
+        return {"summary": "signed in", "next": "actions"}
+    return {"next": "status", "ask_user": result["error"], **result}
 
 
 PICTURE_SUMMARIES = {None: "done and confirmed on the page",
@@ -254,11 +251,9 @@ def fill_command(args) -> dict:
     code = drafts.confirm_code(draft)
     after_yes = (f"the form matches the prepared preview; if the user already said yes to that exact preview: "
                  f"submit {draft['id']} --confirm {code}; otherwise show it and ask")
-    # 첫 게시 전에는 약관 위험 고지를 미리보기와 함께 전달
-    first_use = {} if history.submit_times() else {"terms": TERMS_NOTICE}
-    return {**result, **first_use, "draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": code,
+    return {**result, "draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": code,
             "summary": "form filled; nothing saved or sent yet",
-            "next": f"if `terms` was not told at sign-in, tell it now as its own message; {after_yes}" if first_use else after_yes}
+            "next": after_yes}
 
 
 def submit_command(args) -> dict:

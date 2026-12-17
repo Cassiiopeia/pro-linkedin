@@ -356,6 +356,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Location", "/checkpoint/challenge/")
             self.end_headers()
             return
+        if "captcha_in_place" in MODE and path.startswith(("/feed/", "/in/me/edit/forms/")):
+            return self._send('<form id="captcha-challenge"><h1>Security check</h1></form>')
         if path.startswith("/checkpoint/challenge"):
             return self._send("<h1>Let's do a quick security check</h1>")
         if path == "/feed/" and "signed_out" in MODE:

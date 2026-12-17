@@ -47,7 +47,7 @@ def build_parser() -> JsonArgumentParser:
                        help="seconds to wait for a phone or app approval (0: answer at once)")
     login.add_argument("--method", choices=signin_choice.METHODS, help="save how to sign in, then sign in")
     login.add_argument("--account", help="name of the stored sign-in (google and password)")
-    login.add_argument("--accept-risk", action="store_true", help="the user said yes to the risk sentence (first sign-in only)")
+    login.add_argument("--notice-said", action="store_true", help="the one sentence about LinkedIn's rules was said and the user wants to sign in (first time only)")
     login.add_argument("--ask", action="store_true", help="ask again which account to use")
     add("status", commands.status_command, "is the window signed in")
     realtest_command = add("realtest", realtest.command, "real-account test mode: baseline, one connections-only test post, comparison")

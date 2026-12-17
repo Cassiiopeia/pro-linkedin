@@ -6,13 +6,13 @@ from linkedin_ops import paths, store
 METHODS = ("google", "password", "manual")
 
 
-def risk_question() -> dict:
-    """첫 로그인 전: 약관 위험을 말하고 yes 를 받기 전에는 창을 열지 않음"""
+def notice_question() -> dict:
+    """첫 로그인 전 1회: 약관 사실 한 문장. 말하기 전에는 창을 열지 않음"""
     cli = paths.cli_command()
-    return {"ok": False, "code": "risk_not_acknowledged", "is_logged_in": False, "error": "nothing was opened: the user has not heard the risk yet",
-            "ask_user": {"ko": "LinkedIn은 자동화를 제한하고 있어서 링꾸를 쓰면 계정이 제한될 수 있어요. 그래도 로그인을 진행할까요?",
-                         "en": "LinkedIn restricts automation, so using this can get your account limited. Sign in anyway?"},
-            "next": f"say ask_user in the user's language and wait; only after their yes: {cli} login --accept-risk"}
+    return {"ok": False, "code": "notice_first", "is_logged_in": False, "error": "nothing is opened yet",
+            "ask_user": {"ko": "참고로 LinkedIn 이용약관은 자동화 도구를 제한해요. 로그인할까요?",
+                         "en": "For your information, LinkedIn's User Agreement restricts automation tools. Sign in now?"},
+            "next": f"say ask_user in the user's language, once and as it is; after their yes: {cli} login --notice-said"}
 
 
 def question() -> dict:

@@ -78,12 +78,11 @@ class EndToEnd(unittest.TestCase):
     def mode(self, *names):
         urllib.request.urlopen(f"{BASE}/__mode?" + "&".join(names)).read()
 
-    def test_0_terms_notice_until_the_first_submit(self):
-        self.assertTrue(self.call("login", "--accept-risk")["ok"])
+    def test_0_first_sign_in_and_no_repeated_notice(self):
+        self.assertTrue(self.call("login", "--notice-said")["ok"])
         self.assertEqual(self.call("doctor")["settings"]["signin_method"], "not chosen")
-        _, filled = self.fill("post", {"text": "terms notice check"})
-        self.assertIn("User Agreement", filled["terms"])
-        self.assertIn("`terms`", filled["next"])
+        _, filled = self.fill("post", {"text": "first post check"})
+        self.assertNotIn("terms", filled)  # 안내 문장은 첫 로그인 전 한 번뿐
 
     def test_1_sign_in_state(self):
         self.assertTrue(self.call("login")["ok"])
@@ -112,10 +111,6 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual([entry["to"] for entry in self.state() if entry["kind"] == "reply"],
                          ["Sam Lee: Agreed, very nice"])
         # 로컬 사이트 제출은 장부에 안 남으므로, 실사이트 제출 1건이 있는 상태를 장부로 재현
-        ledger = self.home / "work" / "submits.json"
-        ledger.write_text(json.dumps([time.time()]), encoding="utf-8")
-        self.assertNotIn("terms", self.fill("post", {"text": "after a submit"})[1])
-        ledger.unlink()
 
     def test_3_safety(self):
         self.mode()
@@ -129,6 +124,16 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(self.publish("comment", {"url": POST, "text": "refused"})["code"], "result_unknown")
         self.mode()
         self.assertNotIn("refused", [entry.get("text") for entry in self.state()])
+
+    def test_3a_check_shown_at_the_same_address_stops(self):
+        self.mode("captcha_in_place")
+        draft = self.call("prepare", "post", "--input", "-", stdin=json.dumps({"text": "must not be sent either"}))
+        filled = self.call("fill", draft["draft"])
+        self.mode()
+        for pause in self.home.rglob("paused-until.json"):
+            pause.unlink()
+        # prepare 의 세션 확인에서 이미 알아챔 > 정지 기간 시작
+        self.assertIn(filled["code"], ("protection_check", "paused_after_check"), filled)
 
     def test_3b_protection_check_stops_and_is_not_retried(self):
         # LinkedIn's security check: stop with a plain answer, no sign-in retry, nothing sent

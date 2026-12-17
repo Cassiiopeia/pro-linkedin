@@ -264,7 +264,7 @@ def set_switch_off(page, step: dict) -> str:
 def check_protection(page) -> None:
     """Stop at once on LinkedIn's security check; never retried, never worked around"""
     address = urlsplit(page.url)
-    if (address.hostname or "").endswith(PROTECTION_HOST_SUFFIXES) or address.path.startswith(PROTECTION_PATHS):
+    if ((address.hostname or "").endswith(PROTECTION_HOST_SUFFIXES) or address.path.startswith(PROTECTION_PATHS) or page.locator("form#captcha-challenge").count()):
         raise StepFailed("protection_check", "LinkedIn is checking this browser; nothing was sent and nothing is "
                          "retried. Look at the window yourself, wait some hours before trying again",
                          url_path=address.path)
