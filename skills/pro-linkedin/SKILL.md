@@ -47,7 +47,7 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 
 | The user wants | Start with | Read first |
 |---|---|---|
-| Just signed in; profile decorated, "링꾸해줘" | ask once, then `profile read`, then `recommend` | `references/conversation.md`, `references/writing.md`, `references/profile.md` |
+| Just signed in; profile decorated, "링꾸해줘" | ask once, then `profile read`, then `recommend` | `start`, then `references/first-talk.md`, `references/writing.md` |
 | A retrospective or a longer post (회고, 후기, 겪은 일) | `memory recall`, then `story add` with what they said > look for real scenes > write > `story check` | `references/writing.md` |
 | A post, "올릴 거 있어?" | `topics list`, `memory recall` (`brag plan` only once the facts are in) | `references/writing.md`, `references/conversation.md`, `references/posts.md`, `references/post-kinds.md` |
 | Find the user's projects, what is new, the one thing to add next | `github connect`, `projects scan`, `next` | `references/projects.md` |
@@ -72,7 +72,9 @@ Real screens and plain type come first. Painted or generated art only when the p
    Ask for that yes only while the session is proven (`prepare` answers `session`; else, and before `profile apply`,
    run `status`): signed out means sign in first. `profile apply` is one preview of all its entries, one yes. Choosing an item or liking a draft is not that yes. Undoing and deleting need their own yes for that exact entry, post or comment. Deletion cannot be undone.
    The yes covers exactly what was shown, pictures included; anything public that was not shown is never entered
-   (no picture LinkedIn picks from a page). Featured, or several items at once: `featured preview` first, show its picture.
+   (no picture LinkedIn picks from a page). "이대로 올릴까요?" answered with a change dictated word for word plus "ㄱㄱ"
+   is the yes to the text with exactly that change: apply, post, show the result. Wording left open: show it again first.
+   Featured, or several items at once: `featured preview` first, show its picture.
 2. Any LinkedIn security check (`protection_check`, `paused_after_check`): stop at once, do not retry, tell the user to
    answer it in the window themselves.
 3. Never resend after `result_unknown`: read the page (`read`, `form open`) to see what is there.

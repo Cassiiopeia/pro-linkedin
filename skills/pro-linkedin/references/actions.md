@@ -22,6 +22,20 @@
 | Check a draft or a comment before showing it | `check --input - [--said "their own words"]` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
 | Lessons from the user's edits | `memory recall` · `memory learn` · `memory forget --id` · `memory tidy` (see Writing memory) |
 
+## A post with several pictures
+
+`post` takes `images`: a list of picture files in the order they show (`image` is the short form for one). The preview lists them
+by number; `fill` puts all in at once and reads the order back; `submit` answers how many show and the post's address.
+
+The user picks from photos: `photos FILE...` makes one numbered sheet (`picture`, attach it) and `list` (number > file). They say
+the numbers in order; put `"pick": "3,1,5"` in the `post` input instead of `images`. No script of your own for this.
+Attach the sheet to the chat, not only as a window on the computer. With it: one line per number on what is seen, a recommended
+order of at most 4, and which ones show other people's faces or names large (better left out; the user decides).
+
+Up to 20 pictures. Exchange or add one after filling: `fill <draft> --pick "..."` (or `--images FILE...`) refills the whole
+set as a new draft and drops the old one; show the new preview. The original file goes in: never crop or retouch unless the
+person asks. When they pick one you advised against, use it, without a second remark.
+
 ## Audience and deletion
 
 The preview lists `visibility` and `comments`; both are set on every post and read back before the button. LinkedIn

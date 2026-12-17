@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, load_guard, paths, realtest, recipes, signin_choice, store
+from linkedin_ops import browser, chrome, creds, drafts, history, load_guard, paths, realtest, recipes, signin_choice, store, photo_sheet
 
 
 def _mask_words() -> list[str] | None:
@@ -26,6 +26,7 @@ def _engine_plan(draft: dict, mode: str) -> dict:
     return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": recipe["final"],
             "success": recipe["success"], "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
+            "images": draft.get("images"), "image_hashes": draft.get("image_hashes"),
             "screenshot": str(shot), "mask_words": _mask_words(), "stamp": f"{draft['id']}:{drafts.confirm_code(draft)}",
             "filled_path": draft.get("filled_path", ""), "known": draft.get("known", {}),
             "expected_account": store.settings()["expected_account"] if mode == "fill" else None}
@@ -210,6 +211,10 @@ def prepare_command(args) -> dict:
     if args.action in APPROVED_ONLY_ACTIONS and not getattr(args, "is_from_apply", False):
         return {"ok": False, "code": "not_approved", "summary": "this text is written only from the approved list",
                 "error": "this text is written only from the approved list", "next": "profile apply --approved"}
+    if args.action == "post":
+        values, problem = photo_sheet.with_picked(values)
+        if problem:
+            return {"ok": False, "code": "bad_input", "error": problem, "next": "photos FILE..."}
     drafts.prune()
     draft = drafts.build(args.action, values)
     if getattr(args, "known", None):  # 승인 때 알던 현재 글: 칸을 이름으로 못 찾을 때 씀
@@ -228,8 +233,25 @@ def prepare_command(args) -> dict:
             "next": f"show the preview to the user as is, then fill {draft['id']}"}
 
 
+def with_other_pictures(old: dict, args) -> tuple[dict, str | None]:
+    """Same text and audience, another picture set: a new draft in place of the old one"""
+    values, problem = photo_sheet.with_picked({"pick": args.pick, **({"images": args.images} if args.images else {})}) \
+        if args.pick else ({"images": args.images}, None)
+    if problem:
+        return old, problem
+    draft = drafts.build(old["action"], {**old["values"], **values})
+    drafts.discard(old["id"])
+    return draft, None
+
+
 def fill_command(args) -> dict:
     draft = drafts.load(args.draft)
+    if args.pick or args.images:
+        if draft["action"] != "post" or draft["status"] not in ("prepared", "filled"):
+            return {"ok": False, "code": "bad_input", "error": "pictures can be changed on an unsent post only", "next": "prepare again"}
+        draft, problem = with_other_pictures(draft, args)
+        if problem:
+            return {"ok": False, "code": "bad_input", "error": problem, "next": "photos FILE..."}
     refusal = realtest.refusal_for(draft)
     if refusal:
         return refusal
@@ -249,6 +271,8 @@ def fill_command(args) -> dict:
     code = drafts.confirm_code(draft)
     after_yes = (f"the form matches the prepared preview; if the user already said yes to that exact preview: "
                  f"submit {draft['id']} --confirm {code}; otherwise show it and ask")
+    if args.pick or args.images:
+        after_yes = f"the pictures changed: show this preview and ask; after a yes: submit {draft['id']} --confirm {code}"
     return {**result, "draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": code,
             "summary": "form filled; nothing saved or sent yet",
             "next": after_yes}
@@ -311,7 +335,7 @@ def submit_command(args) -> dict:
     if unknown:
         return unknown
     return {"summary": PICTURE_SUMMARIES[result.get("picture")], "screenshot": result.get("screenshot"), "draft": draft["id"],
-            **({"picture": result["picture"]} if "picture" in result else {}), "page_loads": result.get("page_loads", 0)}
+            **{key: result[key] for key in ("picture", "post_url") if key in result}, "page_loads": result.get("page_loads", 0)}
 
 
 def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:

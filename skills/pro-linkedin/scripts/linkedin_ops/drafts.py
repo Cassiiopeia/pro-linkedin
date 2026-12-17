@@ -34,6 +34,8 @@ def _file_hash(path: Path) -> str:
 def confirm_code(draft: dict) -> str:
     """Changes whenever the action, a value, the target page or the image changes"""
     content = {key: draft[key] for key in ("id", "action", "values", "url", "image_hash")}
+    if draft.get("image_hashes"):
+        content["image_hashes"] = draft["image_hashes"]  # 그림마다의 내용과 순서
     return hashlib.sha256(json.dumps(content, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:ID_PATTERN_LENGTH]
 
 
@@ -64,6 +66,15 @@ def _check_value(name: str, spec: dict, value):
     return str(int(value)) if kind == "month" else value
 
 
+def _picture(name: str, value) -> Path:
+    path = Path(str(value)).expanduser()
+    if not path.is_file() or path.suffix.lower() not in IMAGE_SUFFIXES:
+        raise DraftError(f"{name} must be an existing jpg, png or gif file")
+    if path.stat().st_size > IMAGE_MAXIMUM_BYTES:
+        raise DraftError(f"{name} is larger than 8 MB")
+    return path
+
+
 def build(action: str, raw: dict) -> dict:
     recipe = recipes.load(action)
     params = recipe["params"]
@@ -80,16 +91,18 @@ def build(action: str, raw: dict) -> dict:
     draft = {"id": secrets.token_hex(4), "action": action, "values": {}, "image_hash": None, "image": None,
              "status": "prepared", "created": time.time()}
     url = recipe["url"]
-    image_source = None
+    image_source, several = None, []
+    if "image" in raw and "images" in raw:
+        raise DraftError("give image or images, not both")
     for name, value in raw.items():
         spec = params[name]
         kind = spec.get("type", "text")
         if kind == "file":
-            image_source = Path(str(value)).expanduser()
-            if not image_source.is_file() or image_source.suffix.lower() not in IMAGE_SUFFIXES:
-                raise DraftError(f"{name} must be an existing jpg, png or gif file")
-            if image_source.stat().st_size > IMAGE_MAXIMUM_BYTES:
-                raise DraftError(f"{name} is larger than 8 MB")
+            image_source = _picture(name, value)
+        elif kind == "files":
+            if not isinstance(value, list) or not 1 <= len(value) <= spec["max_items"]:
+                raise DraftError(f"{name} must be a list of 1 to {spec['max_items']} pictures, in order")
+            several = [_picture(f"{name} {number}", item) for number, item in enumerate(value, 1)]
         elif kind == "post_url":
             url = recipes.post_path(str(value))
         elif kind == "form_id":
@@ -108,6 +121,14 @@ def build(action: str, raw: dict) -> dict:
         shutil.copyfile(image_source, copy)
         draft["image"], draft["image_hash"] = str(copy), _file_hash(copy)
         draft["image_name"] = image_source.name
+    if several:
+        copies = [_folder() / f"{draft['id']}-{number}{source.suffix.lower()}" for number, source in enumerate(several, 1)]
+        for source, copy in zip(several, copies):
+            shutil.copyfile(source, copy)
+        draft["images"], draft["image_names"] = [str(c) for c in copies], [s.name for s in several]
+        draft["image_hashes"] = [_file_hash(c) for c in copies]
+        # image, image_hash: 그림이 있는 글의 단계와 확인이 그대로 쓰는 값
+        draft["image"], draft["image_hash"] = str(copies[0]), hashlib.sha256("".join(draft["image_hashes"]).encode()).hexdigest()
     save(draft)
     return draft
 
@@ -117,7 +138,10 @@ def preview(draft: dict) -> str:
     lines = [f"Action: {draft['action']}", f"Page: {recipes.base_url()}{draft['url']}"]
     for name, value in draft["values"].items():
         lines.append(f"{name}:\n{value}" if "\n" in value else f"{name}: {value}")
-    if draft.get("image"):
+    if draft.get("images"):
+        lines += [f"picture {number}: {name} ({Path(file).stat().st_size // 1024} KB)"
+                  for number, (name, file) in enumerate(zip(draft["image_names"], draft["images"]), 1)]
+    elif draft.get("image"):
         size = Path(draft["image"]).stat().st_size
         lines.append(f"image: {draft['image_name']} ({size // 1024} KB)")
     return "\n".join(lines)
@@ -133,15 +157,16 @@ def load(draft_id: str) -> dict:
     draft = store.read_json(_folder() / f"{draft_id}.json", None)
     if draft is None:
         raise DraftError(f"no draft {draft_id!r}; list them with `drafts`")
-    if draft.get("image") and (not Path(draft["image"]).is_file() or _file_hash(Path(draft["image"])) != draft["image_hash"]):
+    files = list(zip(draft.get("images") or [], draft.get("image_hashes") or [])) or ([(draft["image"], draft["image_hash"])] if draft.get("image") else [])
+    if any(not Path(file).is_file() or _file_hash(Path(file)) != digest for file, digest in files):
         raise DraftError("the stored image changed; run prepare again")
     return draft
 
 
 def discard(draft_id: str) -> None:
     draft = load(draft_id)
-    if draft.get("image"):
-        Path(draft["image"]).unlink(missing_ok=True)
+    for file in draft.get("images") or ([draft["image"]] if draft.get("image") else []):
+        Path(file).unlink(missing_ok=True)
     (_folder() / f"{draft_id}.json").unlink(missing_ok=True)
 
 

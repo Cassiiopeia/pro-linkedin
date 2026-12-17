@@ -85,7 +85,7 @@ They give you thoughts in the order they came. Your work is the order and the se
 
 **"딱딱해", "재미없어", "못 쓴다" about the whole text means the build is wrong, not the endings.** (About one place: change that place.) Go back to their words, choose another order, and write it new. Sentences they dictate while correcting are the sound to aim for: carry that sound through the whole text.
 
-**A retrospective (회고)**: a plain title line ("예시 해커톤 회고록"), what it was and what they brought, what it was really like, what changed in how they think, people to thank, what happens with the work now. Endings: ~다 reads naturally here; what they ask for wins. Links at the end (a post cannot put a link behind a word).
+**A retrospective (회고)**: a plain title line ("예시 해커톤 회고록"), the period of the event under the title when a record gives it ("기간: 2026년 7월 ~ 11월", nothing in brackets), what it was and what they brought, what it was really like, what changed in how they think, people to thank, what happens with the work now. Endings: ~다 reads naturally here; what they ask for wins. Links at the end (a post cannot put a link behind a word).
 
 ```text
 예시 해커톤 회고록

@@ -11,7 +11,8 @@ from linkedin_ops import local_projects, profile_check, projects_scan, store
 
 RULES_PATH = Path(__file__).with_name("next_rules.json")
 ANSWERS_FILE = "next-answers.json"
-ANSWERS = ("skip", "later", "none", "done")
+ANSWERS = ("skip", "later", "none", "done", "never", "open")
+DEMOTED = ("skip", "none", "later")  # 거절이 아니라 메모: 뒤로 밀 뿐
 # 칸 이름 > 스냅샷의 개수 필드
 COUNT_FIELDS = {"certs": "certification_count", "education": "education_count", "posts": "post_count",
                 "recommendations": "recommendation_count", "featured": "featured_count"}
@@ -137,7 +138,10 @@ def _after(profile: dict, level: str, item: dict) -> int:
 def _is_closed(answer: dict | None, later_days: int) -> bool:
     if not answer:
         return False
-    return answer["answer"] != "later" or (dt.date.today() - dt.date.fromisoformat(answer["date"])).days < later_days
+    if answer["answer"] in ("done", "never"):
+        return True
+    # skip, none, later 는 메모: 기간 동안만 뒤로 빠지고 다시 나옴
+    return (dt.date.today() - dt.date.fromisoformat(answer["date"])).days < later_days
 
 
 def next_gap(profile: dict, facts: dict | None, language: str = "en", given_level: str | None = None) -> dict:
@@ -150,9 +154,12 @@ def next_gap(profile: dict, facts: dict | None, language: str = "en", given_leve
     order = profile_check.load_rules()["levels"][level]["section_order"]
     for item in open_items:
         item["score_after"] = _after(profile, level, item)
+        if item["id"] in answers:
+            item["note"] = answers[item["id"]]
     # 점수 상승 > 찾은 것이 있는 항목 > 수준별 칸 순서 (같으면 만든 순서 = 강한 것 먼저)
-    open_items.sort(key=lambda i: (-(i["score_after"] - now), not i["found"], order.index(i["section"]) if i["section"] in order else len(order)))
-    result = {"ok": True, "level": level, "score_now": now, "left": len(open_items)}
+    open_items.sort(key=lambda i: (i.get("note", {}).get("answer") in DEMOTED, -(i["score_after"] - now), not i["found"], order.index(i["section"]) if i["section"] in order else len(order)))
+    noted = [{"id": key, **row} for key, row in answers.items() if row["answer"] in DEMOTED]
+    result = {"ok": True, "level": level, "score_now": now, "left": len(open_items), **({"noted": noted} if noted else {})}
     if not open_items:
         return {**result, "item": None, "summary": f"score {now} of 100; nothing useful left to ask"}
     item = {k: v for k, v in open_items[0].items() if k != "change"}
@@ -160,10 +167,13 @@ def next_gap(profile: dict, facts: dict | None, language: str = "en", given_leve
             "next": f"ask the user this one thing in plain words; then `next --answer done|skip|later|none --id \"{item['id']}\"`"}
 
 
-def remember(item_id: str, answer: str) -> dict:
+def remember(item_id: str, answer: str, words: str = "") -> dict:
     path = store.work_folder() / ANSWERS_FILE
     answers = store.read_json(path, {})
-    answers[item_id] = {"answer": answer, "date": dt.date.today().isoformat()}
+    if answer == "open":
+        answers.pop(item_id, None)
+    else:
+        answers[item_id] = {"answer": answer, "date": dt.date.today().isoformat(), **({"words": words} if words else {})}
     store.write_json(path, answers)
     return {"ok": True, "id": item_id, "answer": answer, "summary": "remembered", "next": "next"}
 
@@ -172,7 +182,7 @@ def next_command(args) -> dict:
     if args.answer:
         if not args.id:
             return {"ok": False, "code": "bad_args", "error": "next --answer needs --id"}
-        return remember(args.id, args.answer)
+        return remember(args.id, args.answer, args.words or "")
     raw = sys.stdin.read() if args.input == "-" else Path(args.input).expanduser().read_text(encoding="utf-8")
     facts = json.loads(Path(args.facts).expanduser().read_text(encoding="utf-8")) if args.facts else None
     data = json.loads(raw)

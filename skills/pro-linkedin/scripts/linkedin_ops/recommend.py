@@ -30,7 +30,8 @@ def _decision_for(item: dict, account: str, decided: dict) -> dict:
     if decision.get("account") != account:
         decision = {}
     elif decision.get("before") != item["before"]:
-        decision = {k: v for k, v in decision.items() if k != "yes_at"}
+        dropped = ("yes_at",) if decision.get("answer") == "never" else ("yes_at", "answer")  # 새 사정: no·later 는 다시 물을 수 있음
+        decision = {k: v for k, v in decision.items() if k not in dropped}
     # 숫자 공개 여부는 계정 단위: 한 번 답하면 다른 항목에서 다시 묻지 않음
     shared = decided.get(f"numbers:{account}", {})
     if not shared:
@@ -42,9 +43,10 @@ def _decision_for(item: dict, account: str, decided: dict) -> dict:
 
 def _is_settled(decision: dict, later_days: int) -> bool:
     answer = decision.get("answer")
-    if answer == "no" or decision.get("yes_at"):
+    if answer == "never" or decision.get("yes_at"):
         return True
-    return answer == "later" and (dt.date.today() - dt.date.fromisoformat(decision["date"])).days < later_days
+    # no 와 later 는 메모: 기간이 지나면 다시 나올 수 있음
+    return answer in ("no", "later") and (dt.date.today() - dt.date.fromisoformat(decision["date"])).days < later_days
 
 
 def _is_to_write(item: dict, decision: dict) -> bool:
@@ -168,10 +170,10 @@ def decide(item_id: str, typed: str, values: list[str] | None, is_draft: bool = 
         changed = {**kept, "after": after, "options": [after] if after else [], "answer": "change" if decision.get("answer") == "change" else "yes",
                    "yes_at": dt.datetime.now().isoformat(timespec="seconds")}
     else:
-        changed = {**kept, "options": options, "answer": answer}
+        changed = {**kept, "options": options, "answer": None if answer == "open" else answer, "words": typed}
     decided[item_id] = {**changed, "account": account, "before": item["before"], "date": dt.date.today().isoformat()}
     store.write_json(store.work_folder() / DECISIONS_FILE, decided)
-    is_pending = not changed.get("yes_at") and changed.get("answer") not in ("no", "later")
+    is_pending = not changed.get("yes_at") and changed.get("answer") not in ("no", "later", "never")
     card = _shown_card(saved, item, _decision_for(item, account, decided), rules) if is_pending and not _is_to_write(item, _decision_for(item, account, decided)) else None
     return {"ok": True, "id": item_id, "answer": answer, "card": card,
             "summary": "show the card and ask again" if is_pending else "recorded; nothing was written to the profile"}

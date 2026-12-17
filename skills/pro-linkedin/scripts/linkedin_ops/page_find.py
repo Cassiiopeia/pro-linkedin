@@ -74,3 +74,31 @@ def find_one(page, step: dict, wait: float = STEP_WAIT_SECONDS):
             raise StepFailed("selector_drift", f"nothing named {step['names']} on the page", step=step.get("id"),
                              candidates=page.evaluate(CANDIDATES_SCRIPT))
         page.wait_for_timeout(300)
+
+
+# 미리보기 그림의 내용 지문: 넣은 파일과 같은 순서인지 확인
+# Run on a locator: the real composer sits in a shadow root that document queries do not enter
+SHOWN_HASHES_SCRIPT = """async elements => Promise.all(elements
+  .filter(e => e.tagName === 'IMG' && e.getClientRects().length).map(async e => {
+    try {
+      const bytes = await (await fetch(e.currentSrc || e.src)).arrayBuffer();
+      return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (error) { return ''; }
+  }))"""
+
+
+def hidden_count(scope) -> int:
+    """Pictures behind a "+N" tile"""
+    more = scope.get_by_text(re.compile(r"^\s*\+\s?\d{1,2}\s*$"))
+    return max((int(re.sub(r"\D", "", tile.inner_text())) for tile in visible(more)), default=0)
+
+
+def read_order(page, step: dict, plan: dict) -> None:
+    """Stop when the previews show the files in another order; previews the site redrew cannot be compared"""
+    wanted = plan["image_hashes"]
+    shown = [digest for digest in page.locator(PREVIEW_SELECTOR).evaluate_all(SHOWN_HASHES_SCRIPT) if digest in wanted]
+    # The editor repeats the selected picture large before the thumbnails: the last appearance is the thumbnail
+    shown = list(dict.fromkeys(reversed(shown)))[::-1]
+    plan["order_read"] = "same" if shown == wanted else "not_checked"
+    if shown != [digest for digest in wanted if digest in shown]:
+        raise StepFailed("picture_order", "the pictures show in another order; nothing was published", step=step["id"])

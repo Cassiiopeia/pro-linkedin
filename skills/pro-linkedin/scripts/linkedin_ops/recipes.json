@@ -9,11 +9,12 @@
       "steps": [{"id": "about", "do": "fill", "is_found_by_value": true, "names": ["About", "Summary", "정보", "소개"], "param": "about"}],
       "final": {"id": "final", "role": "button", "names": ["Save", "저장"]}, "success": {"kind": "form_shows"}},
     "post": {
-      "summary": "Publish a post, with an optional image",
+      "summary": "Publish a post, with an optional picture or several in order",
       "url": "/feed/",
       "params": {
         "text": {"is_required": true, "is_multiline": true, "max": 3000},
         "image": {"type": "file"},
+        "images": {"type": "files", "max_items": 20},
         "visibility": {"type": "choice", "choices": ["anyone", "connections"], "default_setting": "post_visibility"},
         "comments": {"type": "choice", "choices": ["anyone", "connections", "off"], "default_setting": "post_comments"}
       },

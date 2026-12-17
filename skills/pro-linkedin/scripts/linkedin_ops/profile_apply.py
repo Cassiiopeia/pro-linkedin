@@ -11,7 +11,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, commands, drafts, history, load_guard, paths, profile_apply_approved, recipes, store
+from linkedin_ops import browser, commands, drafts, history, load_guard, paths, profile_apply_approved, recipes, store, start
 
 CODE_LENGTH = 8
 PACE_WAIT_CAP_SECONDS = 600
@@ -332,6 +332,9 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None, stop_after
     state["seconds"] += time.time() - started
     store.write_json(_state_path(), state)
     profile_apply_approved.remember_applied(state["entries"])
+    for entry in (e for e in state["entries"] if e["status"] == "done" and e["action"] in TEXT_ACTIONS):
+        name, value = next(iter(entry["values"].items()))
+        start.update_copy(name, value)
     if any(e["status"] == "done" for e in state["entries"]):
         store.write_json(_done_path(), state)
     history.log_run({"action": "profile-apply", "stage": "apply", "ok": not stop, "code": (stop or {}).get("code"),
