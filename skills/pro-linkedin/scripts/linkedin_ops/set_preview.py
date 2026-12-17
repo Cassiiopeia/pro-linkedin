@@ -15,7 +15,7 @@ from linkedin_ops import banner, card_pictures, set_plan, store
 PAGE_WIDTH = 900
 DRAFT_FILE = "set-preview.json"
 TITLE_LIMIT, DESCRIPTION_LIMIT = 200, 400
-VISIBLE_TITLE_WIDTH = 39  # LinkedIn 카드에 보이는 제목 폭 (넓은 라틴 글자 수)
+VISIBLE_TITLE_WIDTH = 27  # 프로필 화면의 카드에 보이는 제목 폭 (넓은 라틴 글자 수; 추천 목록에서는 약 39)
 NARROW_CHARACTERS = "iIjlt.,:;'|! ()[]"
 
 
