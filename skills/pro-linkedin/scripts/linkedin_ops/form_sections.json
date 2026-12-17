@@ -1,5 +1,5 @@
 {
-  "_note": "Where each profile section's form is found. forms: addresses tried in order; list: the page with its entries; opener: names of the button that opens it, the surest first; opener_on_list: looser names, used only on the list page; add_line: its line in the window that adds sections; further: buttons that lead on without saving; roles: words that tell which field takes a value. Labels inside a form are never listed.",
+  "_note": "Where each profile section's form is found. forms: addresses tried in order; list: the page with its entries; opener: names of the button that opens it, the surest first; opener_on_list: looser names, used only on the list page; add_line: its line in the window that adds sections; further: buttons that lead on without saving; roles: words that tell which field takes a value; {words, pick} for twins with one label (the first Month is the start, the last the end); same_as: values that together make an entry the same one. Labels inside a form are never listed.",
   "save_words": ["Save", "Save changes", "Apply", "Done", "저장", "변경 사항 저장", "변경사항 저장", "적용", "완료"],
   "sections": {
     "banner": {
@@ -17,16 +17,137 @@
       "list": "/in/me/details/featured/",
       "list_opener": "edit featured|featured.{0,12}edit|추천.{0,12}(수정|편집)",
       "add_group": "^(recommended|추천 항목)$",
-      "opener": ["featured.{0,12}(menu|more|options)|추천.{0,12}(메뉴|더 ?보기|옵션)", "add (a )?(new )?(featured|link|item)|^add( to)? featured|추천.{0,6}추가|링크 추가|^(add|추가)$"],
+      "opener": ["featured.{0,12}(menu|more|options)|추천.{0,12}(메뉴|더 ?보기|옵션)", "add (an? )?(new )?(featured|link|item)|^add( to)? featured|추천.{0,6}추가|링크 추가|^(add|추가)$"],
       "steps_before_save": ["Add", "Next", "추가", "다음"],
       "further": ["add (a )?link|^links?$|링크 추가|^링크$", "^(add|next|continue|추가|다음|계속)$"],
       "file_buttons": ["(change|edit|upload|add|replace|choose|select).{0,12}(image|photo|picture|thumbnail|media)|(이미지|사진|썸네일|미디어).{0,6}(변경|수정|편집|업로드|추가|선택)", "upload|업로드"],
       "main_role": "title",
       "needed": ["url"],
       "order": "newest_first",
-      "roles": {"url": "paste or type a link|\\b(url|link)\\b|링크|주소", "title": "^(title|name|headline|제목|이름)$|title|제목", "description": "description|설명"},
+      "roles": {
+        "url": "paste or type a link|\\b(url|link)\\b|링크|주소",
+        "title": "^(title|name|headline|제목|이름)$|title|제목",
+        "description": "description|설명"
+      },
       "opener_on_list": ["\\b(overflow|more)\\b|더 ?보기|메뉴"],
       "add_line": "^featured$|^추천( 항목)?$"
+    },
+    "skills": {
+      "title": "Skills",
+      "list": "/in/me/details/skills/",
+      "forms": ["/in/me/details/skills/edit/forms/new/"],
+      "opener": ["add (an? )?(new )?skill|(보유 ?기술|스킬|기술).{0,4}추가"],
+      "add_line": "^skills?$|^(보유 ?기술|스킬)$",
+      "main_role": "name",
+      "roles": {
+        "name": "^skills?$|^(보유 ?기술|스킬|기술)( 이름)?$"
+      }
+    },
+    "experience": {
+      "title": "Experience",
+      "list": "/in/me/details/experience/",
+      "forms": ["/in/me/details/experience/edit/forms/new/"],
+      "opener": ["add (an? )?(new )?(position|experience|role)|(경력|직책|직무).{0,14}추가"],
+      "add_line": "^(position|experience)$|^(경력|직책)$",
+      "further": ["^add (a )?(role|position)$|^(직책|경력|직무) 추가$"],
+      "main_role": "title",
+      "same_as": ["title", "company"],
+      "needed": ["company", "start_year"],
+      "roles": {
+        "title": "^(job )?title$|^(직함|직책|직무)$",
+        "company": "^(organization|company.{0,20}|employer)$|^(회사|단체|기관|조직).{0,14}$",
+        "is_current": "currently work|현재.{0,20}(근무|재직|일하)",
+        "start_month": {"words": ["(start).{0,8}month|(시작).{0,6}월", "^month$|^월$"], "pick": "first"},
+        "start_year": {"words": ["(start).{0,8}year|(시작).{0,6}(연도|년)", "^year$|^(연도|년도|년)$"], "pick": "first"},
+        "end_month": {"words": ["(end|finish).{0,8}month|(종료).{0,6}월", "^month$|^월$"], "pick": "last"},
+        "end_year": {"words": ["(end|finish).{0,8}year|(종료).{0,6}(연도|년)", "^year$|^(연도|년도|년)$"], "pick": "last"},
+        "location": "^location$|^(지역|위치|근무지)$",
+        "location_type": "location type|(근무|위치).{0,3}유형",
+        "employment_type": "employment type|고용 ?(형태|유형)",
+        "description": "highlights|description|설명|주요 (성과|업무)"
+      }
+    },
+    "projects": {
+      "title": "Projects",
+      "list": "/in/me/details/projects/",
+      "forms": ["/in/me/edit/forms/project/new/"],
+      "opener": ["add (an? )?(new )?projects?|프로젝트.{0,4}추가"],
+      "add_line": "^projects?$|^프로젝트$",
+      "main_role": "name",
+      "roles": {
+        "name": "project name|^name$|프로젝트 ?(이름|명)|^이름$",
+        "description": "description|설명",
+        "is_current": "currently working|현재.{0,20}(진행|작업|참여)",
+        "start_month": {"words": ["(start).{0,8}month|(시작).{0,6}월", "^month$|^월$"], "pick": "first"},
+        "start_year": {"words": ["(start).{0,8}year|(시작).{0,6}(연도|년)", "^year$|^(연도|년도|년)$"], "pick": "first"},
+        "end_month": {"words": ["(end|finish).{0,8}month|(종료).{0,6}월", "^month$|^월$"], "pick": "last"},
+        "end_year": {"words": ["(end|finish).{0,8}year|(종료).{0,6}(연도|년)", "^year$|^(연도|년도|년)$"], "pick": "last"},
+        "associated_with": "associated with|(관련|연관|연결)"
+      }
+    },
+    "education": {
+      "title": "Education",
+      "list": "/in/me/details/education/",
+      "forms": ["/in/me/details/education/edit/forms/new/"],
+      "opener": ["add (an? )?(new )?(education|school)|(학력|학교).{0,4}추가"],
+      "add_line": "^education$|^학력$",
+      "main_role": "school",
+      "same_as": ["school", "degree"],
+      "delete_action": "education-delete",
+      "delete_name": "school",
+      "roles": {
+        "school": "^school$|^학교",
+        "degree": "^degree$|^학위",
+        "field_of_study": "field of study|전공",
+        "start_month": {"words": ["(start).{0,8}month|(시작).{0,6}월", "^month$|^월$"], "pick": "first"},
+        "start_year": {"words": ["(start).{0,8}year|(시작).{0,6}(연도|년)", "^year$|^(연도|년도|년)$"], "pick": "first"},
+        "end_month": {"words": ["(end|finish).{0,8}month|(종료).{0,6}월", "^month$|^월$"], "pick": "last"},
+        "end_year": {"words": ["(end|finish).{0,8}year|(종료).{0,6}(연도|년)", "^year$|^(연도|년도|년)$"], "pick": "last"},
+        "grade": "^grade|학점|성적",
+        "activities": "activities|활동|동아리",
+        "description": "description|설명"
+      }
+    },
+    "certificates": {
+      "title": "Licenses & certifications",
+      "list": "/in/me/details/certifications/",
+      "forms": ["/in/me/details/certifications/edit/forms/new/"],
+      "opener": ["add (an? )?(new )?(license|certification)|자격증.{0,8}추가"],
+      "add_line": "licenses|자격증",
+      "main_role": "name",
+      "same_as": ["name", "organization"],
+      "needed": ["organization"],
+      "delete_action": "cert-delete",
+      "delete_name": "name",
+      "roles": {
+        "name": "^name$|^(이름|자격증 ?(이름|명))$",
+        "organization": "issuing organization|(발급|발행) ?기관",
+        "month": {"words": ["(issue|start).{0,8}month|(발급|발행|취득).{0,6}월", "^month$|^월$"], "pick": "first"},
+        "year": {"words": ["(issue|start).{0,8}year|(발급|발행|취득).{0,6}(연도|년)", "^year$|^(연도|년도|년)$"], "pick": "first"},
+        "expiry_month": {"words": ["(expir\\w*|end).{0,8}month|(만료).{0,6}월", "^month$|^월$"], "pick": "last"},
+        "expiry_year": {"words": ["(expir\\w*|end).{0,8}year|(만료).{0,6}(연도|년)", "^year$|^(연도|년도|년)$"], "pick": "last"},
+        "credential_id": "credential id|자격증 ?(id|번호)",
+        "url": "credential url|자격증 ?url"
+      }
+    },
+    "awards": {
+      "title": "Honors & awards",
+      "list": "/in/me/details/honors/",
+      "forms": ["/in/me/details/honors/edit/forms/new/"],
+      "opener": ["add (an? )?(new )?(honou?r|award)|수상.{0,8}추가"],
+      "add_line": "honou?rs|수상",
+      "main_role": "title",
+      "same_as": ["title", "issuer"],
+      "delete_action": "award-delete",
+      "delete_name": "title",
+      "roles": {
+        "title": "^title$|^(제목|수상명|상 이름)$",
+        "associated_with": "associated with|(관련|연관|연결)",
+        "issuer": "issuer|(수여|발급|주관) ?(기관|자)",
+        "month": "^(issue )?month$|^월$",
+        "year": "^(issue )?year$|^(연도|년도|년)$",
+        "description": "description|설명"
+      }
     }
   }
 }

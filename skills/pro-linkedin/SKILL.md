@@ -53,10 +53,10 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 | Find the user's projects, what is new, the one thing to add next | `github connect`, `projects scan`, `next` | `references/projects.md` |
 | Finished a release, merged feature, hard bug or award during project work | `topics nudge` | `references/nudge.md` |
 | Comment, reply, photo, delete, read viewers or numbers, topics, voice | `actions`, `show <action>` | `references/actions.md` (comments also `references/writing.md`) |
-| Banner, Featured cards, or both, onto the profile | `featured preview --input set.json` > show its picture, one yes > `profile set --confirm CODE` in the background, once for everything | `references/forms.md` |
+| Banner, Featured cards, skills, experience, projects, education, certificates, awards: one or all | `featured preview --input set.json` > show its picture, one yes > `profile set --confirm CODE` in the background, once for everything | `references/forms.md` |
 | One Featured card out again | `form remove featured --entry TITLE` | `references/forms.md` |
 | Publish or change one thing | `prepare <action> --input -` > show preview, one yes > `fill <draft>` > `submit <draft> --confirm <code>` | `references/actions.md` |
-| Several profile entries at once | `profile apply --plan FILE` > `profile apply --confirm CODE` | `references/profile.md` |
+| Headline and About, or a post together with its award | `profile apply --plan FILE` > `profile apply --confirm CODE` | `references/profile.md` |
 | A failure `code` you do not know how to answer | follow `next` | `references/failures.md` |
 | What the user changed in your drafts | `memory learn` | `references/memory.md` |
 | A test on the real account | `realtest status` | `references/testing.md` |

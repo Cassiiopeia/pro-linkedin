@@ -52,11 +52,10 @@ def set_item(page, plan: dict, work, item: dict, start_again) -> str:
 
 def set_list_entry(page, plan: dict, item: dict) -> dict:
     """One new entry of a list: its form, every value, save, seen in the list"""
-    title = normalize(str(item["values"][plan["section"]["main_role"]]))
     plan.update(values=item["values"], is_read_back_later=True, entries_before=[])
     if form_window(page) is not None or not (form_is_on_list(page, plan["section"]) or plan.get("list_way") == "pencil"):
         form_reach_list(page, plan)
-    count = form_count_title(page, title)
+    count = form_count_entry(page, plan["section"], item["values"])
     if form_reach_new(page, plan) is None:
         raise StepFailed("form_not_open_yet", "no button of this section opened a form")
     form_stamp(page, plan)
@@ -64,22 +63,22 @@ def set_list_entry(page, plan: dict, item: dict) -> dict:
     saved = form_save_checked(page, plan)
     if saved["outcome"] == "complained":
         return set_failure(page, plan, "not_saved_yet", "LinkedIn did not accept this entry; nothing was saved", saved)
-    is_seen = not plan["set"].get("is_list_still") and form_until(page, lambda: form_count_title(page, title) > count, SET_SEEN_WAIT_SECONDS)
+    is_seen = not plan["set"].get("is_list_still") and form_until(page, lambda: form_count_entry(page, plan["section"], item["values"]) > count, SET_SEEN_WAIT_SECONDS)
     if not is_seen:
         form_reach_list(page, plan)
-        is_seen = form_count_title(page, title) > count
+        is_seen = form_count_entry(page, plan["section"], item["values"]) > count
         plan["set"]["is_list_still"] = is_seen  # (이 목록은 다시 열어야 바뀜: 다음 항목은 기다리지 않음)
     return {"status": "saved"} if is_seen else {"status": "unknown", "code": "result_unknown", "error": "the save button was pressed but the entry is not on the list"}
 
 
 def set_list_section(page, plan: dict, items: list[dict]) -> dict:
     """Open the list once > skip what is there > enter the rest > read the list once more"""
-    section, title_of = plan["section"], lambda item: normalize(str(item["values"][plan["section"]["main_role"]]))
+    count_of = lambda item: form_count_entry(page, plan["section"], item["values"])  # noqa: E731
     start_again = lambda: form_reach_list(page, plan)  # noqa: E731
     start_again()
     todo = []
     for item in items:
-        if form_count_title(page, title_of(item)):
+        if count_of(item):
             plan["tell"](item["n"], status="saved" if item["status"] == "unknown" else "already_there", seconds=0)
         elif item["status"] == "unknown":  # (누른 뒤 결과를 모르던 항목: 사람이 확인하기 전에는 다시 넣지 않음)
             plan["tell"](item["n"], status="unknown", code="entry_unknown", error="the last save of this entry was not proven and it is not on the list", seconds=0)
@@ -90,7 +89,7 @@ def set_list_section(page, plan: dict, items: list[dict]) -> dict:
     if done:
         start_again()
     for item in done:
-        if not form_count_title(page, title_of(item)):
+        if not count_of(item):
             plan["tell"](item["n"], status="unknown", code="result_unknown", error="the entry is not on the list after loading it again")
     return {"titles": form_titles(page), "list_way": plan.get("list_way")}
 
