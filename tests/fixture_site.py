@@ -19,7 +19,8 @@ const send = (kind, data) => fetch('/__save', {method:'POST', body: JSON.stringi
 document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend',
   '<div class="msg-overlay-container"><div role=dialog style="border:1px solid"><button>Close your conversation</button></div></div>'));
 const preview = (input, host) => { if (!MODE.includes('noimage') && input.files.length)
-  host.insertAdjacentHTML('beforeend', '<img width=20 height=20 src="' + URL.createObjectURL(input.files[0]) + '">'); };
+  { let files = [...input.files]; if (MODE.includes('reversed')) files.reverse();
+    for (const file of files) host.insertAdjacentHTML('beforeend', '<img width=20 height=20 src="' + URL.createObjectURL(file) + '">'); } };
 </script>"""
 
 FEED = """<button onclick="d.showModal()">Start a post</button>
@@ -32,7 +33,7 @@ FEED = """<button onclick="d.showModal()">Start a post</button>
     <div><p>Off</p><input type=radio name=c onclick="pick('Off')"></div></dialog>
   <div role=textbox contenteditable=true aria-placeholder="Share your thoughts ..." style="border:1px solid;min-height:60px"></div>
   <button onclick="f.hidden=false">Add media</button>
-  <input type=file id=f hidden onchange="n.hidden=false;preview(f,d)">
+  <input type=file multiple id=f hidden onchange="n.hidden=false;preview(f,d)">
   <button id=n hidden onclick="this.hidden=true">Next</button>
   <button onclick="send('post',{text:d.querySelector('[role=textbox]').innerText, file:f.files.length, visibility:vis.innerText, comments:com.innerText}).then(()=>{if(MODE.includes('silent_post'))return;const b=d.querySelector('[role=textbox]');const p=document.createElement('div');p.innerText=b.innerText;document.body.append(p);b.innerText='';d.close()})">Post</button>
 </dialog>
@@ -231,7 +232,7 @@ def head(extra=""):
 
 def posts_page():
     gone = {s["id"] for s in STATE if s["kind"] == "post-delete"}
-    posts = [(str(1000000 + n), (THUMB if s.get("file") else "") + s["text"]) for n, s in enumerate(x for x in STATE if x["kind"] == "post")][::-1]
+    posts = [(str(1000000 + n), THUMB * (s.get("file") or 0) + s["text"]) for n, s in enumerate(x for x in STATE if x["kind"] == "post")][::-1]
     old, far = ("999999", "An older post stays"), [("999998", "The oldest post")]
 
     def item(i, t):

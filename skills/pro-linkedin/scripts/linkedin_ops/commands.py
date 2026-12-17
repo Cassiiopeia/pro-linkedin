@@ -26,6 +26,7 @@ def _engine_plan(draft: dict, mode: str) -> dict:
     return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": recipe["final"],
             "success": recipe["success"], "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
+            "images": draft.get("images"), "image_hashes": draft.get("image_hashes"),
             "screenshot": str(shot), "mask_words": _mask_words(), "stamp": f"{draft['id']}:{drafts.confirm_code(draft)}",
             "filled_path": draft.get("filled_path", ""), "known": draft.get("known", {}),
             "expected_account": store.settings()["expected_account"] if mode == "fill" else None}
@@ -311,7 +312,7 @@ def submit_command(args) -> dict:
     if unknown:
         return unknown
     return {"summary": PICTURE_SUMMARIES[result.get("picture")], "screenshot": result.get("screenshot"), "draft": draft["id"],
-            **({"picture": result["picture"]} if "picture" in result else {}), "page_loads": result.get("page_loads", 0)}
+            **{key: result[key] for key in ("picture", "post_url") if key in result}, "page_loads": result.get("page_loads", 0)}
 
 
 def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:

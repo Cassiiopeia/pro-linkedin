@@ -92,12 +92,17 @@ def upload(page, step: dict, plan: dict) -> None:
     if not inputs.count():
         raise StepFailed("not_found", "no file input appeared", step=step["id"])
     previews = len(visible(page.locator(PREVIEW_SELECTOR)))
-    inputs.nth(inputs.count() - 1).set_input_files(plan["image"])
+    chooser, files = inputs.nth(inputs.count() - 1), plan.get("images") or [plan["image"]]
+    if len(files) > 1 and not chooser.evaluate("e => e.multiple"):
+        raise StepFailed("one_picture_only", "the file box takes one picture only; nothing was published", step=step["id"])
+    chooser.set_input_files(files)
     deadline = time.time() + STEP_WAIT_SECONDS
-    while len(visible(page.locator(PREVIEW_SELECTOR))) <= previews:
+    while len(visible(page.locator(PREVIEW_SELECTOR))) < previews + len(files):
         if time.time() > deadline:
             raise StepFailed("image_not_shown", "the page shows no preview of the image", step=step["id"])
         page.wait_for_timeout(300)
+    if len(files) > 1:
+        read_order(page, step, plan)
     page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [UPLOAD_ATTRIBUTE, plan["image_hash"]])
 
 
@@ -326,6 +331,7 @@ def fill(page, plan: dict) -> dict:
     page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [STAMP_ATTRIBUTE, plan["stamp"]])
     return {"ok": True, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}), "before": state.get("before", {}),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
+            **({"picture_order": plan["order_read"], "pictures": len(plan["images"])} if plan.get("images") else {}),
             "screenshot": screenshot(page, plan)}
 
 
@@ -353,7 +359,7 @@ def submit(page, plan: dict) -> dict:
         confirmed = wait_for_confirmation(page, plan, before)
         picture = {"picture": picture_state(page, plan)} if confirmed and plan.get("image") \
             and plan["success"]["kind"] in ("listed", "new_text") else {}
-        return {"ok": True, "pressed": True, "confirmed": confirmed, **picture, "url_path": urlsplit(page.url).path,
+        return {"ok": True, "pressed": True, "confirmed": confirmed, **picture, **({"post_url": plan["post_url"]} if "post_url" in plan else {}), "url_path": urlsplit(page.url).path,
                 "screenshot": screenshot(page, plan)}
     except Exception as error:
         return {"ok": True, "pressed": True, "confirmed": False, "reason": type(error).__name__}

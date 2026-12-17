@@ -22,6 +22,11 @@
 | Check a draft or a comment before showing it | `check --input - [--said "their own words"]` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
 | Lessons from the user's edits | `memory recall` · `memory learn` · `memory forget --id` · `memory tidy` (see Writing memory) |
 
+## A post with several pictures
+
+`post` takes `images`: a list of picture files in the order they show (`image` is the short form for one). The preview lists them
+by number; `fill` puts all in at once and reads the order back; `submit` answers how many show and the post's address.
+
 ## Audience and deletion
 
 The preview lists `visibility` and `comments`; both are set on every post and read back before the button. LinkedIn
