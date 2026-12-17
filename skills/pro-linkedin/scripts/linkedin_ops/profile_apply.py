@@ -344,6 +344,8 @@ def approved_preview() -> dict:
     if not entries:
         return {"ok": False, "code": "nothing_supported", "not_yet": meta["not_yet"],
                 "summary": "no approved item can be written yet; nothing was written", "next": "give the user the texts to put in"}
+    if not recipes.is_local_site():  # 화면을 배우기 전: 쓰지 않고 글과 붙여 넣을 곳을 돌려줌
+        return profile_apply_approved.by_hand_refusal(entries)
     return preview(entries, meta)
 
 

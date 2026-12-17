@@ -34,6 +34,17 @@ def account_refusal(account: str) -> dict | None:
     return None
 
 
+def by_hand_refusal(entries: list[dict]) -> dict:
+    """실제 사이트의 헤드라인·소개: 복사할 글과 붙여 넣을 곳 (아무것도 쓰지 않음)"""
+    from linkedin_ops import recommend_items, recommend_talk
+    saved = store.read_json(store.work_folder() / "recommend.json", {})
+    sections = {action: section for section, (action, _) in TEXT_SECTIONS.items()}
+    rows = [{"section": sections[e["action"]], "text": next(iter(e["values"].values()))} for e in entries]
+    hand = recommend_talk.by_hand([row for row in rows if row["text"]], recommend_items.load_rules(), saved.get("language", "en"))
+    return {**refusal("not_learned", "headline and About cannot be written on the real site yet; nothing was written",
+                      "show say as it is; never say it was done"), **hand}
+
+
 def load_approved() -> tuple[list[dict], dict, dict | None]:
     """(apply entries, what the saved plan keeps, refusal)"""
     from linkedin_ops import approvals

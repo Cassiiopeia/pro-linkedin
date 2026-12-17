@@ -140,7 +140,8 @@ class RecommendTest(unittest.TestCase):
             self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", "네")
             final = self.run_cli(home, "recommend", "final")
             self.assertIn("새로 > Meeting room developer", final["say"])
-            self.assertIn("올릴까요?", final["say"])
+            self.assertNotIn("올릴까요?", final["say"])  # 실제 사이트의 헤드라인은 못 올림
+            self.assertIn("직접 붙여 넣어", final["say"])
             self.assertIn("이 줄의 근거: 적어 주신 글", final["say"])
             card = self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", "고칠래", "--value", "Developer · rooms")["card"]
             self.assertTrue(any("가운뎃점" in line for line in card["remarks"]))

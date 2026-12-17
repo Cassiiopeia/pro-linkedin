@@ -30,7 +30,7 @@ After `profile read`: `recommend --input DIR/profile.json [--facts projects.json
 entries in one run, with a read-back per section and undo data per entry. Headline and About only from the approved list:
 `profile apply --approved` (preview, one yes) > `profile apply --confirm CODE`; `profile apply --undo` puts the old texts back (its own yes).
 **Refused on the real site until a learning run
-proves them:** featured, headline, About (`not_learned`; give the text to put in by hand). **Not applied at all, tell the user to do these by hand:** banner upload, skills, experience edits and bullets (experience is not learned yet), recommendations.
+proves them:** featured, headline, About (`not_learned`). For headline and About say the card's `note` before working on the text; `recommend final` and `profile apply --approved` give `say` with the text and where to paste it. Never say it was put in. **Not applied at all, tell the user to do these by hand:** banner upload, skills, experience edits and bullets (experience is not learned yet), recommendations.
 
 **Not yet proven on the real site:** `profile apply` itself and the read-back; every profile entry action; the banner's
 crop on a phone; the limits taken from third-party sources (banner 1584x396, headline 220, skills 100, Featured

@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from linkedin_ops import natural, writing
+from linkedin_ops import profile_apply_approved, recipes
 
 NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
 BASIS_WORD = "근거"
@@ -110,6 +111,20 @@ def _remarks(options: list[str], rules: dict, language: str) -> list[str]:
     return lines
 
 
+def is_by_hand(section: str) -> bool:
+    """실제 사이트에서 아직 못 넣는 칸 (글을 주고 사람이 붙여 넣음)"""
+    return section in profile_apply_approved.TEXT_SECTIONS and not recipes.is_local_site()
+
+
+def by_hand(rows: list[dict], rules: dict, language: str) -> dict:
+    """rows: {section, text} > 복사할 글, 붙여 넣을 곳, 사람에게 할 말"""
+    paste = rules["paste"][language]
+    listed = [{"section": row["section"], "text": row["text"], "where": paste[row["section"]]} for row in rows]
+    blocks = [f"{row['where']}\n\n{row['text']}" for row in listed]
+    say = "\n\n".join([rules["say"][language]["by_hand"], *blocks, paste["note"]])
+    return {"by_hand": listed, "say": say}
+
+
 def card(item: dict, decision: dict, rules: dict, language: str) -> dict:
     """휴대폰 한 화면 분량: 무엇, 왜, 지금 글, 새 글, 근거, 고를 말"""
     options, say = options_of(item, decision), rules["say"][language]
@@ -127,6 +142,8 @@ def card(item: dict, decision: dict, rules: dict, language: str) -> dict:
              "new": options if len(options) > 1 else (options[0] if options else ""),
              "basis": [] if asked else basis(item, decision, rules, language), "answer_with": rules["answer_with"][language][shape],
              "remarks": _remarks(options, rules, language) if is_changed else []}
+    if is_by_hand(item["section"]):  # 글에 공들이기 전에 먼저 알림
+        shown["note"] = say["by_hand_early"]
     if asked:  # 숫자부터 확인, 새 글은 아직 보여 주지 않음
         # 동의 전에는 그 숫자가 없는 안만 보여 줌
         without = [text for text in options if not numbers(text) & set(asked)]
@@ -180,8 +197,8 @@ def line_sources(text: str, facts: list[dict], rules: dict, language: str) -> li
     return rows
 
 
-def closing(chosen: list[dict], items: dict, left: int, rules: dict, language: str) -> str:
-    """고른 것 지금 > 새 글, 남은 개수, 질문 하나"""
+def closing(chosen: list[dict], items: dict, left: int, rules: dict, language: str, is_asking: bool = True) -> str:
+    """고른 것 지금 > 새 글, 남은 개수, 질문 하나 (올릴 수 없으면 질문 없음)"""
     say = rules["say"][language]
     if not chosen:
         return say["none"]
@@ -197,4 +214,5 @@ def closing(chosen: list[dict], items: dict, left: int, rules: dict, language: s
                 where = rules["where"][language]
                 own = [(row["after"], where["user"])] if row["answer"] == "change" else line_sources(row["after"], items[row["id"]]["facts"], rules, language)
                 lines += [part for text, source in own for part in (f"  {_short(text)}", f"  {say['line_source'].format(source=source)}")]
-    return "\n".join([*lines, "", say["more"].format(left=left) if left else say["only"]])
+    question = say["more"].format(left=left) if left else say["only"]
+    return "\n".join([*lines, "", question] if is_asking else lines)
