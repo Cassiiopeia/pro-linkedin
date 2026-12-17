@@ -49,7 +49,8 @@ def _answer(title: str, story: dict, rules: dict) -> dict:
     """저장된 재료 > 빈 곳, 먼저 찾아볼 곳, 질문 1개"""
     gaps = _gaps(story, rules)
     question = rules["questions"][gaps[0]][story["language"]] if gaps else None
-    return {"title": title, **story, "missing": gaps, "look_first": rules["look_first"] if "scene" in gaps else [], "ask_user": question,
+    shown = {key: value for key, value in story.items() if key != "versions"}
+    return {"title": title, **shown, "versions_kept": len(story.get("versions", [])), "missing": gaps, "look_first": rules["look_first"] if "scene" in gaps else [], "ask_user": question,
             "summary": f"{len(story['items'])} item(s) kept" + (f", missing: {', '.join(gaps)}" if gaps else ", ready to write"),
             "next": ("look in `look_first` yourself, `story add` what you find, then ask `ask_user` only if it is still missing; "
                      "they do not know: `story add` with \"no_answer\": [part]") if gaps
@@ -85,6 +86,36 @@ def _paragraphs(text: str) -> list[str]:
     return [block for block in blocks[1:] if block and not LINK_LINE_PATTERN.search(block.splitlines()[0])]
 
 
+def _sentences(text: str) -> list[str]:
+    return [sentence.strip() for sentence in re.split(r"(?<=[.!?])\s+|\n+", text) if sentence.strip()]
+
+
+def _changes(last_text: str, text: str) -> dict:
+    """마지막으로 보여 준 글 <-> 새 글: 사라진 문장, 새 문장, 줄어든 비율"""
+    old, new = _sentences(last_text), _sentences(text)
+    return {"gone": [sentence for sentence in old if sentence not in new], "new": [sentence for sentence in new if sentence not in old],
+            "shorter_percent": max(0, round(100 - 100 * len(text) / len(last_text)))}
+
+
+def keep(data: dict) -> dict:
+    """{title, text, is_accepted?} > 보여 준 글을 번호로 보관 (되돌리기용)"""
+    title, text = str(data.get("title", "")).strip(), str(data.get("text", "")).strip()
+    stories = backlog.load(STORE_NAME, {})
+    if title not in stories or not text:
+        return {"ok": False, "code": "story_not_found", "error": "story keep needs the title of a kept story and the text that was shown", "next": "story add first"}
+    story = stories[title]
+    versions = story.setdefault("versions", [])
+    if not versions or versions[-1] != text:
+        versions.append(text)
+    # 마음에 든다고 한 글의 번호 (1부터), 그 뒤로는 말한 곳만 변경
+    if data.get("is_accepted") is True:
+        story["accepted_version"] = len(versions)
+    backlog.save(STORE_NAME, stories)
+    return {"title": title, "version": len(versions), "accepted_version": story.get("accepted_version"),
+            "summary": f"version {len(versions)} kept" + (", accepted" if data.get("is_accepted") is True else ""),
+            "next": "pictures and their order, then the approval message" if data.get("is_accepted") is True else "change only what they name, then `story check`"}
+
+
 def check(title: str, text: str, story: dict) -> dict:
     """초안 <-> 재료: 빠진 말, 근거 없는 문단, 말하지 않은 감정, 활동 나열, 빼기로 한 것 + brag check 규칙"""
     rules = load_rules()
@@ -113,16 +144,23 @@ def check(title: str, text: str, story: dict) -> dict:
         notes.append(f"activity_list: {len(activities)} sentences only report a thing done ({', '.join(activities[:4])}); keep the ones that led to something")
     if usable and not any(item["part"] == "scene" for item in usable):
         notes.append("no_scene: nothing concrete happened in this text yet; look for one or ask for one")
+    versions = story.get("versions", [])
     return {"ok": not problems, "code": "ok" if not problems else "story_text_needs_changes", "problems": problems,
+            "since_last_shown": _changes(versions[-1], text) if versions else None,
             "not_in_text": unused, "paragraphs_without_source": loose, "notes": notes,
             "summary": f"{len(problems)} problem(s), {len(unused)} thing(s) they said may be missing, {len(loose)} paragraph(s) without a source",
-            "next": "read `not_in_text` and `paragraphs_without_source`: put in what matters, remove what came from nowhere; fix `problems`; show the post when you would send it yourself"}
+            "next": ("every sentence in `since_last_shown` must answer something they asked for: put back the rest, word for word; " if versions else "") + "read `not_in_text` and `paragraphs_without_source`: put in what matters, remove what came from nowhere; fix `problems`; show the post, then `story keep`"}
 
 
 def command(args) -> dict:
-    """story add|show|check: 재료 저장, 다시 보기, 초안 대조"""
+    """story add|show|check|keep: 재료 저장, 다시 보기, 초안 대조, 보여 준 글 보관"""
     if args.action == "show":
         stories = backlog.load(STORE_NAME, {})
+        if args.title in stories and args.version:
+            versions = stories[args.title].get("versions", [])
+            if not 1 <= args.version <= len(versions):
+                raise store.SettingError(f"{len(versions)} version(s) are kept")
+            return {"title": args.title, "version": args.version, "text": versions[args.version - 1], "next": "show it; they want it: `story keep` it again"}
         if args.title in stories:
             return _answer(args.title, stories[args.title], load_rules())
         return {"stories": list(stories), "summary": f"{len(stories)} kept", "next": "story show --title TITLE, or story add"}
@@ -131,8 +169,8 @@ def command(args) -> dict:
         data = json.loads(raw)
     except ValueError as error:
         return {"ok": False, "code": "bad_input", "error": f"input is not valid JSON: {error}", "next": "write the JSON to a file and run again with --input FILE"}
-    if args.action == "add":
-        return add(data)
+    if args.action in ("add", "keep"):
+        return add(data) if args.action == "add" else keep(data)
     title = str(data.get("title", "")).strip()
     story = backlog.load(STORE_NAME, {}).get(title)
     if not story:
