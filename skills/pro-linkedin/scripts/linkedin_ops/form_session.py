@@ -13,11 +13,12 @@ from linkedin_ops import browser, commands, history, paths, realtest, recipes, s
 
 SECTIONS_PATH = Path(__file__).with_name("form_sections.json")
 CODE_LENGTH = 8
+RADIOS_SHOWN = 8
 SAVED_KEPT = 30  # 되돌리기용 기록 개수
 SESSION_VALID_SECONDS = 86400
 BANNER_SUFFIXES, BANNER_MAX_MEGABYTES = (".png", ".jpg", ".jpeg"), 8
 PICTURE_TEXT = "the form as it is filled now; nothing is saved yet"
-SAVE_NEXT = "show preview and the picture to the user; after a yes for exactly that: form save --confirm {code}"
+SAVE_NEXT = "show preview to the user; after a yes for exactly that: form save --confirm {code}"
 
 
 def sections() -> dict:
@@ -42,6 +43,17 @@ def _saved() -> list[dict]:
     return store.read_json(_folder() / "saved.json", [])
 
 
+def ways() -> dict:
+    """What worked on this account before: how a section opens, on which side a list grows"""
+    return store.read_json(_folder() / "ways.json", {})
+
+
+def learn(section: str, **found) -> None:
+    known = ways()
+    known[section] = {**known.get(section, {}), **{name: value for name, value in found.items() if value}}
+    store.write_json(_folder() / "ways.json", known)
+
+
 def engine_plan(session: dict, mode: str, **more) -> dict:
     shot = paths.temp_dir("shots") / f"form-{session['id']}-{mode}.png"
     data = sections()
@@ -63,7 +75,12 @@ def log(session: dict, stage: str, result: dict) -> None:
 
 
 def _for_agent(fields: list[dict]) -> list[dict]:
-    return [{name: value for name, value in field.items() if name != "key"} for field in fields]
+    """Only what decides the next step: text around a field when it has no label of its own, long rows of choices as one line"""
+    radios = [field for field in fields if field["kind"] == "radio"]
+    shown = [field for field in fields if field["kind"] != "radio" or len(radios) <= RADIOS_SHOWN]
+    rows = [{name: value for name, value in field.items() if name != "key" and (name != "nearby" or not field["label"] or field["nearby"].startswith(field["label"]))}
+            for field in shown]
+    return rows if len(shown) == len(fields) else [*rows, {"kind": "radio", "count": len(radios), "label": f"{radios[0]['label']} ... {radios[-1]['label']}"}]
 
 
 def _remember_fields(session: dict, result: dict) -> list[dict]:
@@ -76,7 +93,12 @@ def _remember_fields(session: dict, result: dict) -> list[dict]:
     return _for_agent([field for field in result["fields"] if field["key"] not in known])
 
 
-def _banner_problem(record: dict) -> str | None:
+def _picture(result: dict, text: str) -> dict:
+    """The picture is taken only when a step needs a look"""
+    return {"screenshot": result["screenshot"], "picture_text": text} if result.get("screenshot") else {}
+
+
+def banner_problem(record: dict) -> str | None:
     if Path(record["name"]).suffix.lower() not in BANNER_SUFFIXES:
         return f"{record['name']}: a banner is a {', '.join(BANNER_SUFFIXES)} file"
     return f"{record['name']} is larger than {BANNER_MAX_MEGABYTES} MB" if record["kilobytes"] > BANNER_MAX_MEGABYTES * 1024 else None
@@ -93,7 +115,7 @@ def open_form(section: str, entry: str | None, file: str | None = None) -> dict:
     session = {"id": secrets.token_hex(4), "section": section, "entry": entry, "status": "open", "created": time.time(), "before": {},
                "notices_allowed": [], "files": [], "picked": []}
     record = file_record(file) if file else None
-    problem = _banner_problem(record) if record and section == "banner" else None
+    problem = banner_problem(record) if record and section == "banner" else None
     if problem:
         return {"ok": False, "code": "bad_input", "error": problem, "next": "banner render --out FILE.png makes a fitting picture"}
     kept = _folder() / f"banner-{session['id']}"
@@ -106,10 +128,11 @@ def open_form(section: str, entry: str | None, file: str | None = None) -> dict:
     session.update(entry_id=result.get("entry_id"), entries_before=result["entries"], banner_before=result.get("banner_before"),
                    kept_file=result.get("kept_file"), entry_path=opened_by if entry and opened_by.startswith("/") else None)
     _keep(session)
-    if record and result.get("is_picture_shown"):
+    if record and "picture_marks" in result:
         return _picture_ready(session, record, result)
     answer = {"section": section, "title": result["title"], "fields": fields, "buttons": result["buttons"], "entries": result["entries"],
               "switched_off": result["switched_off"],
+              **_picture(result, "what the window shows now"),
               **({"file_problem": result.get("file_problem") or "the page does not show the picture"} if record else {}), "page_loads": result.get("page_loads", 0)}
     if last.get("status") == "unknown" and last.get("section") == section:
         answer["check_first"] = "the last save here was not proven: look in entries and fields whether it is there before entering it again"
@@ -129,7 +152,6 @@ def _picture_ready(session: dict, record: dict, result: dict) -> dict:
     _keep(session)
     return {"section": session["section"], "preview": _preview(session, session["shown"]), "confirm_code": session["code"],
             "save_button": result["save_button"], "complaints": result["complaints"], "can_undo": bool(session["kept_file"]) or not session["banner_before"],
-            "screenshot": result["screenshot"], "picture_text": "the new banner in LinkedIn's editor; nothing is saved yet",
             "page_loads": result.get("page_loads", 0), "summary": "the picture is in LinkedIn's editor; nothing is saved",
             "next": f"yes already given for this picture: form save --confirm {session['code']}; else show the picture and ask"}
 
@@ -205,7 +227,7 @@ def fill(values: dict, button: str | None = None) -> dict:
     answer = {"preview": preview, "problems": result["problems"], "notes": result["notes"], "complaints": result["complaints"],
               "required_empty": result["required_empty"], "new_fields": fresh, "save_button": result["save_button"],
               "network_notice": "on" if result["notices_on"] or result["notices_allowed"] else "off",
-              "screenshot": result["screenshot"], "picture_text": PICTURE_TEXT, "page_loads": result.get("page_loads", 0)}
+              **_picture(result, PICTURE_TEXT), "page_loads": result.get("page_loads", 0)}
     if not preview:
         return {**answer, "summary": "nothing differs from the form as it opened", "next": "form fill --values - with a value to change"}
     if result["save_button"] is None:
@@ -232,12 +254,12 @@ def press(name: str | None, nth: int | None, file: str | None) -> dict:
     session["status"] = "open"  # (화면이 바뀌었으니 새 코드가 필요)
     _keep(session)
     return {"title": result["title"], "fields": _for_agent(result["fields"]), "buttons": result["buttons"], "save_button": result["save_button"],
-            "complaints": result["complaints"], "is_form_open": result["is_form_open"], "screenshot": result["screenshot"],
-            "picture_text": PICTURE_TEXT, "summary": f"{len(result['fields'])} fields; nothing is saved",
+            "complaints": result["complaints"], "is_form_open": result["is_form_open"], **_picture(result, PICTURE_TEXT),
+            "summary": f"{len(result['fields'])} fields; nothing is saved",
             "next": "form fill --values - (use {} to get the code for what is shown now)"}
 
 
-def _remember_saved(session: dict, result: dict) -> None:
+def remember_saved(session: dict, result: dict) -> None:
     """Old and new values stay on this computer, so that the change can be taken back"""
     changed = {key: value for key, value in session["shown"].items() if value != session["before"].get(key, "")}
     rows = _saved()
@@ -284,7 +306,7 @@ def save(confirm: str | None) -> dict:
 
 
 def _after_press(session: dict, result: dict) -> dict:
-    picture = {"screenshot": result.get("screenshot"), "picture_text": "the window after the save button", "page_loads": result.get("page_loads", 0)}
+    picture = {**_picture(result, "the window after the save button"), "page_loads": result.get("page_loads", 0)}
     if result["outcome"] in ("complained", "another_window"):
         session["status"] = "open"
         _remember_fields(session, result)
@@ -303,7 +325,7 @@ def _after_press(session: dict, result: dict) -> dict:
                 "next": result.get("next") or f"do not save again; form open {session['section']} shows what is there now"}
     session["status"] = "saved"
     _keep(session)
-    _remember_saved(session, result)
+    remember_saved(session, result)
     return {"summary": "saved and read back", "proof": result["proof"], "entry_id": result.get("entry_id"), **picture,
             "next": "tell the user what was checked (proof); form undo takes it back after a new yes"}
 
@@ -340,14 +362,10 @@ def _mark_undo(record: dict, answer: dict) -> dict:
 
 
 def command(args) -> dict:
-    """form open SECTION | fill --values F | press NAME | look | save --confirm CODE | undo | plan | run | remove"""
-    if args.action in ("plan", "run", "remove"):
-        from linkedin_ops import form_list
-        if args.action == "plan":
-            return form_list.plan(args.name or "", args.values)
-        if args.action == "run":
-            return form_list.run(args.name or "", args.confirm, json.loads(args.names) if args.names else None, args.retry)
-        return form_list.remove(args.name or "", args.entry, args.confirm)
+    """form open SECTION | fill --values F | press NAME | look | save --confirm CODE | undo | remove"""
+    if args.action == "remove":
+        from linkedin_ops import form_remove
+        return form_remove.remove(args.name or "", args.entry, args.confirm)
     if args.action == "open":
         return open_form(args.name or "", args.entry, args.file)
     if args.action == "fill":

@@ -48,12 +48,13 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 | The user wants | Start with | Read first |
 |---|---|---|
 | Just signed in; profile decorated, "링꾸해줘" | ask once, then `profile read`, then `recommend` | `start`, then `references/first-talk.md`, `references/writing.md` |
+| A retrospective or a longer post (회고, 후기, 겪은 일) | `memory recall`, then `story add` with what they said > look for real scenes > write > `story check` | `references/writing.md` |
 | A post, "올릴 거 있어?" | `topics list`, `memory recall` (`brag plan` only once the facts are in) | `references/writing.md`, `references/conversation.md`, `references/posts.md`, `references/post-kinds.md` |
 | Find the user's projects, what is new, the one thing to add next | `github connect`, `projects scan`, `next` | `references/projects.md` |
 | Finished a release, merged feature, hard bug or award during project work | `topics nudge` | `references/nudge.md` |
 | Comment, reply, photo, delete, read viewers or numbers, topics, voice | `actions`, `show <action>` | `references/actions.md` (comments also `references/writing.md`) |
-| The banner on the profile | `banner render` > show it, one yes > `form open banner --file PNG` > `form save --confirm CODE` | `references/forms.md` |
-| Cards in Featured, or one out again | `form plan featured --values FILE` > show, one yes > `form run featured --confirm CODE`; `form remove featured --entry TITLE` | `references/forms.md` |
+| Banner, Featured cards, or both, onto the profile | `featured preview --input set.json` > show its picture, one yes > `profile set --confirm CODE` in the background, once for everything | `references/forms.md` |
+| One Featured card out again | `form remove featured --entry TITLE` | `references/forms.md` |
 | Publish or change one thing | `prepare <action> --input -` > show preview, one yes > `fill <draft>` > `submit <draft> --confirm <code>` | `references/actions.md` |
 | Several profile entries at once | `profile apply --plan FILE` > `profile apply --confirm CODE` | `references/profile.md` |
 | A failure `code` you do not know how to answer | follow `next` | `references/failures.md` |

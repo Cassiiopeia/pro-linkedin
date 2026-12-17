@@ -114,7 +114,7 @@ Kinds, the writer and the recommendation: `references/post-kinds.md` (`topics li
 
 1. If they already named the post, do that one. Otherwise bring the one `recommendation.first` with its reason in plain words. "올릴 게 없어" > three ideas from their own work, one line each (the only time you list).
 2. One question per message, none for what was already answered. Thin post: ask its one `question`; no question > say it is thin and offer "나중에". A solved problem is `learned` or `story`, never `launch`.
-3. Draft (`brag plan`, write, `brag check`), show one draft. "좀 딱딱해" > change wording only; a lesson in their words is saved with `memory learn --kind feedback`, a taste only by the **Taste** rule in `post-kinds.md`.
+3. Draft (`brag plan`, write, `brag check`), show one draft. "좀 딱딱해" or worse about the whole text > write it new from their own words; a remark about one place changes that place only (`writing.md`, "When they talk it out"), do not only swap endings; a lesson in their words is saved with `memory learn --kind feedback`, a taste only by the **Taste** rule in `post-kinds.md`.
 4. Short is fine. Never add filler or invented sentences to reach a length. On "몰라" do not ask the same question again: write what exists, or keep it for later when something essential is missing.
 5. Picture (its own question): a real screen of theirs first ("그 화면을 캡처해 두셨나요?"), otherwise the card. Then the approval message with text, picture and audience.
    `prepare` > (yes) > `fill` > `submit`.

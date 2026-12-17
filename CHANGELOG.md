@@ -2,6 +2,28 @@
 
 Entries follow the `feat` and `fix` commits. Versions follow [SemVer](https://semver.org/).
 
+## [0.3.0]
+
+You talk, Linkku does the rest: your stories become posts, and one yes fills your profile.
+
+### Added
+- **Posts from your own stories**: tell it as it comes. `story` keeps your thoughts and scenes, looks for real moments in
+  your records, asks one question when something is missing, and checks the draft against what you said
+- **Only what you name changes**: every shown version is kept and can come back; sentences that went away are found before you see the text
+- **One command, one yes**: `profile set` enters the banner and all Featured cards in one go, and goes on where it stopped
+- Banner upload, headline and About on the real site, with undo
+- `featured preview`: the whole row in one picture before it goes public; card pictures from the project or a real screen
+- Projects from organizations and other people's repositories you work in
+- Sign-in with Google, Microsoft, Apple or email in LinkedIn's own window
+
+### Changed
+- The first sign-in opens at once and goes straight on to what you asked for
+- Card titles say the point and the product name within 27 characters, so nothing is cut
+
+### Fixed
+- `profile read` finds every Featured card and takes half the time
+- Commands work without Playwright in the calling Python
+
 ## [0.2.0]
 
 Linkku (링꾸): decorating your own profile by conversation. **Most of it has only run on a local test site.**

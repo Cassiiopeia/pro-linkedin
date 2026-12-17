@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -20,7 +21,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, photo_sheet, set_preview, start, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, photo_sheet, set_preview, start, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, story, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -119,6 +120,11 @@ def build_parser() -> JsonArgumentParser:
         if name == "series":
             command.add_argument("--weeks", type=int, default=4)
             command.add_argument("--per-week", type=int)
+    stories = add("story", story.command, "keep the material of a post (thoughts, scenes, facts with their source), say what is missing, check the draft against it")
+    stories.add_argument("action", choices=["add", "show", "check", "keep"])
+    stories.add_argument("--input", default="-", help="JSON; add: title, kind, items [{part, text, source}], no_answer; check: title, text; keep: title, text, is_accepted")
+    stories.add_argument("--title", default="", help="show: which one")
+    stories.add_argument("--version", type=int, default=0, help="show: the text of that shown version")
     bragging = add("brag", brag.brag_command, "plan, check, card and preview of a 'proud of it' news (post, card, matching profile section)")
     bragging.add_argument("action", choices=["plan", "check", "card", "preview"])
     bragging.add_argument("--input", default="-", help="JSON: type, language, facts, text, card; - for stdin")
@@ -137,12 +143,14 @@ def build_parser() -> JsonArgumentParser:
     starting = add("start", start.command, "what is already saved and the next step, from files only (no page load)")
     starting.add_argument("--lang", default="ko")
     profiler = add("profile", profile_commands.profile_command, "score a profile snapshot against its own level (beginner, junior, senior)")
-    profiler.add_argument("action", choices=["check", "text-plan", "text-check", "entries", "apply", "read"])
+    profiler.add_argument("action", choices=["check", "text-plan", "text-check", "entries", "apply", "read", "set"])
     profiler.add_argument("--out", help="read: private folder for profile.json, page copies and pictures")
     profiler.add_argument("--max-loads", type=int, default=12, help="read: page load budget")
-    profiler.add_argument("--plan", help="apply: plan file (JSON entries, a `brag plan` result with post_text, or a `profile entries` plan); prints the preview and its code")
-    profiler.add_argument("--confirm", help="apply: confirm_code of the plan the user approved")
-    profiler.add_argument("--resume", action="store_true", help="apply: go on from the saved plan after a stop")
+    profiler.add_argument("--names", help='set: JSON {"featured": {"title": "label on the form"}} when a field was not recognised')
+    profiler.add_argument("--retry", type=int, help="set: enter item N again after you saw that it is not on the profile")
+    profiler.add_argument("--plan", help="set: JSON {entries:[{section, values}]} (or {banner, cards}); shows it and its code. apply: plan file (JSON entries, a `brag plan` result with post_text, or a `profile entries` plan); prints the preview and its code")
+    profiler.add_argument("--confirm", help="set, apply: confirm_code of the plan the user approved")
+    profiler.add_argument("--resume", action="store_true", help="set, apply: go on from the saved plan after a stop")
     profiler.add_argument("--undo", action="store_true", help="apply: plan that puts the last applied texts back; needs its own --confirm")
     profiler.add_argument("--approved", action="store_true", help="apply: plan from the list the user approved (recommend final)")
     profiler.add_argument("--stop-after", type=int, help="apply: stop after entry N (a planned stop; --resume goes on)")
@@ -151,16 +159,14 @@ def build_parser() -> JsonArgumentParser:
     profiler.add_argument("--level", choices=["beginner", "junior", "senior"], help="the level the user confirmed (else detected)")
     profiler.add_argument("--lang", choices=["en", "ko"], default="en", help="language of the gaps and questions")
     form = add("form", form_session.command, "enter any profile section through LinkedIn's own form: open, fill, show, save after a yes")
-    form.add_argument("action", choices=["open", "fill", "press", "look", "save", "undo", "plan", "run", "remove"])
+    form.add_argument("action", choices=["open", "fill", "press", "look", "save", "undo", "remove"])
     form.add_argument("name", nargs="?", help=f"open: {', '.join(form_session.sections()['sections'])}; press: the button's name")
     form.add_argument("--entry", help="open: id or words of one existing entry to change; without it a new entry")
     form.add_argument("--values", help='fill: JSON file or - for stdin: {"field id or label": "text" | true | {"text", "pick"} | "file path"}')
     form.add_argument("--button", help="fill: the button that saves, when save_button is empty or wrong")
     form.add_argument("--nth", type=int, help="press: which one, when several buttons have the same name")
     form.add_argument("--file", help="open banner: the picture to put in; press: file for the picker this button opens")
-    form.add_argument("--names", help='run: JSON {"title": "label on the form"} when a field was not recognised')
-    form.add_argument("--retry", type=int, help="run: enter this number again after you saw that it is not on the profile")
-    form.add_argument("--confirm", help="save, run, remove: confirm_code of what the user said yes to")
+    form.add_argument("--confirm", help="save, remove: confirm_code of what the user said yes to")
     nearby = add("local", local_projects.local_command, "read the user's own work in folders they name: manifests, README and git history only")
     nearby.add_argument("action", choices=["connect", "list", "forget"])
     nearby.add_argument("folder", nargs="?", help="folder the user named")
@@ -239,6 +245,7 @@ def main(argv: list | None = None) -> int:
     argv, output_fields = split_output_options(sys.argv[1:] if argv is None else argv)
     is_brief = "--brief" in argv
     argv = [token for token in argv if token != "--brief"]
+    started = time.monotonic()
     try:
         payload = run(argv)
     except BadArgumentsExit as error:
@@ -248,6 +255,7 @@ def main(argv: list | None = None) -> int:
     payload.setdefault("code", "ok" if payload["ok"] else "error")
     payload["summary"] = payload.get("summary") or payload.get("error") or "done"
     payload.setdefault("next", None)
+    payload.setdefault("seconds", round(time.monotonic() - started, 1))
     if output_fields is not None and payload["ok"]:
         text, is_found = render_fields(payload, output_fields)
     else:

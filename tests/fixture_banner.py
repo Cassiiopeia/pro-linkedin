@@ -1,5 +1,7 @@
 """Throwaway profile page with a cover photo editor. Modes: ko, two_step (Apply, then Save), hidden_input (the picker opens from a
-button and the file field is outside the window), shadow (window inside a shadow root), refuse, no_banner, odd_labels, stuck, member_other"""
+button and the file field is outside the window), shadow (window inside a shadow root), refuse, no_banner, odd_labels, stuck, member_other,
+real_path (camera > menu > "Add a cover image" with stock pictures > Upload single photo > "Edit image"), first_window_back (that first window
+returns after the editor and has its own Save)"""
 import base64
 import json
 import sys
@@ -14,9 +16,13 @@ with tempfile.TemporaryDirectory() as folder:
     write_plain_png(Path(folder) / "old.png", 1584, 396, (44, 62, 80))
     PICTURES = {"old": (Path(folder) / "old.png").read_bytes()}
 TEXTS = {"en": {"edit": "Edit background photo", "view": "View background photo", "title": "Cover photo", "change": "Change photo", "upload": "Upload photo",
-                "delete": "Delete photo", "apply": "Apply", "save": "Save changes", "refused": "This image could not be processed"},
+                "delete": "Delete photo", "apply": "Apply", "save": "Save changes", "refused": "This image could not be processed",
+                "add_cover": "Add cover image", "slideshow": "Create a slideshow with Premium. Try Premium", "window": "Add a cover image", "single": "Upload single photo",
+                "learn": "Learn more", "keep": "Save", "editor": "Edit image", "dismiss": "Dismiss"},
          "ko": {"edit": "배경 사진 수정", "view": "배경 사진 보기", "title": "배경 사진", "change": "사진 변경", "upload": "사진 업로드",
-                "delete": "사진 삭제", "apply": "적용", "save": "변경 사항 저장", "refused": "이미지를 처리할 수 없습니다"}}
+                "delete": "사진 삭제", "apply": "적용", "save": "변경 사항 저장", "refused": "이미지를 처리할 수 없습니다",
+                "add_cover": "커버 이미지 추가", "slideshow": "프리미엄으로 슬라이드쇼 만들기", "window": "커버 이미지 추가", "single": "사진 한 장 업로드",
+                "learn": "자세히 알아보기", "keep": "저장", "editor": "이미지 편집", "dismiss": "닫기"}}
 
 
 def profile() -> str:
@@ -38,7 +44,28 @@ def profile() -> str:
 <h1 style="padding:0 24px">Robin Example</h1><p style="padding:0 24px 24px">Builds small tools</p></section></main>
 <script>
 const MODE = {json.dumps(sorted(MODE))}, has = name => MODE.includes(name);
+const real = () => {{  // 실제 페이지의 순서
+  const T = {json.dumps(t)}, put = html => {{ const box = document.createElement('div'); box.innerHTML = html; const e = box.firstElementChild; document.body.append(e); return e; }};
+  const dialog = html => put(`<div role=dialog style="position:fixed;inset:60px 160px;background:#fff;border:1px solid #999;padding:24px">${{html}}</div>`);
+  const post = kind => data => fetch('/__save', {{method: 'POST', body: JSON.stringify({{kind, data}})}});
+  const stock = isBack => {{
+    const d = dialog(`<h2>${{T.window}}</h2>${{[...Array(18).keys()].map(n => `<label><input type=radio name=stock aria-label="Stock ${{n + 1}}"><img src="/dms/image/v2/old/stock/0/1" width=60></label>`).join('')}}
+      <button>${{T.dismiss}}</button><button id=single>${{T.single}}</button><button>Lummi.ai</button><button>${{T.learn}}</button><button id=keep>${{T.keep}}</button>`);
+    d.querySelector('#keep').onclick = () => isBack ? d.remove() : post('stock')().then(() => d.remove());
+    d.querySelector('#single').onclick = () => {{ const file = document.createElement('input'); file.type = 'file';
+      file.onchange = () => {{ const r = new FileReader(); r.onload = () => setTimeout(() => {{ d.remove(); editor(r.result); }}, 700); r.readAsDataURL(file.files[0]); }}; file.click(); }};
+  }};
+  const editor = data => {{
+    const d = dialog(`<h2>${{T.editor}}</h2><img src="${{data}}" style="width:60%"><label>Zoom <input type=range></label><label>Rotate <input type=range></label>
+      <button>${{T.dismiss}}</button><button>Crop</button><button>Filter</button><button>Adjust</button><button id=s>${{T.save}}</button>`);
+    d.querySelector('#s').onclick = () => post('banner')(data).then(() => {{ d.remove(); if (has('first_window_back')) setTimeout(() => stock(true), 500); }});
+  }};
+  const m = put(`<div role=menu><button role=menuitem id=c>${{T.add_cover}}</button><button role=menuitem id=p>${{T.slideshow}}</button></div>`);
+  m.querySelector('#c').onclick = () => {{ m.remove(); setTimeout(() => stock(false), 400); }};
+  m.querySelector('#p').onclick = () => post('premium')();
+}};
 pencil.onclick = () => {{
+  if (has('real_path')) return real();
   const holder = document.createElement('div');
   document.body.append(holder);
   const root = has('shadow') ? holder.attachShadow({{mode: 'open'}}) : holder;

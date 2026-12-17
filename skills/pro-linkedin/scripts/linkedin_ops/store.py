@@ -18,6 +18,7 @@ CHOICES = {"signin_method": ("manual", "google", "password"), "post_visibility":
            "post_comments": ("anyone", "connections", "off")}
 BOOL_SETTINGS = {"headed": True, "audience": False}
 LOCK_STALE_SECONDS = 600
+LOCK_WAIT_SECONDS = 5
 
 
 class SettingError(ValueError):
@@ -131,22 +132,34 @@ def change_setting(key: str, raw: str | None) -> dict:
 
 @contextmanager
 def single_action_lock():
-    """One browser action at a time on this computer. Raises BusyError while another one runs"""
+    """One browser action at a time on this computer. Waits a little for the one before, then raises BusyError"""
     path = work_folder() / "action.lock"
     try:
         if time.time() - path.stat().st_mtime > LOCK_STALE_SECONDS:
             path.unlink()
     except FileNotFoundError:
         pass
-    try:
-        descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError as error:
-        raise BusyError("another pro-linkedin action is running") from error
+    deadline = time.time() + LOCK_WAIT_SECONDS
+    while True:
+        try:
+            descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError as error:
+            if time.time() > deadline:
+                raise BusyError("another pro-linkedin action is running") from error
+            time.sleep(0.2)
     try:
         os.close(descriptor)
         yield
     finally:
         path.unlink(missing_ok=True)
+
+
+def keep_action_lock() -> None:
+    """A long action is still alive: its lock does not grow stale"""
+    path = work_folder() / "action.lock"
+    if path.exists():
+        os.utime(path)
 
 
 class BusyError(RuntimeError):
