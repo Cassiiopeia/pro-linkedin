@@ -1,7 +1,12 @@
 name: Release
+# version.yml is the version source (projectops flow): a release PR from develop bumps it and
+# lands on main. This then makes the GitHub release v<version> and publishes npm, once.
+# A release merge made with GITHUB_TOKEN wakes this through workflow_dispatch (dispatch_downstream.py).
+# The file name stays release.yml: npm trusted publishing names it.
 on:
   push:
-    tags: ["v*"]
+    branches: ["main"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -11,19 +16,22 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
-      - name: The tag matches package.json
-        run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+      - name: Read the version
+        run: |
+          TAG="v$(sed -nE 's/^version:[[:space:]]*"?([0-9]+\.[0-9]+\.[0-9]+[^"#[:space:]]*)"?.*/\1/p' version.yml | head -n1)"
+          test "$TAG" = "v$(node -p "require('./package.json').version")"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
       - run: python tools/check.py --quick
       - name: Create the GitHub release
         run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG is already released"; exit 0; fi
           awk -v head="## [${TAG#v}]" 'index($0, head) == 1 {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --notes-file notes.md --title "$TAG"
+          gh release create "$TAG" --notes-file notes.md --title "$TAG" --target "$GITHUB_SHA"
 
   # npm trusted publishing (OIDC): no token; the package's Trusted Publisher names this file
   npm:

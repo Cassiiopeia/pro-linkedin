@@ -1,0 +1,13 @@
+{
+  "name": "pro-linkedin",
+  "version": "0.4.1",
+  "description": "Manage your own LinkedIn by talking to your AI agent: decorate your profile, post and reply in your voice, read your numbers. Drafts first; nothing is published until you confirm.",
+  "author": {
+    "name": "Cassiiopeia",
+    "url": "https://github.com/Cassiiopeia"
+  },
+  "homepage": "https://cassiiopeia.github.io/pro-linkedin/",
+  "repository": "https://github.com/Cassiiopeia/pro-linkedin",
+  "license": "MIT",
+  "keywords": ["linkedin", "agent-skill", "profile", "posts"]
+}

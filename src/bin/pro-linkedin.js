@@ -3,7 +3,7 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 
-const script = path.join(__dirname, "..", "skills", "pro-linkedin", "scripts", "linkedin_cli.py");
+const script = path.join(__dirname, "..", "..", "skills", "pro-linkedin", "scripts", "linkedin_cli.py");
 for (const python of process.platform === "win32" ? ["python", "py", "python3"] : ["python3", "python"]) {
   const probe = spawnSync(python, ["-c", "import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)"]);
   if (probe.status === 0) {

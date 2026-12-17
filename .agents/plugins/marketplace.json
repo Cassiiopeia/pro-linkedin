@@ -1,0 +1,20 @@
+{
+  "name": "pro-linkedin-marketplace",
+  "interface": {
+    "displayName": "Cassiiopeia"
+  },
+  "plugins": [
+    {
+      "name": "pro-linkedin",
+      "source": {
+        "source": "local",
+        "path": "."
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
