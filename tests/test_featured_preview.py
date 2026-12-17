@@ -76,6 +76,7 @@ class FeaturedPreviewTest(unittest.TestCase):
         plan, why = self.plan()
         self.assertIsNone(why)
         self.assertEqual([entry["section"] for entry in plan["entries"]], ["headline", "about", "featured", "featured"])
+        self.assertEqual(done["hidden_names"], [])
         first = Path(plan["entries"][2]["values"]["image"])
         self.assertEqual(Image.open(first).getpixel((2, 2))[:3], (122, 46, 140))  # 한국어 페이지의 그림
         with Image.open(plan["entries"][3]["values"]["image"]) as composed:
@@ -88,6 +89,11 @@ class FeaturedPreviewTest(unittest.TestCase):
         self.assertNotEqual(changed["confirm_code"], done["confirm_code"])
         self.assertEqual(first.read_bytes(), before)
 
+        spec["cards"][1]["title"] = "아침마다 잊지 않게 오늘의 식단을 챙겨 주는 도우미 | 식단 알림"
+        cut = self.run_cli("featured", "preview", "--input", "-", stdin=json.dumps(spec))
+        self.assertEqual([(row["card"], row["name"]) for row in cut["hidden_names"]], [(2, "식단 알림")], cut)
+
+        first = Path(self.plan()[0]["entries"][2]["values"]["image"])
         picture(first, (1200, 627), "#000000")  # 보여 준 뒤에 그림이 바뀜
         self.assertIn("picture changed", self.plan()[1])
 

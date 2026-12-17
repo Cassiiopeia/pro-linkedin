@@ -75,33 +75,68 @@ def look(path: Path) -> dict:
     return {"width": width, "height": height, "problem": why}
 
 
+def product_name(card: dict, page_name: str = "") -> str:
+    """제품 이름: 입력 > 제목 속 페이지 이름 > 제목의 마지막 `|` 뒤 > 제목"""
+    if card.get("name"):
+        return card["name"]
+    if page_name and page_name in card["title"]:
+        return page_name
+    return card["title"].rsplit("|", 1)[-1].strip()
+
+
+def _line(card: dict) -> str:
+    """한 줄 설명: 입력 line, 없으면 설명의 첫 문장"""
+    return card.get("line") or re.split(r"(?<=[.!?。])\s|\n", card.get("description", "").strip())[0]
+
+
 def _colours(path: Path) -> tuple[str, str]:
-    """앱 화면의 대표 색 2개 (배경 그라데이션)"""
+    """앱 화면의 대표 색으로 만든 어두운 배경 2색 (흰 글자가 읽히는 밝기)"""
     from PIL import Image
     with Image.open(path) as picture:
         small = picture.convert("RGB").resize((64, 64)).quantize(6).convert("RGB")
         counted = sorted(small.getcolors(64 * 64), reverse=True)
     vivid = [c for _, c in counted if max(c) - min(c) > 40] or [c for _, c in counted]
-    dark = tuple(int(v * 0.55) for v in vivid[0])
-    return "#%02x%02x%02x" % vivid[0], "#%02x%02x%02x" % dark
+    brightest = max(1, max(vivid[0]))
+    shade = lambda level: "#%02x%02x%02x" % tuple(int(v * level / brightest) for v in vivid[0])
+    return shade(150), shade(80)
 
 
-def compose(screen: Path | None, name: str, target: Path) -> None:
-    """The real screen, whole, beside the product's name; without a screen the name alone (nothing invented)"""
+def compose(screen: Path | None, name: str, line: str, target: Path) -> None:
+    """Name and one line large on the left; the real screen large on the right, else a drawn motif (no invented screen)"""
     first, second = _colours(screen) if screen else ("#0a66c2", "#06325f")
-    shown = f'<img src="{banner.image_data_uri(str(screen))}">' if screen else ""
+    if screen:
+        with_screen = look(screen)
+        is_wide = with_screen["width"] > with_screen["height"]
+        # 세로 화면은 위쪽부터 아래로 흘러나가게, 가로 화면은 왼쪽 위부터 오른쪽으로 흘러나가게
+        box = "left:520px;top:96px;width:680px;height:531px;border-radius:24px 0 0 0" if is_wide \
+            else "left:592px;top:64px;width:544px;height:563px;border-radius:40px 40px 0 0"
+        art = f'<img style="{box}" src="{banner.image_data_uri(str(screen))}">'
+        column = 392 if is_wide else 464
+    else:
+        rings = "".join(f'<circle cx="300" cy="300" r="{r}" fill="#fff" opacity="{a}"/>' for r, a in ((270, .08), (195, .1), (120, .16)))
+        art = (f'<svg style="position:absolute;left:600px;top:14px" width="600" height="600">{rings}'
+               f'<text x="300" y="360" text-anchor="middle" font-size="170" font-weight="800" fill="#fff">{html.escape(name[:1])}</text></svg>')
+        column = 500
     page = f"""<!doctype html><meta charset="utf-8"><style>
 html,body{{margin:0;width:{WIDTH}px;height:{HEIGHT}px;overflow:hidden}}
-body{{display:flex;align-items:center;justify-content:center;gap:56px;background:linear-gradient(135deg,{first},{second});
-font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#fff}}
-h1{{font-size:64px;margin:0;max-width:{420 if screen else 1000}px;word-break:keep-all;text-align:{'left' if screen else 'center'};text-shadow:0 2px 12px rgba(0,0,0,.45)}}
-img{{max-width:640px;max-height:{HEIGHT - 80}px;border-radius:24px;box-shadow:0 18px 48px rgba(0,0,0,.4)}}
-</style><h1>{html.escape(name)}</h1>{shown}"""
+body{{position:relative;background:linear-gradient(135deg,{first},{second});font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#fff}}
+#text{{position:absolute;left:64px;top:64px;bottom:64px;width:{column}px;display:flex;flex-direction:column;justify-content:center;gap:28px;word-break:keep-all;overflow-wrap:anywhere}}
+h1{{font-size:104px;line-height:1.15;margin:0;font-weight:800}}
+p{{font-size:50px;line-height:1.3;margin:0;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+img{{position:absolute;object-fit:cover;object-position:left top;box-shadow:0 24px 60px rgba(0,0,0,.45)}}
+</style>{art}<div id="text"><h1>{html.escape(name)}</h1><p>{html.escape(line)}</p></div><script>
+// 이름은 2줄 안, 낱말이 중간에서 끊기지 않는 크기까지 줄임 (최소: 높이의 1/8)
+const h = document.querySelector('h1');
+h.style.overflowWrap = 'normal';
+for (let size = 104; size > 80 && (h.scrollWidth > h.clientWidth || h.clientHeight > size * 2.5); size -= 4) h.style.fontSize = (size - 4) + 'px';
+h.style.overflowWrap = 'anywhere';
+</script>"""
     work = Path(tempfile.mkdtemp(prefix="pro-linkedin-featured-"))
     try:
         source = work / "card.html"
         source.write_text(page, encoding="utf-8")
-        banner.chrome_run([f"--window-size={WIDTH},{HEIGHT}", f"--screenshot={target}", source.as_uri()], work / "profile")
+        banner.chrome_run([f"--window-size={WIDTH},{HEIGHT}", f"--virtual-time-budget={banner.MEASURE_BUDGET_MILLISECONDS}",
+                           f"--screenshot={target}", source.as_uri()], work / "profile")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -149,7 +184,7 @@ def card_picture(card: dict, language: str, folder: Path) -> dict:
         made = usable[0]["source"]
     else:
         screen = screen or next((row for row in found if row.get("file") and row["problem"] not in ("blank", "not readable")), None)
-        compose(Path(screen["file"]) if screen else None, card["title"], target)
+        compose(Path(screen["file"]) if screen else None, product_name(card, page_name), _line(card), target)
         made = f"composed from {screen['source']}" if screen else "composed from the name only"
     return {"picture": str(target), "made": made, "page_name": page_name,
             "dropped": [{"source": row["source"], "why": row["problem"]} for row in found if row["problem"]]}
