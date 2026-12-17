@@ -59,6 +59,28 @@ class ProfileApplyTexts(FixtureCase):
         self.assertTrue(restored["ok"], restored)
         self.assertEqual(self.written()[2:], [("about-edit", ""), ("headline-edit", "Student")])
 
+    def test_unknown_labels_and_a_moved_form_are_found_by_the_known_text(self):
+        self.approve()
+        self.mode("renamed_boxes", "moved_form")  # 소개는 빈 칸: 여러 줄 칸이 하나뿐이라 씀
+        done = self.run_approved()
+        self.assertTrue(done["ok"], done)
+        self.assertEqual(self.written(), [("headline-edit", HEADLINE), ("about-edit", ABOUT)])
+        undo = self.call("profile", "apply", "--undo")
+        self.assertTrue(self.call("profile", "apply", "--confirm", undo["confirm_code"])["ok"])
+        self.assertEqual(self.written()[2:], [("about-edit", ""), ("headline-edit", "Student")])
+
+    def test_two_possible_boxes_stop_before_save_and_keep_the_text(self):
+        self.approve()
+        code = self.preview()["confirm_code"]
+        self.mode("renamed_boxes", "twin_boxes")
+        stopped = self.call("profile", "apply", "--confirm", code)
+        self.assertEqual(stopped["code"], "selector_drift", stopped)
+        self.assertEqual(self.written(), [])
+        self.assertTrue(stopped["candidates"], stopped)
+        self.assertIn("unchanged", stopped["say"])
+        self.assertNotIn("paste", stopped["say"].lower())
+        self.assertEqual([row["text"] for row in stopped["by_hand"]], [HEADLINE, ABOUT])
+
     def test_wrong_account_writes_nothing(self):
         self.approve(account="someone-else")
         self.assertEqual(self.preview()["code"], "wrong_account")
