@@ -97,6 +97,8 @@ def read_order(page, step: dict, plan: dict) -> None:
     """Stop when the previews show the files in another order; previews the site redrew cannot be compared"""
     wanted = plan["image_hashes"]
     shown = [digest for digest in page.locator(PREVIEW_SELECTOR).evaluate_all(SHOWN_HASHES_SCRIPT) if digest in wanted]
+    # The editor repeats the selected picture large before the thumbnails: the last appearance is the thumbnail
+    shown = list(dict.fromkeys(reversed(shown)))[::-1]
     plan["order_read"] = "same" if shown == wanted else "not_checked"
     if shown != [digest for digest in wanted if digest in shown]:
         raise StepFailed("picture_order", "the pictures show in another order; nothing was published", step=step["id"])
