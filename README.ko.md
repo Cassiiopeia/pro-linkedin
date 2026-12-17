@@ -17,7 +17,7 @@
 
 [English](README.md)
 
-> **사용에 따른 책임은 본인에게 있습니다.** LinkedIn [이용약관](https://www.linkedin.com/legal/user-agreement)은
+> LinkedIn [이용약관](https://www.linkedin.com/legal/user-agreement)은
 > 자동화를 제한합니다. 링꾸는 주로 정보를 읽고, 내 계정에서 변경할 때는 한 건씩 확인을 받습니다. 실행 간격을 두더라도
 > 계정이 제한될 수 있습니다.
 

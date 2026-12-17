@@ -15,7 +15,7 @@ publishes only after you say yes.
 
 [한국어](README.ko.md)
 
-> **Use at your own risk.** LinkedIn's [User Agreement](https://www.linkedin.com/legal/user-agreement) restricts
+> LinkedIn's [User Agreement](https://www.linkedin.com/legal/user-agreement) restricts
 > automated access. pro-linkedin runs in your own browser, on your own account, one confirmed action at a time and at
 > a human pace, and it is read-mostly by default. Your account can still be restricted.
 

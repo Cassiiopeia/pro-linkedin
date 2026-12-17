@@ -14,7 +14,7 @@
   "hero_title": "링꾸: let your AI agent decorate your LinkedIn profile",
   "hero_lead": "Say what you made or won and see your current profile next to the suggested changes. It also drafts posts in your own voice and publishes only what you approve.",
   "install_label": "Run this in your computer's terminal",
-  "hero_note": "It works in Chrome on your own computer, signed in to your own account. LinkedIn's User Agreement restricts automation, so use it at your own risk.",
+  "hero_note": "It works in Chrome on your own computer, signed in to your own account. LinkedIn's User Agreement restricts automation.",
   "copy": "Copy",
   "copied": "Copied",
   "copy_failed": "Could not copy. Please select the text yourself.",
