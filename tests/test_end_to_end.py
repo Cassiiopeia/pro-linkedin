@@ -79,7 +79,7 @@ class EndToEnd(unittest.TestCase):
         urllib.request.urlopen(f"{BASE}/__mode?" + "&".join(names)).read()
 
     def test_0_terms_notice_until_the_first_submit(self):
-        self.assertTrue(self.call("login")["ok"])
+        self.assertTrue(self.call("login", "--accept-risk")["ok"])
         self.assertEqual(self.call("doctor")["settings"]["signin_method"], "not chosen")
         _, filled = self.fill("post", {"text": "terms notice check"})
         self.assertIn("User Agreement", filled["terms"])

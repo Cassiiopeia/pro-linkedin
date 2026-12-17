@@ -17,6 +17,8 @@ Linkku (링꾸): decorating your own profile by conversation. **Most of it has o
 - Writing a headline or About from the approved list, with undo, on the local test site
 
 ### Fixed
+- The first `login` opens nothing until you have heard and accepted the account risk
+- A job title is not narrowed on its own, and hidden-parts or waiting-time claims are made only when known
 - `status` no longer says signed in after the session is gone
 - A run stopped right after the press no longer posts twice on resume
 - A first write asks whose account it is; errors say what to do next; a post kept for later keeps its text and picture

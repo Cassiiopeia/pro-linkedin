@@ -69,7 +69,7 @@ Real screens and plain type come first. Painted or generated art only when the p
 
 ## First run
 
-`setup` (once) > `doctor` > `login`. With nothing chosen yet, `login` answers `account_not_chosen` with `ask_user` and
+`setup` (once) > `doctor` > `login`. The first `login` opens nothing (`risk_not_acknowledged`): say its sentence, and only after a yes run `login --accept-risk` (recorded once). With nothing chosen yet, `login` answers `account_not_chosen` with `ask_user` and
 the exact command per choice: ask the user which account and how, never pick for them. Then
 `login --method google|password --account <name>` or `login --method manual`; the answer is saved. For google/password the
 user first runs the `cred set <name>` command that is printed, in their own terminal (hidden input). `login --ask` asks

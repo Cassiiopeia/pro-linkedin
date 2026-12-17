@@ -40,7 +40,9 @@ def shot(args) -> dict:
         page = chrome.connect(playwright).contexts[0].pages[-1]
         hidden = [page.locator(HIDDEN_ELEMENTS), page.get_by_text(PRIVATE_TEXT)]
         hidden += [page.get_by_text(word) for word in words]
+        masked_count = sum(locator.count() for locator in hidden)
         page.screenshot(path=str(target), mask=hidden, mask_color="#9aa0a6")
-    return {"summary": "masked picture of the present window", "picture_file": str(target),
-            "picture_text": "the browser window on the computer as it is now (private parts covered)",
+    covered = "private parts covered" if masked_count else "nothing was covered; do not say anything was hidden"
+    return {"summary": "picture of the present window", "picture_file": str(target), "masked_count": masked_count,
+            "picture_text": f"the browser window on the computer as it is now ({covered})",
             "next": "attach it and say in words what blocks; no password or code goes through the chat"}

@@ -27,6 +27,8 @@ def _pattern_problems(text: str, said: str, kind: str, allowed: set, rules: dict
         if kind not in rule.get("kinds", [kind]) or rule.get("group") in allowed:
             continue
         # 본인이 쓴 표현(같은 규칙에 걸리는 말)이 있으면 통과. 공개하면 곤란한 말은 예외 (허락 뒤 allowed 로만)
+        if rule.get("is_only_against_said") and not said:  # 사용자 말이 없으면 좁혔는지 알 수 없음
+            continue
         if not rule.get("is_checked_even_if_said") and re.search(rule["regex"], said):
             continue
         found = re.search(rule["regex"], text)
