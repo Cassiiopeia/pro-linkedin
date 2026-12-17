@@ -33,8 +33,8 @@ const el = html => { const box = document.createElement('div'); box.innerHTML = 
 const named = (verb, title) => has('ko') ? `${title} ${verb}` : `${verb} ${title}`;
 const card = (c, buttons) => `<li style="display:inline-block;width:240px;vertical-align:top;margin:8px;border:1px solid #ccc">
   ${c.picture ? `<img src="${c.picture}" width=240 height=126>` : ''}<h3>${c.title}</h3><p>${c.description || ''}</p>
-  ${!buttons ? '' : has('pencil') ? `<button aria-label="${T.edit} ${c.title}" onclick="form(${c.id})">e</button><button onclick="drop(${c.id})">${T.delete}</button>`
-    : `<a href="${c.url}" aria-label="Link ${c.title} ${c.description}">o</a><button aria-label="${named(T.edit, c.title)}" onclick="form(${c.id})">e</button><button aria-label="${named(T.delete, c.title)}" onclick="drop(${c.id})">d</button>`}</li>`;
+  ${!buttons ? '' : has('pencil') ? `<button aria-label="${T.edit} ${c.title}" onclick="window.form(${c.id})">e</button><button onclick="drop(${c.id})">${T.delete}</button>`
+    : `<a href="${c.url}" aria-label="Link ${c.title} ${c.description}">o</a><button aria-label="${named(T.edit, c.title)}" onclick="window.form(${c.id})">e</button><button aria-label="${named(T.delete, c.title)}" onclick="drop(${c.id})">d</button>`}</li>`;
 function profile() {
   history.replaceState({}, '', ME);
   main.innerHTML = `<section><h1>Robin Example</h1><button onclick="sections()">${T.addsection}</button></section><section><h2>About</h2><button aria-label="Edit about">e</button></section>`
@@ -114,6 +114,8 @@ class Handler(BaseHTTPRequestHandler):
         if entry["kind"] == "add" and "lost" not in MODE:
             new = {**entry, "id": len(STATE)}
             CARDS.append(new) if "oldest_first" in MODE else CARDS.insert(0, new)
+        elif entry["kind"] == "change":
+            CARDS[:] = [{**card, **{k: v for k, v in entry.items() if k != "kind"}} if card["id"] == entry["id"] else card for card in CARDS]
         elif entry["kind"] == "delete":
             CARDS[:] = [card for card in CARDS if card["id"] != entry["id"]]
         self._send(json.dumps(CARDS), "application/json")

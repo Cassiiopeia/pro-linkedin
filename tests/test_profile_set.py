@@ -168,5 +168,54 @@ class FeaturedSet(SetCase):
                                    self.call("form", "remove", "featured", "--entry", "Card")["confirm_code"])["code"], "entry_not_found")
 
 
+class ChangedCards(SetCase):
+    """Cards that are there get a new title, description or picture: one plan, one yes, one look at the end"""
+
+    def change(self, rows, *more):
+        planned = self.call("profile", "set", "--plan", "-", stdin=json.dumps({"entries": [{"section": "featured", **row} for row in rows]}))
+        self.assertIn("confirm_code", planned, planned)
+        return self.run_set(planned["confirm_code"], *more)
+
+    def cards_now(self):
+        return json.loads(urllib.request.urlopen(self.base + "/__cards").read())
+
+    def test_five_titles_in_one_go_and_back_again(self):
+        for modes in (["empty"], ["empty", "ko", "stay"]):
+            with self.subTest(modes=modes):
+                self.mode(*modes)
+                self.run_set(self.plan(self.cards(6, description=f"Long {modes}")))
+                count = len(self.state())
+                done = self.change([{"change": f"Card {n}", "values": {"title": f"C{n}"}} for n in range(1, 6)])
+                self.assertTrue(done["ok"], done)
+                self.assertEqual(self.titles(), ["C1", "C2", "C3", "C4", "C5", "Card 6"])
+                self.assertEqual(len(self.state()), count + 5, "the sixth card was not touched")
+                self.assertEqual({card["description"] for card in self.cards_now()}, {f"Long {modes}"}, "what was not named stays")
+                back = self.call("profile", "set", "--undo")
+                self.assertTrue(self.run_set(back["confirm_code"])["ok"])
+                self.assertEqual(self.titles(), [f"Card {n}" for n in range(1, 7)])
+
+    def test_description_and_picture_and_a_new_card_in_one_set(self):
+        self.mode("empty")
+        self.run_set(self.plan(self.cards(2, description="Old text")))
+        picture = self.home / "new.png"
+        write_plain_png(picture, 1200, 627)
+        done = self.change([{"change": "Card 2", "values": {"description": "New text", "image": str(picture)}},
+                            {"values": {"title": "Card 0", "url": "https://example.com/0"}}])
+        self.assertTrue(done["ok"], done)
+        self.assertEqual([(card["title"], card["description"]) for card in self.cards_now()][1:], [("Card 1", "Old text"), ("Card 2", "New text")])
+        self.assertEqual(self.titles()[0], "Card 0")
+        self.assertGreater([row for row in self.state() if row["kind"] == "change"][0]["picture"], 1000)
+
+    def test_a_card_that_is_not_there_is_named_and_the_others_go_on(self):
+        self.mode("empty")
+        self.run_set(self.plan(self.cards(2, description="For a missing one")))
+        done = self.change([{"change": "Card 9", "values": {"title": "X"}}, {"change": "Card 1", "values": {"title": "First"}}])
+        self.assertEqual((done["not_done"][0]["n"], done["not_done"][0]["code"], self.titles()), (1, "entry_not_found", ["First", "Card 2"]), done)
+
+    def test_a_changed_link_is_refused_before_the_yes(self):
+        bad = self.call("profile", "set", "--plan", "-", stdin=json.dumps({"entries": [{"section": "featured", "change": "Card 1", "values": {"url": "https://example.com"}}]}))
+        self.assertEqual(bad["code"], "bad_plan")
+
+
 if __name__ == "__main__":
     unittest.main()

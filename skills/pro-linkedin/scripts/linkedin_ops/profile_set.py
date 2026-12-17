@@ -60,7 +60,12 @@ def _checked(rows: list[dict]) -> tuple[list[dict], list[str]]:
         roles, main_role = recipe.get("roles", {}), recipe.get("main_role", "image")
         values = _plain_values(row["values"], roles)
         unknown = [name for name in values if name not in roles and name != "image"]
-        missing = [name for name in [main_role, *recipe.get("needed", [])] if not values.get(name)]
+        is_change = bool(row.get("change"))
+        if is_change:  # (있는 항목 고치기: 바꿀 값만. 링크는 LinkedIn 이 바꾸게 하지 않음)
+            values.pop("is_current", None)
+            problems += [f"{n}: changing {row['change']!r} needs a list section and at least one new value"] if not recipe.get("list") or not values else []
+            problems += [f"{n}: the link of a card cannot be changed; take the card out and enter it again"] if row["section"] == "featured" and "url" in values else []
+        missing = [name for name in [main_role, *recipe.get("needed", [])] if not values.get(name)] if not is_change else []
         problems += [f"{n}: unknown {', '.join(unknown)}; known: {', '.join(roles)}, image"] if unknown else []
         problems += [f"{n}: {', '.join(dict.fromkeys(missing))} is missing"] if missing else []
         if values.get("image"):
@@ -68,21 +73,25 @@ def _checked(rows: list[dict]) -> tuple[list[dict], list[str]]:
             values["image"] = str(Path(record["path"]).resolve())
             problem = form_session.banner_problem(record) if row["section"] == "banner" else None
             problems += [f"{n}: {problem}"] if problem else []
-        key = (row["section"], *[str(values.get(role)) for role in recipe.get("same_as", [main_role])])
-        problems += [f"{n}: {values.get(main_role)!r} is in the set twice"] if key in seen else []
+        key = (row["section"], "change", row["change"]) if is_change else (row["section"], *[str(values.get(role)) for role in recipe.get("same_as", [main_role])])
+        problems += [f"{n}: {row.get('change') or values.get(main_role)!r} is in the set twice"] if key in seen else []
         seen.add(key)
-        entries.append({**{name: row[name] for name in ("action", "before") if name in row}, "section": row["section"], "values": values})
+        entries.append({**{name: row[name] for name in ("action", "before", "change") if name in row}, "section": row["section"], "values": values})
     return entries, problems
 
 
 def plan(source: str | None) -> dict:
+    return plan_rows(_rows(form_session.read_json_input(source)))
+
+
+def plan_rows(rows: list[dict]) -> dict:
     """The set as it will be entered, and its code. Nothing is opened"""
-    entries, problems = _checked(_rows(form_session.read_json_input(source)))
+    entries, problems = _checked(rows)
     if problems or not entries:
         return {"ok": False, "code": "bad_plan", "problems": problems or ["the set is empty"], "error": "the set cannot be entered as it is",
                 "next": "fix it and run profile set --plan again; nothing was opened"}
     data = set_plan.write(store.settings()["expected_account"], entries)
-    return {"entries": [{"n": n, "section": e["section"], **e["values"]} for n, e in enumerate(entries, 1)], "confirm_code": data["code"],
+    return {"entries": [{"n": n, "section": e["section"], **({"change": e["change"]} if e.get("change") else {}), **e["values"]} for n, e in enumerate(entries, 1)], "confirm_code": data["code"],
             "summary": f"{len(entries)} items, nothing is entered",
             "next": f"show every item in full, one yes for the whole set; then profile set --confirm {data['code']} (in the background)"}
 
@@ -111,7 +120,8 @@ def _load(confirm: str | None, is_resume: bool) -> tuple[dict | None, dict | Non
 def _name(entry: dict, recipe: dict) -> str:
     if entry["section"] == "banner":
         return "Banner"
-    return f"{recipe['title']}: {' '.join(str(entry['values'][recipe['main_role']]).split())}"
+    title = " ".join(str(entry["values"].get(recipe["main_role"], entry.get("change"))).split())
+    return f"{recipe['title']}: " + (f"{entry['change']} > {title}" if entry.get("change") not in (None, title) else title)
 
 
 def _show(text: str) -> None:
@@ -200,7 +210,7 @@ def _order(state: dict, recipes_of: dict, result: dict) -> dict:
     wrong = []
     for name, facts in result.get("sections", {}).items():
         recipe, titles = recipes_of[name], facts.get("titles") or []
-        wanted = [" ".join(str(e["values"][recipe["main_role"]]).split()) for e in state["entries"] if e["section"] == name] if recipe.get("order") else []
+        wanted = [" ".join(str(e["values"][recipe["main_role"]]).split()) for e in state["entries"] if e["section"] == name and not e.get("change")] if recipe.get("order") else []
         shown = [title for title in titles if title in wanted]
         expected = [title for title in wanted if title in shown]
         if list(dict.fromkeys(shown)) != expected:
@@ -229,8 +239,23 @@ def _answer(state: dict, recipes_of: dict, result: dict, seconds: float) -> dict
             "summary": f"{len(done)} of {len(state['entries'])} items are on the profile", "next": "; ".join([*steps, "profile set --resume enters only what is left"])}
 
 
+def undo() -> dict:
+    """The changes of the last set the other way round, as a new plan with its own code"""
+    state, rows = store.read_json(_state_path(), {}), []
+    for entry in state.get("entries", []):
+        was = {name: value for name, value in (entry.get("was") or {}).items() if value}
+        if entry["status"] == "saved" and was:
+            title = entry["values"].get(_sections()[entry["section"]]["main_role"], entry["change"])
+            rows.append({"section": entry["section"], "change": " ".join(str(title).split()), "values": was})
+    if not rows:
+        return {"ok": False, "code": "nothing_to_undo", "error": "the last set changed no entry; a new entry comes out with form remove, the banner with form undo", "next": None}
+    return plan_rows(rows)
+
+
 def command(args) -> dict:
-    """profile set --plan FILE | --confirm CODE | --resume [--names JSON] [--retry N]"""
+    """profile set --plan FILE | --confirm CODE | --resume [--names JSON] [--retry N] | --undo"""
+    if args.undo:
+        return undo()
     if args.plan:
         return plan(args.plan)
     if not args.confirm and not args.resume:
