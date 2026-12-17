@@ -61,6 +61,12 @@ def score(project: dict, points: dict, language: str) -> tuple[int, list[str]]:
     return total, reasons
 
 
+def _for_draft(row: dict) -> dict:
+    """What a draft needs, so nobody has to open projects.json"""
+    return {"description": (row.get("description") or "")[:200], "own_share": row.get("own_share"),
+            "store_links": [link["url"] for link in row.get("links") or [] if link.get("is_store")]}
+
+
 def rank(scan_path: str, out: str | None, language: str = "en", top: int = 15) -> dict:
     data = json.loads(Path(scan_path).expanduser().read_text(encoding="utf-8"))
     points = projects_scan.load_rules()["points"]
@@ -79,5 +85,6 @@ def rank(scan_path: str, out: str | None, language: str = "en", top: int = 15) -
                                ensure_ascii=False, indent=1), encoding="utf-8")
     os.chmod(path, 0o600)
     return {"ok": True, "path": str(path), "projects": len(rows),
-            "top": [{"name": r["name"], "score": r["score"], "needs_ok": r["needs_ok"], "reasons": r["reasons"][:3]} for r in rows[:top]],
+            "top": [{"name": r["name"], "score": r["score"], "needs_ok": r["needs_ok"], "reasons": r["reasons"][:3],
+                     **_for_draft(r)} for r in rows[:top]],
             "summary": f"{len(rows)} projects ranked; needs_ok marks private ones", "next": "show the list; the user picks"}
