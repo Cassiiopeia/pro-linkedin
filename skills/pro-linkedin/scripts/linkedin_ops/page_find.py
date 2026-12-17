@@ -87,10 +87,16 @@ SHOWN_HASHES_SCRIPT = """async elements => Promise.all(elements
   }))"""
 
 
+def hidden_count(scope) -> int:
+    """Pictures behind a "+N" tile"""
+    more = scope.get_by_text(re.compile(r"^\s*\+\s?\d{1,2}\s*$"))
+    return max((int(re.sub(r"\D", "", tile.inner_text())) for tile in visible(more)), default=0)
+
+
 def read_order(page, step: dict, plan: dict) -> None:
     """Stop when the previews show the files in another order; previews the site redrew cannot be compared"""
     wanted = plan["image_hashes"]
     shown = [digest for digest in page.locator(PREVIEW_SELECTOR).evaluate_all(SHOWN_HASHES_SCRIPT) if digest in wanted]
     plan["order_read"] = "same" if shown == wanted else "not_checked"
-    if len(shown) == len(wanted) and shown != wanted:
+    if shown != [digest for digest in wanted if digest in shown]:
         raise StepFailed("picture_order", "the pictures show in another order; nothing was published", step=step["id"])

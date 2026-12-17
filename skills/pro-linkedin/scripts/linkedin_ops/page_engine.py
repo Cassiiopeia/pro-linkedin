@@ -97,7 +97,7 @@ def upload(page, step: dict, plan: dict) -> None:
         raise StepFailed("one_picture_only", "the file box takes one picture only; nothing was published", step=step["id"])
     chooser.set_input_files(files)
     deadline = time.time() + STEP_WAIT_SECONDS
-    while len(visible(page.locator(PREVIEW_SELECTOR))) < previews + len(files):
+    while len(visible(page.locator(PREVIEW_SELECTOR))) + (hidden_count(page) if len(files) > 1 else 0) < previews + len(files):
         if time.time() > deadline:
             raise StepFailed("image_not_shown", "the page shows no preview of the image", step=step["id"])
         page.wait_for_timeout(300)

@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacent
   '<div class="msg-overlay-container"><div role=dialog style="border:1px solid"><button>Close your conversation</button></div></div>'));
 const preview = (input, host) => { if (!MODE.includes('noimage') && input.files.length)
   { let files = [...input.files]; if (MODE.includes('reversed')) files.reverse();
+    const more = MODE.includes('grid') ? files.length - 4 : 0; if (more > 0) { files = files.slice(0, 4); host.insertAdjacentHTML('beforeend', '<b>+' + more + '</b>'); }
     for (const file of files) host.insertAdjacentHTML('beforeend', '<img width=20 height=20 src="' + URL.createObjectURL(file) + '">'); } };
 </script>"""
 

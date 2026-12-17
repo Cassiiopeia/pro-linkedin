@@ -73,7 +73,7 @@ def picture_state(page, plan: dict) -> str:
         rows = other.locator("li, article, [role=listitem]").filter(has_text=wanted)
         widths = rows.first.locator("img").evaluate_all("(all) => all.map(i => i.getBoundingClientRect().width)") \
             if rows.count() else []
-        count = sum(width >= PICTURE_MIN_WIDTH_PIXELS for width in widths)
+        count = sum(width >= PICTURE_MIN_WIDTH_PIXELS for width in widths) + (hidden_count(rows.first) if widths else 0)
         link = rows.first.locator("a[href*='urn:li:activity:']") if is_post and rows.count() else None
         found = re.search(r"urn:li:activity:(\d+)", link.first.get_attribute("href")) if link and link.count() else None
         if found:
