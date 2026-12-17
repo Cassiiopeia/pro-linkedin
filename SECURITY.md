@@ -8,6 +8,6 @@ and never paste cookies, tokens, passwords or account screenshots anywhere.
 - A browser profile with your LinkedIn session, stored under `~/.pro-linkedin/`. Anyone with your files can use it.
 - Credentials, only if you choose to store them; they are referenced by name in settings.
 
-## Automation risk
+## Pacing and confirmation
 
-LinkedIn restricts automated access. Keep the pacing limits, keep confirmation on, and use it at your own risk.
+Actions run one at a time with a pause in between, and every change waits for your yes. Both are on by default.

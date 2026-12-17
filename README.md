@@ -38,7 +38,7 @@ Known limits (early release): `pro-linkedin --version` is not supported yet ([#3
 
 Site: <https://cassiiopeia.github.io/pro-linkedin/> · Help: [SUPPORT.md](SUPPORT.md)
 
-### Why an installer may show "High Risk"
+### About the installer's security rating
 
 `npx skills add` shows the ratings of [skills.sh](https://skills.sh/Cassiiopeia/pro-linkedin). Snyk rates this skill
 High. What its three findings are about, and what is true:
@@ -79,4 +79,4 @@ High. What its three findings are about, and what is true:
 
 MIT
 
-<sub>LinkedIn is a trademark of LinkedIn Corporation. Linkku is an independent project. LinkedIn's [User Agreement](https://www.linkedin.com/legal/user-agreement) limits automation and applies to your account.</sub>
+<sub>LinkedIn is a trademark of LinkedIn Corporation. Linkku is an independent project.</sub>

@@ -35,7 +35,7 @@
   "answer_3": "Google이나 LinkedIn 비밀번호는 터미널에서 입력하면 시스템 키체인에 저장됩니다. 입력한 비밀번호는 화면에 보이지 않고 명령어에도 포함되지 않습니다. 브라우저에서 로그인하면 링꾸는 비밀번호를 저장하지 않습니다.",
   "question_5": "지금 바로 쓸 수 있나요?",
   "answer_5": "네. 설치하고 해 온 일을 말해 주세요. 기능별로 확인한 곳은 위 표에 있습니다.",
-  "disclaimer": "LinkedIn은 LinkedIn Corporation의 상표이며, 링꾸는 독립 프로젝트입니다. LinkedIn 이용약관은 자동화를 제한하며, 사용하는 계정에 적용됩니다.",
+  "disclaimer": "LinkedIn은 LinkedIn Corporation의 상표이며, 링꾸는 독립 프로젝트입니다.",
   "source": "소스 코드",
   "issues": "문제 알리기",
   "milestones": "마일스톤",

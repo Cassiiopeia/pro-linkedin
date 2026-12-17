@@ -35,7 +35,7 @@
   "answer_3": "If you sign in with Google or a LinkedIn password, you type it hidden in your own terminal and it is kept in your system keychain. It is never passed as a command argument. If you sign in yourself in the window, no password is stored.",
   "question_5": "Can I use it now?",
   "answer_5": "Yes. Install it and say what you made. The table above shows where each action has run.",
-  "disclaimer": "LinkedIn is a trademark of LinkedIn Corporation. Linkku is an independent project. LinkedIn's User Agreement limits automation and applies to your account.",
+  "disclaimer": "LinkedIn is a trademark of LinkedIn Corporation. Linkku is an independent project.",
   "source": "Source code",
   "issues": "Report a problem",
   "milestones": "Milestones",
