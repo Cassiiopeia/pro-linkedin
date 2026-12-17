@@ -2,24 +2,17 @@
 
 ![Before and after: a made-up test profile](site/img/linkku-before-after.en.jpg)
 
-**링꾸 (Linkku)** decorates **your own** LinkedIn profile by conversation: banner, headline, About, featured, experience
-and a post to announce what you are proud of. You sign in once, say what you made or won, see the profile before and
-after, and `profile apply` puts post, award, certificate and education entries on the profile after one yes. Posts, comments and reads are helpers. (The package keeps the name
-`pro-linkedin`; the example above is made-up.)
+**Your work deserves a better profile. 링꾸 (Linkku) builds it with you, by conversation.**
 
-**Works now, only on a local test site so far:** `profile apply` (post, award, certificate, education; resumes after a security check; undo data per entry). **Refused on the real site:** featured (labels not learned yet). **Not applied yet, do by hand:** headline, About, banner upload, experience, skills. **Not yet proven on the real site:** `profile apply` itself and reading the profile back, the banner on a phone, the limits
-taken from third-party sources, your choice of picture style. Treat the first real run as a trial.
+Tell your AI agent what you made or won. Linkku reads your profile, suggests a banner, headline, About, featured work and
+experience, and shows before and after side by side. You say yes, and it goes up.
 
-Write and manage **your own** LinkedIn by talking to your AI agent. It drafts, shows you exactly what it will do, and
-publishes only after you say yes.
+- **Decorate your profile**: banner, headline, About, featured, experience, and a post to announce what you are proud of
+- **Write in your voice**: posts, comments and replies drafted from your own projects and the way you talk
+- **See what landed**: views, reactions, comments, and who visited your profile
+- **You decide**: every change is shown first, and only what you approve is published
 
-[한국어](README.ko.md)
-
-> LinkedIn's [User Agreement](https://www.linkedin.com/legal/user-agreement) restricts
-> automated access. pro-linkedin runs in your own browser, on your own account, one confirmed action at a time and at
-> a human pace, and it is read-mostly by default. Your account can still be restricted.
-
-**Status: early.** See the [milestones](https://github.com/Cassiiopeia/pro-linkedin/milestones) for what comes next.
+[한국어](README.ko.md) · [Website](https://cassiiopeia.github.io/pro-linkedin/) · [Milestones](https://github.com/Cassiiopeia/pro-linkedin/milestones)
 
 ## Install
 
@@ -73,6 +66,17 @@ High. What its three findings are about, and what is true:
 2. Personal data stays on your computer (`~/.pro-linkedin/`). Nothing personal is in this repository or the package.
 3. Scripts do the deterministic work and return JSON; your agent does the judgement.
 
+## What works today
+
+| Item | State |
+|---|---|
+| Text posts, deleting your own posts, reading views, reactions and notifications | Run on real LinkedIn |
+| Posts, awards, certificates and education in one go (`profile apply`), with resume and undo data | Run on the test site |
+| Image posts, comments, replies, profile photo | Run on the test site |
+| Headline, About, banner, experience, skills, featured | Linkku writes the text and draws the banner; you paste them in |
+
 ## License
 
 MIT
+
+<sub>LinkedIn is a trademark of LinkedIn Corporation. Linkku is an independent project. LinkedIn's [User Agreement](https://www.linkedin.com/legal/user-agreement) limits automation and applies to your account.</sub>
