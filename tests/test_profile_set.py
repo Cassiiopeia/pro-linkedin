@@ -28,7 +28,7 @@ class SetCase(FixtureCase):
 class FeaturedSet(SetCase):
     def test_three_cards_stand_in_the_order_of_the_list(self):
         for modes in (["empty"], ["empty", "ko", "slow"], ["empty", "by_dialog"], ["empty", "pencil", "ko"], ["empty", "late_preview"],
-                      ["empty", "late_list"], ["empty", "stay"]):
+                      ["empty", "late_list"], ["empty", "stay"], ["empty", "preview_second", "ko"]):
             with self.subTest(modes=modes):
                 self.mode(*modes)
                 code = self.plan(self.cards(description=f"For {modes}"))
@@ -92,6 +92,13 @@ class FeaturedSet(SetCase):
         self.assertEqual([row["status"] for row in done["done"]], ["saved", "already_there", "already_there"], done)
         self.assertEqual(self.titles(), ["Card 1", "Card 2", "Card 3"])
 
+    def test_cards_that_are_drawn_late_are_not_entered_again(self):
+        self.mode("empty")
+        self.run_set(self.plan(self.cards(2, description="Early")))
+        self.mode("late_list")
+        done = self.run_set(self.plan(self.cards(2, description="Late")))
+        self.assertEqual([row["status"] for row in done["done"]], ["already_there", "already_there"], done)
+
     def test_only_the_newest_set_is_entered(self):
         self.mode("empty")
         picture = self.home / "changed.png"
@@ -113,6 +120,12 @@ class FeaturedSet(SetCase):
         done = self.call("profile", "set", "--resume", "--names", names)
         self.assertTrue(done["ok"], done)
         self.assertEqual(self.titles(), ["Card 1"])
+
+    def test_a_link_linkedin_cannot_load_is_named(self):
+        self.mode("empty", "no_preview")
+        done = self.run_set(self.plan(self.cards(1, description="Dead link")))
+        self.assertEqual((done["ok"], done["not_done"][0]["code"]), (False, "link_not_loaded"), done)
+        self.assertEqual(self.state(), [])
 
     def test_a_save_that_is_not_seen_is_not_repeated(self):
         self.mode("empty", "lost")

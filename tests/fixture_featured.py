@@ -2,7 +2,8 @@
 back to the profile), its overflow menu offers Add a link, one window takes the address, Add, then title and description; a toast says Saving.
 Modes: ko, oldest_first, by_dialog (the list is reached only through Add to profile > Featured), pencil (older page: pencil and + on the
 profile), refuse, lost (saved, but the list never shows it), slow, odd_labels, late_preview (the page replaces the typed title once), late_list (the cards come a second after the page, the first press
-of the menu is lost), member_other,
+of the menu is lost, and a list scrolled too early has no buttons on its cards), member_other,
+no_preview (a link whose page cannot be loaded: Try again never helps), preview_second (Try again helps the first time),
 broken (Card 3 is refused twice), broken_once (Card 3 is refused the first time), stay (the list changes only after loading it again)"""
 import json
 import sys
@@ -12,12 +13,12 @@ CARDS, STATE, MODE = [], [], set()
 TEXTS = {"en": {"menu": "Featured overflow menu", "dismiss": "Dismiss", "back": "Back", "article": "Add an article", "image": "Add an image", "document": "Add a document", "empty": "Nothing to see for now", "other": ["Get started", "Position", "Education", "About", "Skills"],
                 "pencil": "Edit featured", "plus": "Add featured", "section": "Featured", "addsection": "Add profile section", "group": "Recommended",
                 "link": "Add a link", "post": "Add a post", "url": "Paste or type a link to an article, file or video.", "add": "Add", "title": "Title",
-                "description": "Description", "picture": "Edit thumbnail", "apply": "Apply", "save": "Save", "saving": "Saving", "delete": "Delete", "ask": "Delete this item?",
+                "description": "Description", "picture": "Choose thumbnail image", "apply": "Apply", "save": "Save", "saving": "Saving", "again": "Try again", "unloaded": "We couldn't load a preview for this link.", "delete": "Delete", "ask": "Delete this item?",
                 "edit": "Edit", "refused": "Please enter a valid title", "notify": "Share this update with your network", "search": ""},
          "ko": {"menu": "추천 항목 더보기 메뉴", "dismiss": "닫기", "back": "뒤로", "article": "글 추가", "image": "이미지 추가", "document": "문서 추가", "empty": "아직 항목이 없습니다", "other": ["시작하기", "경력", "학력", "소개", "보유기술"],
                 "pencil": "추천 항목 수정", "plus": "추천 항목 추가", "section": "추천", "addsection": "프로필 섹션 추가", "group": "추천 항목",
                 "link": "링크 추가", "post": "게시물 추가", "url": "글, 파일 또는 동영상의 링크를 붙여 넣거나 입력하세요.", "add": "추가", "title": "제목",
-                "description": "설명", "picture": "썸네일 이미지 수정", "apply": "적용", "save": "저장", "saving": "저장 중", "delete": "삭제", "ask": "이 항목을 삭제할까요?",
+                "description": "설명", "picture": "썸네일 이미지 선택", "apply": "적용", "save": "저장", "saving": "저장 중", "again": "다시 시도", "unloaded": "링크 미리보기를 불러올 수 없습니다.", "delete": "삭제", "ask": "이 항목을 삭제할까요?",
                 "edit": "수정", "refused": "올바른 제목을 입력하세요", "notify": "인맥에게 이 소식을 알리기", "search": ""}}
 
 PAGE = """<!doctype html><meta charset=utf-8><title>profile</title><body style="margin:0;min-height:2600px;font-family:sans-serif;background:#f4f2ee">
@@ -41,14 +42,14 @@ function profile() {
     + (cards.length && has('pencil') ? `<section><h2>${T.section}</h2><button aria-label="${T.plus}" onclick="menu()">+</button>
        <button aria-label="${T.pencil}" onclick="list()">e</button><ul>${cards.map(c => card(c, false)).join('')}</ul></section>` : '');
 }
-let isFirst = true;
+let isFirst = true, isScrolled = false;
 function list() {
   if (has('late_list') && isFirst) { isFirst = false; history.pushState({}, '', ME + 'details/featured/');
     main.innerHTML = `<section><h2>${T.section}</h2><button aria-label="${T.menu}">+</button></section>`;
-    setTimeout(list, 2500); setTimeout(() => { const b = main.querySelector('button'); b.onclick = () => b.onclick = menu; }, 2550); return; }
+    setTimeout(() => { isScrolled = scrollY > 0; scrollTo(0, 0); list(); }, 2500); setTimeout(() => { const b = main.querySelector('button'); b.onclick = () => b.onclick = menu; }, 2550); return; }
   history.pushState({}, '', ME + 'details/featured/');
   main.innerHTML = `<section><h2>${T.section}</h2><button aria-label="${has('pencil') ? T.plus : T.menu}" onclick="menu()">+</button>
-    <ul>${cards.map(c => card(c, true)).join('')}</ul><p style="height:1800px">${cards.length ? 'Text below the list' : T.empty}</p></section>`;
+    <ul>${cards.map(c => card(c, !isScrolled)).join('')}</ul><p style="height:1800px">${cards.length ? 'Text below the list' : T.empty}</p></section>`;
 }
 const isList = () => location.pathname.includes('/details/');
 const redraw = () => isList() ? list() : profile();
@@ -67,7 +68,10 @@ function link() {
     <button>${T.dismiss}</button><button>${T.back}</button><button disabled>${T.save}</button>`);
   const box = d.querySelector('input'), add = d.querySelector('#a');
   box.oninput = () => add.disabled = !box.value.startsWith('http');
-  add.onclick = () => setTimeout(() => { d.remove(); form(null, box.value); }, has('slow') ? 4000 : 800);
+  const go = () => { d.remove(); form(null, box.value); };
+  const fail = isLast => { add.disabled = true; const p = el(`<div><p>${T.unloaded}</p><button>${T.again}</button></div>`); d.append(p);
+    p.querySelector('button').onclick = () => { p.remove(); setTimeout(() => isLast ? go() : fail(false), 700); }; };
+  add.onclick = () => setTimeout(() => has('no_preview') || has('preview_second') ? fail(has('preview_second')) : go(), has('slow') ? 4000 : 800);
 }
 function form(id, url) {
   const old = cards.find(c => c.id === id) || {title: 'Title from the page', description: 'Text from the page', url};

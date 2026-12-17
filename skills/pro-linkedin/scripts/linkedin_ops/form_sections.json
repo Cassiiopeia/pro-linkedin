@@ -20,7 +20,7 @@
       "opener": ["featured.{0,12}(menu|more|options)|추천.{0,12}(메뉴|더 ?보기|옵션)", "add (a )?(new )?(featured|link|item)|^add( to)? featured|추천.{0,6}추가|링크 추가|^(add|추가)$"],
       "steps_before_save": ["Add", "Next", "추가", "다음"],
       "further": ["add (a )?link|^links?$|링크 추가|^링크$", "^(add|next|continue|추가|다음|계속)$"],
-      "file_buttons": ["(change|edit|upload|add|replace).{0,12}(image|photo|picture|thumbnail|media)|(이미지|사진|썸네일|미디어).{0,6}(변경|수정|편집|업로드|추가)", "upload|업로드"],
+      "file_buttons": ["(change|edit|upload|add|replace|choose|select).{0,12}(image|photo|picture|thumbnail|media)|(이미지|사진|썸네일|미디어).{0,6}(변경|수정|편집|업로드|추가|선택)", "upload|업로드"],
       "main_role": "title",
       "needed": ["url"],
       "order": "newest_first",

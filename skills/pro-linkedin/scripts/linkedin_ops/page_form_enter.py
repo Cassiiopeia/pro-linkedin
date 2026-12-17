@@ -2,6 +2,8 @@
 browser.py appends this file to page_engine.py. Only values with a yes are typed; a step that is not clear goes back to the agent before saving"""
 
 FORM_STEPS_MAX = 5  # 링크 추가 > 주소 > 추가 > 제목·설명처럼 이어지는 창의 상한
+FORM_TRY_AGAIN_WORDS = re.compile(r"^(try again|retry|다시 시도.{0,6}|재시도)$", re.IGNORECASE)
+FORM_TRY_AGAIN_SECONDS = (1, 4)  # 다시 누르기 전의 쉼, 횟수만큼 시도
 FORM_STEP_WAIT_SECONDS = 20  # 주소의 미리보기를 LinkedIn 이 가져오는 시간
 
 
@@ -58,6 +60,27 @@ def form_wait_change(page, plan: dict, before: tuple) -> bool:
     return False
 
 
+def form_try_again(page, plan: dict) -> bool:
+    """LinkedIn sometimes cannot load the page behind a link and offers Try again: pressed a few times. True when the form goes on"""
+    for seconds in (*FORM_TRY_AGAIN_SECONDS, None):
+        again = next((row for row in form_button_rows(page) if FORM_TRY_AGAIN_WORDS.match(row["name"])), None)
+        if again is None:
+            return True
+        if seconds is None:
+            raise form_unclear(page, plan, "link_not_loaded", "LinkedIn could not load a preview for this link; nothing was saved")
+        page.wait_for_timeout(seconds * 1000)
+        before = ([f["key"] for f in form_fields(page)], form_buttons(page))
+        form_press_control(again["element"])
+        form_until(page, lambda: ([f["key"] for f in form_fields(page)], form_buttons(page)) != before, 3)  # (누르면 버튼이 잠시 사라짐)
+        form_until(page, lambda: any(FORM_TRY_AGAIN_WORDS.match(name) for name in form_buttons(page)) or form_fields_fit(page, plan), FORM_STEP_WAIT_SECONDS)
+
+
+def form_fields_fit(page, plan: dict) -> bool:
+    """A field for a value that is still to be typed is there"""
+    waiting = {role: value for role, value in plan["values"].items() if role not in plan["placed"]}
+    return bool(form_role_fields(form_fields(page), plan["section"]["roles"], waiting, plan["names"]))
+
+
 def form_put_roles(page, plan: dict, waiting: dict) -> None:
     """Fill every role this window has a field for; what is done leaves `waiting`"""
     if form_window(page) is None and "/edit/" not in urlsplit(page.url).path:
@@ -109,7 +132,8 @@ def form_type_entry(page, plan: dict) -> None:
             raise form_unclear(page, plan, "fields_unclear", f"{button['name']!r} stays off: no field took {', '.join(waiting)}", missing=list(waiting))
         pressed.append(button["name"])
         form_press_control(button["element"])
-        if not form_wait_change(page, plan, before):
+        has_changed = form_wait_change(page, plan, before) and form_try_again(page, plan)
+        if not has_changed:
             raise form_unclear(page, plan, "no_next_step", f"nothing new after {button['name']!r}")
     else:
         raise form_unclear(page, plan, "fields_unclear", "the form has more windows than expected", missing=list(waiting))
