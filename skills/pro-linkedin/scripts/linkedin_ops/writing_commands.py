@@ -62,7 +62,7 @@ def topics(args) -> dict:
         return nudge.nudge(args.title, args.category, args.repo or "", args.is_private, args.session or "")
     if args.action == "set":
         row = backlog.change(args.id, status=args.status, category=args.category, theme=args.theme,
-                             later_reason=args.reason, later_missing=args.missing,
+                             later_reason=args.reason, later_missing=args.missing, later_text=args.text,
                              **(backlog.kept_draft(args.id, args.draft) if args.draft else {}))
         return {"topic": row}
     rows = backlog.listed(args.category or "", args.theme or "", args.series or "", args.status or "", args.limit)
