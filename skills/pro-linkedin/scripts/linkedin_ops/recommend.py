@@ -7,12 +7,13 @@ import json
 import sys
 from pathlib import Path
 
-from linkedin_ops import approvals, profile_check, recommend_items, store
+from linkedin_ops import approvals, natural, profile_check, recommend_items, store
 from linkedin_ops import recommend_talk as talk
 
 LIST_FILE = "recommend.json"
 DECISIONS_FILE = "recommend-decisions.json"
-HAS_TWO_VERSIONS = ("headline", "about")  # 각도가 다른 글 2개
+HAS_TWO_VERSIONS = ("headline", "about")  # 근거가 둘이면 각도가 다른 글 2개, 하나면 1개
+PROSE_KINDS = ("headline", "about")  # 나머지 칸은 경력 규칙으로 검사
 
 
 def _decisions() -> dict:
@@ -55,21 +56,31 @@ def _open_items(saved: dict, decided: dict, rules: dict) -> tuple[list[dict], di
     return [i for i in saved["items"] if not _is_settled(mine[i["id"]], rules["later_days"])], mine
 
 
+def _shown_card(saved: dict, item: dict, decision: dict, rules: dict) -> dict:
+    """같은 근거 줄은 처음 나온 항목에만. 나머지는 "근거 보여 줘"로 확인"""
+    card = talk.card(item, decision, rules, saved.get("language", "en"))
+    seen = saved.setdefault("shown_basis", {})
+    card["basis"] = [line for line in card["basis"] if seen.setdefault(line, item["id"]) == item["id"]]
+    return card
+
+
 def show(rules: dict) -> dict:
     """This round: cards with something to show, and apart from them the texts still to be written"""
     saved = _saved()
     language = saved.get("language", "en")
     open_items, mine = _open_items(saved, _decisions(), rules)
     chosen = recommend_items.next_round(open_items, rules["round_size"])
-    cards = [talk.card(i, mine[i["id"]], rules, language) for i in chosen if not _is_to_write(i, mine[i["id"]])]
+    cards = [_shown_card(saved, i, mine[i["id"]], rules) for i in chosen if not _is_to_write(i, mine[i["id"]])]
+    store.write_json(store.work_folder() / LIST_FILE, saved)  # 어느 근거를 보여 줬는지 기억
     to_write = [{"id": i["id"], "what": i["what"], "now": i["before"], "facts": i["facts"], "blocked_numbers": mine[i["id"]].get("blocked", []),
-                 "versions": 2 if i["section"] in HAS_TWO_VERSIONS else 1} for i in chosen if _is_to_write(i, mine[i["id"]])]
+                 "versions": "1 or 2" if i["section"] in HAS_TWO_VERSIONS else 1} for i in chosen if _is_to_write(i, mine[i["id"]])]
     result = {"ok": True, "items": cards, "to_write": to_write, "left": len(open_items) - len(chosen),
               "left_out": talk.left_out_sentence(saved.get("left_out", []), rules, language)}
     if to_write:
         return {**result, "summary": f"{len(to_write)} texts to write before showing",
-                "next": "write them from facts only (recommend draft --id ID --value TEXT, repeat --value for a second angle; --source for a claim "
-                        "with no number in it), then recommend more; never show to_write to the person"}
+                "next": "write them from facts only (recommend draft --id ID --value TEXT, repeat --value for a second angle only when the facts give one; --source for a claim "
+                        "with no number in it; --said for the person's own words that carry a number), then recommend more; never show to_write "
+                        "to the person. Keep company work, own project and hackathon in separate sentences. A headline says who the person is"}
     if not cards:
         return {**result, "summary": "nothing to do now", "next": "say so and stop; recommend final if something was chosen"}
     return {**result, "summary": f"{len(cards)} to talk through, {result['left']} more after these",
@@ -87,15 +98,22 @@ def propose(data: dict, facts: dict | None, language: str, level: str | None, so
     return {"opening": opening, **show(proposals.rules), "level": level, "unread_sections": data.get("not_read", [])}
 
 
-def _refuse_draft(item: dict, values: list[str], decision: dict, rules: dict) -> dict | None:
+def _refuse_draft(item: dict, values: list[str], decision: dict, rules: dict, said: list[str], is_wish_public: bool) -> dict | None:
     """새 글 검사: 각도 2개, 근거 없는 숫자, 밝히지 않기로 한 숫자"""
-    if item["section"] in HAS_TWO_VERSIONS:
-        if len(values) < 2:
-            return {"ok": False, "code": "needs_two", "error": "write two versions: --value A --value B"}
+    if item["section"] in HAS_TWO_VERSIONS and len(values) > 1:
         if talk.are_alike(values[0], values[1], rules):
             return {"ok": False, "code": "too_alike", "error": "the same facts in another order; use two angles (what was built / who uses it, "
                                                                "or what the person said they want next)"}
-    unsourced = sorted({n for value in values for n in talk.unsourced_numbers(item, value)})
+    # 우리가 쓰는 글에만 거부 (본인이 쓴 글은 알려만 줌): 가운뎃점, "직접", 이직 희망, 번역 말투
+    own_words = "\n".join([*said, *(row["value"] for row in item["facts"])])
+    kind = item["section"] if item["section"] in PROSE_KINDS else "experience"
+    problems = [p for value in values for p in natural.check(value, own_words, kind, {"wish"} if is_wish_public else set())]
+    if problems:
+        return {"ok": False, "code": "not_natural", "problems": problems,
+                "error": "rewrite the text; a job wish needs its own yes first (ask, then draft again with --wish-public)"}
+    if item["section"] == "headline" and any(value.rstrip(" .!").endswith("니다") for value in values):
+        return {"ok": False, "code": "headline_sentence", "error": "a headline is a noun phrase; it never ends in a sentence (~습니다)"}
+    unsourced = sorted({n for value in values for n in talk.unsourced_numbers(item, value, said)})
     if unsourced:
         return {"ok": False, "code": "no_source", "error": f"no fact has these numbers: {', '.join(unsourced)}"}
     blocked = sorted({n for value in values for n in talk.numbers(value) if n in decision.get("blocked", [])})
@@ -104,29 +122,33 @@ def _refuse_draft(item: dict, values: list[str], decision: dict, rules: dict) ->
     return None
 
 
-def decide(item_id: str, typed: str, values: list[str] | None, is_draft: bool = False, sources: list[str] | None = None) -> dict:
+def decide(item_id: str, typed: str, values: list[str] | None, is_draft: bool = False, sources: list[str] | None = None,
+           said: list[str] | None = None, is_wish_public: bool = False) -> dict:
     """yes covers the text shown now; change and draft replace the text and void an earlier yes"""
     saved, rules = _saved(), recommend_items.load_rules()
     item = next((i for i in saved["items"] if i["id"] == item_id), None)
     if not item:
         return {"ok": False, "code": "unknown_item", "error": "no recommendation with this id", "next": "recommend"}
+    if not is_draft and talk.is_basis_request(typed):
+        return {"ok": True, "id": item_id, "basis": talk.basis(item, _decision_for(item, saved.get("account", ""), _decisions()), rules,
+                                                              saved.get("language", "en"))}
     decided = _decisions()
     account, language = saved.get("account", ""), saved.get("language", "en")
     decision = _decision_for(item, account, decided)
     options = talk.options_of(item, decision)
-    is_number_question = bool(talk.employer_numbers(item, options, decision))
+    is_number_question = bool(talk.private_numbers(item, options, decision))
     answer, pick = ("draft", None) if is_draft else talk.read_answer(item, typed, rules, is_number_question)
     if not answer:
         return {"ok": False, "code": "unknown_answer", "error": "not one of the offered words", "next": "ask again with answer_with"}
-    kept = {k: decision[k] for k in ("sources",) if k in decision}
+    kept = {k: decision[k] for k in ("sources", "said") if k in decision}
     shared = decided.get(f"numbers:{account}", {"public": [], "blocked": []})
     if answer == "draft":
-        refusal = {"ok": False, "code": "bad_args", "error": "draft needs --value"} if not values else _refuse_draft(item, values, decision, rules)
+        refusal = {"ok": False, "code": "bad_args", "error": "draft needs --value"} if not values else _refuse_draft(item, values, decision, rules, said or [], is_wish_public)
         if refusal:
             return refusal
-        changed = {**kept, "options": values, "sources": sources or [], "answer": "change" if decision.get("answer") == "change" else None}
+        changed = {**kept, "options": values, "sources": sources or [], "said": said or [], "answer": "change" if decision.get("answer") == "change" else None}
     elif is_number_question and answer != "later":
-        numbers = talk.employer_numbers(item, options, decision)
+        numbers = talk.private_numbers(item, options, decision)
         is_public = answer == "yes"
         shared["public" if is_public else "blocked"] += numbers
         decided[f"numbers:{account}"] = shared
@@ -134,7 +156,7 @@ def decide(item_id: str, typed: str, values: list[str] | None, is_draft: bool = 
     elif answer == "change":
         if not values:
             return {"ok": False, "code": "bad_args", "error": "change needs --value with the person's own text"}
-        changed = {**kept, "options": values, "sources": [], "answer": "change"}
+        changed = {**kept, "options": values, "sources": [], "said": [], "answer": "change"}
         shared["public"] += sorted(talk.numbers(" ".join(values)))  # 본인이 쓴 숫자
         decided[f"numbers:{account}"] = shared
     elif answer == "yes":
@@ -150,7 +172,7 @@ def decide(item_id: str, typed: str, values: list[str] | None, is_draft: bool = 
     decided[item_id] = {**changed, "account": account, "before": item["before"], "date": dt.date.today().isoformat()}
     store.write_json(store.work_folder() / DECISIONS_FILE, decided)
     is_pending = not changed.get("yes_at") and changed.get("answer") not in ("no", "later")
-    card = talk.card(item, _decision_for(item, account, decided), rules, language) if is_pending and not _is_to_write(item, _decision_for(item, account, decided)) else None
+    card = _shown_card(saved, item, _decision_for(item, account, decided), rules) if is_pending and not _is_to_write(item, _decision_for(item, account, decided)) else None
     return {"ok": True, "id": item_id, "answer": answer, "card": card,
             "summary": "show the card and ask again" if is_pending else "recorded; nothing was written to the profile"}
 
@@ -163,7 +185,8 @@ def final() -> dict:
               for i, d in answered if d.get("yes_at")]
     rules, language = recommend_items.load_rules(), saved.get("language", "en")
     left = len(_open_items(saved, decided, rules)[0])
-    say = talk.closing(chosen, {i["id"]: i for i in saved["items"]}, left, rules, language)
+    is_all_by_hand = all(talk.is_by_hand(row["section"]) for row in chosen)
+    say = talk.closing(chosen, {i["id"]: i for i in saved["items"]}, left, rules, language, not is_all_by_hand)
     if not chosen:
         approvals.path().unlink(missing_ok=True)
         return {"ok": True, "items": [], "say": say, "summary": "nothing chosen; nothing can be written"}
@@ -171,9 +194,13 @@ def final() -> dict:
         return {"ok": False, "code": "no_account", "error": "these recommendations were not made from a `profile read`",
                 "next": "profile read, then recommend again"}
     record = approvals.write(saved["account"], saved["profile_read"], chosen)
+    texts = [{"section": row["section"], "text": row["after"]} for row in chosen if row["op"] != "remove" and talk.is_by_hand(row["section"])]
+    hand = talk.by_hand(texts, rules, language) if texts else {}
+    if hand:  # 넣을 수 있는 것처럼 묻지 않음
+        say = f"{say}\n\n{hand['say']}"
     return {"ok": True, "code_to_confirm": record["code"], "path": str(approvals.path()),
             "items": [{"id": i["id"], "now": i["before"], "new": i["after"]} for i in chosen],
-            "say": say, "left": left, "summary": f"{len(chosen)} items chosen; nothing was written",
+            "say": say, "by_hand": hand.get("by_hand", []), "left": left, "summary": f"{len(chosen)} items chosen; nothing was written",
             "next": "show say and ask its question; nothing is written before the person's final yes. "
                     "Any item can still be taken out (decide no, then final again)"}
 
@@ -183,7 +210,7 @@ def recommend_command(args) -> dict:
         is_draft = args.action == "draft"
         if not args.id or not (is_draft or args.answer):
             return {"ok": False, "code": "bad_args", "error": "recommend decide needs --id and --answer; draft needs --id and --value"}
-        return decide(args.id, args.answer or "", args.value, is_draft, args.source)
+        return decide(args.id, args.answer or "", args.value, is_draft, args.source, args.said, args.wish_public)
     if args.action == "final":
         return final()
     if args.action == "more":

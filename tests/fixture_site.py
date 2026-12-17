@@ -281,6 +281,18 @@ def education_list():
         for n, r in enumerate(rows)) + "</ul>"
 
 
+TEXTS = {"headline": "Student", "about": ""}
+
+
+def text_form(name):
+    """저장하면 닫히고, 다시 열면 저장된 글이 채워진 폼"""
+    label = "Headline" if name == "headline" else "About"
+    limit = 220 if name == "headline" else 2600
+    return (f"<div role=dialog id=f><label>{label} <textarea id=box maxlength={limit}></textarea></label>"
+            f"<button onclick=\"send('{name}-edit',{{value:box.value}}).then(()=>f.remove())\">Save</button></div>"
+            f"<script>box.value={json.dumps(TEXTS[name])}</script>")
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -314,6 +326,11 @@ class Handler(BaseHTTPRequestHandler):
         if entry["kind"] == "education-edit":
             rows = [s for s in STATE if s["kind"] == "education"]
             rows[int(entry["id"]) - 100].update({k: v for k, v in entry.items() if k not in ("kind", "id")})
+        if entry["kind"] in ("headline-edit", "about-edit"):
+            TEXTS[entry["kind"].removesuffix("-edit")] = entry["value"]
+        if "hang_before_save" in MODE:  # 저장되기 전에 끊긴 상태
+            time.sleep(60)
+            return
         STATE.append(entry)
         if "hang_after_save" in MODE:  # 저장은 됐는데 화면에 답이 안 오는 상태 (누른 직후 끊김 재현)
             time.sleep(60)
@@ -395,6 +412,8 @@ class Handler(BaseHTTPRequestHandler):
                         + delete_controls("cert", "/in/me/details/certifications/", "Delete certification"))
         elif path.startswith("/in/me/details/featured/edit/forms/"):
             body = FEATURED
+        elif path.startswith(("/in/me/edit/forms/intro/", "/in/me/edit/forms/summary/")):
+            body = text_form("headline" if "/intro/" in path else "about")
         elif path.startswith("/in/me/edit/forms/"):
             body = "<div role=dialog><label>Headline <textarea maxlength=220></textarea></label><button>Save</button></div>"
         elif path.startswith("/feed/update/"):

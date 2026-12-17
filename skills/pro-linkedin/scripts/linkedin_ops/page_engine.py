@@ -232,6 +232,8 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
         if step.get("must_be_empty") and normalize(read_value(element)) not in ("", normalize(values[param])):
             raise StepFailed("leftover_text", "the box already holds unsent text; keep or clear it first",
                              step=step["id"])
+        if action == "fill":  # 덮어쓰기 전 값 (되돌리기와 바뀜 확인용)
+            state.setdefault("before", {})[param] = read_value(element)
         if action == "fill_editor":
             element.click()
         element.fill(values[param])
@@ -359,7 +361,7 @@ def fill(page, plan: dict) -> dict:
     if plan["final"].get("needs_dialog"):
         confirm_dialog(page).evaluate("(e, [a, v]) => e.setAttribute(a, v)", [DIALOG_STAMP_ATTRIBUTE, plan["stamp"]])
     page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [STAMP_ATTRIBUTE, plan["stamp"]])
-    return {"ok": True, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}),
+    return {"ok": True, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}), "before": state.get("before", {}),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
             "screenshot": screenshot(page, plan)}
 
