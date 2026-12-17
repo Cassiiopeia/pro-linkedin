@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, set_preview, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, set_preview, start, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -130,6 +130,8 @@ def build_parser() -> JsonArgumentParser:
     featured.add_argument("--change", type=int, help="redo the picture of card N only")
     featured.add_argument("--picture", help="with --change: the picture the user chose")
     featured.add_argument("--lang", default="ko", help="language of the profile (share picture of that language)")
+    starting = add("start", start.command, "what is already saved and the next step, from files only (no page load)")
+    starting.add_argument("--lang", default="ko")
     profiler = add("profile", profile_commands.profile_command, "score a profile snapshot against its own level (beginner, junior, senior)")
     profiler.add_argument("action", choices=["check", "text-plan", "text-check", "entries", "apply", "read"])
     profiler.add_argument("--out", help="read: private folder for profile.json, page copies and pictures")
@@ -161,6 +163,7 @@ def build_parser() -> JsonArgumentParser:
     guide.add_argument("--input", default="-", help="JSON snapshot of the profile (as for profile check); - for stdin")
     guide.add_argument("--facts", help="projects.json from `projects rank`")
     guide.add_argument("--answer", choices=list(next_gap.ANSWERS), help="the user's answer to the item given by --id")
+    guide.add_argument("--words", help="the user's own words, kept as a note")
     guide.add_argument("--id")
     guide.add_argument("--level", choices=["beginner", "junior", "senior"])
     guide.add_argument("--lang", choices=["en", "ko"], default="en")

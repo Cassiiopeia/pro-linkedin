@@ -5,7 +5,7 @@ Read when building or changing the profile. Flow and wording: `conversation.md`.
 ## Flow
 
 1. **Sign in once.** `setup` > `doctor` > `login` (First run in SKILL.md). Never ask again while `login` says signed in.
-2. **Look.** After one yes to reading: `profile read --out DIR` (private folder; nothing is pressed) and the user's own work. Level (beginner, junior, senior): ask only if the profile does not show it; never invent facts.
+2. **Look.** After one yes to reading: `profile read` (private folder; nothing is pressed) and the user's own work. Level (beginner, junior, senior): ask only if the profile does not show it; never invent facts.
 3. **Recommend, one section at a time** (`conversation.md`): what you found, why it helps, the text, one question. Keep only what got a yes.
    Commands: `recommend` (below) covers the whole list; single checks: `profile check --input -` (gaps by level) > `profile text-plan` (headline, About facts) > `profile entries` (featured, projects, skills, experience) > `banner check` > `brag plan`.
 4. **Show before and after in the chat.** Run `profile text-check`, `brag check`, `banner render`, `brag card`, `brag preview`; put the full texts in the message and send pictures into the chat.
@@ -16,13 +16,7 @@ Read when building or changing the profile. Flow and wording: `conversation.md`.
 
 `profile apply` needs `setup` > `doctor` > `login` done first. Everything before step 5 changes nothing on LinkedIn.
 
-## `recommend`
-
-After `profile read`: `recommend --input DIR/profile.json [--facts projects.json] --lang ko` gives the opening and up to 3 cards. Nothing is written to any site.
-- Show each card (what, why or say, now > new, basis, answer_with); record the person's own words: `recommend decide --id ID --answer "네"` ("고칠래" needs `--value`).
-- `to_write` is not shown to the person: write it from its facts, `recommend draft --id ID --value TEXT` (headline and About may repeat `--value` for a second angle; `--source` for a claim without a number; `--said` for the person's words carrying a number), then `recommend more`.
-- A job wish in a draft is refused: ask first, after a yes add `--wish-public`.
-- `recommend final` lists only the items with a yes and writes `approved.json`; `profile apply --approved` writes its headline and About (the rest is in `not_yet`).
+`recommend` (cards, drafts, answers, final): `first-talk.md`.
 
 ## What the tool applies, and what is not proven
 
