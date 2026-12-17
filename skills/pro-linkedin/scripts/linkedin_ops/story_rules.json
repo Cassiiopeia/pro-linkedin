@@ -1,0 +1,30 @@
+{
+  "parts": ["what", "thought", "scene", "change", "thanks", "now", "fact", "link", "picture", "keep_out"],
+  "parts_to_use": ["what", "thought", "scene", "change", "thanks", "now"],
+  "kinds": {
+    "retrospective": ["what", "scene", "thought", "change", "now"],
+    "story": ["what", "scene", "change"],
+    "learned": ["what", "scene", "change"],
+    "news": ["what", "scene"],
+    "thought": ["thought", "scene"]
+  },
+  "questions": {
+    "what": {"ko": "어떤 일이었는지 한두 문장으로 말해 주세요.", "en": "What was it, in a sentence or two?"},
+    "scene": {"ko": "가장 기억나는 장면 하나만 들려주세요. 누가 뭐라고 했거나, 막혔거나, 예상과 달랐던 때요.", "en": "Tell me the one moment you remember best: something someone said, something that broke, something you did not expect."},
+    "thought": {"ko": "해 보기 전과 생각이 달라진 게 있어요?", "en": "Is there anything you see differently now?"},
+    "change": {"ko": "그 일 뒤로 뭘 바꾸셨어요?", "en": "What did you change after that?"},
+    "now": {"ko": "지금은 어떻게 쓰고 있어요?", "en": "What is happening with it now?"}
+  },
+  "look_first": [
+    "what they already said in this chat",
+    "the project's git history around those dates: what was removed, renamed, added right after a meeting",
+    "notes, minutes and transcripts in the folders they work in",
+    "a chat or another computer only when the person names it"
+  ],
+  "max_characters": 2900,
+  "min_shared_ratio_item": 0.3,
+  "min_shared_ratio_paragraph": 0.25,
+  "feeling_pattern": "오래 남|실감|와닿|뜻깊|값진|소중한 (?:경험|시간)|잊지 못|가슴|벅찼|감회",
+  "activity_pattern": "(?:제출|진행|작성|참여|수행|완료|실시|제작)(?:했|하였)[가-힣]*",
+  "max_activity_sentences": 2
+}
