@@ -21,7 +21,8 @@ class BannerForm(FixtureCase):
         return len(self.state())
 
     def test_one_yes_puts_the_banner_on_the_profile(self):
-        for modes in ([], ["ko"], ["two_step"], ["ko", "two_step", "hidden_input"], ["shadow"], ["no_banner"]):
+        for modes in ([], ["ko"], ["two_step"], ["ko", "two_step", "hidden_input"], ["shadow"], ["no_banner"], ["real_path"],
+                      ["real_path", "ko", "first_window_back"]):
             with self.subTest(modes=modes):
                 before = self.saved()
                 opened = self.put_in(*modes)

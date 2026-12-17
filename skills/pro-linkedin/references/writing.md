@@ -21,10 +21,35 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 - Every named thing gets one plain phrase on what it is for ("meal-bot, 학과 식단을 알려 주는 봇").
 - A wish to leave or a job search is never public by default (`profile.md`).
 - No skeleton. Tell what happened, the way the person would tell a colleague. Stop when the facts end.
-- A short dry post beats a warm invented one. One sentence can be the whole post.
+- A short dry post beats a warm invented one. But what the person did say, their opinions, doubts and surprise above all, is the best part: never shorten it to a fact.
 - Pick the first sentence by what this text has to say.
 - A difficulty, a lesson, thanks or a feeling appear only when the person said one. None is owed.
-- No section names inside a text, no list of virtues, no closing line that sums up.
+- No section names inside a text, no list of virtues, no empty closing line. A wish or recommendation they said is a good ending.
+
+## When they talk it out (a long message, voice input)
+
+They give you thoughts in the order they came. Your work is the order and the sentences, not a summary.
+
+1. Collect every **thought** (what surprised them, what was hard, what they see differently now, whom they thank, what they want to happen). Then the facts needed to understand them. Activities nobody would miss are left out: "made a manual, uploaded a video, submitted tests" says nothing about the person.
+2. One paragraph per thought: what happened, then what they made of it. Connect the paragraphs the way they did ("간단한 프로젝트였지만 대회는 그렇지 않았다").
+3. Voice input has wrong words and broken sentences. Write what they meant; ask only when a name or a fact is unclear. Never copy a slip.
+4. Before you show it, check: is each thought they said in there? Is there a paragraph that could stand in anybody's post? Would it sound natural read aloud, with short and long sentences mixed? Rewrite first, show then.
+
+**"딱딱해", "재미없어", "못 쓴다" means the build is wrong, not the endings.** Go back to their words, choose another order, and write it new. Sentences they dictate while correcting are the sound to aim for: carry that sound through the whole text.
+
+**A retrospective (회고)**: a plain title line ("예시 해커톤 회고록"), what it was and what they brought, what it was really like, what changed in how they think, people to thank, what happens with the work now. Endings: ~다 reads naturally here; what they ask for wins. Links at the end (a post cannot put a link behind a word).
+
+```text
+예시 해커톤 회고록
+
+우리 팀은 동네 가게의 남은 빵을 알려 주는 앱 빵지도를 들고 본선까지 갔다.
+
+앱은 간단했지만 대회는 그렇지 않았다. 내야 할 서류가 생각보다 훨씬 많았고, 하나를 끝내면 다음 것이 기다리고 있었다. 벅찼지만 어떻게든 하나씩 따라갔다.
+
+그동안은 기능을 많이 넣으면 좋은 앱이라고 생각했다. 가게 사장님 세 분을 만나고 나서 생각이 바뀌었다. 바쁜 시간에 버튼 두 개를 누를 여유가 없다고 하셨다. 그날 화면 네 개를 지웠다.
+
+상은 받지 못해 아쉽다. 그래도 두 가게는 지금도 빵지도를 쓰고 있다. 대회용으로 끝내지 않고 계속 만들어 보려고 한다.
+```
 
 ## Never (the check refuses them; words the person wrote themselves pass)
 | Not this | Instead |

@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -235,6 +236,7 @@ def main(argv: list | None = None) -> int:
     argv, output_fields = split_output_options(sys.argv[1:] if argv is None else argv)
     is_brief = "--brief" in argv
     argv = [token for token in argv if token != "--brief"]
+    started = time.monotonic()
     try:
         payload = run(argv)
     except BadArgumentsExit as error:
@@ -244,6 +246,7 @@ def main(argv: list | None = None) -> int:
     payload.setdefault("code", "ok" if payload["ok"] else "error")
     payload["summary"] = payload.get("summary") or payload.get("error") or "done"
     payload.setdefault("next", None)
+    payload.setdefault("seconds", round(time.monotonic() - started, 1))
     if output_fields is not None and payload["ok"]:
         text, is_found = render_fields(payload, output_fields)
     else:
