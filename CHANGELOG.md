@@ -2,6 +2,13 @@
 
 Entries follow the `feat` and `fix` commits. Versions follow [SemVer](https://semver.org/).
 
+## [0.4.0]
+
+### Added
+- **Posts with up to 20 pictures**, in your order, entered with one command
+- Picture candidates on one numbered sheet: answer "3, 1, 5" and that is the post
+- `start`: the first talk needs one command and far less reading, so the answer comes sooner
+
 ## [0.3.3]
 
 ### Fixed
