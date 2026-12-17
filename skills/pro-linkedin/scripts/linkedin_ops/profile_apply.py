@@ -171,7 +171,7 @@ def _run_entry(entry: dict, save=lambda: None) -> dict:
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
         json.dump(entry["values"], handle, ensure_ascii=False)
     try:
-        prepared = commands.prepare_command(argparse.Namespace(action=entry["action"], input=handle.name, is_from_apply=True))
+        prepared = commands.prepare_command(argparse.Namespace(action=entry["action"], input=handle.name, is_from_apply=True, known=entry.get("before")))
     finally:
         Path(handle.name).unlink(missing_ok=True)
     if not prepared.get("draft"):
@@ -270,7 +270,8 @@ def _summary(state: dict, stop: dict | None) -> dict:
     why = (stop or {}).get("code", "stopped")
     return {"ok": False, "code": why, **base, "summary": f"stopped at entry {left[0]}: {why}; entries left: {left}",
             "error": (stop or {}).get("error"), "next": (stop or {}).get("next") or "profile apply --resume",
-            **{key: (stop or {})[key] for key in ("ask_user", "signed_in_as") if key in (stop or {})}}
+            **{key: (stop or {})[key] for key in ("ask_user", "signed_in_as", "candidates", "step") if key in (stop or {})},
+            **profile_apply_approved.unsaved_texts(state["entries"], why)}
 
 
 # 이 멈춤 뒤에는 읽지 않음 (사이트를 더 열지 않음)
@@ -345,8 +346,6 @@ def approved_preview() -> dict:
     if not entries:
         return {"ok": False, "code": "nothing_supported", "not_yet": meta["not_yet"],
                 "summary": "no approved item can be written yet; nothing was written", "next": "give the user the texts to put in"}
-    if not recipes.is_local_site():  # 화면을 배우기 전: 쓰지 않고 글과 붙여 넣을 곳을 돌려줌
-        return profile_apply_approved.by_hand_refusal(entries)
     return preview(entries, meta)
 
 

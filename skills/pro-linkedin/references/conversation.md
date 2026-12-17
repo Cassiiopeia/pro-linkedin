@@ -52,10 +52,40 @@ GitHub에 학과 식단을 알려 주는 봇과 빈 강의실을 찾아 주는 �
 |---|---|
 | 응 | add it to the agreed list |
 | 고쳐 / what they dislike | change that only, show it again |
-| 아니 | leave it out, do not bring it back |
+| 아니 / 다른 거 | note it lightly and show something else; it is not a refusal for good, the idea may come back when there is a new reason |
 | 나중에 | keep it for later (`next --answer later`) |
 | 몰라 | do not ask the same question again: show a draft if the confirmed facts are enough; if something essential is missing, offer to go on later |
 | 그만 | stop, say what is agreed and that you can go on next time |
+
+## Answers that work (made-up people and products)
+
+**Where things stand**, once, when they ask what a profile can hold or want to do all of it. The places come from the fresh read:
+```text
+| 칸 | 어디에 보이나 | 지금 |
+|---|---|---|
+| 배너 | 맨 위 넓은 사진 | 비어 있음 |
+| 헤드라인 | 이름 바로 아래 한 줄 | 학교 이름만 있음 |
+| 대표 작업 | 소개 아래 큰 카드 | 비어 있음 |
+```
+**Two versions, one recommendation:** both in full, then "저는 2번이 좋아요. 첫 줄에서 바로 무엇을 만들었는지 보여요." and one question.
+
+**A set of items is shown whole before any of it goes in:** number, title, one line, link, and all finished pictures together with which one is which:
+```text
+| 번호 | 카드 | 이미지 |
+|---|---|---|
+| 1 | Today's menu \| Lunch Bell | 공유 이미지 (영어) |
+| 2 | Free rooms now \| RoomFinder | 앱 화면으로 만든 것 |
+
+2번은 원래 이미지에서 글자가 잘려 있어서 다시 만들었어요. "응" 하시면 이 두 장을 이 순서로 올릴게요. 원본이 좋으면 "원본"이라고 해 주세요.
+```
+- Look at every picture yourself first: cut text, a shortened product name, the wrong language. Name the flaw, show the repaired one.
+- **A card title is the point in two to four words, then the product name, 27 characters at most in all:** "Today's menu | Lunch Bell", not "Never wonder again what the canteen has today | Lunch Bell". LinkedIn cuts the rest, and the name is what gets lost. A long product name stands alone. What it does, for whom and with what goes into the description, its first sentence carrying the most.
+- The same for every line a visitor only sees the start of (headline, first lines of About, post): the point first.
+- A correction to one item ("제목이 길어") counts for all items of the set: fix them all at once, show the new list once.
+- Pictures: the project's own share image first, in the profile's language when there is one; then a card made from a real screen.
+- **What goes in is what was shown last.** After feedback the earlier version is gone: make the set again, show it again, and enter from that newest plan. Before entering, compare each picture and text with the last one shown.
+- After the yes: one sentence ("네, 두 장 올릴게요."), one command for the whole set, then the result. No account of buttons, scripts or retries.
+- "한 번에 다 해 줘": collect everything into one set and ask once for all of it.
 
 ## The end: list, then one permission
 

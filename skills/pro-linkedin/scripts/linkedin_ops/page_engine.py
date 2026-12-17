@@ -70,43 +70,6 @@ def visible(locator) -> list:
     return [locator.nth(i) for i in range(locator.count()) if locator.nth(i).is_visible()]
 
 
-def matches(place, step: dict, pattern) -> list:
-    if step.get("do") == "select":
-        return [element for element in visible(place.locator("select"))
-                if any(pattern.match(text) for text in element.evaluate(SELECT_NAME_SCRIPT))]
-    if step.get("role") == "text":
-        return visible(place.get_by_text(pattern))
-    if step.get("role"):
-        found = visible(place.get_by_role(step["role"], name=pattern))
-        if found or step["role"] != "textbox":
-            return found
-        # Some editors name themselves only with a placeholder, which is not part of the accessible name
-        return [element for element in visible(place.get_by_role("textbox"))
-                if pattern.match(element.get_attribute("aria-placeholder") or "")]
-    return visible(place.get_by_label(pattern))
-
-
-def find_one(page, step: dict, wait: float = STEP_WAIT_SECONDS):
-    """(element, the name that matched) — exactly one visible match for the first name that matches anything"""
-    deadline = time.time() + wait
-    while True:
-        check_protection(page)  # (every pass while waiting)
-        place = scope_of(page)
-        for name in step["names"]:
-            found = matches(place, step, names_pattern(name))
-            if "index" in step:
-                if len(found) > step["index"]:
-                    return found[step["index"]], name
-            elif len(found) == 1:
-                return found[0], name
-            elif len(found) > 1:
-                raise StepFailed("ambiguous", f"{len(found)} elements are named {name!r}", step=step.get("id"))
-        if time.time() > deadline:
-            raise StepFailed("selector_drift", f"nothing named {step['names']} on the page", step=step.get("id"),
-                             candidates=page.evaluate(CANDIDATES_SCRIPT))
-        page.wait_for_timeout(300)
-
-
 def normalize(text: str) -> str:
     """Rich editors add blank lines between paragraphs; compare without them"""
     return re.sub(r"\n\s*\n+", "\n", (text or "").replace("\xa0", " ")).strip()
@@ -217,7 +180,7 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
     if action == "fill_editor" and state.get("editor") is not None:
         element = state["editor"]
     else:
-        element, state["matched"][step["id"]] = find_one(page, step)
+        element, state["matched"][step["id"]] = find_one(page, with_known(step, plan.get("known", {})))
     if action == "expect_value":  # the form must show the entry the user named (before anything is deleted)
         if normalize(read_value(element)) != normalize(values[param]):
             raise StepFailed("entry_mismatch", "the form shows another entry than the one named; nothing was pressed", step=step["id"])
@@ -348,7 +311,7 @@ def fill(page, plan: dict) -> dict:
     page.on("filechooser", lambda chooser: None)
     page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
     check_login(page)
-    if page_key(page.url) != page_key(plan["url"]):
+    if page_key(page.url) != page_key(plan["url"]) and not is_other_form_address(page.url, plan):
         raise StepFailed("wrong_page", "the site opened a different page", url_path=urlsplit(page.url).path)
     state = {"matched": {}}
     for step in plan["steps"]:

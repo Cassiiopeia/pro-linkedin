@@ -297,10 +297,13 @@ TEXTS = {"headline": "Student", "about": ""}
 def text_form(name):
     """저장하면 닫히고, 다시 열면 저장된 글이 채워진 폼"""
     label = "Headline" if name == "headline" else "About"
+    if "renamed_boxes" in MODE:  # 배운 적 없는 라벨
+        label = "Text field"
+    twin = "<textarea id=twin></textarea>" if "twin_boxes" in MODE else ""
     limit = 220 if name == "headline" else 2600
-    return (f"<div role=dialog id=f><label>{label} <textarea id=box maxlength={limit}></textarea></label>"
+    return (f"<div role=dialog id=f><label>{label} <textarea id=box maxlength={limit}></textarea></label>{twin}"
             f"<button onclick=\"send('{name}-edit',{{value:box.value}}).then(()=>f.remove())\">Save</button></div>"
-            f"<script>box.value={json.dumps(TEXTS[name])}</script>")
+            f"<script>box.value={json.dumps(TEXTS[name])};if(window.twin)twin.value=box.value</script>")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -369,6 +372,11 @@ class Handler(BaseHTTPRequestHandler):
         if "carousel" in MODE and "featured_list" not in MODE and path == "/in/me/details/featured/":
             self.send_response(302)  # 실제 사이트처럼 프로필로 되돌아감
             self.send_header("Location", "/in/me/")
+            self.end_headers()
+            return
+        if "moved_form" in MODE and path.endswith(("/forms/intro/new/", "/forms/summary/new/")):
+            self.send_response(302)
+            self.send_header("Location", path.replace("/new/", "/100/"))
             self.end_headers()
             return
         if "captcha_in_place" in MODE and path.startswith(("/feed/", "/in/me/edit/forms/")):
