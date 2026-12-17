@@ -15,6 +15,7 @@
 
 ## Rules for the agent
 - GitHub: `github connect`, its `ask_user`, a yes, then scan. Never mention an account without saying where you found it.
+- The scan covers own repositories, all organizations and others' repositories with the user's commits. Show the best few, then ask `ask_more` once; what they name goes in with `--repo`. Work that is not on GitHub counts too: take a link or their words.
 - Look first, ask second: after that yes, scan before asking what the user can do.
 - `next` gives one item: say `why`, then `found`, then `question` in your own short words. One item per message. `item: null` = nothing left.
 - `skip` and `none` are never asked again; `later` comes back after 7 days. `score_now` > `score_after` is the progress to show.

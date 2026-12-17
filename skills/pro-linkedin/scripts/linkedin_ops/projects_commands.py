@@ -37,7 +37,8 @@ def github_command(args) -> dict:
     token, source = github_api.find_token()
     if not token:
         return {"ok": True, "is_connected": False, "summary": "no GitHub sign-in found: only public data can be read",
-                "next": "`projects scan --user NAME`, or the user runs `github connect --token` for private and organization repositories",
+                "ask_user": projects_scan.NO_ACCOUNT_QUESTION,
+                "next": "ask, then `projects scan --user NAME`",
                 "token_to_ask_for": github_api.ASK_SCOPES}
     client = github_api.Client(token, True)
     login = (client.get("/user") or {}).get("login")
@@ -70,7 +71,7 @@ def projects_command(args) -> dict:
             return {"ok": False, "code": "bad_args", "error": "projects rank needs --scan FILE"}
         return projects_rank.rank(args.scan, args.out, args.lang, args.top)
     out = args.out or str(store.work_folder() / "projects")
-    result = projects_scan.scan(out, args.user, args.clones, args.fresh)
+    result = projects_scan.scan(out, args.user, args.clones, args.fresh, args.repo)
     if result.get("ok"):
         result["next"] = f"{paths.cli_command()} projects rank --scan {Path(out).expanduser() / 'scan.json'} --lang ko|en"
     return result

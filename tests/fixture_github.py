@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(sys.argv[1])
 BASE = f"http://127.0.0.1:{PORT}"
-OWNERS = {"maker": "User", "club-one": "Organization", "club-two": "Organization"}
+OWNERS = {"maker": "User", "club-one": "Organization", "club-two": "Organization", "friend-team": "Organization"}
 
 
 def repo(owner, name, **more):
@@ -21,6 +21,7 @@ REPOS = [repo("maker", "shipped-app", homepage=BASE + "/site/shipped"), repo("cl
          repo("club-two", "secret-work", private=True), repo("maker", "forked-thing", fork=True), repo("maker", "java-homework"),
          repo("maker", "nothing-inside", size=0), repo("club-one", "not-mine"), repo("maker", "maker")]
 REPOS += [repo("maker", f"plain-{n}", pushed_at="2025-03-01T00:00:00Z") for n in range(52)]
+OUTSIDE = [repo("friend-team", "shared-tool"), repo("friend-team", "told-by-user")]  # in no list of the user
 FILES = {"shipped-app": {"build.gradle": "plugins { id 'org.springframework.boot' }", "Dockerfile": "FROM x",
                          ".github/workflows/ci.yml": "on: push", "test/app_test.py": "x"},
          "prize-winner": {"package.json": '{"dependencies": {"react": "1"}}'}}
@@ -51,6 +52,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._send([{"login": "club-one"}, {"login": "club-two"}])
         if parts[0] in ("users", "orgs") and parts[-1] == "repos":
             return self._send([r for r in REPOS if r["full_name"].startswith(parts[1] + "/") and not r["private"]])
+        if path == "/search/commits":
+            return self._send({"items": [{"repository": {"full_name": "friend-team/shared-tool", "fork": False}}]})
+        if parts[0] == "repos" and len(parts) == 3:
+            found = [r for r in REPOS + OUTSIDE if r["full_name"] == "/".join(parts[1:])]
+            return self._send(found[0]) if found else self._send({}, 404)
         name = parts[2] if parts[0] == "repos" and len(parts) > 2 else ""
         rest = "/".join(parts[3:])
         if rest == "contributors":

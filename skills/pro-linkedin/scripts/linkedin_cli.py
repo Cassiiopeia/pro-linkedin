@@ -181,6 +181,7 @@ def build_parser() -> JsonArgumentParser:
     projects.add_argument("--out", help="folder for scan.json and projects.json")
     projects.add_argument("--scan", help="rank: the scan.json to rank")
     projects.add_argument("--user", help="scan: GitHub account name (public data when there is no sign-in)")
+    projects.add_argument("--repo", action="append", help="scan: a repository the user named (owner/name or address); repeat for more")
     projects.add_argument("--clones", help="scan: a folder of local git clones the user named")
     projects.add_argument("--fresh", action="store_true", help="scan: do not use the one-hour cache; shots: take every picture again")
     projects.add_argument("--only", help="shots: one project name (owner/name or name)")
