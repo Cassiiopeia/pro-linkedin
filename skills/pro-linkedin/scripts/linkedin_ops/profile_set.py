@@ -9,7 +9,7 @@ from pathlib import Path
 
 from linkedin_ops import browser, form_session, history, paths, realtest, recipes, set_plan, store
 
-VALUE_NAMES = {"link": "url", "picture": "image"}  # 카드 파일의 이름 > 계획의 이름
+VALUE_NAMES = {"link": "url", "picture": "image", "issuing_organization": "organization"}  # 다른 명령의 이름 > 계획의 이름
 DONE = ("saved", "already_there")
 WAIT_STEP_SECONDS = 5
 
@@ -33,6 +33,22 @@ def _rows(raw) -> list[dict]:
     return rows + raw.get("entries", [])
 
 
+def _plain_values(given: dict, roles: dict) -> dict:
+    """Names and shapes of the other commands > the fields of LinkedIn's form: "2024-03" > year and month, bullets > text"""
+    values = {VALUE_NAMES.get(name, name): value for name, value in given.items() if value not in (None, "", [])}
+    for kind in ("start", "end"):
+        if f"{kind}_date" in values:
+            year, _, month = str(values.pop(f"{kind}_date")).partition("-")
+            values[f"{kind}_year"] = year
+            if month:
+                values[f"{kind}_month"] = month.split("-")[0]
+    if "bullets" in values:
+        values["description"] = "\n".join(values.pop("bullets"))
+    if "is_current" in roles and values.get("start_year"):  # (폼은 이 칸에 따라 종료일을 보이거나 숨김)
+        values.setdefault("is_current", not values.get("end_year"))
+    return {name: value if isinstance(value, bool) else str(value) for name, value in values.items()}
+
+
 def _checked(rows: list[dict]) -> tuple[list[dict], list[str]]:
     """(entries ready for the plan, what is wrong with them)"""
     entries, problems, seen = [], [], set()
@@ -42,7 +58,7 @@ def _checked(rows: list[dict]) -> tuple[list[dict], list[str]]:
             problems.append(f"{n}: section {row.get('section')!r} is not entered here; known: {', '.join(_sections())}")
             continue
         roles, main_role = recipe.get("roles", {}), recipe.get("main_role", "image")
-        values = {VALUE_NAMES.get(name, name): value for name, value in row["values"].items() if value not in (None, "")}
+        values = _plain_values(row["values"], roles)
         unknown = [name for name in values if name not in roles and name != "image"]
         missing = [name for name in [main_role, *recipe.get("needed", [])] if not values.get(name)]
         problems += [f"{n}: unknown {', '.join(unknown)}; known: {', '.join(roles)}, image"] if unknown else []
@@ -52,8 +68,8 @@ def _checked(rows: list[dict]) -> tuple[list[dict], list[str]]:
             values["image"] = str(Path(record["path"]).resolve())
             problem = form_session.banner_problem(record) if row["section"] == "banner" else None
             problems += [f"{n}: {problem}"] if problem else []
-        key = (row["section"], str(values.get(main_role)))
-        problems += [f"{n}: {key[1]!r} is in the set twice"] if key in seen else []
+        key = (row["section"], *[str(values.get(role)) for role in recipe.get("same_as", [main_role])])
+        problems += [f"{n}: {values.get(main_role)!r} is in the set twice"] if key in seen else []
         seen.add(key)
         entries.append({**{name: row[name] for name in ("action", "before") if name in row}, "section": row["section"], "values": values})
     return entries, problems

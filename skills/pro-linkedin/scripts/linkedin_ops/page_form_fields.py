@@ -36,6 +36,7 @@ FORM_SCAN_SCRIPT = """(elements, [attribute, optionsShown]) => {
     const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
     if (!isInput && elements.some(other => other !== e && e.contains(other))) continue;  // a box around the real control
     if (elements.some(other => other !== e && other.isContentEditable && other.contains(e))) continue;
+    if (e.closest('footer') && !e.closest('[role=dialog],dialog')) continue;  // the page's own language box
     if (e.closest('.msg-overlay-container,[role=search],header nav,[role=listbox]')) continue;
     const labels = [...(e.labels || [])], wrap = e.closest('label');
     const isFile = type === 'file';
@@ -187,7 +188,7 @@ def form_wait_suggestions(page) -> list:
     """Wait until the list is there and no longer changes (the first rows arrive before the rest)"""
     deadline, before = time.time() + FORM_SUGGESTION_WAIT_SECONDS, None
     while time.time() < deadline:
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(FORM_LOOK_MILLISECONDS)
         texts = [row.inner_text() for row in form_suggestions(page)]
         if texts and texts == before:
             break
@@ -203,7 +204,7 @@ def form_choose(page, field: dict, wanted: dict) -> dict:
     else:
         element.click()
         element.fill("")
-        element.press_sequentially(wanted["text"], delay=30)
+        element.press_sequentially(wanted["text"], delay=10)
     rows = form_wait_suggestions(page) if wanted["text"] or field["kind"] == "menu" else []
     texts = [re.sub(r"\s*\n\s*", " | ", row.inner_text().strip()) for row in rows]
     pick = wanted.get("pick")
@@ -215,8 +216,8 @@ def form_choose(page, field: dict, wanted: dict) -> dict:
         same = [n for n, text in enumerate(texts) if text.split("|")[0].strip().casefold() == wanted["text"].strip().casefold()]
         index = same[0] if len(same) == 1 else None
     if index is not None:
-        rows[index].click()
-        page.wait_for_timeout(700)
+        form_press_control(rows[index])
+        form_until(page, lambda: not form_suggestions(page), 1)
         return {"picked": texts[index]}
     element.evaluate("e => e.blur()")
     if field["kind"] == "menu" and rows:

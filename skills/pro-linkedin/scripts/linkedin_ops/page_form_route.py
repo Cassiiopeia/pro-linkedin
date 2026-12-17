@@ -5,6 +5,7 @@ FORM_ADD_SECTION_WORDS = r"^add (profile )?section|^add to profile|프로필 섹
 FORM_OPENER_TRIES = 3
 FORM_FIRST_PRESS_SECONDS = 3
 FORM_EMPTY_LIST_SECONDS = 6
+FORM_EMPTY_WINDOW_LOOKS = 15
 FORM_EMPTY_WORDS = re.compile(r"nothing to see for now|items you add will appear here", re.IGNORECASE)
 FORM_ROW_CHARS = 160
 FORM_ROWS_SCRIPT = """() => {
@@ -72,6 +73,14 @@ def form_count_title(page, title: str) -> int:
     return form_titles(page).count(title) or form_page_lines(page).count(title)
 
 
+def form_count_entry(page, section: dict, values: dict) -> int:
+    """How many entries are this one: the same title, or the values of same_as in one entry (one title at two companies is two entries)"""
+    wanted = [normalize(str(values[role])).casefold() for role in section.get("same_as", []) if values.get(role)]
+    if len(wanted) < 2:
+        return form_count_title(page, normalize(str(values[section["main_role"]])))
+    return len([row for row in page.evaluate(FORM_ROWS_SCRIPT) if all(text in normalize(row["text"]).casefold() for text in wanted)])
+
+
 def form_count_before(plan: dict, title: str) -> int:
     """The same count for the list as it was before the form opened"""
     titles, lines = plan.get("texts_before") or ([], [])
@@ -116,7 +125,7 @@ def form_wait_answer(page, section: dict, before: list[str], address: str, secon
             found.append("menu")
         elif form_is_open(page):
             fields.append(len(form_fields(page)))
-            if len(fields) > 1 and fields[-1] == fields[-2]:
+            if len(fields) > 1 and fields[-1] == fields[-2] and (fields[-1] or len(fields) > FORM_EMPTY_WINDOW_LOOKS):  # (창이 먼저, 칸은 나중에)
                 found.append("form")
         elif page.url != address and form_is_on_list(page, section):
             found.append("list")
@@ -165,16 +174,20 @@ def form_addresses(plan: dict) -> list[str]:
 
 
 def form_reach_new(page, plan: dict) -> str | None:
-    """Direct address > button on the section's list > button on the profile. Answers how it opened"""
+    """Button of the open list (no page load) > direct address > button on the list or the profile. Answers how it opened"""
     section = plan["section"]
-    for path in form_addresses(plan):
+    was_on_list, addresses = form_is_on_list(page, section), form_addresses(plan)
+    if was_on_list and form_press_opener(page, section):
+        return "button"
+    for path in addresses:
         form_go(page, plan, path)
         if form_wait_open(page, FORM_WAIT_SECONDS if "/edit/" in urlsplit(page.url).path else 2):
             return path
-    if section.get("list") and not form_is_on_list(page, section) and plan.get("list_way") != "pencil":
-        form_reach_list(page, plan)
-    if form_press_opener(page, section):
-        return "button"
+    if addresses or not was_on_list:
+        if section.get("list") and plan.get("list_way") != "pencil":
+            form_reach_list(page, plan)
+        if form_press_opener(page, section):
+            return "button"
     if page_key(page.url) != page_key(OWN_PROFILE_PATH):
         form_go(page, plan, OWN_PROFILE_PATH)
         form_settle(page)
