@@ -19,6 +19,7 @@ WORKERS = 16
 LINK_TIMEOUT_SECONDS = 8
 MAXIMUM_LINKS = 4
 MAXIMUM_PICTURES = 6
+MAXIMUM_OUTSIDE_REPOS = 15  # others' repositories with the user's commits, newest first
 MARKDOWN_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)|<img[^>]+src=[\"']([^\"']+)")
 LINK_PATTERN = re.compile(r"https?://[^\s)\"'<>\]]+")
 OG_IMAGE = re.compile(r"<meta[^>]+property=[\"']og:image[\"'][^>]+content=[\"']([^\"']+)", re.IGNORECASE)
@@ -47,9 +48,25 @@ def why_left_out(repo: dict, rules: dict, patterns: list[str]) -> str | None:
     return "looks like course work or practice" if re.search(rules["coursework"], words) else None
 
 
-def list_repos(client, login: str) -> tuple[list[dict], list[str]]:
-    """(repositories, organizations): with a token also private and organization ones"""
-    if client.token:
+def _repo_name(named: str) -> str:
+    """owner/name from what the user gave: the name, the address, with or without .git"""
+    return re.sub(r"^(https?://)?(www\.)?github\.com/", "", named.strip()).removesuffix(".git").strip("/")
+
+
+def _worked_in(client, login: str, known: set[str]) -> list[dict]:
+    """Repositories of others with commits of this person, outside their own organizations"""
+    try:
+        found = client.get(f"/search/commits?q=author:{login}&sort=author-date&per_page=100") or {}
+    except store.SettingError:  # the search has its own small limit: the rest of the scan goes on
+        return []
+    names = dict.fromkeys(row["repository"]["full_name"] for row in found.get("items", []) if not row["repository"].get("fork"))
+    return [client.get(f"/repos/{name}") for name in [n for n in names if n.lower() not in known][:MAXIMUM_OUTSIDE_REPOS]]
+
+
+def list_repos(client, login: str, named: list[str] | None = None) -> tuple[list[dict], list[str], list[str]]:
+    """(repositories, organizations, named ones that did not open). Private ones only for the account that is signed in"""
+    is_own_sign_in = bool(client.token) and str((client.get("/user") or {}).get("login", "")).lower() == login.lower()
+    if is_own_sign_in:
         mine = client.get_all("/user/repos?affiliation=owner,collaborator,organization_member&sort=pushed")
         organizations = [o["login"] for o in client.get_all("/user/orgs")]
     else:
@@ -57,8 +74,30 @@ def list_repos(client, login: str) -> tuple[list[dict], list[str]]:
         organizations = [o["login"] for o in client.get_all(f"/users/{login}/orgs")]
     for organization in organizations:
         mine += client.get_all(f"/orgs/{organization}/repos?sort=pushed")
+    mine += [repo for repo in _worked_in(client, login, {r["full_name"].lower() for r in mine}) if repo]
+    not_found = []
+    for name in named or []:
+        repo = client.get(f"/repos/{_repo_name(name)}")
+        if repo:
+            mine.append(repo)
+        else:
+            not_found.append(name)
     unique = {repo["full_name"]: repo for repo in mine}
-    return list(unique.values()), organizations
+    return list(unique.values()), organizations, not_found
+
+
+def more_question(login: str, organizations: list[str]) -> dict:
+    """Names what was looked at, so the person sees what is missing"""
+    ko = f"조직 {', '.join(organizations)}" if organizations else "조직 없음"
+    en = f"the organizations {', '.join(organizations)}" if organizations else "no organizations"
+    return {"ko": f"GitHub에서 {login} 저장소와 소속 조직({ko})을 봤어요. 이 중에 꼭 넣고 싶은 프로젝트가 있나요? "
+                  "여기 없는 것도 이름이나 링크만 주시면 같이 볼게요.",
+            "en": f"I looked at the repositories of {login} and {en}. Which projects do you want on your profile? "
+                  "One that is not here: a name or a link is enough."}
+
+
+NO_ACCOUNT_QUESTION = {"ko": "GitHub 아이디가 있으면 알려 주세요. 없으면 다른 작업물 링크나 하신 일을 말씀해 주셔도 돼요.",
+                       "en": "What is your GitHub name? Without one, a link to your work or a few words about it is fine too."}
 
 
 def check_link(url: str) -> dict:
@@ -146,15 +185,16 @@ def store_question(projects: list[dict]) -> dict | None:
     return {"ask": "이 앱들이 본인 앱 맞나요? (Are these your apps?)", "apps": apps} if apps else None
 
 
-def scan(out: str, user: str | None = None, clones: str | None = None, is_fresh: bool = False) -> dict:
+def scan(out: str, user: str | None = None, clones: str | None = None, is_fresh: bool = False, named: list[str] | None = None) -> dict:
     started, rules = time.time(), load_rules()
     token, source = github_api.find_token()
     client = github_api.Client(token, is_fresh)
     login = user or ((client.get("/user") or {}).get("login") if token else None)
     if not login:
         return {"ok": False, "code": "github_user_needed", "summary": "no GitHub sign-in found and no --user given",
+                "ask_user": NO_ACCOUNT_QUESTION,
                 "next": "`github connect`, or `projects scan --user NAME` for public data only"}
-    repos, organizations = list_repos(client, login)
+    repos, organizations, not_found = list_repos(client, login, named)
     patterns = excluded_patterns()
     left_out = [{"full_name": r["full_name"], "reason": why_left_out(r, rules, patterns)} for r in repos if why_left_out(r, rules, patterns)]
     wanted = [r for r in repos if not why_left_out(r, rules, patterns)]
@@ -177,7 +217,8 @@ def scan(out: str, user: str | None = None, clones: str | None = None, is_fresh:
     path = folder / "scan.json"
     path.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     os.chmod(path, 0o600)
-    return {"ok": True, "path": str(path), "projects": len(projects), "left_out": len(left_out), "organizations": len(organizations),
+    return {"ok": True, "path": str(path), "projects": len(projects), "left_out": len(left_out), "organizations": organizations,
+            "not_found": not_found, "ask_more": more_question(login, organizations),
             "skills": len(result["skills"]["suggested"]), "requests": client.requests, "seconds": round(time.time() - started, 1),
             "user": login, "sign_in": source, "summary": f"{login}: {len(projects)} projects of {len(repos)} repositories, {len(organizations)} organizations, "
                                           f"{round(time.time() - started, 1)} s", "next": f"projects rank --scan {path}"}
