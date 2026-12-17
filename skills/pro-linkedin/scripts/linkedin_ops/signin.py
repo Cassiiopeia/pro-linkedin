@@ -7,8 +7,6 @@ from __future__ import annotations
 import re
 from urllib.parse import urlsplit
 
-from playwright.sync_api import TimeoutError
-
 from linkedin_ops import creds, paths, signin_google, store
 
 LOGIN_PATHS = ("/login", "/authwall", "/checkpoint", "/uas/", "/signup")
@@ -119,6 +117,8 @@ def _password_form(page, secret: dict) -> None:
 
 def _google(page, secret: dict) -> dict | None:
     """LinkedIn's Google button lives in a frame and opens a second window; its screens are walked by signin_google"""
+    from playwright.sync_api import TimeoutError  # only in the skill's own environment, so never at module load
+
     button = page.frame_locator("iframe[src*='accounts.google.com']").first.locator("[role=button]").first
     button.wait_for()
     try:
