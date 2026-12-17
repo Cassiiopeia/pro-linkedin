@@ -4,7 +4,7 @@
 
 **링꾸 (Linkku)** decorates **your own** LinkedIn profile by conversation: banner, headline, About, featured, experience
 and a post to announce what you are proud of. You sign in once, say what you made or won, see the profile before and
-after, and `profile apply` puts post, award, certificate, education and featured entries on the profile after one yes. Posts, comments and reads are helpers. (The package keeps the name
+after, and `profile apply` puts post, award, certificate and education entries on the profile after one yes. Posts, comments and reads are helpers. (The package keeps the name
 `pro-linkedin`; the example above is made-up.)
 
 **Works now, only on a local test site so far:** `profile apply` (post, award, certificate, education; resumes after a security check; undo data per entry). **Refused on the real site:** featured (labels not learned yet). **Not applied yet, do by hand:** headline, About, banner upload, experience, skills. **Not yet proven on the real site:** `profile apply` itself and reading the profile back, the banner on a phone, the limits
@@ -19,7 +19,7 @@ publishes only after you say yes.
 > automated access. pro-linkedin runs in your own browser, on your own account, one confirmed action at a time and at
 > a human pace, and it is read-mostly by default. Your account can still be restricted.
 
-**Status: early.** The first release (v0.1.0) is out on npm; see the [milestones](https://github.com/Cassiiopeia/pro-linkedin/milestones) for what comes next.
+**Status: early.** See the [milestones](https://github.com/Cassiiopeia/pro-linkedin/milestones) for what comes next.
 
 ## Install
 
@@ -44,6 +44,21 @@ Requirements: Python 3.9+, Chrome (or Edge/Chromium), macOS, Windows or Linux.
 Known limits (early release): `pro-linkedin --version` is not supported yet ([#34](https://github.com/Cassiiopeia/pro-linkedin/issues/34)); the skill's browser does not work when `HOME` is redirected to an empty folder ([#31](https://github.com/Cassiiopeia/pro-linkedin/issues/31)), so run it with your real `HOME`.
 
 Site: <https://cassiiopeia.github.io/pro-linkedin/> · Help: [SUPPORT.md](SUPPORT.md)
+
+### Why an installer may show "High Risk"
+
+`npx skills add` shows the ratings of [skills.sh](https://skills.sh/Cassiiopeia/pro-linkedin). Snyk rates this skill
+High. What its three findings are about, and what is true:
+
+- **Credentials (W007).** You may store a sign-in (Google or LinkedIn password). You type it yourself in your terminal
+  with hidden input, it goes into your system keychain, and the assistant never sees it. If you would rather store
+  nothing, sign in by hand in the window.
+- **Text written by others (W011).** The assistant reads comments, notifications and numbers on your own posts. Someone
+  could write text there that tries to steer it. The skill treats that text as data only and writes nothing without your
+  yes, but an AI model can still be fooled: read every preview before you say yes.
+- **Changes on your computer (W013).** It writes to your keychain (only if you store a sign-in), keeps files under
+  `~/.pro-linkedin/`, and opens its own browser window with a local debugging port. While that window is open, other
+  programs running on your computer could control it. `close` shuts it.
 
 ## What it is for
 

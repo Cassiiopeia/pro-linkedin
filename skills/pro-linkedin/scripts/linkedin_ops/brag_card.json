@@ -5,6 +5,7 @@
   "text_column": {"x": 64, "y": 64, "width": 600, "height": 499},
   "image_box": {"x": 740, "y": 120, "width": 396, "height": 396},
   "headline_font_size": 76,
+  "text_only": {"text_column": {"x": 96, "y": 64, "width": 1008, "height": 499}, "headline_font_size": 120},
   "min_headline_font_size": 56,
   "max_headline_lines": 3,
   "tone_dark_ground_below": 0.5

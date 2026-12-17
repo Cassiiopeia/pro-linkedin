@@ -95,7 +95,9 @@ def _walk(popup, secret: dict, wait_seconds: int) -> dict | None:
         elif kind == "other_way_list" and not typed_password:
             _press(popup, PRESS_ENTER_PASSWORD)
         elif kind == "second_step_list":
-            _press(popup, PRESS_TAP_YES)
+            # first-step chooser (no password typed yet): password option first; afterwards the phone tap
+            if typed_password or not _press(popup, PRESS_ENTER_PASSWORD):
+                _press(popup, PRESS_TAP_YES)
         elif kind == "phone_prompt":
             prompted = True  # keep waiting: the window closes by itself once the person taps Yes
     if prompted:

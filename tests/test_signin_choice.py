@@ -62,6 +62,8 @@ class SignInChoice(unittest.TestCase):
         self.mode()
         self.assertEqual(self.call("login")["code"], "ok")  # an open session needs no question
         self.mode("signed_out")
+        stale = self.call("status")  # the window still shows the old signed-in page
+        self.assertEqual((stale["session"], stale["is_logged_in"]), ("signed_out", False), stale)
         asked = self.call("login", "--wait", "0")
         self.assertEqual(asked["code"], "account_not_chosen", asked)
         self.assertIn("ask_user", asked)

@@ -65,14 +65,14 @@ def found_facts(row: dict) -> list[dict]:
 
 
 QUESTION_BY_FACT = {
-    "release": "{project} {value} 낼 때 직접 맡은 부분이 어디였어요?",
+    "release": "{project} {value} 낼 때 어떤 부분을 맡으셨어요?",
     "solved": "{value}, 이걸 풀기 전에 가장 먼저 의심한 게 뭐였어요?",
     "stars": "{project}에 별이 {value}개 모였네요. 처음 써 준 사람이 어떤 사람이었어요?",
     "site": "{project} 사이트를 처음 열었을 때 가장 먼저 확인한 게 뭐였어요?",
 }
 
 
-FIRST_FACT_QUESTION_BY_KIND = {"news": "직접 맡은 부분이 뭐였어요?", "story": "어떤 때 생겼어요?", "learned": "원인이 뭐였어요?",
+FIRST_FACT_QUESTION_BY_KIND = {"news": "어떤 부분을 맡으셨어요?", "story": "언제 그런 문제가 생겼어요?", "learned": "원인이 뭐였어요?",
                                "brag": "무엇을 끝냈어요?", "thought": "그 생각이 든 장면이 있어요?", "belief": "그 생각이 든 장면이 있어요?"}
 
 
@@ -91,10 +91,11 @@ def thin_post_help(row: dict) -> dict | None:
 
 
 def later_items(rows: list[dict]) -> list[dict]:
-    """미뤄 둔 글감 전부(지우지 않음): 미룬 이유, 부족한 것, 미룬 날, 그 뒤 새로 생긴 사실. 목록을 물으면 항상 보임"""
+    """미뤄 둔 글감 전부(지우지 않음): 미룬 이유, 부족한 것, 미룬 날, 그 뒤 새로 생긴 사실, 보관한 본문과 그림. 목록을 물으면 항상 보임"""
     return [{"id": r["id"], "title": r["title"], "kind": kind_of(r), "since": r.get("later_since", ""),
              "reason": r.get("later_reason", ""), "missing": r.get("later_missing", ""),
-             "new_facts": r.get("later_new_facts", [])} for r in rows if r.get("status") == "later"]
+             "new_facts": r.get("later_new_facts", []),
+             "text": r.get("later_text", ""), "image": r.get("later_image", "")} for r in rows if r.get("status") == "later"]
 
 
 def returning_later(rows: list[dict], today: dt.date | None = None) -> dict | None:

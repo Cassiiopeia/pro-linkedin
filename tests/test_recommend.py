@@ -85,7 +85,8 @@ class RecommendTest(unittest.TestCase):
             decide = lambda answer, *more: self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", answer, *more)
             draft = lambda *values: self.run_cli(home, "recommend", "draft", "--id", "headline", *[a for v in values for a in ("--value", v)])
             self.assertEqual(decide("네")["code"], "needs_text")
-            self.assertEqual(draft("Flutter student")["code"], "needs_two")
+            wished = draft("백엔드 개발로 이직하고 싶은 학생")
+            self.assertEqual((wished["code"], wished["problems"][0]["check"]), ("not_natural", "wish_to_leave"))
             draft("Flutter student", "Student building a bus app")
             self.assertEqual(self.run_cli(home, "recommend", "more")["items"][0]["new"], ["Flutter student", "Student building a bus app"])
             self.assertEqual(self.run_cli(home, "recommend", "final")["items"], [])  # silence adds nothing
@@ -123,13 +124,14 @@ class RecommendTest(unittest.TestCase):
             self.assertEqual(draft("Developer with 5 releases", "Keeps meeting rooms bookable")["code"], "no_source")
             public = draft("Booking errors from 30 to 0 a month", "Keeps meeting rooms bookable")["card"]
             self.assertEqual(len(public["new"]), 2)  # already on the profile: not asked
-            self.assertEqual(draft("Developer · Java", "Keeps meeting rooms bookable")["code"], "middle_dot")
+            self.assertEqual(draft("Developer · Java", "Keeps meeting rooms bookable")["code"], "not_natural")
             self.assertEqual(draft("회의실 서버를 만들었습니다", "Keeps meeting rooms bookable")["code"], "headline_sentence")
             said = ["--said", "월 45건에서 2건으로 줄였어"]
             card = self.run_cli(home, "recommend", "draft", "--id", "headline", "--value", "예약 오류를 월 45건에서 2건으로 줄인 개발자",
                                 "--value", "Keeps meeting rooms bookable", *said)["card"]
             self.assertEqual(card["why"], "'월 45건에서 2건'은 회사 밖에 밝혀도 되는 숫자인가요?")
-            self.assertEqual((card["new"], card["answer_with"]), ("", "밝혀도 돼 / 안 돼 / 나중에"))
+            self.assertEqual(card["why"], "'월 45건에서 2건'은 회사 밖에 밝혀도 되는 숫자인가요?")
+            self.assertEqual(card["new"], "Keeps meeting rooms bookable")  # 숫자 없는 안
             card = self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", "안 돼")["card"]
             self.assertEqual(card["new"], "Keeps meeting rooms bookable")
             self.assertEqual(self.run_cli(home, "recommend", "draft", "--id", "headline", "--value", "오류를 2건으로", "--value",

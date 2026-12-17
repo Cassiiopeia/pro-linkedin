@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from linkedin_ops import writing
+from linkedin_ops import natural, writing
 
 NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
 BASIS_WORD = "근거"
@@ -103,7 +103,11 @@ def _remarks(options: list[str], rules: dict, language: str) -> list[str]:
     found = [flag for text in options for flag in writing.check(text, [])][:1]
     say = rules["say"][language]
     lines = [say.get(flag["rule"], say["other"]).format(found=flag["found"]) for flag in found]
-    return lines + ([say["middle_dot"]] if any(MIDDLE_DOTS & set(text) for text in options) else [])
+    if any(MIDDLE_DOTS & set(text) for text in options):
+        lines.append(say["middle_dot"])
+    if any(p["check"] == "wish_to_leave" for text in options for p in natural.check(text, "", "about")):
+        lines.append(say["wish"])
+    return lines
 
 
 def card(item: dict, decision: dict, rules: dict, language: str) -> dict:
@@ -124,7 +128,9 @@ def card(item: dict, decision: dict, rules: dict, language: str) -> dict:
              "basis": [] if asked else basis(item, decision, rules, language), "answer_with": rules["answer_with"][language][shape],
              "remarks": _remarks(options, rules, language) if is_changed else []}
     if asked:  # 숫자부터 확인, 새 글은 아직 보여 주지 않음
-        shown.update(why=say["number"].format(phrase=_topic(_quoted_phrase(options, asked), language)), new="")
+        # 동의 전에는 그 숫자가 없는 안만 보여 줌
+        without = [text for text in options if not numbers(text) & set(asked)]
+        shown.update(why=say["number"].format(phrase=_topic(_quoted_phrase(options, asked), language)), new=without[0] if without else "")
     return shown
 
 

@@ -9,8 +9,8 @@ DAY_SECONDS = 86400
 DAILY_PAGE_LOAD_CEILING = 150  # page loads per 24 hours across all runs (a person opens far more)
 PAUSE_AFTER_CHECK_SECONDS = DAY_SECONDS
 LOADS_PER_STEP_MARGIN = 4  # one engine step loads at most this many pages; a capped run stops before passing its cap
-WHAT_THE_USER_DOES = ("open the browser window yourself and answer LinkedIn's security check; the tool does not touch it "
-                      "and does not retry. After the pause, `profile apply --resume` goes on from the saved plan")
+WHAT_THE_USER_DOES = ("show the window with `browser shot`; the user answers LinkedIn's security check in the LinkedIn app "
+                      "or at the computer; the tool does not answer it and does not retry. After the pause, `profile apply --resume` goes on from the saved plan")
 
 
 def _loads_path():

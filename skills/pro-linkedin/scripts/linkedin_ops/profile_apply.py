@@ -111,6 +111,10 @@ def preview(entries: list[dict]) -> dict:
             "next": f"show the entries to the user, with visibility, comments and picture; after one yes: profile apply --confirm {code}"}
 
 
+# 버튼을 누르기 전에 거절된 경우 (다시 시도 가능)
+NOT_PRESSED_CODES = ("too_soon", "daily_limit_reached", "not_ready", "confirm_mismatch", "busy")
+
+
 def _wait_for_pace() -> dict | None:
     """Real site: wait out the gap between two final presses; stop for the day at the daily limit"""
     if recipes.is_local_site():
@@ -122,7 +126,7 @@ def _wait_for_pace() -> dict | None:
     return refusal
 
 
-def _run_entry(entry: dict) -> dict:
+def _run_entry(entry: dict, save=lambda: None) -> dict:
     """prepare > fill > submit through the same guarded commands as one-by-one use; returns the failing result or None"""
     stopped = _wait_for_pace()
     if stopped:
@@ -145,11 +149,19 @@ def _run_entry(entry: dict) -> dict:
     if "absent" in entry["switches"].values():  # (저장 전) 알림 스위치를 OFF 로 읽지 못하면 누르지 않음
         return {"ok": False, "code": "switch_not_proven", "error": "the share-with-network switch was not found and read as off; nothing was saved",
                 "next": "look at the form, record the switch label, then resume"}
-    submitted = commands.submit_command(argparse.Namespace(draft=prepared["draft"], confirm=filled["confirm_code"]))
+    # (누르기 전 저장) 여기서 끊기면 resume 은 다시 누르지 않고 확인부터 요청
+    entry["status"] = "unknown"
+    save()
+    try:
+        submitted = commands.submit_command(argparse.Namespace(draft=prepared["draft"], confirm=filled["confirm_code"]))
+    except browser.BrowserError as error:
+        if error.code == "browser_not_open":  # 누르지 못한 것이 확실
+            entry["status"] = "pending"
+        raise
     entry["page_loads"] = loads + submitted.get("page_loads", 0)
     entry["shots"].append(submitted.get("screenshot"))
-    if submitted.get("code") == "result_unknown":
-        entry["status"] = "unknown"
+    if submitted.get("pressed") is False or submitted.get("code") in NOT_PRESSED_CODES:
+        entry["status"] = "pending"
     return submitted if not submitted.get("ok", True) else None
 
 
@@ -220,7 +232,7 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None, stop_after
             break
         started = time.time()
         try:
-            failed = _run_entry(entry)
+            failed = _run_entry(entry, lambda: store.write_json(_state_path(), state))
         except browser.BrowserError as error:
             failed = {"ok": False, "code": error.code, "error": str(error), "next": error.next_step}
         entry["seconds"] = round(time.time() - started, 1)

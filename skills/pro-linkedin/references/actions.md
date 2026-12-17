@@ -15,11 +15,11 @@
 | Series and calendar | `series add --name "..." --ids a,b` → `series calendar` |
 | Voice | `voice set --key tone --value "..."`, `voice set --key rules --value "..."` |
 | Announce what the user is proud of (자랑하기) | `brag plan --input -` (facts, structure, profile entry) > you write the post > `brag check --input -` > `brag card` / `brag preview` (see Writing a 자랑하기 post); nothing is published |
-| Headline and About, 3 variants | `profile text-plan --input -` (level, facts) > you write 3 variants > `profile text-check --input -` (`kind` headline\|about; see Writing the headline and About) |
+| Headline and About, 1 or 2 versions | `profile text-plan --input -` (level, facts) > you write 1 or 2 versions > `profile text-check --input -` (`kind` headline\|about; see Writing the headline and About) |
 | Plan featured, projects, skills, experience entries | `profile entries --input -` (JSON: `level`, `wanted`, `current`, `remove`; gives add / edit / reorder / delete entries with undo data, what the level left out, what was refused, questions for a thin section; every entry says it is not yet proven on the real site) |
 | Make a profile banner (1584x396) | `banner check --input -` / `banner render --input - --out file.png` (spec: `template` proof (needs `proof_image`; without a screenshot use person or topic) \|person\|topic, `text` of at most 5 words (broken into 2 lines by meaning; or give `lines`), optional `ground` picture, `proof_image` = the user's own screenshot; checks the text against the photo zone and the 375 px phone crop) |
 | Score the profile against its own level | `profile check --input - [--level beginner\|junior\|senior] [--lang ko\|en]` (JSON snapshot in; level, score of 100, gaps in plain words, questions out) |
-| Check a draft before showing it | `check --input -` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
+| Check a draft or a comment before showing it | `check --input - [--said "their own words"]` (its `learned` lists the lessons from memory; `ad_check` says if it sounds like an ad: DM bait, comment bait, selling, vague claims, with a reason per hit) |
 | Lessons from the user's edits | `memory recall` · `memory learn` · `memory forget --id` · `memory tidy` (see Writing memory) |
 
 ## Audience and deletion
@@ -34,3 +34,6 @@ A text post to connections and its deletion were run once on the real site (2026
 an image post, comment, reply, comment deletion, the profile actions, the media window after upload, video and document
 attachments, and the Korean interface. Who reacted to a post is not read yet.
 Treat the first real use of an action as a trial.
+
+## Comments and replies
+Write them as `writing.md` says, run `check` on the text (pass `--said` with the person's words), show it, then `prepare`.

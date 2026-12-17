@@ -3,6 +3,7 @@ import html
 import json
 import re
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import base64
@@ -190,6 +191,8 @@ def google_screen(name, lang):
     pages = {
         "passkey": f"<h1>{t['passkey']}</h1><p>sam.example@example.invalid</p><button {go('options')}>{t['other']}</button>",
         "options": f"<h1>{t['options_title']}</h1><div role=link tabindex=0 {go('password')}>{t['enter_password']}</div>",
+        # first step, nothing typed yet: the chooser already offers the password
+        "first": f"<h1>{t['list_title']}</h1><div role=link tabindex=0 {go('password')}>{t['enter_password']}</div><div role=link tabindex=0>{t['other']}</div>",
         "password": f"<input type=password><button {go('second')}>{t['next']}</button>",
         "second": f"<h1>{t['list_title']}</h1><div role=link tabindex=0 {go('phone')}>{t['tap_yes']}</div>",
         "phone": f"<h1>{t['phone']}</h1><p>{t['phone_body']}</p>{closer}",
@@ -218,7 +221,7 @@ def head(extra=""):
 
 def posts_page():
     gone = {s["id"] for s in STATE if s["kind"] == "post-delete"}
-    posts = [(str(1000000 + n), s["text"]) for n, s in enumerate(x for x in STATE if x["kind"] == "post")][::-1]
+    posts = [(str(1000000 + n), (THUMB if s.get("file") else "") + s["text"]) for n, s in enumerate(x for x in STATE if x["kind"] == "post")][::-1]
     old, far = ("999999", "An older post stays"), [("999998", "The oldest post")]
 
     def item(i, t):
@@ -254,10 +257,13 @@ NOTIFICATIONS = """<main><div><div><p>Jamie Park reacted to your post</p><span>2
 <div><div><p>Your post was viewed 10 times</p><span>1d</span><a href="/feed/">open</a></div></div></main>"""
 
 
+THUMB = '<img src="/__photo.png" width=200 height=100 alt="">'  # 첨부한 사진의 목록 미리보기
+
+
 def honors_list():
     rows = [s for s in STATE if s["kind"] == "award"]
     return "<ul>" + "".join(
-        f'<li><span style="display:block">{r["title"]}</span> <a href="/in/me/details/honors/edit/forms/{100 + n}/">edit</a></li>'
+        f'<li>{THUMB if r.get("media") else ""}<span style="display:block">{r["title"]}</span> <a href="/in/me/details/honors/edit/forms/{100 + n}/">edit</a></li>'
         for n, r in enumerate(rows)) + "</ul>"
 
 
@@ -309,6 +315,8 @@ class Handler(BaseHTTPRequestHandler):
             rows = [s for s in STATE if s["kind"] == "education"]
             rows[int(entry["id"]) - 100].update({k: v for k, v in entry.items() if k not in ("kind", "id")})
         STATE.append(entry)
+        if "hang_after_save" in MODE:  # 저장은 됐는데 화면에 답이 안 오는 상태 (누른 직후 끊김 재현)
+            time.sleep(60)
         self._send("{}", "application/json")
 
     def do_GET(self):

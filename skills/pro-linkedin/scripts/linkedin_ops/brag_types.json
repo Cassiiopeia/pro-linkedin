@@ -25,13 +25,9 @@
     }
    },
    "chip": "수상",
-   "rule": "Open with the moment you heard the result or the night before the deadline; say what the work was, one honest difficulty, what you learned, thank the team. Tell the difficulty once, and say how it was solved.",
+   "rule": "Say what was won, where and what was made, as the person would tell a colleague. A difficulty or thanks only if they told one. Stop when the facts end.",
    "structure_parts": [
-    "first line: one concrete moment",
-    "short paragraph: what it is / what you did",
-    "one honest difficulty",
-    "what you learned",
-    "thanks (only people the user named)"
+    "no fixed order: only what the person told, in their manner; stop when the facts end"
    ]
   },
   "launch": {
@@ -57,13 +53,9 @@
     }
    },
    "chip": "공개",
-   "rule": "Open with the first real person who used it or the moment you pressed publish; what it does in one plain sentence, one honest difficulty, what you learned, link last.",
+   "rule": "What it is and what it does in plain words; anything hard or surprising only if told; the link last. No fixed order.",
    "structure_parts": [
-    "first line: one concrete moment",
-    "short paragraph: what it is / what you did",
-    "one honest difficulty",
-    "what you learned",
-    "thanks (only people the user named)"
+    "no fixed order: only what the person told, in their manner; stop when the facts end"
    ]
   },
   "certificate": {
@@ -91,13 +83,9 @@
     }
    },
    "chip": "자격",
-   "rule": "Open with why you took it, not the name; how you prepared, what was hardest, what you will use it for, thanks to whoever helped.",
+   "rule": "Which certificate; why or how only if the person said it. One or two sentences is enough.",
    "structure_parts": [
-    "first line: one concrete moment",
-    "short paragraph: what it is / what you did",
-    "one honest difficulty",
-    "what you learned",
-    "thanks (only people the user named)"
+    "no fixed order: only what the person told, in their manner; stop when the facts end"
    ]
   },
   "job": {
@@ -124,13 +112,9 @@
     }
    },
    "chip": "입사",
-   "rule": "Open with the moment you got the offer or the last day of the old chapter; what you will work on, one honest worry, thanks to who helped on the way.",
+   "rule": "Where, what role, from when. A worry or thanks only in the person's own words.",
    "structure_parts": [
-    "first line: one concrete moment",
-    "short paragraph: what it is / what you did",
-    "one honest difficulty",
-    "what you learned",
-    "thanks (only people the user named)"
+    "no fixed order: only what the person told, in their manner; stop when the facts end"
    ]
   },
   "talk": {
@@ -157,13 +141,9 @@
     }
    },
    "chip": "발표",
-   "rule": "Open with the minute before you went on stage; the one idea of the talk, one honest difficulty, what the questions taught you, thanks to the hosts, link last.",
+   "rule": "What the talk was about and where; what happened only if told; link last.",
    "structure_parts": [
-    "first line: one concrete moment",
-    "short paragraph: what it is / what you did",
-    "one honest difficulty",
-    "what you learned",
-    "thanks (only people the user named)"
+    "no fixed order: only what the person told, in their manner; stop when the facts end"
    ]
   },
   "learned": {
@@ -181,13 +161,9 @@
    ],
    "section": null,
    "chip": "배운 것",
-   "rule": "Open with the mistake or the moment it became clear; the problem, its cause, the way out, one sentence you would tell your earlier self.",
+   "rule": "The problem, what caused it and what the person does now, in the order they told it. No moral they did not say.",
    "structure_parts": [
-    "first line: one concrete moment",
-    "short paragraph: what it is / what you did",
-    "one honest difficulty",
-    "what you learned",
-    "thanks (only people the user named)"
+    "no fixed order: only what the person told, in their manner; stop when the facts end"
    ]
   },
   "story": {
@@ -206,12 +182,9 @@
    ],
    "section": null,
    "chip": "만들다 생긴 일",
-   "rule": "Open on the scene where it went wrong or surprised you; then the turn, what changed after. A story, not a lesson list; the learning is one sentence at most.",
+   "rule": "What they saw, what it turned out to be, what changed. A lesson only if they said one.",
    "structure_parts": [
-    "first line: the scene",
-    "the turn: what you found or decided",
-    "what changed after",
-    "one sentence of learning (optional)"
+    "no fixed order: only what the person told, in their manner; stop when the facts end"
    ]
   },
   "small": {
@@ -227,10 +200,9 @@
    ],
    "section": null,
    "chip": "작은 자랑",
-   "rule": "One fact and nothing else: what is finished or reached, in a plain sentence; a screen or a number beside it. Short; no moral.",
+   "rule": "One fact. Nothing added.",
    "structure_parts": [
-    "one plain sentence with the fact",
-    "one line on why it was good to reach (only if the user said it)"
+    "no fixed order: only what the person told, in their manner; stop when the facts end"
    ]
   },
   "thought": {
@@ -244,11 +216,9 @@
    ],
    "section": null,
    "chip": "요즘 드는 생각",
-   "rule": "Open with the thing you noticed in your own work; the thought in the user's own words; one sentence on the other side. Never an opinion the user did not say. facts.what is the theme in a few words, the episode goes in facts.moment, own_words stays exactly as said (their ending too).",
+   "rule": "The person's own words as they are; what made them think it, only if told. facts.what is the theme in a few words, the episode goes in facts.moment, own_words stays exactly as said (their ending too).",
    "structure_parts": [
-    "first line: one own episode or thing noticed",
-    "the thought, in the user's own words",
-    "the other side, fairly (only if the user said it)"
+    "no fixed order: only what the person told, in their manner; stop when the facts end"
    ]
   },
   "belief": {
@@ -261,12 +231,10 @@
     "date"
    ],
    "section": null,
-   "chip": "개발자로서의 생각",
-   "rule": "Open with one own episode; then what it made you believe, in the user's own words. No preaching, no 'every developer should'. facts.what is the theme in a few words, the episode goes in facts.moment, own_words stays exactly as said (their ending too).",
+   "chip": "일하는 방식 이야기",
+   "rule": "One episode of theirs and their own sentence, side by side. facts.what is the theme in a few words, the episode goes in facts.moment, own_words stays exactly as said (their ending too).",
    "structure_parts": [
-    "first line: one own episode or thing noticed",
-    "the thought, in the user's own words",
-    "the other side, fairly (only if the user said it)"
+    "no fixed order: only what the person told, in their manner; stop when the facts end"
    ]
   }
  },
@@ -288,36 +256,40 @@
  },
  "questions": {
   "what": {
-   "ko": "무엇인가요? (상 이름, 서비스 이름, 자격 이름, 직함 등)",
+   "ko": "어떤 소식이에요?",
    "en": "What is it? (award, product, certificate or job title)"
   },
   "organizer": {
-   "ko": "어디에서(누가) 주었나요 / 어느 회사인가요?",
+   "ko": "회사나 기관, 행사 이름을 알려 주실래요?",
    "en": "Who gave it, or which company?"
   },
   "moment": {
-   "ko": "그 순간이 어땠나요? (결과를 들은 순간, 공개 버튼을 누른 순간 등 한 장면)",
+   "ko": "그때 무슨 일이 있었어요?",
    "en": "Which one moment do you remember?"
   },
   "hard": {
-   "ko": "가장 어려웠던 점은 무엇이었나요?",
+   "ko": "어떤 점이 어려웠어요?",
    "en": "What was the hardest part?"
   },
   "learned": {
-   "ko": "무엇을 배웠나요?",
+   "ko": "어떤 걸 배우셨어요?",
    "en": "What did you learn?"
   },
   "thanks": {
-   "ko": "감사할 분이 있나요? (이름을 말씀해 주신 분만 적습니다)",
+   "ko": "고맙다고 하신 분은 글에 어떻게 적을까요?",
    "en": "Whom do you thank? (only people you name are written)"
   },
   "solved": {
-   "ko": "어떻게 해결했나요?",
+   "ko": "어떻게 고치셨어요?",
    "en": "How did you solve it?"
   },
   "own_words": {
-   "ko": "이 생각을 직접 말로 하면 어떻게 되나요? (한두 문장, 쓰신 말 그대로 쓸게요)",
+   "ko": "어떻게 쓰고 싶으세요? 말씀하신 그대로 옮길게요.",
    "en": "How would you say this thought yourself? (one or two sentences, used as you say them)"
+  },
+  "how": {
+   "ko": "어떤 부분을 맡으셨어요?",
+   "en": "One more thing: what did you make?"
   }
  },
  "check": {
@@ -379,7 +351,6 @@
   },
   "filler_words": [
    "먼저",
-   "직접",
    "이미",
    "벌써",
    "정말",

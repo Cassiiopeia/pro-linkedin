@@ -89,6 +89,11 @@ class ProjectsShotsTest(unittest.TestCase):
             self.run_shots(folder, self.projects())
             self.assertFalse([hit for hit in HITS if hit.startswith("/img")], HITS)  # no picture downloaded again (only the small lists are asked)
 
+    def test_a_square_picture_is_not_kept_as_a_screenshot(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch(f"{__name__}.png", side_effect=lambda w, h, real=png: real(64, 64)):
+            done = self.run_shots(Path(home), [{**self.projects()[0], "links": self.projects()[0]["links"][1:2]}])
+            self.assertEqual((done["pictures"], done["refused"]), (0, 2), done)
+
     def test_private_network_addresses_are_refused(self):
         for url in ("http://127.0.0.1/x", "http://192.168.1.5/", "http://10.0.0.2/", "http://169.254.169.254/latest", "file:///etc/passwd", "ftp://example.com"):
             self.assertIsNotNone(projects_shots.refusal_reason(url), url)

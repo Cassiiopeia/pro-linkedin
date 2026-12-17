@@ -58,7 +58,7 @@ class PostKinds(unittest.TestCase):
         self.assertIn("v1.2", asked["question"])
         self.assertFalse(asked["offer_later"])
         no_facts = post_kinds.thin_post_help(row("b", "retrospective", 5))  # 사실이 하나도 없으면 점수가 높아도 얇음
-        self.assertEqual(no_facts["question"], "어떤 때 생겼어요?")
+        self.assertEqual(no_facts["question"], "언제 그런 문제가 생겼어요?")
         self.assertIn("나중에", no_facts["if_dont_know"])
         self.assertIsNone(post_kinds.thin_post_help(row("c", "promotion", 9, detail={"release": "v2"})))
 

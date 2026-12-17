@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, paths, realtest, recipes, signin_choice, store
+from linkedin_ops import browser, chrome, creds, drafts, history, load_guard, paths, realtest, recipes, signin_choice, store
 
 TERMS_NOTICE = ("LinkedIn's User Agreement forbids automated access and posting. This skill works one confirmed action "
                 "at a time, at low frequency; using it is at the user's own risk and can lead to account restriction.")
@@ -122,16 +122,57 @@ def login_command(args) -> dict:
     return {"next": "status", "ask_user": result["error"], **result, "terms": TERMS_NOTICE}
 
 
+PICTURE_SUMMARIES = {None: "done and confirmed on the page",
+                     "seen": "done and confirmed on the page, with the picture",
+                     "not_seen": "done, but no picture could be seen on the entry: tell the user to look at it"}
+
+
 def status_command(args) -> dict:
     result = browser.run_engine({"mode": "status"})
-    logged_in = result.get("is_logged_in", False)
-    return {**result, "summary": "signed in" if logged_in else "not signed in",
-            "next": "actions" if logged_in else "login"}
+    if not result.get("ok"):
+        return result
+    is_logged_in = result.get("is_logged_in")
+    if result.get("is_security_check"):
+        return {**result, "session": "security_check", "summary": "a security check is showing in the window",
+                "next": load_guard.WHAT_THE_USER_DOES}
+    if is_logged_in is None:
+        return {**result, "session": "unknown", "summary": "unknown: the site was not loaded (pause or page limit)",
+                "next": "do not say the user is signed in; try again later"}
+    return {**result, "session": "signed_in" if is_logged_in else "signed_out",
+            "summary": "signed in" if is_logged_in else "not signed in",
+            "next": "actions" if is_logged_in else "login"}
+
+
+def session_before_approval() -> dict:
+    """Checked before the user is asked for a yes; a closed window or a capped test run is not opened or loaded"""
+    if load_guard.cleared_run() is not None or not chrome.endpoint():
+        return {"session": "unknown", "next": "run `status` before showing the preview"}
+    checked = status_command(None)
+    if checked.get("session") == "signed_in":
+        return {"session": "signed_in"}
+    if not checked.get("ok"):  # 보안 점검 등: 그대로 알림
+        return checked
+    return {"session": checked.get("session", "unknown"), "next": checked.get("next"),
+            "note": "do not ask for a yes yet: " + str(checked.get("summary"))}
+
+
+def prepare_for_approval(args) -> dict:
+    """The `prepare` command: draft, then prove the session before the user is asked for a yes"""
+    prepared = prepare_command(args)
+    return {**prepared, **session_before_approval()} if "draft" in prepared else prepared
 
 
 def close_command(args) -> dict:
     reply = browser.launch(["close"])
     return {"ok": bool(reply.get("ok")), "code": str(reply.get("code", "ok")), "summary": reply.get("summary")}
+
+
+# apply 의 다시 읽기 전용 (`read` 명령 대상 아님)
+INTERNAL_READS = ("featured",)
+# fill 실패 코드별 다음 행동 (그 외는 references/failures.md)
+FILL_NEXT_STEPS = {"not_found": "record the new label with `override`, then fill again",
+                   "sign_in_yourself": "the user signs in in the window, then `status`, then fill again",
+                   "not_logged_in": "`login`, then fill again"}
 
 
 def actions_command(args) -> dict:
@@ -141,7 +182,8 @@ def actions_command(args) -> dict:
         rows.append({"action": name, "summary": recipes.load(name)["summary"],
                      "last_filled_here": seen.get(name, {}).get("last_fill"),
                      "last_submitted_here": seen.get(name, {}).get("last_submit")})
-    return {"actions": rows, "reads": list(json.loads(recipes.RECIPES_PATH.read_text(encoding="utf-8"))["reads"]), "next": "show <action>"}
+    reads = json.loads(recipes.RECIPES_PATH.read_text(encoding="utf-8"))["reads"]
+    return {"actions": rows, "reads": [name for name in reads if name not in INTERNAL_READS], "next": "show <action>"}
 
 
 def show_command(args) -> dict:
@@ -193,7 +235,8 @@ def fill_command(args) -> dict:
     history.log_run({"action": draft["action"], "stage": "fill", "draft": draft["id"], "ok": result.get("ok"),
                      "code": result.get("code"), "step": result.get("step"), "matched": result.get("matched")})
     if not result.get("ok"):
-        return {**result, "next": result.get("next") or "record the new label with `override`, then fill again"}
+        return {**result, "next": result.get("next") or FILL_NEXT_STEPS.get(
+            result.get("code"), "answer the code with references/failures.md")}
     draft["status"], draft["filled_path"] = "filled", result["url_path"]
     drafts.save(draft)
     if not recipes.is_local_site():
@@ -264,8 +307,8 @@ def submit_command(args) -> dict:
         realtest.record_deleted(draft)
     if unknown:
         return unknown
-    return {"summary": "done and confirmed on the page", "screenshot": result.get("screenshot"), "draft": draft["id"],
-            "page_loads": result.get("page_loads", 0)}
+    return {"summary": PICTURE_SUMMARIES[result.get("picture")], "screenshot": result.get("screenshot"), "draft": draft["id"],
+            **({"picture": result["picture"]} if "picture" in result else {}), "page_loads": result.get("page_loads", 0)}
 
 
 def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:
