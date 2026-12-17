@@ -137,7 +137,7 @@ def form_set_checked(page, field: dict, wanted: bool) -> None:
         if element.evaluate(read) == wanted:
             return
         press()
-        page.wait_for_timeout(400)
+        form_until(page, lambda: element.evaluate(read) == wanted, 1)
 
 
 def form_month_number(text: str) -> int | None:
@@ -187,7 +187,7 @@ def form_wait_suggestions(page) -> list:
     """Wait until the list is there and no longer changes (the first rows arrive before the rest)"""
     deadline, before = time.time() + FORM_SUGGESTION_WAIT_SECONDS, None
     while time.time() < deadline:
-        page.wait_for_timeout(500)
+        page.wait_for_timeout(300)
         texts = [row.inner_text() for row in form_suggestions(page)]
         if texts and texts == before:
             break
