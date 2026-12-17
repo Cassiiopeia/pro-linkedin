@@ -25,5 +25,6 @@
 | `too_soon` · `daily_limit_reached` | Wait; do not change the limits to get around it |
 | `protection_check` · `paused_after_check` | LinkedIn showed a security check: stop, attach `browser shot`, the user answers it in the LinkedIn app or at the computer (never you); the tool stays off the site for a day, then `profile apply --resume` goes on |
 | `page_load_ceiling` | 150 page loads in 24 hours: stop for today, resume tomorrow |
-| `result_unknown` | Stop. The user checks the site. Photo changes always end this way |
+| `result_unknown` | Do not press again. Look yourself what is there: `form open` the same section, `read`, or `read photo-current` after a photo |
+| `form_not_open_yet` · `button_not_found` · `button_not_unique` · `no_file_field` · `needs_yes` · `not_saved_yet` · `another_window` | `forms.md`: the answer holds the buttons and fields to go on with |
 | `memory_full` | `memory tidy`, show the user its `similar` and `stale` lessons, `memory forget --id` what they drop |

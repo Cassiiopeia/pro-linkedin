@@ -1,0 +1,7 @@
+{
+  "_note": "Where each profile section's form is found. forms: addresses tried in order; list: the page with its entries; opener: words of the button that opens it when no address works. Labels inside a form are never listed here.",
+  "save_words": ["Save", "Save changes", "Apply", "Done", "저장", "변경 사항 저장", "변경사항 저장", "적용", "완료"],
+  "sections": {
+    "banner": {"title": "Banner", "forms": [], "opener": "(edit|change|add|update).{0,12}(background|cover)|배경.{0,8}(수정|변경|추가|편집|업로드)|커버.{0,8}(수정|변경|추가|편집|업로드)|background (image|photo|picture)|cover (image|photo)|배경 (사진|이미지)|커버 (사진|이미지)", "opener_href": "background|cover-(image|photo)", "read_back": "banner", "file_buttons": ["upload|업로드", "change (photo|image|picture|cover|background)|(사진|이미지|배경|커버).{0,4}변경", "add (a )?(photo|image|picture|cover|background)|(사진|이미지|배경|커버).{0,4}추가", "edit (photo|image|picture|cover|background)|(사진|이미지|배경|커버).{0,4}(수정|편집)", "^(change|edit|변경|수정|편집)$"]}
+  }
+}

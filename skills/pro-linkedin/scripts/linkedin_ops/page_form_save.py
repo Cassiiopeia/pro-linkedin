@@ -1,0 +1,243 @@
+"""Fill, press, save and read back a form that is already open. browser.py appends this file to page_engine.py"""
+
+FORM_FILL_ORDER = {"checkbox": 0, "switch": 0, "radio": 0, "file": 2}  # (스위치 먼저: 켜고 끄면 다른 칸이 생기거나 사라짐)
+FORM_PICTURE_WAIT_SECONDS = 40  # 큰 그림은 올라가는 데 오래 걸림
+
+
+def form_shown(fields: list[dict]) -> dict:
+    """key > value of every field: what the yes covers"""
+    return {field["key"]: field["value"] for field in fields}
+
+
+def form_plain(value):
+    return normalize(value) if isinstance(value, str) else value
+
+
+def form_differences(expected: dict, fields: list[dict]) -> list[str]:
+    """Fields that no longer hold the value the user saw, and filled fields that appeared since"""
+    now = form_shown(fields)
+    changed = [key for key, value in expected.items() if form_plain(now.get(key, "")) != form_plain(value)]
+    return changed + [key for key, value in now.items() if key not in expected and value not in ("", False)]
+
+
+def form_fill(page, plan: dict) -> dict:
+    """Put the agent's values in, read everything back, take a picture. Nothing is saved"""
+    page.on("filechooser", lambda chooser: None)
+    form_require_stamp(page, plan)
+    problems, notes, expected, picked = [], [], {}, []
+    first = form_fields(page)
+    order = {name: FORM_FILL_ORDER.get(found[0]["kind"], 1) if (found := form_field_named(first, name)) else 3 for name in plan["values"]}
+    for name, wanted in sorted(plan["values"].items(), key=lambda pair: order[pair[0]]):
+        fields = form_fields(page)  # (값마다 다시 읽음: 앞의 값이 칸을 만들거나 없앰)
+        found = form_field_named(fields, name)
+        if len(found) != 1:
+            problems.append({"field": name, "problem": "several_fields" if found else "no_such_field",
+                             "choose_from": [{"id": f["id"], "group": f.get("group"), "label": f["label"]} for f in found or fields]})
+            continue
+        field = found[0]
+        answer = form_set(page, field, wanted)
+        if field.get("is_network_notice") and wanted is True:
+            plan["notices_allowed"].append(field["key"])
+        where = {"id": field["id"], "field": field["label"], **({"group": field["group"]} if field.get("group") else {})}
+        if answer.get("problem"):
+            problems.append({**where, **answer})
+        elif answer:
+            notes.append({**where, **answer})
+        if answer.get("picked"):
+            picked.append({"key": field["key"], "field": field["label"], "text": answer["picked"]})
+        elif not answer.get("problem") and field["kind"] not in ("file", "select", "menu"):
+            expected[field["key"]] = wanted["text"] if isinstance(wanted, dict) else wanted
+    page.wait_for_timeout(500)
+    turned_off, still_on = form_quiet_notices(page, plan["notices_allowed"])
+    state = form_state(page, plan)
+    values = form_shown(state["fields"])
+    for key, wanted in expected.items():  # (모든 값을 넣은 뒤: 뒤의 값이 앞의 칸을 바꿨는지)
+        if form_plain(values.get(key, "")) != form_plain(wanted if isinstance(wanted, bool) else str(wanted)):
+            problems.append({"field": key, "problem": "shows_something_else", "asked": wanted, "shown": values.get(key)})
+    empty = [f["label"] for f in state["fields"] if f.get("required") and f["value"] in ("", False) and f["kind"] not in ("file", "radio")]
+    return {"ok": True, **state, "shown": values, "picked": picked, "problems": problems, "notes": notes,
+            "required_empty": empty, "switched_off": turned_off, "notices_on": still_on, "notices_allowed": plan["notices_allowed"],
+            "screenshot": form_picture(page, plan)}
+
+
+def form_press(page, plan: dict) -> dict:
+    """Press one button that only leads further (add a link, upload a photo, next). Saving goes through `form save`"""
+    form_require_stamp(page, plan)
+    if plan.get("press"):
+        name = plan["press"]
+        rows = [row for row in form_button_rows(page) if names_pattern(name).match(row["name"])]
+        if not rows or (len(rows) > 1 and not plan.get("nth")):
+            raise StepFailed("button_not_unique" if rows else "button_not_found", f"{len(rows)} buttons are named {name!r}",
+                             buttons=form_buttons(page), next="name one of buttons; for equal names add --nth 1, 2 ...")
+        row = rows[min(plan.get("nth") or 1, len(rows)) - 1]
+        steps = plan["section"].get("steps_before_save", [])
+        if FORM_FORBIDDEN_WORDS.search(row["name"]):
+            raise StepFailed("not_pressed", f"{row['name']!r} deletes something or reaches other people; the form tool does not press it")
+        if (FORM_SENDING_WORDS.match(row["name"]) or row["isSubmit"]) and row["name"] not in steps:
+            raise StepFailed("needs_yes", f"{row['name']!r} may save; it is pressed only after the user's yes",
+                             next=f"form fill --values FILE --button \"{row['name']}\", show it, then form save --confirm CODE")
+        choosers = []
+        page.on("filechooser", choosers.append)
+        row["element"].click()
+        page.wait_for_timeout(1500)
+        if plan.get("file"):
+            if choosers:
+                choosers[0].set_files(plan["file"])
+            elif page.locator("input[type=file]").count():
+                page.locator("input[type=file]").last.set_input_files(plan["file"])
+            else:
+                raise StepFailed("no_file_field", "that button opened no file picker", **form_state(page, plan))
+            page.wait_for_timeout(2500)
+        form_wait_open(page, 4)
+    is_open = form_is_open(page)
+    if is_open:
+        form_quiet_notices(page, plan["notices_allowed"])
+    return {"ok": True, "is_form_open": is_open, **form_state(page, plan), "screenshot": form_picture(page, plan)}
+
+
+def form_mark_window(page) -> list[str]:
+    window = form_window(page)
+    if window is not None:
+        window.evaluate("(e, a) => e.setAttribute(a, '1')", FORM_WINDOW_ATTRIBUTE)
+    return [field["id"] for field in form_fields(page)]
+
+
+def form_still_shown(page, ids: list[str]) -> bool:
+    if visible(page.locator(f"[{FORM_WINDOW_ATTRIBUTE}]")):
+        return True
+    return any(visible(page.locator(f"[{FORM_FIELD_ATTRIBUTE}='{field_id}']")) for field_id in ids)
+
+
+def form_wait_closed(page, ids: list[str], complaints_before: list[str]) -> tuple[str, list[str]]:
+    """closed | complained (the page refused, nothing saved) | still_open"""
+    started = time.time()
+    while time.time() - started < FORM_SAVE_WAIT_SECONDS:
+        page.wait_for_timeout(1000)
+        check_login(page)
+        if not form_still_shown(page, ids):
+            return "closed", []
+        new = [text for text in form_complaints(page) if text not in complaints_before]
+        if new and time.time() - started > 2:
+            return "complained", new
+    return "still_open", []
+
+
+def form_saved_values(page, plan: dict, address: str) -> bool:
+    """Open the form in this spare tab and compare the values that were changed"""
+    page.goto(address, wait_until="domcontentloaded")
+    check_login(page)
+    if not form_wait_open(page):
+        return False
+    now = form_shown(form_fields(page))
+    return bool(plan["changed"]) and all(form_plain(now.get(key, "")) == form_plain(value) for key, value in plan["changed"].items())
+
+
+def form_read_back(page, plan: dict) -> dict:
+    """Proof in a separate tab: new row in the list, the same form holding the values, or another banner picture"""
+    section, other = plan["section"], page.context.new_page()
+    try:
+        for attempt in range(2):
+            if attempt:
+                other.wait_for_timeout(3000)
+            if section["read_back"] == "banner":
+                other.goto(plan["base"] + OWN_PROFILE_PATH, wait_until="domcontentloaded")
+                other.wait_for_timeout(2000)
+                source = other.evaluate(FORM_BANNER_SCRIPT)
+                if source and form_picture_key(source) != form_picture_key(plan.get("banner_before")):
+                    return {"is_read_back": True, "proof": "the profile shows another banner picture"}
+                continue
+            if section["read_back"] == "form" or plan.get("entry_path"):
+                if form_saved_values(other, plan, plan["base"] + (plan.get("entry_path") or section["forms"][0])):
+                    return {"is_read_back": True, "proof": "the form was opened again and holds the saved values", "entry_id": plan.get("entry_id")}
+                continue
+            other.goto(plan["base"] + section["list"], wait_until="domcontentloaded")
+            rows = form_rows(other)
+            known = [row["text"] for row in plan["entries_before"]]
+            for row in rows:
+                if row["text"] in known:
+                    known.remove(row["text"])
+                else:
+                    return {"is_read_back": True, "proof": f"new in the list: {row['text']}",
+                            "entry_id": row["id"] if row["href"] else None}
+        return {"is_read_back": False}
+    finally:
+        other.close()
+
+
+def section_is_picture(plan: dict) -> bool:
+    return plan["section"]["read_back"] == "banner"
+
+
+def form_finish_picture(page, plan: dict, pressed: set, complaints_before: list[str]) -> tuple[str, list[str]]:
+    """Apply, then Save: the same picture and the same yes, so a save button that comes up next is pressed too (each name once)"""
+    started = time.time()
+    while time.time() - started < FORM_PICTURE_WAIT_SECONDS:
+        page.wait_for_timeout(1000)
+        check_login(page)
+        if form_window(page) is None:
+            return "closed", []
+        new = [text for text in form_complaints(page) if text not in complaints_before]
+        if new and time.time() - started > 2:
+            return "complained", new
+        rows = [row for row in form_button_rows(page) if row["name"] not in pressed and row["element"].is_enabled()]
+        following = next((row for word in plan["save_words"] for row in rows if names_pattern(word).match(row["name"])), None)
+        if following:
+            pressed.add(following["name"])
+            following["element"].click()
+    return "still_open", []
+
+
+def form_save(page, plan: dict) -> dict:
+    """One press of the save button, only while the form shows exactly what the user said yes to"""
+    page.on("filechooser", lambda chooser: None)
+    form_require_stamp(page, plan)
+    changed = form_differences(plan["shown"], form_fields(page))
+    words = form_plain(scope_of(page).locator("body").inner_text() if form_window(page) is None else form_window(page).inner_text())
+    inputs = " ".join(str(value) for value in form_shown(form_fields(page)).values())
+    changed += [row["field"] for row in plan["picked"] if row["text"].split(" | ")[0].strip() not in words + inputs]
+    if plan.get("picture_marks") and plan["picture_marks"] != form_picture_marks(page):
+        changed.append("picture")
+    if changed:
+        raise StepFailed("values_differ", "the form no longer shows what the user said yes to; nothing was pressed", fields=changed,
+                         next="form fill --values - with {} shows it again and gives a new code")
+    _, still_on = form_quiet_notices(page, plan["notices_allowed"])
+    if still_on:
+        raise StepFailed("switch_not_off", "the switch that tells the network could not be turned off; nothing was pressed", fields=still_on)
+    row = form_save_button(page, plan)
+    if row is None:
+        raise StepFailed("button_not_found", "no save button was found; nothing was pressed", buttons=form_buttons(page),
+                         next="form fill --values - --button NAME with one of buttons, show it again")
+    if FORM_FORBIDDEN_WORDS.search(row["name"]):
+        raise StepFailed("not_pressed", f"{row['name']!r} is not a save button")
+    if not row["element"].is_enabled():
+        raise StepFailed("button_disabled", "the save button is off; nothing was pressed", complaints=form_complaints(page),
+                         next="look at complaints and required fields, then form fill again")
+    complaints, ids = form_complaints(page), form_mark_window(page)
+    names_before = {button["name"] for button in form_button_rows(page) if button["element"].is_enabled()}
+    row["element"].click()
+    try:
+        outcome, new_complaints = (form_finish_picture(page, plan, names_before, complaints) if section_is_picture(plan)
+                                   else form_wait_closed(page, ids, complaints))
+        if outcome == "complained":
+            page.locator(f"[{FORM_WINDOW_ATTRIBUTE}]").evaluate_all("(all, a) => all.forEach(e => e.removeAttribute(a))", FORM_WINDOW_ATTRIBUTE)
+            return {"ok": True, "pressed": True, "outcome": "complained", **form_state(page, plan), "complaints": new_complaints,
+                    "screenshot": form_picture(page, plan)}
+        page.wait_for_timeout(1000)
+        proof = form_read_back(page, plan)
+        next_window = outcome == "closed" and not proof["is_read_back"] and form_window(page) is not None
+        return {"ok": True, "pressed": True, "outcome": "another_window" if next_window else outcome, **proof,
+                **(form_state(page, plan) if next_window else {}), "screenshot": form_picture(page, plan)}
+    except Exception as error:  # (누른 뒤의 어떤 오류도 다시 누르는 이유가 되지 않음)
+        code = getattr(error, "code", type(error).__name__)
+        return {"ok": True, "pressed": True, "outcome": "unknown", "is_read_back": False, "reason": code,
+                **({"code": code} if code == "protection_check" else {})}
+
+
+FORM_STEPS = {"form-open": form_open, "form-fill": form_fill, "form-press": form_press, "form-save": form_save}
+
+
+def run_form(page, plan: dict) -> dict:
+    try:
+        return FORM_STEPS[plan["mode"]](page, plan)
+    except StepFailed as failure:
+        return {"ok": False, "code": failure.code, "error": str(failure), "pressed": False, **failure.details}

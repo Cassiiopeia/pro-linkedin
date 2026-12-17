@@ -17,13 +17,15 @@ CLI = ROOT / "skills" / "pro-linkedin" / "scripts" / "linkedin_cli.py"
 
 
 class FixtureCase(unittest.TestCase):
+    SITE = "fixture_site.py"  # another test site: name its file here
+
     @classmethod
     def setUpClass(cls):
         cls.port = free_port()
         cls.base = f"http://127.0.0.1:{cls.port}"
         cls.home = Path(tempfile.mkdtemp())
         cls.env = {**os.environ, "PRO_LINKEDIN_HOME": str(cls.home), "PRO_LINKEDIN_BASE_URL": cls.base, "PYTHONIOENCODING": "utf-8"}
-        cls.server = subprocess.Popen([sys.executable, str(ROOT / "tests" / "fixture_site.py"), str(cls.port)])
+        cls.server = subprocess.Popen([sys.executable, str(ROOT / "tests" / cls.SITE), str(cls.port)])
         cls.addClassCleanup(cls.server.kill)  # a failing setUpClass must not leave the server holding the test run open
         for _ in range(50):
             try:
