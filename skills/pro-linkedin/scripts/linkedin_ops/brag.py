@@ -110,7 +110,8 @@ def _first_line(text: str) -> str:
     return text.strip().split("\n", 1)[0]
 
 
-def check_text(text: str, facts: dict, language: str = "ko", said: str = "", is_wish_public: bool = False) -> dict:
+def check_text(text: str, facts: dict, language: str = "ko", said: str = "", is_wish_public: bool = False,
+               inside_numbers: list | None = None, is_numbers_public: bool = False) -> dict:
     """Finished post vs. the facts: numbers and dates, names, links, length, form labels, emoji, boasting, ad check"""
     rules, source = load_types()["check"], facts_text(facts)
     problems = []
@@ -144,10 +145,6 @@ def check_text(text: str, facts: dict, language: str = "ko", said: str = "", is_
         if word in text.lower():
             flag("boasting_word", word)
     # 말하지 않은 연결어(원인·시간 순서)와 행동 유도 문구: 사실에 없으면 지어낸 것
-    for word in rules["connector_words"]:
-        if word in text and word not in source:
-            flag("link_word_not_given", f"'{word}' says a cause or order the user did not state")
-    # 덧붙인 수식어·상태 표현(먼저, 직접, 지금은 ~ 단계예요): 사실에 없으면 채움 문장
     for word in rules["filler_words"]:
         if word in text and word not in source:
             flag("filler_not_given", f"'{word}' adds a nuance the user did not say; remove it, never pad")
@@ -156,12 +153,16 @@ def check_text(text: str, facts: dict, language: str = "ko", said: str = "", is_
             flag("call_to_action_not_given", f"'{word}': do not invite or ask readers unless the user said so")
     # 사람이 쓴 글처럼 읽히는지 (natural_rules.json): 본인이 준 배운 점·감사는 통과
     problems += natural.check(text, f"{source}\n{said}", "post", {group for group, key in (("lesson", "learned"), ("thanks", "thanks")) if key in facts} | ({"wish"} if is_wish_public else set()))
+    problems += natural.unconsented_numbers(text, inside_numbers, is_numbers_public)
     ad = adcheck.check_text(text)
     if ad["is_ad_like"]:
         flag("sounds_like_an_ad", ", ".join(hit["rule"] for hit in ad["hits"]))
     # 짧아도 사실이면 허용: 문제가 아니라 알림으로만 남김 (채워 넣지 않음)
     notes = ["short_but_true: a short true post is fine; never pad it, offer 'later' to wait for one more real fact"] if length < rules["short_note_below"][language] else []
     notes += natural.hints(text, f"{source}\n{said}", "post")
+    # 접속어는 참고만: 말하지 않은 인과인지 사람이 판단
+    notes += [f"link_word_not_given '{word}': keep it only if the person said this cause or order"
+              for word in rules["connector_words"] if word in text and word not in source]
     return {"ok": not problems, "code": "ok" if not problems else "brag_text_needs_changes", "problems": problems, "notes": notes, "ad_check": ad,
             "summary": "post matches the facts and the writing rules" if not problems else f"{len(problems)} problem(s): " + ", ".join(sorted({p['check'] for p in problems})),
             "next": None if not problems else "fix the text (never add facts the user did not give), then check again"}
@@ -181,7 +182,8 @@ def brag_command(args) -> dict:
     if args.action == "plan":
         result = build_plan(data)
     elif args.action == "check":
-        result = check_text(data.get("text", ""), clean_facts(data.get("facts", {})), data.get("language", "ko"), str(data.get("said", "")), data.get("is_wish_public") is True)
+        result = check_text(data.get("text", ""), clean_facts(data.get("facts", {})), data.get("language", "ko"), str(data.get("said", "")), data.get("is_wish_public") is True,
+                            data.get("inside_numbers"), data.get("is_numbers_public") is True)
     else:
         from linkedin_ops import brag_preview
         result = brag_preview.build_preview(data, args.out)

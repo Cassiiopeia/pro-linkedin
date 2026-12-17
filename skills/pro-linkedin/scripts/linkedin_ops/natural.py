@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 RULES_PATH = Path(__file__).with_name("natural_rules.json")
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 SENTENCE = re.compile(r"[^.!?。\n]+[.!?。]*")
 WORD = re.compile(r"[가-힣A-Za-z0-9]+")
 HASHTAG = re.compile(r"(?<![\w&])#[\w가-힣]+")
@@ -107,8 +108,7 @@ def check(text: str, said: str = "", kind: str = "post", allowed: set | None = N
     rules = load_rules()
     problems = _symbol_problems(text, said, rules) + _pattern_problems(text, said, kind, allowed or set(), rules)
     sentences = [s.strip() for s in SENTENCE.findall(text) if s.strip()]
-    for name, finder, hint in (("two_ui", _two_ui, "keep one '의' or use a verb"),
-                               ("noun_chain", _noun_chain, rules["noun_chain"]["hint"])):
+    for name, finder, hint in (("two_ui", _two_ui, "keep one '의' or use a verb"),):
         found = next((hit for s in sentences if (hit := finder(s, rules)) and hit not in said), "")
         if found:
             problems.append(_problem(name, found, hint))
@@ -120,9 +120,6 @@ def check(text: str, said: str = "", kind: str = "post", allowed: set | None = N
     mixed = _mixed_endings(sentences, said, rules) if kind in rules["mixed_endings"]["kinds"] else ""
     if mixed:
         problems.append(_problem("mixed_endings", mixed, rules["mixed_endings"]["hint"]))
-    ending = _repeated_ending(sentences, said, kind, rules)
-    if ending in rules["same_ending"]["refused_endings"]:
-        problems.append(_problem("same_ending", ending, SAME_ENDING_HINT))
     return problems
 
 
@@ -131,8 +128,23 @@ def _repeated_ending(sentences: list[str], said: str, kind: str, rules: dict) ->
 
 
 def hints(text: str, said: str = "", kind: str = "post") -> list[str]:
-    """거절하지 않는 참고 사항: ~해요 문장 3개가 같은 모양"""
+    """거절하지 않는 참고 사항: 같은 끝맺음 3문장, 명사 4개 연속"""
     rules = load_rules()
-    ending = _repeated_ending([s.strip() for s in SENTENCE.findall(text) if s.strip()], said, kind, rules)
-    is_hint_only = ending and ending not in rules["same_ending"]["refused_endings"]
-    return [f"same_ending '{ending}': {SAME_ENDING_HINT}; only if it still reads naturally, never twist a sentence"] if is_hint_only else []
+    sentences = [s.strip() for s in SENTENCE.findall(text) if s.strip()]
+    notes = []
+    ending = _repeated_ending(sentences, said, kind, rules)
+    if ending:
+        notes.append(f"same_ending '{ending}': {SAME_ENDING_HINT}; only if it still reads naturally, never twist a sentence")
+    chain = next((hit for s in sentences if (hit := _noun_chain(s, rules)) and hit not in said), "")
+    if chain:
+        notes.append(f"noun_chain '{chain}': {rules['noun_chain']['hint']}")
+    return notes
+
+
+def unconsented_numbers(text: str, inside_numbers: list, is_numbers_public: bool) -> list[dict]:
+    """회사 안 숫자는 따로 "네"를 받기 전에는 글에 넣지 않음"""
+    if is_numbers_public:
+        return []
+    shown = set(NUMBER.findall(text))
+    return [_problem("inside_number", number, "ask first whether this company number may be public; show the version without it")
+            for item in inside_numbers or [] for number in NUMBER.findall(str(item)) if number in shown]

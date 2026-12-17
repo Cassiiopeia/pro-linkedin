@@ -4,7 +4,7 @@
 
 **링꾸 (Linkku)** decorates **your own** LinkedIn profile by conversation: banner, headline, About, featured, experience
 and a post to announce what you are proud of. You sign in once, say what you made or won, see the profile before and
-after, and `profile apply` puts post, award, certificate, education and featured entries on the profile after one yes. Posts, comments and reads are helpers. (The package keeps the name
+after, and `profile apply` puts post, award, certificate and education entries on the profile after one yes. Posts, comments and reads are helpers. (The package keeps the name
 `pro-linkedin`; the example above is made-up.)
 
 **Works now, only on a local test site so far:** `profile apply` (post, award, certificate, education; resumes after a security check; undo data per entry). **Refused on the real site:** featured (labels not learned yet). **Not applied yet, do by hand:** headline, About, banner upload, experience, skills. **Not yet proven on the real site:** `profile apply` itself and reading the profile back, the banner on a phone, the limits
@@ -19,7 +19,7 @@ publishes only after you say yes.
 > automated access. pro-linkedin runs in your own browser, on your own account, one confirmed action at a time and at
 > a human pace, and it is read-mostly by default. Your account can still be restricted.
 
-**Status: early.** The first release (v0.1.0) is out on npm; see the [milestones](https://github.com/Cassiiopeia/pro-linkedin/milestones) for what comes next.
+**Status: early.** See the [milestones](https://github.com/Cassiiopeia/pro-linkedin/milestones) for what comes next.
 
 ## Install
 

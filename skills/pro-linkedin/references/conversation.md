@@ -16,12 +16,12 @@ Every item gets its own yes, change, no or later. Nothing joins the plan through
 
 The person often does not know what a profile can hold. You find out and propose.
 
-1. **Ask once before reading** ("로그인됐어요. 프로필을 한 번 읽고 GitHub에 올린 작업과 비교해 볼게요. 그래도 될까요?"). Then `profile read --out DIR` (a private folder, nothing is pressed; it is also the copy for undo), and the person's own work (`references/projects.md`).
+1. **Ask once before reading** ("로그인됐어요. 프로필과 GitHub에 올리신 작업을 비교해 봐도 될까요?"). Then `profile read --out DIR` (a private folder, nothing is pressed; it is also the copy for undo), and the person's own work (`references/projects.md`).
 2. **First message** starts with what you read, never with a warning (the terms sentence was said once before sign-in): what is already good (one sentence), the three things that would change most, which you would start with and why, one question.
    No score, no list of every section.
 3. **Then one section at a time**, best effect first. Each proposal has four parts and nothing else:
    what you found (and where), why it helps, the text, one question. Direction is a proposal too:
-   "백엔드 쪽으로 보이면 좋겠어요. 최근 작업이 서버라서요. 어때요?"
+   "최근엔 서버 작업을 하셨네요. 프로필에 백엔드 개발 경험을 먼저 보여 줄까요?"
 4. "같이 써 줘" or a post at any point: jump there, then come back.
 
 | Section | What you propose |
@@ -33,6 +33,18 @@ The person often does not know what a profile can hold. You find out and propose
 | Experience, projects | what was made, for whom, what changed; ask for what only they know |
 | Banner | from a real screen of theirs; send the picture |
 | One post | only if something worth telling happened |
+
+First message, made-up people (a student, then a senior):
+```text
+GitHub에 학과 식단을 알려 주는 봇과 빈 강의실을 찾아 주는 웹사이트가 있네요. 둘 다 프로젝트에 올리고, 스킬에는 Python을 추가하면 좋겠어요.
+
+우선 비어 있는 소개에 두 작업을 짧게 써 볼까요? 프로필을 열자마자 뭘 만들었는지 알 수 있게요.
+```
+```text
+2017년부터 해 오신 일이 경력에 잘 정리돼 있어요. 최근 GitHub에서 쓰신 TypeScript와 Go는 스킬에 빠져 있네요. 배포 알림 도구인 deploy-bell은 대표 작업에 올리면 좋겠어요. 화면에는 ‘추천’이라고 나와요.
+
+지금 맡은 일은 잘 보이지 않아서 소개부터 채워 보면 좋겠어요. 같이 써 볼까요?
+```
 
 ## Item by item
 
@@ -48,12 +60,12 @@ The person often does not know what a profile can hold. You find out and propose
 ## The end: list, then one permission
 
 1. Only what they said yes to, each as before > after in full, who can see it (as `prepare`, `profile apply` or `brag preview` states it, never from memory), and that any item can still be taken out.
-2. Offer both, equally: "제가 넣어 드릴까요, 글만 가져가서 넣으실래요?"
+2. Offer both, equally: "제가 프로필에 반영할까요, 복사해서 쓰실 수 있게 글만 드릴까요?"
 3. Writing needs one clear yes to that exact list. Without it nothing is written. An old yes never covers changed text.
 4. After applying: read back, show the result in the chat, offer to undo ("되돌릴 것 있으면 말해 주세요").
-- A section the tool cannot put in yet: the sentence and the phone steps are in `profile.md`, under "손으로 넣을 것".
+- A section the tool cannot put in yet: the phone steps are in `profile.md` under "Changes the user makes by hand", the sentence to say right after them.
 - Before a public text: the job-search question and the one question about inside numbers (`profile.md`).
-- A number the person did not say carries its source ("가입자 1,200명, README에서 봤어요").
+- A number the person did not say carries its source ("프로젝트 설명에 가입자가 1,200명이라고 적혀 있어요.").
 - Facts from different places are joined only after the person confirmed they are the same project.
 - A lost connection or a long pause loses nothing: go on with `profile apply --resume`, and show the list again if anything changed.
 
@@ -65,8 +77,28 @@ Kinds, the writer and the recommendation: `references/post-kinds.md` (`topics li
 2. One question per message, none for what was already answered. Thin post: ask its one `question`; no question > say it is thin and offer "나중에". A solved problem is `learned` or `story`, never `launch`.
 3. Draft (`brag plan`, write, `brag check`), show one draft. "좀 딱딱해" > change wording only; a lesson in their words is saved with `memory learn --kind feedback`, a taste only by the **Taste** rule in `post-kinds.md`.
 4. Short is fine. Never add filler or invented sentences to reach a length. Two "몰라" in a row: stop asking, write what exists or keep it for later.
-5. Picture (its own question): a real screen of theirs first ("그 화면 캡처 하나 있어요?"), otherwise the card. Then the approval message with text, picture and audience.
+5. Picture (its own question): a real screen of theirs first ("그 화면을 캡처해 두셨나요?"), otherwise the card. Then the approval message with text, picture and audience.
    `prepare` > (yes) > `fill` > `submit`.
+
+Post drafts in two manners (made-up people):
+```text
+예시 백엔드 밋업에서 ‘느린 쿼리 찾기’라는 제목으로 발표했습니다. 실행 계획을 읽는 법과 주문 목록을 불러오는 시간을 1.8초에서 0.2초로 줄인 과정을 소개했습니다.
+
+20분에 맞추느라 예시를 두 개 뺐습니다. 커버링 인덱스에 관한 질문이 가장 많았습니다.
+
+https://example.org/slow-query
+```
+```text
+사내에서 쓰던 배포 알림 도구를 오픈소스로 공개했어요.
+
+타입스크립트로 만들었고 슬랙이랑 디스코드로 배포 알림을 보내요.
+
+코드에 박혀 있던 사내 주소를 설정으로 빼는 게 제일 손이 갔어요.
+
+문서는 영어랑 한국어로 썼어요.
+
+https://example.org/deploy-bell
+```
 
 ## Tone and words
 

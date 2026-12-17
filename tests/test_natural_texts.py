@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "pro-linkedin"
 OPS = SKILL / "scripts" / "linkedin_ops"
 sys.path.insert(0, str(SKILL / "scripts"))
-from linkedin_ops import natural  # noqa: E402
+from linkedin_ops import natural, profile_text  # noqa: E402
 
 KOREAN = re.compile("[가-힣]")
 # 규칙 자체를 적은 파일은 금지어를 담고 있어 제외
@@ -79,11 +79,28 @@ class NaturalTexts(unittest.TestCase):
         machine = "Flutter · Java. 성능에 대한 고민을 직접 했고 속도가 아니라 방향을 배웠어요. 어떠셨나요?"
         self.assertEqual(names(machine), {"symbol", "about_something", "word_directly", "not_a_but_b", "lesson_not_given", "closing_question"})
         self.assertEqual(names(machine, said=machine), set())
-        self.assertIn("same_ending", names("버그를 모두 고쳤습니다. 시험도 새로 붙였습니다. 배포도 오늘 마쳤습니다."))
+        formal = "버그를 모두 고쳤습니다. 시험도 새로 붙였습니다. 배포도 오늘 마쳤습니다."
+        self.assertNotIn("same_ending", names(formal))  # 참고 표시만
+        self.assertTrue(natural.hints(formal))
         said = "백엔드로 옮기고 싶어"
         self.assertIn("wish_to_leave", names("백엔드 개발로 옮기고 싶어요.", said=said, kind="about"))
         self.assertIn("two_ui", names("우리 팀의 서비스의 속도를 봤어요"))
         self.assertNotIn("two_ui", names("회의 주의 사항을 적었어요"))
+
+    def test_job_wish_and_company_numbers_wait_for_their_own_yes(self):
+        check = {"level": "junior", "kind": "about", "facts": {"role": "백엔드 개발자", "proof": ["주문 목록 1.8초에서 0.2초"]},
+                 "said": "백엔드로 옮기고 싶어", "inside_numbers": ["1.8초에서 0.2초"]}
+        def found(text, **yes):
+            result = profile_text.check_variants({**check, **yes, "variants": [text]})
+            return {problem["check"] for problem in result["variants"][0]["problems"]}
+        without = "주문 목록을 불러오는 시간을 줄이는 일을 해 왔어요. 지금은 백엔드 개발자로 일하고 있어요."
+        number = "주문 목록을 불러오는 시간을 1.8초에서 0.2초로 줄였어요. 지금은 백엔드 개발자로 일하고 있어요."
+        wish = without + " 백엔드로 옮기고 싶어요."
+        self.assertEqual(found(without), set())
+        self.assertIn("inside_number", found(number))
+        self.assertNotIn("inside_number", found(number, is_numbers_public=True))
+        self.assertIn("wish_to_leave", found(wish, is_numbers_public=True))  # 숫자에 한 yes 는 이직 이야기에 쓰지 않음
+        self.assertNotIn("wish_to_leave", found(wish, is_wish_public=True))
 
 
 if __name__ == "__main__":

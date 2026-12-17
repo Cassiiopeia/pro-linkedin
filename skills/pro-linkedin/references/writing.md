@@ -44,4 +44,4 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 Read the text once as if saying it aloud. A sentence you would not say (the same particle twice, a half sentence, an ending that falls flat) is rewritten before you show it.
 
 ## Your own messages
-The same rules. Ask "어떤 부분을 맡았어요?", never with 직접. One thought per sentence.
+The same rules. Ask "어떤 부분을 맡으셨어요?", never with 직접. One thought per sentence.

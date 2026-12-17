@@ -3,10 +3,10 @@
   "max_hashtags": 3,
   "symbols": {"characters": "·・‧･⋅∙•—→", "hint": "use a comma, 와/과 or 'and', or write two sentences"},
   "words": [
-    {"id": "word_directly", "regex": "직접", "hint": "drop it, or say which part: '어떤 부분을 맡았어요?'"}
+    {"id": "word_directly", "regex": "직접", "hint": "drop it, or say which part: '어떤 부분을 맡으셨어요?'"}
   ],
   "translation_style": [
-    {"id": "eseo_ui", "regex": "에서의|으로의|(?<![가-힣]으)로의 |로서의|[와과]의 ", "hint": "say it with a verb: '회사에서의 경험' > '회사에서 겪은 일'"},
+    {"id": "eseo_ui", "regex": "에서의|(?<!앞)으로의|(?<![가-힣]으)로의 |로서의|[와과]의 ", "hint": "say it with a verb: '회사에서의 경험' > '회사에서 겪은 일'"},
     {"id": "about_something", "regex": "에 (대한|대해)", "hint": "use 을/를 or drop it: '성능에 대한 고민' > '성능 고민'"},
     {"id": "in_doing", "regex": "에 있어(서)?(?![야요])|함으로써|음으로써", "hint": "'~할 때' or '~해서'"},
     {"id": "through", "regex": "[을를] 통(해|하여)", "hint": "'~로' or '~해서'"},
@@ -36,5 +36,5 @@
   "mixed_endings": {"kinds": ["post", "about", "experience"], "formal": "니다$", "polite": "요$", "hint": "one ending for the whole text (~해요 or ~합니다), mixed only when the person mixes"},
   "closing_question_kinds": ["post", "about", "experience"],
   "same_ending_kinds": ["post", "about", "experience", "comment"],
-  "same_ending": {"refused_endings": ["니다"], "count": 3, "ending_characters": 2, "length_slack": 4, "length_slack_ratio": 0.2}
+  "same_ending": {"count": 3, "ending_characters": 2, "length_slack": 4, "length_slack_ratio": 0.2}
 }

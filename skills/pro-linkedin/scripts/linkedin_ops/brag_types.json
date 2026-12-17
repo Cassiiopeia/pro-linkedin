@@ -256,39 +256,39 @@
  },
  "questions": {
   "what": {
-   "ko": "무엇인가요? (상 이름, 서비스 이름, 자격 이름, 직함 등)",
+   "ko": "어떤 소식이에요?",
    "en": "What is it? (award, product, certificate or job title)"
   },
   "organizer": {
-   "ko": "어디에서(누가) 주었나요 / 어느 회사인가요?",
+   "ko": "어디인지 알려 주시겠어요?",
    "en": "Who gave it, or which company?"
   },
   "moment": {
-   "ko": "그 순간이 어땠나요? (결과를 들은 순간, 공개 버튼을 누른 순간 등 한 장면)",
+   "ko": "그때 무슨 일이 있었어요?",
    "en": "Which one moment do you remember?"
   },
   "hard": {
-   "ko": "가장 어려웠던 점은 무엇이었나요?",
+   "ko": "어떤 점이 어려웠어요?",
    "en": "What was the hardest part?"
   },
   "learned": {
-   "ko": "무엇을 배웠나요?",
+   "ko": "배웠다고 하신 게 어떤 거예요?",
    "en": "What did you learn?"
   },
   "thanks": {
-   "ko": "감사할 분이 있나요? (이름을 말씀해 주신 분만 적습니다)",
+   "ko": "고맙다고 하신 분은 글에 어떻게 적을까요?",
    "en": "Whom do you thank? (only people you name are written)"
   },
   "solved": {
-   "ko": "어떻게 해결했나요?",
+   "ko": "어떻게 고치셨어요?",
    "en": "How did you solve it?"
   },
   "own_words": {
-   "ko": "이 생각을 말로 하면 어떻게 되나요? (한두 문장, 쓰신 말 그대로 쓸게요)",
+   "ko": "어떻게 쓰고 싶으세요? 말씀하신 그대로 옮길게요.",
    "en": "How would you say this thought yourself? (one or two sentences, used as you say them)"
   },
   "how": {
-   "ko": "무엇을 만들었는지 한 가지만 더 알려 주실래요?",
+   "ko": "어떤 부분을 맡으셨어요?",
    "en": "One more thing: what did you make?"
   }
  },
