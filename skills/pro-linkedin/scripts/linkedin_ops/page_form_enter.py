@@ -1,0 +1,214 @@
+"""One entry of an approved list, from opening the section to reading it back, in one go.
+browser.py appends this file to page_engine.py. Only values with a yes are typed; a step that is not clear goes back to the agent before saving"""
+
+FORM_STEPS_MAX = 5  # 링크 추가 > 주소 > 추가 > 제목·설명처럼 이어지는 창의 상한
+FORM_STEP_WAIT_SECONDS = 20  # 주소의 미리보기를 LinkedIn 이 가져오는 시간
+
+
+def form_role_fields(fields: list[dict], roles: dict, values: dict, names: dict) -> dict:
+    """role > field. The agent's own naming first, then the words of the role; a role that fits several fields takes a labelled one"""
+    found, taken = {}, set()
+    for role in [name for name in values if name != "picture"]:
+        pattern = re.compile(roles.get(role, re.escape(role)), re.IGNORECASE)
+        free = [f for f in fields if f["id"] not in taken and not f.get("is_network_notice")]
+        if names.get(role):
+            fitting = form_field_named(free, names[role])
+        else:
+            labelled = [f for f in free if pattern.search(f"{f.get('group', '')} {f['label']}")]
+            fitting = labelled or [f for f in free if pattern.search(" ".join([f.get("placeholder", ""), f.get("nearby", "")]))]
+            exact = [f for f in fitting if pattern.fullmatch(f["label"])]
+            fitting = exact or fitting
+        if len(fitting) == 1 or (fitting and fitting[0]["kind"] != "file" and len({f["label"] for f in fitting}) == len(fitting)):
+            found[role] = fitting[0]
+            taken.add(fitting[0]["id"])
+    return found
+
+
+def form_unclear(page, plan: dict, code: str, message: str, **details) -> StepFailed:
+    state = form_state(page, plan)
+    return StepFailed(code, message, **{**state, "fields": [{k: v for k, v in f.items() if k != "key"} for f in state["fields"]], **details})
+
+
+def form_further_button(page, plan: dict, pressed: list[str]) -> dict | None:
+    """The next button that only leads on: the kind of entry (a link), then Add or Next. Never the one that saves"""
+    rows = [row for row in form_button_rows(page) if row["name"] not in pressed and not FORM_FORBIDDEN_WORDS.search(row["name"])]
+    for words in plan["section"].get("further", []):
+        found = [row for row in rows if re.search(words, row["name"], re.IGNORECASE)]
+        if found:
+            return found[0]
+    return None
+
+
+def form_wait_enabled(page, element, seconds: int = 10) -> bool:
+    deadline = time.time() + seconds
+    while not element.is_enabled() and time.time() < deadline:
+        page.wait_for_timeout(500)
+    return element.is_enabled()
+
+
+def form_wait_change(page, plan: dict, before: tuple) -> bool:
+    """Wait for other fields or buttons than before, then until they stay the same"""
+    deadline, last = time.time() + FORM_STEP_WAIT_SECONDS, None
+    while time.time() < deadline:
+        page.wait_for_timeout(700)
+        check_login(page)
+        now = ([f["key"] for f in form_fields(page)], form_buttons(page))
+        if now != before and now == last:
+            return True
+        last = now
+        if [text for text in form_complaints(page) if text not in plan["complaints_seen"]]:
+            return False
+    return False
+
+
+def form_put_roles(page, plan: dict, waiting: dict) -> None:
+    """Fill every role this window has a field for; what is done leaves `waiting`"""
+    if form_window(page) is None and "/edit/" not in urlsplit(page.url).path:
+        return  # (창이 없을 때 보이는 칸은 검색 칸 같은 페이지의 것)
+    for role in list(waiting):
+        place = form_role_fields(form_fields(page), plan["section"]["roles"], waiting, plan["names"]).get(role)
+        if place is None:
+            continue
+        answer = form_set(page, place, waiting[role])
+        if answer.get("problem"):
+            raise form_unclear(page, plan, "value_not_taken", f"{role}: {answer['problem']}", role=role, **{k: v for k, v in answer.items() if k != "problem"})
+        wanted = waiting.pop(role)
+        plan["placed"][role] = {"key": place["key"], "value": wanted, "picked": answer.get("picked")}
+
+
+def form_put_picture(page, plan: dict, waiting: dict) -> None:
+    """The approved picture of this entry instead of the one LinkedIn took; a crop window on top of the form is confirmed"""
+    path = waiting.pop("picture")
+    marks, titles = form_picture_marks(page), {p["key"] for p in plan["placed"].values()}
+    plan["file"] = path
+    form_put_file(page, plan)
+    deadline = time.time() + STEP_WAIT_SECONDS
+    while time.time() < deadline:
+        page.wait_for_timeout(1000)
+        is_on_top = not titles & set(form_shown(form_fields(page)))  # (폼 위에 뜬 그림 창: 여기의 저장은 폼을 저장하지 않음)
+        button = form_save_button(page, {**plan, "button": None}) if is_on_top else None
+        if button and button["element"].is_enabled():
+            button["element"].click()
+        elif not is_on_top and form_picture_marks(page) != marks:
+            return
+    raise form_unclear(page, plan, "picture_not_shown", "the form does not show the approved picture; nothing was saved")
+
+
+def form_enter(page, plan: dict) -> dict:
+    """Open > type each value into its field, window after window > check all > save > read back"""
+    opened = form_open(page, plan)
+    if not opened.get("ok"):
+        return opened
+    plan["entries_before"], plan["lines_before"] = opened["entries"], plan.get("lines_before") or []
+    title = normalize(str(plan["values"][plan["section"]["main_role"]]))
+    if plan["lines_before"].count(title):  # (이미 있는 항목: 두 번 넣지 않음. 결과를 모르던 항목의 확인도 이것)
+        return {"ok": True, "outcome": "already_there", "pressed": False, "list_way": plan.get("list_way")}
+    if plan.get("is_only_look"):
+        raise StepFailed("entry_unknown", "the last save of this entry was not proven and it is not on the list",
+                         next="read entries on the page with form open; only when it is not there: form run with --retry N")
+    if opened["opened_by"] is None:
+        raise form_unclear(page, plan, "form_not_open_yet", "no button of this section opened a form")
+    waiting, pressed, plan["placed"] = dict(plan["values"]), [], {}
+    plan["complaints_seen"] = form_complaints(page)
+    for _ in range(FORM_STEPS_MAX):
+        form_put_roles(page, plan, waiting)
+        if set(waiting) == {"picture"} and form_save_button(page, plan):
+            form_put_picture(page, plan, waiting)
+        if not waiting and form_save_button(page, plan):
+            break
+        button = form_further_button(page, plan, pressed)
+        if button is None:
+            raise form_unclear(page, plan, "fields_unclear", f"no field fits {', '.join(waiting) or 'saving'}", missing=list(waiting))
+        before = ([f["key"] for f in form_fields(page)], form_buttons(page))
+        if not form_wait_enabled(page, button["element"]):
+            raise form_unclear(page, plan, "fields_unclear", f"{button['name']!r} stays off: no field took {', '.join(waiting)}", missing=list(waiting))
+        pressed.append(button["name"])
+        button["element"].click()
+        if not form_wait_change(page, plan, before):
+            raise form_unclear(page, plan, "no_next_step", f"nothing new after {button['name']!r}")
+    else:
+        raise form_unclear(page, plan, "fields_unclear", "the form has more windows than expected", missing=list(waiting))
+    result = form_save_checked(page, plan)
+    return {**result, "list_way": plan.get("list_way"), "opened_by": opened["opened_by"]}
+
+
+FORM_DELETE_WORDS = re.compile(r"^(delete|remove|삭제|제거)( .*)?$|(삭제|제거)$", re.IGNORECASE)
+# 그 글이 든 항목 하나만 감싸는 상자 안의 버튼 (다른 항목의 버튼은 절대 고르지 않음)
+FORM_ENTRY_BUTTON_SCRIPT = """(all, [title, words]) => {
+  const clean = t => (t || '').replace(/\\s+/g, ' ').trim();
+  const name = e => clean(e.getAttribute('aria-label') || e.innerText || e.getAttribute('title'));
+  const wanted = new RegExp(words, 'i');
+  const fitting = all.map((e, n) => [e, n]).filter(([e]) => e.getClientRects().length && wanted.test(name(e)));
+  const hasTitle = box => box.innerText.split('\\n').some(line => clean(line) === title);
+  return fitting.filter(([e]) => {
+    for (let box = e.parentElement; box && box !== document.body; box = box.parentElement)
+      if (hasTitle(box)) return fitting.filter(([other]) => other !== e && name(other) === name(e) && box.contains(other)).length === 0;
+    return false;
+  }).map(([, n]) => n);
+}"""
+
+
+def form_entry_button(page, title: str, words: str):
+    """The one button of this kind that belongs to the entry with exactly this line"""
+    place = form_window(page) or page.locator("body")
+    found = place.locator(FORM_BUTTONS).evaluate_all(FORM_ENTRY_BUTTON_SCRIPT, [title, words])
+    return place.locator(FORM_BUTTONS).nth(found[0]) if len(found) == 1 else None
+
+
+def form_remove(page, plan: dict) -> dict:
+    """Delete one entry named by its exact line: its own Delete, or Delete inside its edit form, then the confirmation"""
+    refusal = member_refusal(page, plan)
+    if refusal:
+        return refusal
+    form_reach_list(page, plan)
+    title, way = normalize(plan["title"]), {"list_way": plan.get("list_way")}
+    count = form_page_lines(page).count(title)
+    if count != 1:
+        raise StepFailed("entry_not_unique" if count else "entry_not_found", f"{count} entries show exactly {title!r}; nothing was pressed",
+                         lines=[line for line in form_page_lines(page) if len(line) > 3][:60])
+    button = form_entry_button(page, title, r"^(delete|remove)\b|삭제|제거")
+    if button is None:
+        pencil = form_entry_button(page, title, r"^edit\b|수정|편집")
+        if pencil is None:
+            raise StepFailed("button_not_found", "no delete or edit button belongs to this entry", buttons=form_buttons(page))
+        pencil.click()
+        form_wait_open(page)
+        values = [form_plain(value) for value in form_shown(form_fields(page)).values()]
+        rows = [row for row in form_button_rows(page) if FORM_DELETE_WORDS.match(row["name"])]
+        if title not in values or len(rows) != 1:
+            raise StepFailed("entry_mismatch", "the form that opened is not clearly this entry; nothing was pressed", buttons=form_buttons(page))
+        button = rows[0]["element"]
+    windows = len(visible(page.locator(DIALOG_SELECTOR)))
+    plan["before_press"]()
+    button.click()
+    page.wait_for_timeout(1500)
+    if len(visible(page.locator(DIALOG_SELECTOR))) > windows:
+        rows = [row for row in form_button_rows(page) if FORM_DELETE_WORDS.match(row["name"])]
+        if len(rows) == 1:
+            rows[0]["element"].click()
+    form_wait_saving(page)
+    page.wait_for_timeout(1500)
+    other = page.context.new_page()
+    try:
+        form_reach_list(other, plan)
+        is_gone = title not in form_page_lines(other)
+    finally:
+        other.close()
+    return {"ok": True, "pressed": True, "is_read_back": is_gone, **way}
+
+
+def form_save_checked(page, plan: dict) -> dict:
+    """Last look before the press: every value still stands as approved and nothing is cut off"""
+    form_quiet_notices(page, [])
+    shown = form_shown(form_fields(page))
+    for role, place in plan["placed"].items():
+        if place["picked"] or place["key"] not in shown or isinstance(place["value"], bool) or " | file | " in place["key"]:
+            continue
+        if form_plain(shown[place["key"]]) != normalize(str(place["value"])) and " | select | " not in place["key"]:
+            raise form_unclear(page, plan, "values_differ", f"{role} does not show the approved text", role=role, shown_value=shown[place["key"]])
+    plan.update(shown=shown, picked=[], changed={p["key"]: shown[p["key"]] for p in plan["placed"].values() if p["key"] in shown and " | file | " not in p["key"]},
+                proof_line=normalize(str(plan["values"][plan["section"]["main_role"]])))
+    return form_save(page, plan)
+
+
+FORM_STEPS.update({"form-enter": form_enter, "form-remove": form_remove})
