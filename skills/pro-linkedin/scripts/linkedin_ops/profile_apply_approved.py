@@ -38,15 +38,16 @@ def account_refusal(account: str) -> dict | None:
     return None
 
 
-def by_hand_refusal(entries: list[dict]) -> dict:
-    """실제 사이트의 헤드라인·소개: 복사할 글과 붙여 넣을 곳 (아무것도 쓰지 않음)"""
+def unsaved_texts(entries: list[dict], code: str) -> dict:
+    """멈춰서 저장하지 않은 헤드라인·소개: 할 말, 방법을 물으면 보여 줄 글과 넣을 곳"""
     from linkedin_ops import recommend_items, recommend_talk
-    saved = store.read_json(store.work_folder() / "recommend.json", {})
     sections = {action: section for section, (action, _) in TEXT_SECTIONS.items()}
-    rows = [{"section": sections[e["action"]], "text": next(iter(e["values"].values()))} for e in entries]
-    hand = recommend_talk.by_hand([row for row in rows if row["text"]], recommend_items.load_rules(), saved.get("language", "en"))
-    return {**refusal("not_learned", "headline and About cannot be written on the real site yet; nothing was written",
-                      "show say as it is; never say it was done"), **hand}
+    rows = [{"section": sections[e["action"]], "text": next(iter(e["values"].values()))}
+            for e in entries if e["action"] in sections and e["status"] == "pending"]
+    if not rows or code == "changed_since_preview":  # 바뀐 글은 다시 보여 주고 물음
+        return {}
+    saved = store.read_json(store.work_folder() / "recommend.json", {})
+    return recommend_talk.unsaved([row for row in rows if row["text"]], recommend_items.load_rules(), saved.get("language", "en"))
 
 
 def _applied_keys() -> list[str]:

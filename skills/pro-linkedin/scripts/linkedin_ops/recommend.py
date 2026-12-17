@@ -185,8 +185,7 @@ def final() -> dict:
               for i, d in answered if d.get("yes_at")]
     rules, language = recommend_items.load_rules(), saved.get("language", "en")
     left = len(_open_items(saved, decided, rules)[0])
-    is_all_by_hand = all(talk.is_by_hand(row["section"]) for row in chosen)
-    say = talk.closing(chosen, {i["id"]: i for i in saved["items"]}, left, rules, language, not is_all_by_hand)
+    say = talk.closing(chosen, {i["id"]: i for i in saved["items"]}, left, rules, language)
     if not chosen:
         approvals.path().unlink(missing_ok=True)
         return {"ok": True, "items": [], "say": say, "summary": "nothing chosen; nothing can be written"}
@@ -194,13 +193,9 @@ def final() -> dict:
         return {"ok": False, "code": "no_account", "error": "these recommendations were not made from a `profile read`",
                 "next": "profile read, then recommend again"}
     record = approvals.write(saved["account"], saved["profile_read"], chosen)
-    texts = [{"section": row["section"], "text": row["after"]} for row in chosen if row["op"] != "remove" and talk.is_by_hand(row["section"])]
-    hand = talk.by_hand(texts, rules, language) if texts else {}
-    if hand:  # 넣을 수 있는 것처럼 묻지 않음
-        say = f"{say}\n\n{hand['say']}"
     return {"ok": True, "code_to_confirm": record["code"], "path": str(approvals.path()),
             "items": [{"id": i["id"], "now": i["before"], "new": i["after"]} for i in chosen],
-            "say": say, "by_hand": hand.get("by_hand", []), "left": left, "summary": f"{len(chosen)} items chosen; nothing was written",
+            "say": say, "left": left, "summary": f"{len(chosen)} items chosen; nothing was written",
             "next": "show say and ask its question; nothing is written before the person's final yes. "
                     "Any item can still be taken out (decide no, then final again)"}
 

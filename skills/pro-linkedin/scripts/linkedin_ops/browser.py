@@ -8,7 +8,7 @@ from linkedin_ops import chrome, load_guard, recipes, signin, store
 from linkedin_ops.chrome import BrowserError  # noqa: F401 — the error other modules catch
 
 ENGINE_PATHS = [Path(__file__).with_name(name) for name in (
-    "page_engine.py", "page_comments.py", "page_confirm.py", "page_reads.py", "page_owned.py", "page_account.py", "page_realtest.py",
+    "page_engine.py", "page_find.py", "page_comments.py", "page_confirm.py", "page_reads.py", "page_owned.py", "page_account.py", "page_realtest.py",
     "page_account_guard.py", "page_session.py")]
 
 

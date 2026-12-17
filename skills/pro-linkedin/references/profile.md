@@ -29,8 +29,10 @@ After `profile read`: `recommend --input DIR/profile.json [--facts projects.json
 **What `profile apply` does now (proven only on the local test site):** post, award, certificate, education and featured
 entries in one run, with a read-back per section and undo data per entry. Headline and About only from the approved list:
 `profile apply --approved` (preview, one yes) > `profile apply --confirm CODE`; `profile apply --undo` puts the old texts back (its own yes).
-**Refused on the real site until a learning run
-proves them:** featured, headline, About (`not_learned`). For headline and About say the card's `note` before working on the text; `recommend final` and `profile apply --approved` give `say` with the text and where to paste it. Never say it was put in. **Not applied at all, tell the user to do these by hand:** banner upload, skills, experience edits and bullets (experience is not learned yet), recommendations.
+**Headline and About run on the real site:** offer to put them in after the yes. A box whose label is not recognised is taken only when exactly one holds the text read before. If it stops, nothing is saved: show `say`; `by_hand` (text and place) is shown only when the user asks how.
+**Refused on the real site:** featured (`not_learned`; it has no undo). **Not applied at all:** banner upload, skills, experience edits and bullets, recommendations. Say which, and give steps only when asked how.
+
+Users mix up 소개 and 한 줄 소개. In questions and cards name the place: 헤드라인 is the one line under the name, 소개 is the longer text in the middle of the profile.
 
 **Not yet proven on the real site:** `profile apply` itself and the read-back; every profile entry action; the banner's
 crop on a phone; the limits taken from third-party sources (banner 1584x396, headline 220, skills 100, Featured
@@ -46,10 +48,10 @@ voice memory on real edits. Say so to the user before the first real apply, and 
 |---|---|
 | Post, award, certificate, education | Yes, proven on the local test site only |
 | Featured (대표 작업) | No on the real site (labels not learned) |
-| Headline, About | Local test site only (`profile apply --approved`); not on the real site yet |
+| Headline, About | Yes (`profile apply --approved`); the first real runs are not proven, say so |
 | Banner, skills, experience | No: the real edit forms have not been looked at yet |
 
-Say which change the tool cannot do when that section comes up, and once in the approval message. Give the steps for one item, wait, then the next.
+Say which change the tool cannot do when that section comes up, and once in the approval message. Never ask the user to paste or run anything: give the steps below only when they ask how, one item at a time.
 The person is often on a phone: give the steps for the LinkedIn phone app first (tap the profile picture > View Profile, then the
 pencil or **Add section** button), the desktop steps below only when they say they are at a computer. Labels and places may differ
 (not proven by this tool), so say so and let the user tell you what they see. The user presses; you never do.
@@ -65,10 +67,6 @@ pencil or **Add section** button), the desktop steps below only when they say th
 
 Give the text in its own block so it can be copied as is, and send a picture into the chat (never only a path on the computer). After they say done, read the
 profile again (`profile check`) instead of assuming.
-
-## While a section cannot be put in by the tool
-Say this once in the whole talk, after the first yes to such a section (not inside a proposal), then give the steps: "이 항목은 아직 제가 바꿀 수 없어요. 휴대폰에서 바꾸는 방법을 알려 드릴게요."
-This sentence lives only here; delete this section when `profile apply` covers every section.
 
 ## `profile apply`
 

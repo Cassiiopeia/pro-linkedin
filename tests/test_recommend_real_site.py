@@ -1,4 +1,4 @@
-"""실제 사이트: 헤드라인·소개는 미리 알리고, 글과 붙여 넣을 곳을 줌 (접속 없음)"""
+"""실제 사이트: 헤드라인·소개는 yes 뒤에 넣겠다고 묻고, 붙여 넣으라고 시키지 않음 (접속 없음)"""
 import json
 import os
 import subprocess
@@ -17,8 +17,8 @@ def run(home: str, *args: str) -> dict:
     return json.loads(done.stdout)
 
 
-class ByHandTest(unittest.TestCase):
-    def test_headline_is_announced_early_and_handed_over_never_written(self):
+class RealSiteTest(unittest.TestCase):
+    def test_headline_is_offered_to_be_put_in_on_the_real_site(self):
         with tempfile.TemporaryDirectory() as home:
             profile = Path(home) / "profile.json"
             profile.write_text(json.dumps({"account": "made-up-member", "snapshot": {"headline": "Developer", "about": "I work hard."}}), encoding="utf-8")
@@ -27,14 +27,13 @@ class ByHandTest(unittest.TestCase):
             text = "재고를 다루는 도구를 만드는 개발자"
             drafted = run(home, "recommend", "draft", "--id", "headline", "--value", text)
             self.assertIn("card", drafted, drafted)
-            self.assertIn("아직 LinkedIn에 넣지 못해요", drafted["card"]["note"])
+            self.assertNotIn("note", drafted["card"])
             run(home, "recommend", "decide", "--id", "headline", "--answer", "네")
-            for result in (run(home, "recommend", "final"), run(home, "profile", "apply", "--approved")):
-                self.assertIn(text, result["say"])
-                self.assertIn("휴대폰 앱", result["say"])
-                self.assertEqual(result["by_hand"][0]["section"], "headline")
-            self.assertEqual(result["code"], "not_learned")
-
+            final = run(home, "recommend", "final")
+            self.assertIn("고른 것을 올릴까요?", final["say"])
+            self.assertNotIn("붙여", final["say"])
+            preview = run(home, "profile", "apply", "--approved")
+            self.assertEqual((preview["code"], preview["entries"][0]["values"]["headline"]), ("ok", text), preview)
 
     def test_first_write_asks_about_the_account_and_a_chat_draft_is_kept_for_later(self):
         with tempfile.TemporaryDirectory() as home:

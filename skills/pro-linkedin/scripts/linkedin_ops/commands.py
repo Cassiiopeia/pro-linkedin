@@ -27,7 +27,7 @@ def _engine_plan(draft: dict, mode: str) -> dict:
             "success": recipe["success"], "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
             "screenshot": str(shot), "mask_words": _mask_words(), "stamp": f"{draft['id']}:{drafts.confirm_code(draft)}",
-            "filled_path": draft.get("filled_path", ""),
+            "filled_path": draft.get("filled_path", ""), "known": draft.get("known", {}),
             "expected_account": store.settings()["expected_account"] if mode == "fill" else None}
 
 
@@ -212,6 +212,9 @@ def prepare_command(args) -> dict:
                 "error": "this text is written only from the approved list", "next": "profile apply --approved"}
     drafts.prune()
     draft = drafts.build(args.action, values)
+    if getattr(args, "known", None):  # 승인 때 알던 현재 글: 칸을 이름으로 못 찾을 때 씀
+        draft["known"] = args.known
+        drafts.save(draft)
     refusal = realtest.refusal_for(draft)  # a running real-account test allows only its own test post and its deletion
     if refusal:
         drafts.discard(draft["id"])
