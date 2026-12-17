@@ -9,5 +9,10 @@
   "homepage": "https://cassiiopeia.github.io/pro-linkedin/",
   "repository": "https://github.com/Cassiiopeia/pro-linkedin",
   "license": "MIT",
-  "keywords": ["linkedin", "agent-skill", "profile", "posts"]
+  "keywords": [
+    "linkedin",
+    "agent-skill",
+    "profile",
+    "posts"
+  ]
 }
