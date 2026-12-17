@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, load_guard, paths, realtest, recipes, signin_choice, store, photo_sheet
+from linkedin_ops import browser, chrome, creds, drafts, history, load_guard, paths, realtest, recipes, signin_choice, store, photo_sheet, post_check
 
 
 def _mask_words() -> list[str] | None:
@@ -311,6 +311,9 @@ def submit_command(args) -> dict:
             raise
         if result.get("pressed") and not recipes.is_local_site():
             history.record_submit()
+    seen = result.pop("post_page", None)
+    if seen:
+        result["post_check"] = post_check.compare(draft, seen)
     if not result.get("pressed"):
         draft["status"] = "filled"
     elif result.get("confirmed"):

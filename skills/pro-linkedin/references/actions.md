@@ -36,6 +36,9 @@ Up to 20 pictures. Exchange or add one after filling: `fill <draft> --pick "..."
 set as a new draft and drops the old one; show the new preview. The original file goes in: never crop or retouch unless the
 person asks. When they pick one you advised against, use it, without a second remark.
 
+After `submit`, `post_check` is the post's own page against the draft: tell the user `post_url` and what was checked
+(text, number of pictures, order, audience). `differs` or `not_checked`: say which, do not ask them to check what is `same`.
+
 ## Audience and deletion
 
 The preview lists `visibility` and `comments`; both are set on every post and read back before the button. LinkedIn
