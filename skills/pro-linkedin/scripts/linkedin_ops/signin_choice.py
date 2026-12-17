@@ -6,15 +6,6 @@ from linkedin_ops import paths, store
 METHODS = ("google", "password", "manual")
 
 
-def notice_question() -> dict:
-    """첫 로그인 전 1회: 약관 사실 한 문장. 말하기 전에는 창을 열지 않음"""
-    cli = paths.cli_command()
-    return {"ok": False, "code": "notice_first", "is_logged_in": False, "error": "nothing is opened yet",
-            "ask_user": {"ko": "참고로 LinkedIn 이용약관은 자동화 도구를 제한해요. 로그인할까요?",
-                         "en": "For your information, LinkedIn's User Agreement restricts automation tools. Sign in now?"},
-            "next": f"say ask_user in the user's language, once and as it is; after their yes: {cli} login --notice-said"}
-
-
 def question() -> dict:
     """Never guesses: the choices and the command for each"""
     cli = paths.cli_command()

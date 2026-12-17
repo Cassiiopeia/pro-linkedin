@@ -36,7 +36,7 @@ npx skills add Cassiiopeia/pro-linkedin -g -a claude-code    # 또는 -a codex; 
 
 사이트: <https://cassiiopeia.github.io/pro-linkedin/>, 도움말: [SUPPORT.md](SUPPORT.md)
 
-### 설치할 때 "High Risk"가 뜨는 이유
+### 설치 화면의 보안 평가 안내
 
 `npx skills add`를 실행하면 [skills.sh](https://skills.sh/Cassiiopeia/pro-linkedin)의 평가도 나옵니다. Snyk이 위험도를 높음(High)으로 평가한 이유는 세 가지입니다.
 
@@ -70,4 +70,4 @@ npx skills add Cassiiopeia/pro-linkedin -g -a claude-code    # 또는 -a codex; 
 
 MIT
 
-<sub>LinkedIn은 LinkedIn Corporation의 상표이며, 링꾸는 독립 프로젝트입니다. LinkedIn [이용약관](https://www.linkedin.com/legal/user-agreement)은 자동화를 제한하며, 사용하는 계정에 적용됩니다.</sub>
+<sub>LinkedIn은 LinkedIn Corporation의 상표이며, 링꾸는 독립 프로젝트입니다.</sub>

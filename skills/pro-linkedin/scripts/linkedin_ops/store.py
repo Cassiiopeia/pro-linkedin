@@ -65,7 +65,6 @@ def settings() -> dict:
         values[key] = section.get(key) if isinstance(section.get(key), str) and section.get(key) else default
     for key, default in BOOL_SETTINGS.items():
         values[key] = section.get(key) if isinstance(section.get(key), bool) else default
-    values["notice_said_at"] = str(section.get("notice_said_at") or "")
     return values
 
 
@@ -128,10 +127,6 @@ def change_setting(key: str, raw: str | None) -> dict:
         data[key] = parse_setting(key, raw)
     save_config(data)
     return settings()
-
-def record_notice_said(date: str) -> None:
-    """약관 안내를 말한 날짜. `config set` 으로는 못 씀"""
-    save_config({**_read_config(), "notice_said_at": date})
 
 
 @contextmanager

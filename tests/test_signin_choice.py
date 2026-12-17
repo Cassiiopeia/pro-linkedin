@@ -60,8 +60,7 @@ class SignInChoice(unittest.TestCase):
 
     def test_asks_until_an_answer_is_given(self):
         self.mode()
-        self.assertEqual(self.call("login", "--wait", "0")["code"], "notice_first")  # 안내 전에는 창도 안 엶
-        self.assertEqual(self.call("login", "--notice-said")["code"], "ok")  # an open session needs no question
+        self.assertEqual(self.call("login", "--wait", "0")["code"], "ok")  # an open session needs no question
         self.mode("signed_out")
         stale = self.call("status")  # the window still shows the old signed-in page
         self.assertEqual((stale["session"], stale["is_logged_in"]), ("signed_out", False), stale)

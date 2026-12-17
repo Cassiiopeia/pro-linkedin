@@ -78,11 +78,11 @@ class EndToEnd(unittest.TestCase):
     def mode(self, *names):
         urllib.request.urlopen(f"{BASE}/__mode?" + "&".join(names)).read()
 
-    def test_0_first_sign_in_and_no_repeated_notice(self):
-        self.assertTrue(self.call("login", "--notice-said")["ok"])
+    def test_0_first_sign_in_without_a_notice(self):
+        self.assertTrue(self.call("login")["ok"])
         self.assertEqual(self.call("doctor")["settings"]["signin_method"], "not chosen")
         _, filled = self.fill("post", {"text": "first post check"})
-        self.assertNotIn("terms", filled)  # 안내 문장은 첫 로그인 전 한 번뿐
+        self.assertNotIn("terms", filled)
 
     def test_1_sign_in_state(self):
         self.assertTrue(self.call("login")["ok"])

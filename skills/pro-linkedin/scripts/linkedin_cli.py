@@ -40,14 +40,13 @@ def build_parser() -> JsonArgumentParser:
     config.add_argument("action", choices=["show", "set", "unset"])
     config.add_argument("--key")
     config.add_argument("--value")
-    add("doctor", commands.doctor_command, "check the browser, packages, settings and the terms notice").add_argument(
+    add("doctor", commands.doctor_command, "check the browser, packages and settings").add_argument(
         "--site", action="store_true", help="also look for each page's first control on the live site")
     login = add("login", commands.login_command, "open the browser window and sign in")
     login.add_argument("--wait", type=int, default=signin.DEFAULT_WAIT_SECONDS,
                        help="seconds to wait for a phone or app approval (0: answer at once)")
     login.add_argument("--method", choices=signin_choice.METHODS, help="save how to sign in, then sign in")
     login.add_argument("--account", help="name of the stored sign-in (google and password)")
-    login.add_argument("--notice-said", action="store_true", help="the one sentence about LinkedIn's rules was said and the user wants to sign in (first time only)")
     login.add_argument("--ask", action="store_true", help="ask again which account to use")
     add("status", commands.status_command, "is the window signed in")
     realtest_command = add("realtest", realtest.command, "real-account test mode: baseline, one connections-only test post, comparison")
