@@ -15,7 +15,7 @@
 | Series and calendar | `series add --name "..." --ids a,b` → `series calendar` |
 | Voice | `voice set --key tone --value "..."`, `voice set --key rules --value "..."` |
 | Announce what the user is proud of (자랑하기) | `brag plan --input -` (facts, structure, profile entry) > you write the post > `brag check --input -` > `brag card` / `brag preview` (see Writing a 자랑하기 post); nothing is published |
-| Headline and About, 2 versions | `profile text-plan --input -` (level, facts) > you write 2 versions > `profile text-check --input -` (`kind` headline\|about; see Writing the headline and About) |
+| Headline and About, 1 or 2 versions | `profile text-plan --input -` (level, facts) > you write 1 or 2 versions > `profile text-check --input -` (`kind` headline\|about; see Writing the headline and About) |
 | Plan featured, projects, skills, experience entries | `profile entries --input -` (JSON: `level`, `wanted`, `current`, `remove`; gives add / edit / reorder / delete entries with undo data, what the level left out, what was refused, questions for a thin section; every entry says it is not yet proven on the real site) |
 | Make a profile banner (1584x396) | `banner check --input -` / `banner render --input - --out file.png` (spec: `template` proof (needs `proof_image`; without a screenshot use person or topic) \|person\|topic, `text` of at most 5 words (broken into 2 lines by meaning; or give `lines`), optional `ground` picture, `proof_image` = the user's own screenshot; checks the text against the photo zone and the 375 px phone crop) |
 | Score the profile against its own level | `profile check --input - [--level beginner\|junior\|senior] [--lang ko\|en]` (JSON snapshot in; level, score of 100, gaps in plain words, questions out) |

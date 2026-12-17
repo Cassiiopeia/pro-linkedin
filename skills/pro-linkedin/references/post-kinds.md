@@ -28,7 +28,7 @@
 - **Hesitation** ("부끄러운데", "좀 그런데", "굳이"): answer that in the very next message, before anything else. Offer exactly two ways:
   the same post without the part they feel awkward about, or "나중에" (see **Later** below).
   The talk ends in a draft they accept or in the saved later item, never in the air. Say which one happened.
-  After they choose, go on with the next question or the same one in other words, never the same sentence again ("언제 그런 문제가 생겼어요?" > "처음 이상하다고 느낀 건 언제였어요?").
+  After they choose, go on with the next question.
 - Solved problem others meet too > `learned`; something surprising during work > `story`; never `launch`.
 
 ## Later is a to-do, not a bin
@@ -44,14 +44,15 @@
 - **Length**: never pad, never mention a character count or limit to the person. `brag check` only refuses a text under 10 characters; under 30 it adds `notes: short_but_true` instead: a short true post is fine, say "이렇게 써 봤어요." or offer "나중에" to wait for one more real fact. Text added only to make it longer ("지금은 ~ 단계예요", "이미", "열심히") is an invented fact: remove it.
 - **One fact only** (news with just `what`): ask one thing ("어떤 부분을 맡으셨어요?"). "몰라" > write the short plain post from what exists, or offer "나중에". Do not look for a scene that is not there.
 - **No past posts and no facts in the topic**: ask one question about what happened first; the two samples then use only what the person said.
-- **Closing lines**: no invitations ("알려 주세요", "댓글", "여러분") and no link words ("그래서", "그 뒤로", "때문에") unless the person said them; `brag check` flags both.
+- **Closing lines**: no invitations ("알려 주세요", "댓글", "여러분") and no link words ("그래서", "그 뒤로", "때문에") unless the person said them; `brag check` refuses the invitations and only notes the link words.
 - **thought / belief**: `facts.what` = the theme in a few words; the episode goes in `facts.moment`; `facts.own_words` exactly as said, ending included. The person's words win over the default ~해요 tone and over every check. No picture or card for these; the post is text only.
 
 ## Order, commands and what to ask (from round 2 talks)
 - **Commands, exact forms**: `topics list` · `topics add --title "<fact>" --category <category>` · `topics set --id ID --status idea|draft|ready|posted|skipped|later` · `memory recall` · `voice show` · `brag plan|check --input -` (JSON on stdin). One flag per value, quote each value separately.
 - **Order**: `topics list` > talk, collect facts one question at a time > `brag plan` only when the facts are in > write > `brag check` > show. Samples (two kinds) are two short texts you write from the same facts; no plan or check for samples, only for the draft they accept. The chosen sample is then the draft: run `brag plan` and `brag check` on it once.
 - **The person already named the post**: do that post. Skip the recommendation, the writer observation and the kind suggestion; the first reply confirms it and asks ONE question for the first missing fact. Observations belong only where you recommend.
-- **What to ask for which fact** (stop when the post stands; never more than 3 questions before the first draft):
+- **What to ask for which fact** (stop when the post stands; never more than 3 questions before the first draft).
+  Ask what happened at the time only when the course of events is really needed. Ask about a difficulty, a lesson or thanks only when the person brought it up first and there is more to confirm:
   | kind | must have | brag facts | ask |
   |---|---|---|---|
   | story | scene, turn, what changed | `what`, `moment` (+ `hard`, `solved`) | "언제 그런 문제가 생겼어요?" then "원인은 어떻게 찾으셨어요?" then "어떻게 고치셨어요?" |
@@ -76,8 +77,8 @@
 - **A named post vs `conversation.md` "bring the recommendation first"**: a named post wins. Skip `recommendation.first`, the writer observation and the kind suggestion.
 - **Categories for `topics add --category`**: `promotion` (release, launch), `award`, `milestone` (number, finished thing), `retrospective` (bug, fix, what happened), `learning`, `opinion`, `career`, `review`.
 - **Thin topic** (`recommendation.thin`): when there are no found facts it carries `question` = the first fact question of its kind; ask it. On "몰라" say `if_dont_know` and keep it for later. A topic with real facts and a good score has `thin: null`.
-- **Repeating a question is allowed only when the person did not answer it** (they said "부끄러운데", "몰라"): answer what they said first, then ask it once more.
-- **"너무 가벼운데" / "딱딱해"**: change wording, order or ending only; weight never comes from new sentences. "너무 가벼운데" > ask ONE more real fact ("어떤 점이 어려웠어요?"); no fact ("몰라") > say this is all there is, keep it short, or offer "나중에". Never fill with a state of mind or an adverb the person did not say.
+- **Repeating a question**: only when the person hesitated instead of answering ("부끄러운데"): answer that first, then ask once more. After "몰라" never ask the same question again: draft from the confirmed facts, or offer "나중에" when something essential is missing.
+- **"너무 가벼운데" / "딱딱해"**: a request to change the tone. Say "말씀하신 내용은 그대로 두고 말투만 바꿔 볼게요." and show the revised text. Only when the person mentioned a difficulty first, and only if needed, ask "어떤 점이 어려우셨어요?".
 - **What you tell about safety, in plain words**: "올리기 전에 보여 드릴게요. 올려도 된다고 하실 때만 게시해요." The automation-terms sentence is said before sign-in (`SKILL.md` gate 5); do not use technical words like "로그인 단계에서 한 번 더 확인" in the talk.
 - **Numbers in a "got faster / better" post**: a story about a fix asks "얼마나 빨라졌어요?" only when the person said it improved something; `brag` news with no result number stays without one.
 - **One word per argument**: run `linkedin_cli.py topics list` as separate words, never `"topics list"` in one quote (`bad_args`). There is no `series list` (only `series add` and `series calendar`).

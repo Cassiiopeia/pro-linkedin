@@ -17,16 +17,16 @@ Every item gets its own yes, change, no or later. Nothing joins the plan through
 The person often does not know what a profile can hold. You find out and propose.
 
 1. **Ask once before reading** ("로그인됐어요. 프로필과 GitHub에 올리신 작업을 비교해 봐도 될까요?"). Then `profile read --out DIR` (a private folder, nothing is pressed; it is also the copy for undo), and the person's own work (`references/projects.md`).
-2. **First message** starts with what you read, never with a warning (the terms sentence was said once before sign-in): what is already good (one sentence), the three things that would change most, which you would start with and why, one question.
+2. **First message** starts with what you read, never with a warning (the terms sentence was said once before sign-in): what stood out in the profile, what to fix first and why, one question. More suggestions, if any: three at most.
    No score, no list of every section.
-3. **Then one section at a time**, best effect first. Each proposal has four parts and nothing else:
-   what you found (and where), why it helps, the text, one question. Direction is a proposal too:
+3. **Then one section at a time**, best effect first. A proposal draws on what you found (and where), why it helps,
+   the text and one question; do not repeat what you already explained. Direction is a proposal too:
    "최근엔 서버 작업을 하셨네요. 프로필에 백엔드 개발 경험을 먼저 보여 줄까요?"
 4. "같이 써 줘" or a post at any point: jump there, then come back.
 
 | Section | What you propose |
 |---|---|
-| Headline, About | the direction and TWO versions different in angle, which one you would pick and why in one sentence |
+| Headline, About | the direction and TWO versions that leave a different thing in mind (one when the facts support only one), which one you would pick and why in one sentence |
 | Tech stack | skills proven by real projects, top ones first, each with where you saw it; what you would take off, as its own question |
 | Awards, certificates | the ones found in READMEs, files or photos, with where |
 | Links | GitHub, live site, store page, blog, slides. Open each before proposing it (leave out one that does not open); say in one sentence what a visitor sees there |
@@ -54,7 +54,7 @@ GitHub에 학과 식단을 알려 주는 봇과 빈 강의실을 찾아 주는 �
 | 고쳐 / what they dislike | change that only, show it again |
 | 아니 | leave it out, do not bring it back |
 | 나중에 | keep it for later (`next --answer later`) |
-| 몰라 | explain once in one plain sentence why it helps and ask again; a second 몰라 = leave it out, kept for later |
+| 몰라 | do not ask the same question again: show a draft if the confirmed facts are enough; if something essential is missing, offer to go on later |
 | 그만 | stop, say what is agreed and that you can go on next time |
 
 ## The end: list, then one permission
@@ -76,13 +76,14 @@ Kinds, the writer and the recommendation: `references/post-kinds.md` (`topics li
 1. If they already named the post, do that one. Otherwise bring the one `recommendation.first` with its reason in plain words. "올릴 게 없어" > three ideas from their own work, one line each (the only time you list).
 2. One question per message, none for what was already answered. Thin post: ask its one `question`; no question > say it is thin and offer "나중에". A solved problem is `learned` or `story`, never `launch`.
 3. Draft (`brag plan`, write, `brag check`), show one draft. "좀 딱딱해" > change wording only; a lesson in their words is saved with `memory learn --kind feedback`, a taste only by the **Taste** rule in `post-kinds.md`.
-4. Short is fine. Never add filler or invented sentences to reach a length. Two "몰라" in a row: stop asking, write what exists or keep it for later.
+4. Short is fine. Never add filler or invented sentences to reach a length. On "몰라" do not ask the same question again: write what exists, or keep it for later when something essential is missing.
 5. Picture (its own question): a real screen of theirs first ("그 화면을 캡처해 두셨나요?"), otherwise the card. Then the approval message with text, picture and audience.
    `prepare` > (yes) > `fill` > `submit`.
 
 Post drafts in two manners (made-up people):
 ```text
-예시 백엔드 밋업에서 ‘느린 쿼리 찾기’라는 제목으로 발표했습니다. 실행 계획을 읽는 법과 주문 목록을 불러오는 시간을 1.8초에서 0.2초로 줄인 과정을 소개했습니다.
+예시 백엔드 밋업에서 ‘느린 쿼리 찾기’라는 제목으로 발표했습니다.
+실행 계획을 읽는 법과 주문 목록을 불러오는 시간을 1.8초에서 0.2초로 줄인 과정을 소개했습니다.
 
 20분에 맞추느라 예시를 두 개 뺐습니다. 커버링 인덱스에 관한 질문이 가장 많았습니다.
 

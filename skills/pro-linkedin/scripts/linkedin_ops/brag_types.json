@@ -260,7 +260,7 @@
    "en": "What is it? (award, product, certificate or job title)"
   },
   "organizer": {
-   "ko": "어디인지 알려 주시겠어요?",
+   "ko": "회사나 기관, 행사 이름을 알려 주실래요?",
    "en": "Who gave it, or which company?"
   },
   "moment": {
@@ -272,7 +272,7 @@
    "en": "What was the hardest part?"
   },
   "learned": {
-   "ko": "배웠다고 하신 게 어떤 거예요?",
+   "ko": "어떤 걸 배우셨어요?",
    "en": "What did you learn?"
   },
   "thanks": {

@@ -74,7 +74,7 @@ Facts, plan and level are always JSON you build from what the user said; copy th
 - `profile entries`: `{"level","wanted":{"featured":[{"title","description","source"}],"experience":[...]},"current":{section:[...]},"remove":{section:[...]}}`; `wanted`, `current`, `remove` are objects keyed by section (featured, projects, skills, experience); fields per item: featured `title, url, description`; projects `name, description, url, start_date, end_date`; skills `name` (or plain text); experience `title, company, start_date, end_date, bullets` (list); every item also needs `source` (the user's own words); other fields are refused. The skill certificate goes through the `cert-add` page action, not here
 - `brag plan`, `brag check`, `brag card`, `brag preview` shapes: `posts.md`
 - Plan file for `profile apply`: `{"entries":[{"action":"post","values":{"text","image":"<card png path, optional>"}},{"action":"award-add","values":{"title","issuer","month":"11","year":"2026","description","image"}},{"action":"cert-add","values":{"name","organization","month","year"}},{"action":"education-add","values":{"school","degree","start_year","end_year"}},{"action":"featured-add","values":{"title","url","description"}}]}`, or `{"brag_plan":<brag plan answer>,"post_text":"..."}` (gives the post and its award or certificate entry; `issue_date` becomes month and year). A `profile entries` plan is accepted, but only its add rows for these sections run.
-- `profile text-check`: the 2 versions must start with different words and may not add a title or number the user did not give (`리드`/lead counts as a title) (`variants_too_alike`, unknown title).
+- `profile text-check`: takes 1 or 2 versions; two are refused only when they use the same set of words (`variants_too_alike`). The same first word or paragraph shape is fine. No title or number the user did not give (`리드`/lead counts as a title).
 - `profile check`: `{"headline","about","experience":[{"title","company","lines":[...]}],"featured_count":0,"skills":[...],"awards":[{"title"}],"certification_count":0,"education_count":0,"post_count":0,"recommendation_count":0,"has_custom_photo":true,"has_custom_banner":false,"years_of_work":8}`; pass `--level` when the user said it (without it the level is guessed).
 - In `profile entries`, every number in an item's `description` or `bullets` must be in that item's own `source`.
 - `banner check|render`: `{"template":"topic","text":"at most 5 words","ground":null}`
@@ -82,17 +82,17 @@ Facts, plan and level are always JSON you build from what the user said; copy th
 
 ## Writing the headline and About
 
-`profile text-plan` gives the level's limits and what to ask when proof is missing; **you write 2 versions** in the person's voice, different in angle (what was built; what they want next, only if they said it, else who uses it), not the same facts reordered. Then `profile text-check`. Show both in one message, say which you would pick and why in one sentence; nothing changes on the profile without the yes.
+`profile text-plan` gives the level's limits and what to ask when proof is missing; **you write 2 versions** in the person's voice that leave a different thing in the reader's mind (what was built; what they want next, only if they said it, else who uses it). When the facts do not support two, write one from the confirmed facts only. Then `profile text-check`. Show them in one message, say which you would pick and why in one sentence; nothing changes on the profile without the yes.
 
 - Write as `writing.md` says: the point in the person's own manner, no section names, no list of virtues.
-- About, by substance, never a fixed order (two profiles never get the same paragraph shape): what they do now; one or two things made, each with one plain phrase on what it is for and who uses it; contact or direction only in their words.
+- About, by substance, in no fixed order (the same paragraph shape is fine): what they do now; one or two things made, each with one plain phrase on what it is for and who uses it; contact or direction only in their words.
 - Facts about the current work missing (a job with no description): ask ONE good question first ("예시컴퍼니에서 지금 어떤 일을 맡고 계세요?"). Never fill the space with README details (languages of the docs, folder names).
 - Headline: at most one kind of separator; a phrase is better than a list.
 - **A wish to leave, job search, salary, reason for leaving or a conflict never goes into a public text by default**, even when they said it in chat: the present employer reads it. Ask first ("지금 회사 분들도 프로필을 볼 수 있어요. 이직을 생각 중이라는 얘기도 공개할까요?") and offer a version without it that shows the skill, not the wish ("파이썬으로 업무 도구를 만드는 재고관리 담당"). Only after a yes: `"is_wish_public": true` in `profile text-check` / `brag check`.
 - **A number from inside the company** (users, response times, money) needs its own yes, apart from the job wish. List them in `"inside_numbers"` for `profile text-check` / `brag check`; they are refused until `"is_numbers_public": true`. Show the version without them first.
-- **Inside numbers** told in chat (team size, users, speed, money): ONE question for all of them before they go into a public text ("학생 3,200명이 매일 쓴다는 점과 주문 목록 응답 시간이 1.8초에서 0.2초로 줄었다는 사실을 프로필에 공개해도 될까요?"). On no, write without them.
+- **Inside numbers** told in chat (team size, users, speed, money): ONE question for all of them before they go into a public text ("매일 학생 3,200명이 앱을 쓴다고 하셨죠. 주문 목록을 불러오는 시간도 1.8초에서 0.2초로 줄었고요. 이 수치를 모두 프로필에 공개해도 될까요?"). On no, write without them.
 - Facts only: every number, title (senior, lead, staff ...), school and company comes from the user. A level never earns a bigger title; beginners show a project, not a role they do not have.
-- Headline: 25-220 characters (the upper number is a third-party value). Role, tools, one proof; the banner line must not repeat it word for word (`banner_text` in the check).
+- Headline: 25-220 characters (the upper number is a third-party value). Role, tools and a result need not all fit in one line; the banner line must not repeat it word for word (`banner_text` in the check).
 - About: the point in a short first sentence (only the first lines show before "see more"; length limits are level-based and third-party), short paragraphs, no "passionate", no boasting words, no list of every job (senior).
 - Examples per level, 2 versions each, tested: `profile-text-examples.md`.
 
@@ -102,11 +102,11 @@ Wording to take the manner from, never the facts.
 
 Student, About:
 ```text
-GitHub에서 본 두 작업으로 소개를 써 봤어요. 하나는 해커톤에서 상을 받은 웹사이트, 다른 하나는 식단 알림 봇으로 시작해요.
+GitHub에서 본 작업을 바탕으로 소개를 두 가지 써 봤어요. 1번은 해커톤에서 받은 상을, 2번은 식단 알림 봇을 먼저 소개해요.
 ```
 ```text
 1번
-빈 강의실을 찾아 주는 웹사이트로 2026년 11월 교내 해커톤에서 장려상을 받았어요. 엑셀 시간표를 데이터로 변환하는 프로그램은 Python으로 짰어요.
+빈 강의실을 찾아 주는 웹사이트로 2026년 11월 교내 해커톤에서 장려상을 받았어요. 엑셀 파일에 담긴 시간표를 변환하는 프로그램은 Python으로 짰어요.
 
 학과 디스코드 서버에서 식단을 알려 주는 봇도 만들었어요.
 
@@ -118,12 +118,9 @@ GitHub에서 본 두 작업으로 소개를 써 봤어요. 하나는 해커톤�
 첫 문장에 만든 것과 수상 결과가 함께 나오는 1번을 추천해요. 어느 쪽이 더 마음에 드세요?
 ```
 
-Senior, ask about the job and the inside number before the About:
+Senior, ask about the job first and show the two versions without the headcount:
 ```text
 예시컴퍼니에서 지금 어떤 일을 맡고 계세요?
-```
-```text
-소개에 사내 배포 업무와 여러 곳에서 함께 쓰는 컴포넌트 얘기를 담아 볼게요. 개발팀 12명이 쓴다는 내용도 공개해도 될까요?
 ```
 ```text
 1번
@@ -135,13 +132,23 @@ PostgreSQL에서 오래 걸린 쿼리의 기록을 요약하는 도구를 Go로 
 지금 하시는 일을 먼저 알리고 싶다면 1번이 잘 맞아요. 이대로 쓸까요?
 ```
 
-Junior, ask how the facts relate and whether they may be public before the About:
+Only if they want the headcount in the text too, ask these, one question per message:
+```text
+개발팀 12명이 쓰는 건 어떤 건가요?
+```
+After the answer:
+```text
+개발팀 12명이 쓴다는 점도 프로필에 공개해도 될까요?
+```
+
+Junior, show the About without numbers first, then ask how the facts relate:
+```text
+예시스튜디오에서 백엔드 개발자로 일해요. 캠퍼스 버스 앱 서버를 맡고 있어요.
+```
 ```text
 주문 목록도 캠퍼스 버스 앱에 있는 기능인가요?
 ```
-```text
-학생 3,200명이 매일 쓴다는 점과 주문 목록 응답 시간이 1.8초에서 0.2초로 줄었다는 사실을 프로필에 공개해도 될까요?
-```
+After the answer, ask the **Inside numbers** question above, once. Only on a yes show the two versions below; on a no use the first text.
 ```text
 1번
 예시스튜디오에서 캠퍼스 버스 앱 서버를 맡고 있어요. 학생 3,200명이 매일 쓰는 앱이에요.

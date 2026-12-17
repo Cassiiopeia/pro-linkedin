@@ -7,7 +7,7 @@
 게시글과 댓글 초안도 쓰고 내 글에 달린 반응도 확인합니다. 게시하기 전에 내용을 보여 주고 승인한 것만 올립니다. 패키지 이름은 `pro-linkedin`입니다. 위 사진은 가상 인물의 프로필입니다.
 
 **테스트 페이지에서 확인한 기능**
-`profile apply`로 게시글을 올리고 수상 경력, 자격증, 학력을 추가할 수 있습니다. 보안 확인을 마치면 이어서 진행합니다. 항목별로 결과를 확인하고 되돌릴 때 필요한 정보를 남깁니다.
+`profile apply`로 게시글을 올리고 수상 경력, 자격증, 학력을 추가할 수 있습니다. LinkedIn에서 보안 확인을 요청하면 작업을 멈춥니다. 휴대폰 앱이나 컴퓨터에서 확인을 마친 뒤에도 링꾸는 하루 동안 접속하지 않습니다. 그 뒤 `profile apply --resume`으로 남은 작업을 이어 갈 수 있습니다. 항목마다 결과를 확인하고 되돌릴 때 필요한 정보를 남깁니다.
 
 **LinkedIn에서 사용자가 할 일**
 대표 작업(화면의 ‘추천’)은 링꾸가 아직 등록할 수 없습니다. 헤드라인, 소개, 배너, 경력, 스킬도 LinkedIn에서 바꿔 주세요.
@@ -36,8 +36,8 @@ npx skills add Cassiiopeia/pro-linkedin -g -a claude-code    # 또는 -a codex; 
 
 1. `setup`을 한 번 실행하면 `~/.pro-linkedin/`에 Playwright와 키체인 라이브러리가 설치됩니다.
 2. `doctor`는 Chrome과 필요한 패키지, 저장한 로그인 정보를 점검하고 문제가 있으면 해결할 명령을 보여 줍니다.
-3. `login`을 실행해 계정과 로그인 방법을 선택합니다. `login --method google|password --account <이름>` 또는 `login --method manual`로 답하면 선택을 저장합니다.
-4. Google 계정이나 LinkedIn 비밀번호를 쓰려면 먼저 본인 터미널에서 `cred set <이름>`을 실행하세요. 비밀번호는 명령어에 쓰지 마세요. 입력할 때 화면에 표시되지 않습니다.
+3. `login`을 실행해 로그인 방법을 고르세요. 브라우저에서 로그인하려면 `login --method manual`을 실행하세요.
+4. Google 계정이나 LinkedIn 비밀번호로 로그인하려면 먼저 터미널에서 `cred set <이름>`을 실행하세요. 비밀번호는 입력하라는 안내가 나오면 입력하세요. 화면에는 표시되지 않습니다. Google 계정은 `login --method google --account <이름>`, LinkedIn 비밀번호는 `login --method password --account <이름>`을 쓰세요. 두 명령의 `<이름>`에는 앞서 저장한 계정 이름을 넣으세요.
 5. 휴대폰이나 LinkedIn 앱에서 승인이 필요하면 `login`이 안내한 뒤 기다립니다. `--wait 0`을 쓰면 기다리지 않습니다.
 
 필요한 것: Python 3.9+, Chrome(또는 Edge/Chromium), macOS, Windows, Linux.
