@@ -2,6 +2,11 @@
 
 Entries follow the `feat` and `fix` commits. Versions follow [SemVer](https://semver.org/).
 
+## [0.3.3]
+
+### Fixed
+- `profile read` calls Featured empty only after opening its own list
+
 ## [0.3.2]
 
 ### Added
