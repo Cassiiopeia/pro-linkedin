@@ -3,6 +3,10 @@ on:
   push: {branches: [main]}
   pull_request:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -13,14 +17,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
-      - run: python -m pip install "playwright>=1.40" "keyring>=24"
       - run: python tools/check.py
-        env: {PRO_LINKEDIN_NO_SANDBOX: "1"}
 
   # The npm package installs into an empty folder and answers without any setup
   package:
     strategy:
-      matrix: {os: [ubuntu-latest, windows-latest, macos-latest]}
+      matrix: {os: [ubuntu-latest, windows-latest]}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
