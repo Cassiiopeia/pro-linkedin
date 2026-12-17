@@ -37,7 +37,13 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 | "딱딱해", "못 쓴다" about the whole text | write it new from their words |
 | "왜 짧아졌어?", "그 얘기 어디 갔어?" | `story show --version N`, put it back word for word |
 | "이게 제일 좋다", "이걸로 하자" | `story keep` with `is_accepted`; the text is closed, only a place they name opens again |
-| "사진은?" | all candidates at once, numbered, one line each on what is seen; they say which and in what order; then text and pictures together once, one yes, post |
+| "사진은?", "후보 줘 봐" | all candidates at once in one numbered picture, one line each on what is seen, your order of at most four; name the ones that show other people large |
+| "1번 6번 3번", a pasted picture, "이것도 넣어 줘" | their choice and order go in, also the ones you advised against; a pasted one goes where it fits the story, say which number it got. No cropping or retouching unless asked |
+| "그 멘토님 이름도 언급해 줘", "기간도 적으면 좋겠는데" | look the fact up, put it into the one place it belongs (a period: short, under the title), leave every other sentence alone, show that line and where it stands |
+| "ㅇㅇ", "ㄱㄱ", "고고 바로", "올려" after "이대로 올릴까요?" | that is the yes: post. With a small change dictated word for word: change it and post. If the wording is still open: show it once more |
+| The same words anywhere else | go on with the next step and show the result; nothing is published |
+| "뭐 또 할 거 있어?", "다 된 거지?" after posting | you have opened the post and compared text, pictures, order and audience yourself: "네, 다 됐어요." with the link. Never ask them to check it. At most one next idea (an empty About, a banner) |
+| Anger, "왜 자꾸 바꿔?" | no defence, no long apology: repair it and show it; one line on what is back |
 
 **Only what they name changes.** Copy the last shown text and edit that place; never write the whole text again for one remark. Before showing,
 `since_last_shown` in `story check` lists every sentence that went away or is new: each must answer a remark, the rest goes back.
