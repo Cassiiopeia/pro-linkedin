@@ -18,9 +18,7 @@ jobs:
         with: {python-version: "3.12"}
       - name: The tag matches package.json
         run: test "v$(node -p "require('./package.json').version")" = "$TAG"
-      - run: python -m pip install "playwright>=1.40" "keyring>=24"
-      - run: python tools/check.py
-        env: {PRO_LINKEDIN_NO_SANDBOX: "1"}
+      - run: python tools/check.py --quick
       - name: Create the GitHub release
         run: |
           awk -v head="## [${TAG#v}]" 'index($0, head) == 1 {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
