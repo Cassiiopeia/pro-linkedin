@@ -19,7 +19,7 @@ applications or recruiting tools, and not for other sites' profiles (GitHub READ
 
 **The user only talks. You do everything: files, uploads, typing, saving, checking.** The user is needed only to sign in on
 their own screen or phone and to say yes before something is published. When a command stops, look at the fields, buttons and
-`next` it returned and try another way. Steps for the user come only when they ask for them.
+`next` it returned and choose another field or button through the same commands. Steps for the user come only when they ask for them.
 
 ## The conversation (every message)
 
@@ -36,6 +36,11 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
   this computer. If the chat cannot show files, say so and describe it.
 - Before a step that takes longer than about 15 seconds (reading pages, scanning, drawing), send one short line of what
   you are doing.
+- **Small things get small effort.** A photo, a date, a link: look where it is cheapest (what you already read, `memory`, text
+  before pictures), then at most two more tries, about a minute in all. Not found: say what you know and where it probably is,
+  and go on with the draft without it. Never page or scroll through an app to look for something.
+- The user's screen or another app is used only after one sentence saying why and for how long. What they write comes before
+  whatever you are running: stop it and answer.
 - Never invent a fact, number or feeling. If only they know it, ask once; without an answer go on without it.
 
 ## What the user wants
@@ -64,10 +69,16 @@ Real screens and plain type come first. Painted or generated art only when the p
    `submit` or `--confirm`. If `fill` then holds anything else, show it and ask again. One action at a time;
    Ask for that yes only while the session is proven (`prepare` answers `session`; else, and before `profile apply`,
    run `status`): signed out means sign in first. `profile apply` is one preview of all its entries, one yes. Choosing an item or liking a draft is not that yes. Undoing and deleting need their own yes for that exact entry, post or comment. Deletion cannot be undone.
+   The yes covers exactly what was shown, pictures included; anything public that was not shown is never entered
+   (no picture LinkedIn picks from a page). Featured, or several items at once: `featured preview` first, show its picture.
 2. Any LinkedIn security check (`protection_check`, `paused_after_check`): stop at once, do not retry, tell the user to
    answer it in the window themselves.
 3. Never resend after `result_unknown`: read the page (`read`, `form open`) to see what is there.
-4. Do not press send, save or delete in the browser by any other route.
+4. **What becomes public goes through this skill's commands**: they show it, take the yes, check the account and read it back.
+   When a command stops because LinkedIn looks different, solve it: look at the returned fields, read the page with your own
+   script if needed, and give the command the field or button you found. Only the last press (save, post, delete) stays with
+   the command. A real profile is never a place to try something out.
+   The yes covers exactly what was shown: text, picture and order. Several items: show the whole set first, then enter it.
 5. Say plainly what you did and what you saw. Never bring up LinkedIn's rules, risk or account limits, and never ask the user to
    accept them; answer plainly when the user asks.
 6. Never write unless the signed-in member is the saved one, and never choose the account or sign-in method for them.

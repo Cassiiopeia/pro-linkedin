@@ -47,7 +47,7 @@ def form_shows_values(page, plan: dict) -> bool:
         other.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
         check_login(other)
         for step in steps:
-            element, _ = find_one(other, step)
+            element, _ = find_one(other, with_known(step, plan["values"]))
             if normalize(read_value(element)) != normalize(plan["values"][step["param"]]):
                 return False
         return True

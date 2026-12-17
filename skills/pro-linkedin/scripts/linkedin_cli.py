@@ -21,7 +21,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, set_preview, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -125,6 +125,12 @@ def build_parser() -> JsonArgumentParser:
     banners.add_argument("action", choices=["check", "render"])
     banners.add_argument("--input", default="-", help="spec JSON (template, text, ground, proof_image); - for stdin")
     banners.add_argument("--out", help="PNG path for render")
+    featured = add("featured", set_preview.command, "one picture of the Featured row (and banner, headline, About) before anything goes public")
+    featured.add_argument("action", choices=["preview"])
+    featured.add_argument("--input", default="-", help="JSON {cards:[{title,description,link,picture?}], banner:{image}?, headline?, about?}; - for stdin")
+    featured.add_argument("--change", type=int, help="redo the picture of card N only")
+    featured.add_argument("--picture", help="with --change: the picture the user chose")
+    featured.add_argument("--lang", default="ko", help="language of the profile (share picture of that language)")
     profiler = add("profile", profile_commands.profile_command, "score a profile snapshot against its own level (beginner, junior, senior)")
     profiler.add_argument("action", choices=["check", "text-plan", "text-check", "entries", "apply", "read"])
     profiler.add_argument("--out", help="read: private folder for profile.json, page copies and pictures")

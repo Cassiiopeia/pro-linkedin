@@ -19,7 +19,7 @@ class ProfileRead(FixtureCase):
         profile = json.loads((out / "profile.json").read_text(encoding="utf-8"))
         self.assertEqual(profile["about"], "About text")
         self.assertIn("Read School", profile["details"]["education"]["text"])
-        self.assertEqual(profile["not_read"], [])
+        self.assertEqual(profile["not_read"], ["certifications"])  # "모두 보기"가 있는데 항목이 없으면 못 읽은 것
         self.assertEqual(profile["contact_links"], ["https://site.example.com/me"])
         saved = b"".join(path.read_bytes() for path in [*out.iterdir(), *self.home.glob("*.json")] if path.is_file())
         for private in (b"secret.person", b"010-0000-9999", b"01000009999", b"Hidden Street", b"hidden-street", b"March 7"):
@@ -36,6 +36,16 @@ class ProfileRead(FixtureCase):
         profile = json.loads((self.home / "small" / "profile.json").read_text(encoding="utf-8"))
         self.assertIn("not_read", profile["sections"].values())  # "not read" is never "empty"
         self.assertNotEqual(profile["sections"]["honors"], "empty")
+
+    def test_4_a_late_row_of_cards_is_read_to_the_end(self):
+        self.mode("carousel")
+        out = self.home / "cards"
+        done = self.call("profile", "read", "--out", str(out))
+        profile = json.loads((out / "profile.json").read_text(encoding="utf-8"))
+        self.assertEqual(profile["snapshot"]["featured"], [f"Made-up product {n}" for n in range(1, 7)], profile["sections"])
+        self.assertEqual((profile["sections"]["featured"], profile["details"]["featured"]["is_complete"]), ("read", True))
+        self.assertIn("seconds", done)
+        self.mode()
 
     def test_3_text_without_a_list_is_never_zero_entries(self):
         sys.path.insert(0, str(ROOT / "skills" / "pro-linkedin" / "scripts"))
