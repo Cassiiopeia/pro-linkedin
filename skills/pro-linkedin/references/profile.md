@@ -22,14 +22,15 @@ After `profile read`: `recommend --input DIR/profile.json [--facts projects.json
 - Show each card (what, why or say, now > new, basis, answer_with); record the person's own words: `recommend decide --id ID --answer "네"` ("고칠래" needs `--value`).
 - `to_write` is not shown to the person: write it from its facts, `recommend draft --id ID --value TEXT` (headline and About may repeat `--value` for a second angle; `--source` for a claim without a number; `--said` for the person's words carrying a number), then `recommend more`.
 - A job wish in a draft is refused: ask first, after a yes add `--wish-public`.
-- `recommend final` lists only the items with a yes and writes `approved.json`.
+- `recommend final` lists only the items with a yes and writes `approved.json`; `profile apply --approved` writes its headline and About (the rest is in `not_yet`).
 
 ## What the tool applies, and what is not proven
 
 **What `profile apply` does now (proven only on the local test site):** post, award, certificate, education and featured
-entries in one run, with a read-back per section and undo data per entry. **Refused on the real site until a learning run
-proves them:** featured (labels not learned yet). **Not applied at all, tell the user to do these by hand:** headline,
-About, banner upload, skills, experience edits and bullets (experience is not learned yet), recommendations.
+entries in one run, with a read-back per section and undo data per entry. Headline and About only from the approved list:
+`profile apply --approved` (preview, one yes) > `profile apply --confirm CODE`; `profile apply --undo` puts the old texts back (its own yes).
+**Refused on the real site until a learning run
+proves them:** featured, headline, About (`not_learned`; give the text to put in by hand). **Not applied at all, tell the user to do these by hand:** banner upload, skills, experience edits and bullets (experience is not learned yet), recommendations.
 
 **Not yet proven on the real site:** `profile apply` itself and the read-back; every profile entry action; the banner's
 crop on a phone; the limits taken from third-party sources (banner 1584x396, headline 220, skills 100, Featured
@@ -45,7 +46,8 @@ voice memory on real edits. Say so to the user before the first real apply, and 
 |---|---|
 | Post, award, certificate, education | Yes, proven on the local test site only |
 | Featured (대표 작업) | No on the real site (labels not learned) |
-| Headline, About, banner, skills, experience | No: the real edit forms have not been looked at yet |
+| Headline, About | Local test site only (`profile apply --approved`); not on the real site yet |
+| Banner, skills, experience | No: the real edit forms have not been looked at yet |
 
 Say which change the tool cannot do when that section comes up, and once in the approval message. Give the steps for one item, wait, then the next.
 The person is often on a phone: give the steps for the LinkedIn phone app first (tap the profile picture > View Profile, then the
