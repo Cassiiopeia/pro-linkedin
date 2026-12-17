@@ -3,6 +3,7 @@ and the section is read once more from the site at the end. browser.py appends t
 plan["tell"](n, **facts) stores and shows each step; a failed item never stops the others"""
 
 SET_STOP_CODES = ("protection_check", "paused_after_check", "not_logged_in", "page_load_ceiling", "run_cap_reached", "window_closed")  # 다음 항목도 안 될 이유만
+SET_PROOF_CHARS = 60  # 목록은 긴 설명을 잘라 보여 줌
 SET_SEEN_WAIT_SECONDS = 10  # 저장 뒤 목록이 스스로 바뀌기를 기다리는 상한 (안 바뀌면 다시 엶)
 
 
@@ -45,7 +46,7 @@ def set_item(page, plan: dict, work, item: dict, start_again) -> str:
             break
         start_again()
     plan["tell"](item["n"], seconds=round(time.time() - started, 1), tries=attempt + 1, **facts)
-    if facts.get("code") == "form_not_open_yet":  # (이 섹션이 안 열림: 남은 항목마다 되풀이하지 않음)
+    if facts.get("code") == "form_not_open_yet" and not item.get("change"):  # (이 섹션이 안 열림: 남은 항목마다 되풀이하지 않음)
         raise StepFailed(facts["code"], facts["error"])
     return facts["status"]
 
@@ -71,11 +72,100 @@ def set_list_entry(page, plan: dict, item: dict) -> dict:
     return {"status": "saved"} if is_seen else {"status": "unknown", "code": "result_unknown", "error": "the save button was pressed but the entry is not on the list"}
 
 
+def set_change_entry(page, plan: dict, item: dict) -> dict:
+    """New values into one entry that is there, found by its present title; every other field stays as it is"""
+    title, main_role = normalize(item["change"]), plan["section"]["main_role"]
+    plan.update(values=item["values"], change=title, is_read_back_later=True, entries_before=[], placed={}, complaints_seen=[])
+    if form_window(page) is not None or not form_is_on_list(page, plan["section"]):
+        form_reach_list(page, plan)
+    pencil = form_entry_button(page, title, r"^edit\b|수정|편집")
+    if pencil is None:
+        raise StepFailed("button_not_found", "no edit button belongs to this entry")
+    form_press_control(pencil)
+    if not form_wait_open(page):
+        raise StepFailed("form_not_open_yet", "the edit button of this entry opened no form")
+    shown = form_shown(form_fields(page))
+    if title not in [form_plain(value) for value in shown.values()]:
+        raise StepFailed("entry_mismatch", "the form that opened is not clearly this entry; nothing was typed")
+    form_stamp(page, plan)
+    waiting = dict(item["values"])
+    form_put_roles(page, plan, waiting)
+    if "image" in waiting:
+        form_put_picture(page, plan, waiting)
+    if waiting:
+        raise form_unclear(page, plan, "fields_unclear", f"no field fits {', '.join(waiting)}", missing=list(waiting))
+    was = {role: shown.get(place["key"], "") for role, place in plan["placed"].items()}
+    if "image" not in item["values"] and all(form_plain(was[role]) == form_plain(place["value"]) for role, place in plan["placed"].items()):
+        form_reach_list(page, plan)  # (이미 그 값: 저장하지 않고 닫음)
+        return {"status": "already_there"}
+    saved = form_save_checked(page, plan)
+    if saved["outcome"] == "complained":
+        return set_failure(page, plan, "not_saved_yet", "LinkedIn did not accept this entry; nothing was saved", saved)
+    wanted = normalize(str(item["values"].get(main_role, title)))
+    is_shown = lambda: form_window(page) is None and form_count_title(page, wanted) > 0  # noqa: E731
+    if plan["set"].get("is_list_still") or not form_until(page, is_shown, SET_SEEN_WAIT_SECONDS):
+        form_reach_list(page, plan)
+        plan["set"]["is_list_still"] = form_count_title(page, wanted) > 0
+    if not form_count_title(page, wanted):
+        return {"status": "unknown", "code": "result_unknown", "error": "the save button was pressed but the list does not show the new title", "was": was}
+    return {"status": "saved", "was": was}
+
+
+def set_is_changed(page, plan: dict, item: dict) -> bool:
+    """Read back: the new title on the list, and a new description there or, when the list does not show it, in the form"""
+    values, main_role = item["values"], plan["section"]["main_role"]
+    title = normalize(str(values.get(main_role, item["change"])))
+    if not form_count_title(page, title):
+        return False
+    text = normalize(str(values.get("description", "")))
+    if text[:SET_PROOF_CHARS] in normalize(page.inner_text("body")):
+        return True
+    pencil = form_entry_button(page, title, r"^edit\b|수정|편집")
+    if pencil is None:
+        return False
+    form_press_control(pencil)
+    is_there = form_wait_open(page) and text in [form_plain(value) for value in form_shown(form_fields(page)).values()]
+    form_reach_list(page, plan)
+    return is_there
+
+
+def set_change_status(page, plan: dict, item: dict) -> dict | None:
+    """What can be said from the list alone, without opening the entry; None when it has to be opened"""
+    old, new = normalize(item["change"]), normalize(str(item["values"].get(plan["section"]["main_role"], item["change"])))
+    there = form_count_title(page, old)
+    if old != new and not there and form_count_title(page, new):
+        return {"status": "saved" if item["status"] == "unknown" else "already_there"}
+    if there != 1:
+        return {"status": "failed", "code": "entry_not_unique" if there else "entry_not_found", "error": f"{there} entries show exactly {old!r}",
+                "labels": form_titles(page)[:20]}
+    return None  # (결과를 모르던 변경도 다시 열어 봄: 값이 이미 그대로면 저장하지 않음)
+
+
+def set_changes(page, plan: dict, items: list[dict], start_again) -> None:
+    """Every change of one list, then one look at all of them"""
+    todo = []
+    for item in items:
+        known = set_change_status(page, plan, item)
+        if known:
+            plan["tell"](item["n"], seconds=0, **known)
+        else:
+            todo.append(item)
+    done = [item for item in todo if set_item(page, plan, set_change_entry, item, start_again) == "saved"]
+    if done:
+        start_again()
+    for item in done:
+        if not set_is_changed(page, plan, item):
+            plan["tell"](item["n"], status="unknown", code="result_unknown", error="the new values are not seen after loading the list again")
+
+
 def set_list_section(page, plan: dict, items: list[dict]) -> dict:
     """Open the list once > skip what is there > enter the rest > read the list once more"""
     count_of = lambda item: form_count_entry(page, plan["section"], item["values"])  # noqa: E731
     start_again = lambda: form_reach_list(page, plan)  # noqa: E731
     start_again()
+    changes, items = [item for item in items if item.get("change")], [item for item in items if not item.get("change")]
+    if changes:
+        set_changes(page, plan, changes, start_again)
     todo = []
     for item in items:
         if count_of(item):

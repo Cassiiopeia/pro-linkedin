@@ -253,7 +253,7 @@ def form_save_checked(page, plan: dict) -> dict:
         if form_plain(shown[place["key"]]) != normalize(str(place["value"])) and " | select | " not in place["key"]:
             raise form_unclear(page, plan, "values_differ", f"{role} does not show the approved text", role=role, shown_value=shown[place["key"]])
     plan.update(shown=shown, picked=[], changed={p["key"]: shown[p["key"]] for p in plan["placed"].values() if p["key"] in shown and " | file | " not in p["key"]},
-                proof_line=normalize(str(plan["values"][plan["section"]["main_role"]])))
+                proof_line=normalize(str(plan["values"].get(plan["section"]["main_role"], plan.get("change")))))
     return form_save(page, plan)
 
 
