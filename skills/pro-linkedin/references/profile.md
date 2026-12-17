@@ -41,6 +41,13 @@ voice memory on real edits. Say so to the user before the first real apply, and 
 `brag_plan` in a plan file always brings the award or certificate entry with the post. If the user wants only the post, use
 `{"entries":[{"action":"post","values":{"text":"..."}}]}`.
 
+## Featured and the whole set: one picture first
+`featured preview --input set.json` with `{"cards":[{"title","description","link","picture"?}], "banner":{"image"}?, "headline"?, "about"?}`
+(cards in row order, left first). It picks each card's picture (the page's share image in the profile's language, else app or site
+screens; a picture the wide frame would cut is placed whole beside the product name) and answers one picture of everything.
+Show that picture, and write product names as their own page does (`page_name`). One card differs: `featured preview --change N [--picture FILE]`.
+After one yes for the picture: `profile set --confirm CODE`. Nothing that is not in the picture is entered.
+
 ## `profile apply`
 
 One plan file (entries `{action, values}`, a `brag plan` result with `post_text`, or a `profile entries` plan). `profile apply --plan FILE` prints the preview and a code and sends nothing. After the user's one yes: `profile apply --confirm CODE` runs the entries one by one through the same guarded prepare, fill and submit (account check before every write), reads each section back once, and returns undo data per entry, seconds and page loads. A stop (check, limit, unknown result) saves the plan: `profile apply --resume` goes on with the entries left; an entry whose result is unknown is never sent again (`--resolve N:done|retry` after looking at the site). Entries without a proven recipe (`featured-add` so far) are refused on the real site until a learning run proves them.
