@@ -2,6 +2,11 @@
 
 Entries follow the `feat` and `fix` commits. Versions follow [SemVer](https://semver.org/).
 
+## [0.4.1]
+
+### Added
+- After posting, the post itself is opened and its text and number of pictures are compared with your draft
+
 ## [0.4.0]
 
 ### Added
