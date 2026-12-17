@@ -52,7 +52,7 @@
 - **Commands, exact forms**: `topics list` · `topics add --title "<fact>" --category <category>` · `topics set --id ID --status idea|draft|ready|posted|skipped|later` · `memory recall` · `voice show` · `brag plan|check --input -` (JSON on stdin). One flag per value, quote each value separately.
 - **Order**: `topics list` > talk, collect facts one question at a time > `brag plan` only when the facts are in > write > `brag check` > show. Samples (two kinds) are two short texts you write from the same facts; no plan or check for samples, only for the draft they accept. The chosen sample is then the draft: run `brag plan` and `brag check` on it once.
 - **The person already named the post**: do that post. Skip the recommendation, the writer observation and the kind suggestion; the first reply confirms it and asks ONE question for the first missing fact. Observations belong only where you recommend.
-- **What to ask for which fact** (stop when the post stands; never more than 3 questions before the first draft).
+- **What to ask for which fact** (stop when the post stands; a short post takes at most 3 questions, a retrospective or a longer story follows "Material first" in `writing.md`).
   Ask what happened at the time only when the course of events is really needed. Ask about a difficulty, a lesson or thanks only when the person brought it up first and there is more to confirm:
   | kind | must have | brag facts | ask |
   |---|---|---|---|
@@ -70,7 +70,7 @@
 ## Write order (two things only after the person accepts the draft with a yes)
 1. Choosing a way ("빼고 써 줘", a sample) changes nothing stored.
 2. Only after "응" to the shown draft: `topics set --id ID --status draft`. A taste is saved only by the **Taste** rule, never as a side effect of this step.
-3. Story facts: how it was found goes in `solved` together with the fix; what they saw in `moment`; `hard` only if the person named a difficulty. `ask_for_better_post` questions are optional: skip them once the post stands (3 questions before the first draft is the ceiling).
+3. Story facts: how it was found goes in `solved` together with the fix; what they saw in `moment`; `hard` only if the person named a difficulty. `ask_for_better_post` questions are optional: skip them once the post stands (short posts: at most 3 questions before the first draft).
 4. JSON for `brag` goes through a file or a quoted heredoc (`cat <<'EOF' > in.json`), never `echo "...\n..."` (the shell breaks the line breaks; the error `bad_input` says so).
 
 ## From the six-people run (2026-12-16): decisions
@@ -79,7 +79,7 @@
 - **Categories for `topics add --category`**: `promotion` (release, launch), `award`, `milestone` (number, finished thing), `retrospective` (bug, fix, what happened), `learning`, `opinion`, `career`, `review`.
 - **Thin topic** (`recommendation.thin`): when there are no found facts it carries `question` = the first fact question of its kind; ask it. On "몰라" say `if_dont_know` and keep it for later. A topic with real facts and a good score has `thin: null`.
 - **Repeating a question**: only when the person hesitated instead of answering ("부끄러운데"): answer that first, then ask once more. After "몰라" never ask the same question again: draft from the confirmed facts, or offer "나중에" when something essential is missing.
-- **"너무 가벼운데" / "딱딱해"**: a request to change the tone. Say "말씀하신 내용은 그대로 두고 말투만 바꿔 볼게요." and show the revised text. Only when the person mentioned a difficulty first, and only if needed, ask "어떤 점이 어려우셨어요?".
+- **"너무 가벼운데" / "딱딱해"**: the build is wrong, not the endings. Keep the facts, take more of their own words and one real scene, write it new and show it. Only when the person mentioned a difficulty first, and only if needed, ask "어떤 점이 어려우셨어요?".
 - **What you tell about safety, in plain words**: "올리기 전에 보여 드릴게요. 올려도 된다고 하실 때만 게시해요." Do not use technical words like "로그인 단계에서 한 번 더 확인" in the talk.
 - **Numbers in a "got faster / better" post**: a story about a fix asks "얼마나 빨라졌어요?" only when the person said it improved something; `brag` news with no result number stays without one.
 - **One word per argument**: run `linkedin_cli.py topics list` as separate words, never `"topics list"` in one quote (`bad_args`). There is no `series list` (only `series add` and `series calendar`).
