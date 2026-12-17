@@ -74,7 +74,10 @@ def add(data: dict) -> dict:
             raise store.SettingError(f"every item needs a text and a part: {', '.join(rules['parts'])}")
         if all(text != kept["text"] for kept in story["items"]):
             story["items"].append({"part": part, "text": text, "source": item.get("source", SOURCE_SAID)})
-    story["no_answer"] = sorted(set(story["no_answer"]) | set(data.get("no_answer", [])))
+    no_answer = data.get("no_answer") or []
+    if not isinstance(no_answer, list):
+        raise store.SettingError('no_answer is a list of parts, for example ["thought"]')
+    story["no_answer"] = sorted(set(story["no_answer"]) | set(no_answer))
     stories[title] = story
     backlog.save(STORE_NAME, stories)
     return _answer(title, story, rules)
