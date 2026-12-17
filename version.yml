@@ -41,7 +41,7 @@
 # - The version is always synced automatically to the highest one
 # ===================================================================
 
-version: "0.4.1"
+version: "0.4.2"
 version_code: 1 # app build number
 project_types: ["node"]   # array of types, first entry is primary, safe to edit by hand
 project_paths:                # project folder per type (relative to the repo root)
