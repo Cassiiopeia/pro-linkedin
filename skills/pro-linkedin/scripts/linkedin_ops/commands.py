@@ -208,6 +208,10 @@ def prepare_command(args) -> dict:
     values = json.loads(text)
     if not isinstance(values, dict):
         return {"ok": False, "code": "bad_input", "error": "the input must be a JSON object of fields"}
+    from linkedin_ops.profile_apply_approved import APPROVED_ONLY_ACTIONS
+    if args.action in APPROVED_ONLY_ACTIONS and not getattr(args, "is_from_apply", False):
+        return {"ok": False, "code": "not_approved", "summary": "this text is written only from the approved list",
+                "error": "this text is written only from the approved list", "next": "profile apply --approved"}
     drafts.prune()
     draft = drafts.build(args.action, values)
     refusal = realtest.refusal_for(draft)  # a running real-account test allows only its own test post and its deletion

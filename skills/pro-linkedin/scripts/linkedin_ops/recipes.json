@@ -1,5 +1,13 @@
 {
   "actions": {
+    "headline-edit": {"summary": "Change the headline", "url": "/in/me/edit/forms/intro/new/", "is_learned": false,
+      "params": {"headline": {"is_required": true, "max": 220}},
+      "steps": [{"id": "headline", "do": "fill", "names": ["Headline", "헤드라인"], "param": "headline"}],
+      "final": {"id": "final", "role": "button", "names": ["Save", "저장"]}, "success": {"kind": "form_shows"}},
+    "about-edit": {"summary": "Change the About text", "url": "/in/me/edit/forms/summary/new/", "is_learned": false,
+      "params": {"about": {"is_required": true, "is_multiline": true, "is_clearable": true, "max": 2600}},
+      "steps": [{"id": "about", "do": "fill", "names": ["About", "Summary", "정보", "소개"], "param": "about"}],
+      "final": {"id": "final", "role": "button", "names": ["Save", "저장"]}, "success": {"kind": "form_shows"}},
     "post": {
       "summary": "Publish a post, with an optional image",
       "url": "/feed/",

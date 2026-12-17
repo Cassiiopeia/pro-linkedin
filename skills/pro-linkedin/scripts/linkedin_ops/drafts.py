@@ -41,6 +41,8 @@ def _check_value(name: str, spec: dict, value):
     kind = spec.get("type", "text")
     if isinstance(value, int) and kind in ("month", "year"):
         value = str(value)
+    if value == "" and spec.get("is_clearable"):  # 원래 빈 칸이던 값으로 되돌릴 때
+        return value
     if not isinstance(value, str) or not value.strip():
         raise DraftError(f"{name} must be non-empty text")
     value = value.replace("\r\n", "\n").strip()

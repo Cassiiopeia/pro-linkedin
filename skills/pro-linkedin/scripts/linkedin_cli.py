@@ -132,6 +132,8 @@ def build_parser() -> JsonArgumentParser:
     profiler.add_argument("--plan", help="apply: plan file (JSON entries, a `brag plan` result with post_text, or a `profile entries` plan); prints the preview and its code")
     profiler.add_argument("--confirm", help="apply: confirm_code of the plan the user approved")
     profiler.add_argument("--resume", action="store_true", help="apply: go on from the saved plan after a stop")
+    profiler.add_argument("--undo", action="store_true", help="apply: plan that puts the last applied texts back; needs its own --confirm")
+    profiler.add_argument("--approved", action="store_true", help="apply: plan from the list the user approved (recommend final)")
     profiler.add_argument("--stop-after", type=int, help="apply: stop after entry N (a planned stop; --resume goes on)")
     profiler.add_argument("--resolve", help="apply: N:done or N:retry for an entry whose result was unknown")
     profiler.add_argument("--input", default="-", help="JSON snapshot of the profile; - for stdin")
