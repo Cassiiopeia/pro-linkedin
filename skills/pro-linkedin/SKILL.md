@@ -19,7 +19,7 @@ applications or recruiting tools, and not for other sites' profiles (GitHub READ
 
 **The user only talks. You do everything: files, uploads, typing, saving, checking.** The user is needed only to sign in on
 their own screen or phone and to say yes before something is published. When a command stops, look at the fields, buttons and
-`next` it returned and try another way. Steps for the user come only when they ask for them.
+`next` it returned and choose another field or button through the same commands. Steps for the user come only when they ask for them.
 
 ## The conversation (every message)
 
@@ -68,7 +68,11 @@ Real screens and plain type come first. Painted or generated art only when the p
 2. Any LinkedIn security check (`protection_check`, `paused_after_check`): stop at once, do not retry, tell the user to
    answer it in the window themselves.
 3. Never resend after `result_unknown`: read the page (`read`, `form open`) to see what is there.
-4. Do not press send, save or delete in the browser by any other route.
+4. **What becomes public goes through this skill's commands**: they show it, take the yes, check the account and read it back.
+   When a command stops because LinkedIn looks different, solve it: look at the returned fields, read the page with your own
+   script if needed, and give the command the field or button you found. Only the last press (save, post, delete) stays with
+   the command. A real profile is never a place to try something out.
+   The yes covers exactly what was shown: text, picture and order. Several items: show the whole set first, then enter it.
 5. Say plainly what you did and what you saw. Never bring up LinkedIn's rules, risk or account limits, and never ask the user to
    accept them; answer plainly when the user asks.
 6. Never write unless the signed-in member is the saved one, and never choose the account or sign-in method for them.
