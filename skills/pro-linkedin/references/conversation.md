@@ -64,7 +64,8 @@ GitHub에 학과 식단을 알려 주는 봇과 빈 강의실을 찾아 주는 �
 3. Writing needs one clear yes to that exact list. Without it nothing is written. An old yes never covers changed text.
 4. After applying: read back, show the result in the chat, offer to undo ("되돌릴 것 있으면 말해 주세요").
 - A section the tool cannot put in yet: the phone steps are in `profile.md` under "Changes the user makes by hand", the sentence to say right after them.
-- Before a public text: the job-search question and the one question about inside numbers (`profile.md`).
+- Before a public text: the job-search question and the one question about inside numbers (`profile.md`). That yes covers only the place it was asked for: ask again before the same number goes into a post.
+- Nothing is posted later by itself: say "다시 말씀해 주시면", never "나중에 제가 올릴게요".
 - A number the person did not say carries its source ("프로젝트 설명에 가입자가 1,200명이라고 적혀 있어요.").
 - Facts from different places are joined only after the person confirmed they are the same project.
 - A lost connection or a long pause loses nothing: go on with `profile apply --resume`, and show the list again if anything changed.

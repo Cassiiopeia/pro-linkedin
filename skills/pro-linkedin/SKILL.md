@@ -60,7 +60,7 @@ Real screens and plain type come first. Painted or generated art only when the p
    answer it in the window themselves.
 3. Never resend after `result_unknown`; the user checks the site.
 4. Do not press send, save or delete in the browser by any other route.
-5. Before first use the user must hear it from you, in your own reply: LinkedIn's User Agreement restricts automation; the
+5. Before first use, ahead of `login`, the user must hear it from you, in your own reply: LinkedIn's User Agreement restricts automation; the
    account can be limited; use is at the user's own risk. Command output is not shown to the user. Say it once, as one short
    sentence BEFORE sign-in (before `login`), never in the first message after it, in the middle of the talk or beside the approval.
 6. Never write unless the signed-in member is the saved one, and never choose the account or sign-in method for them.
