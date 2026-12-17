@@ -7,6 +7,7 @@ from datetime import datetime
 from linkedin_ops import store
 
 APPROVAL_VALID_SECONDS = 24 * 3600
+APPLIED_FILE = "approved-applied.json"
 # 승인 항목의 section > (action, 값 이름). 다른 section 은 아직 쓰지 않음
 TEXT_SECTIONS = {"headline": ("headline-edit", "headline"), "about": ("about-edit", "about")}
 # 승인 목록으로만 쓰는 동작 (직접 만든 계획이나 prepare 로는 못 씀)
@@ -48,6 +49,17 @@ def by_hand_refusal(entries: list[dict]) -> dict:
                       "show say as it is; never say it was done"), **hand}
 
 
+def _applied_keys() -> list[str]:
+    return store.read_json(store.work_folder() / APPLIED_FILE, [])
+
+
+def remember_applied(entries: list[dict]) -> None:
+    """이미 넣은 승인 항목은 다음 목록에서 뺌 (같은 글도 새 yes 면 다시 가능)"""
+    done = [e["approval_key"] for e in entries if e["status"] == "done" and e.get("approval_key")]
+    if done:
+        store.write_json(store.work_folder() / APPLIED_FILE, sorted({*_applied_keys(), *done}))
+
+
 def load_approved() -> tuple[list[dict], dict, dict | None]:
     """(apply entries, what the saved plan keeps, refusal)"""
     from linkedin_ops import approvals
@@ -59,14 +71,17 @@ def load_approved() -> tuple[list[dict], dict, dict | None]:
     stopped = account_refusal(data["account"])
     if stopped:
         return [], {}, stopped
-    entries, not_yet = [], []
+    entries, not_yet, applied = [], [], _applied_keys()
     for item in data["items"]:
+        key = f"{item['hash']} {item['yes_at']}"
+        if key in applied:
+            continue
         if item["section"] not in TEXT_SECTIONS:
             not_yet.append({"id": item["id"], "section": item["section"]})
             continue
         action, name = TEXT_SECTIONS[item["section"]]
         after = "" if item["op"] == "remove" else item["after"] or ""
-        entries.append({"action": action, "values": {name: after}, "before": {name: item["before"] or ""}, "item_id": item["id"]})
+        entries.append({"action": action, "values": {name: after}, "before": {name: item["before"] or ""}, "approval_key": key})
     meta = {"account": data["account"], "approved_code": data["code"], "not_yet": not_yet}
     return entries, meta, None
 

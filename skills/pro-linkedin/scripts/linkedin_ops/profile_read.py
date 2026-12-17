@@ -4,12 +4,14 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import random
 import time
 from pathlib import Path
 
 from linkedin_ops import browser, recipes, store
 
+COUNT_LINE = re.compile(r"^(팔로워\s*)?[\d,.]+\+?\s*(followers?|connections?|명|$)|^1촌\s*[\d,.]+", re.I)
 DEFAULT_MAX_LOADS = 12
 LOADS_PER_PAGE_MARGIN = 2  # one page is one load, two when the site answers with a redirect
 # 읽는 순서 = 상한에 걸려도 중요한 칸이 먼저
@@ -52,6 +54,12 @@ def _contact_links(slug: str) -> dict:
                                "is_signin_allowed": False}, timeout=300)
 
 
+def headline_of(top: list[str]) -> str:
+    """이름 다음 줄. 팔로워·1촌 수 줄이면 읽지 못한 것으로"""
+    line = top[1] if len(top) > 1 else ""
+    return "" if COUNT_LINE.match(line) else line
+
+
 def snapshot_of(profile: dict) -> dict:
     """Read pages > the snapshot `profile check`, `next` and `recommend` take"""
     def rows(name: str) -> list[str]:
@@ -81,7 +89,7 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
     dump = first["dump"]
     card = next((s["text"] for s in dump["sections"] if s["text"]), dump["text"])  # first section with own text: the top card
     top = [line.strip() for line in card.split("\n") if line.strip()]
-    profile = {"read_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "account": slug, "sections": {}, "top_card_lines": top, "headline_guess": top[1] if len(top) > 1 else "",
+    profile = {"read_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "account": slug, "sections": {}, "top_card_lines": top, "headline_guess": headline_of(top),
                "about": _about(dump["sections"]), "has_photo": (folder / "photo.img").exists(),
                "has_banner": (folder / "banner.img").exists(), "profile_page": {k: dump[k] for k in ("text", "sections", "items")},
                "details": {}, "not_read": []}

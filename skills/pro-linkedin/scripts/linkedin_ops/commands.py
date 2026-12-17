@@ -1,6 +1,8 @@
 """Subcommands: each returns one payload dict"""
 from __future__ import annotations
 
+import datetime as dt
+
 import json
 import os
 import re
@@ -108,6 +110,10 @@ def site_check() -> dict:
 
 def login_command(args) -> dict:
     """Open the window and sign in with the chosen method; asks first when nothing was chosen"""
+    if args.accept_risk:  # 사용자가 yes 한 뒤 1회 기록
+        store.record_risk_accepted(dt.date.today().isoformat())
+    elif not store.settings().get("risk_accepted_at"):
+        return signin_choice.risk_question()
     if args.ask:
         return signin_choice.question()
     if args.method:

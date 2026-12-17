@@ -6,6 +6,15 @@ from linkedin_ops import paths, store
 METHODS = ("google", "password", "manual")
 
 
+def risk_question() -> dict:
+    """첫 로그인 전: 약관 위험을 말하고 yes 를 받기 전에는 창을 열지 않음"""
+    cli = paths.cli_command()
+    return {"ok": False, "code": "risk_not_acknowledged", "is_logged_in": False, "error": "nothing was opened: the user has not heard the risk yet",
+            "ask_user": {"ko": "LinkedIn은 자동화를 제한하고 있어서 링꾸를 쓰면 계정이 제한될 수 있어요. 그래도 로그인을 진행할까요?",
+                         "en": "LinkedIn restricts automation, so using this can get your account limited. Sign in anyway?"},
+            "next": f"say ask_user in the user's language and wait; only after their yes: {cli} login --accept-risk"}
+
+
 def question() -> dict:
     """Never guesses: the choices and the command for each"""
     cli = paths.cli_command()

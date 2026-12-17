@@ -85,7 +85,7 @@ class RecommendTest(unittest.TestCase):
             decide = lambda answer, *more: self.run_cli(home, "recommend", "decide", "--id", "headline", "--answer", answer, *more)
             draft = lambda *values: self.run_cli(home, "recommend", "draft", "--id", "headline", *[a for v in values for a in ("--value", v)])
             self.assertEqual(decide("네")["code"], "needs_text")
-            wished = draft("백엔드 개발로 이직하고 싶은 학생")
+            wished = draft("서버 개발로 이직하고 싶은 학생")
             self.assertEqual((wished["code"], wished["problems"][0]["check"]), ("not_natural", "wish_to_leave"))
             draft("Flutter student", "Student building a bus app")
             self.assertEqual(self.run_cli(home, "recommend", "more")["items"][0]["new"], ["Flutter student", "Student building a bus app"])

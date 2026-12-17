@@ -2,6 +2,35 @@
 
 Entries follow the `feat` and `fix` commits. Versions follow [SemVer](https://semver.org/).
 
+## [0.2.0]
+
+Linkku (링꾸): decorating your own profile by conversation. **Most of it has only run on a local test site.**
+
+### Added
+- `profile read` and `recommend`: what to change, one item at a time, each with its own yes; only approved items are kept
+- On the real site the headline and About cannot be written: Linkku says so first, then gives the text to copy and where
+  to paste it
+- `profile apply`: post, award, certificate and education entries after one yes, with resume and undo data
+- Banner, post card and preview pictures; level-based profile check; headline, About and post drafts with a natural-text
+  check
+- Your own projects from GitHub, local folders and store pages; `next` suggests one thing to add; post ideas kept for later
+- Writing a headline or About from the approved list, with undo, on the local test site
+
+### Fixed
+- The first `login` opens nothing until you have heard and accepted the account risk
+- A job title is not narrowed on its own, and hidden-parts or waiting-time claims are made only when known
+- `status` no longer says signed in after the session is gone
+- A run stopped right after the press no longer posts twice on resume
+- A first write asks whose account it is; errors say what to do next; a post kept for later keeps its text and picture
+- Company-internal numbers and a wish to change jobs need their own yes before they are shown
+
+### Not tested on real LinkedIn
+- `profile apply` and its read-back, every profile entry action, `profile read` of each section, sign-in from a phone,
+  the banner crop on a phone, and everything listed as test site only above
+- Refused on the real site until the screens are learned: headline, About, featured. Not applied at all: banner upload,
+  skills, experience
+- Only a text post to connections and its deletion were run on the real site (0.1.0)
+
 ## [0.1.0]
 
 First release of the standalone skill.

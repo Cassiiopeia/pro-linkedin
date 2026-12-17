@@ -83,6 +83,12 @@ class ProfileApplyTexts(FixtureCase):
         self.assertEqual((stopped["done"], stopped["left"]), ([], [1, 2]))
         self.assertEqual(self.written(), [])
 
+    def test_an_applied_item_does_not_come_back(self):
+        self.approve()
+        self.assertTrue(self.run_approved()["ok"])
+        again = self.preview()
+        self.assertEqual(again["code"], "nothing_supported", again)
+
     def test_undo_skips_the_text_changed_by_hand(self):
         self.approve()
         self.assertTrue(self.run_approved()["ok"])

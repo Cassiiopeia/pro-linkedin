@@ -120,7 +120,7 @@ def preview(entries: list[dict], meta: dict | None = None) -> dict:
         return {"ok": False, "code": code, "problems": problems, "summary": f"{len(problems)} problem(s) in the plan",
                 "next": "fix the plan; nothing was entered or sent"}
     # 기본값(공개 범위, 댓글)을 채운 값을 보여 주고 그대로 실행
-    entries = [{**({"before": e["before"]} if "before" in e else {}), "action": e["action"], "values": {**e["values"], **draft["values"]}}
+    entries = [{**{k: e[k] for k in ("before", "approval_key") if k in e}, "action": e["action"], "values": {**e["values"], **draft["values"]}}
                for e, (_, draft) in zip(entries, checked)]
     meta = meta or {}
     # 승인 목록이면 최종 yes 의 코드가 곧 그 목록의 코드
@@ -264,7 +264,7 @@ def _summary(state: dict, stop: dict | None) -> dict:
             "take_back": "profile apply --undo" if done and not state.get("is_undo") else None, "entries": rows, "page_loads": state["page_loads"], "seconds": round(state["seconds"], 1), "left": left,
             "page_loads_24h": len(load_guard.loads_last_day())}
     if not stop and not left:
-        return {"ok": True, "code": "ok", **base, "summary": f"{len(done)} of {len(rows)} entries done and read back, "
+        return {"ok": True, "code": "ok", **base, "summary": f"{len(done)} of {len(rows)} entries done and read back (saved field reopened, the profile page was not read), "
                 f"{len(skipped)} left as they are, "
                 f"{state['page_loads']} page loads, {round(state['seconds'])} s"}
     why = (stop or {}).get("code", "stopped")
@@ -330,6 +330,7 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None, stop_after
         _read_back(state)
     state["seconds"] += time.time() - started
     store.write_json(_state_path(), state)
+    profile_apply_approved.remember_applied(state["entries"])
     if any(e["status"] == "done" for e in state["entries"]):
         store.write_json(_done_path(), state)
     history.log_run({"action": "profile-apply", "stage": "apply", "ok": not stop, "code": (stop or {}).get("code"),
