@@ -20,7 +20,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, brag, certificate_photo, creds, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin, signin_choice, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -139,6 +139,15 @@ def build_parser() -> JsonArgumentParser:
     profiler.add_argument("--input", default="-", help="JSON snapshot of the profile; - for stdin")
     profiler.add_argument("--level", choices=["beginner", "junior", "senior"], help="the level the user confirmed (else detected)")
     profiler.add_argument("--lang", choices=["en", "ko"], default="en", help="language of the gaps and questions")
+    form = add("form", form_session.command, "enter any profile section through LinkedIn's own form: open, fill, show, save after a yes")
+    form.add_argument("action", choices=["open", "fill", "press", "look", "save", "undo"])
+    form.add_argument("name", nargs="?", help=f"open: {', '.join(form_session.sections()['sections'])}; press: the button's name")
+    form.add_argument("--entry", help="open: id or words of one existing entry to change; without it a new entry")
+    form.add_argument("--values", help='fill: JSON file or - for stdin: {"field id or label": "text" | true | {"text", "pick"} | "file path"}')
+    form.add_argument("--button", help="fill: the button that saves, when save_button is empty or wrong")
+    form.add_argument("--nth", type=int, help="press: which one, when several buttons have the same name")
+    form.add_argument("--file", help="open banner: the picture to put in; press: file for the picker this button opens")
+    form.add_argument("--confirm", help="save: confirm_code of what the user said yes to")
     nearby = add("local", local_projects.local_command, "read the user's own work in folders they name: manifests, README and git history only")
     nearby.add_argument("action", choices=["connect", "list", "forget"])
     nearby.add_argument("folder", nargs="?", help="folder the user named")
