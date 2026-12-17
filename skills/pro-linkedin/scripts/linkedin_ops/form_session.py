@@ -42,7 +42,7 @@ def _saved() -> list[dict]:
     return store.read_json(_folder() / "saved.json", [])
 
 
-def _plan(session: dict, mode: str, **more) -> dict:
+def engine_plan(session: dict, mode: str, **more) -> dict:
     shot = paths.temp_dir("shots") / f"form-{session['id']}-{mode}.png"
     data = sections()
     return {"mode": mode, "section": {"read_back": "list", **data["sections"][session["section"]]}, "save_words": data["save_words"],
@@ -51,12 +51,12 @@ def _plan(session: dict, mode: str, **more) -> dict:
             "screenshot": str(shot), "mask_words": commands._mask_words(), "is_signin_allowed": mode == "form-open", **more}
 
 
-def _run(plan: dict) -> dict:
+def run_plan(plan: dict) -> dict:
     with store.single_action_lock():
         return browser.run_engine(plan)
 
 
-def _log(session: dict, stage: str, result: dict) -> None:
+def log(session: dict, stage: str, result: dict) -> None:
     """(값은 기록하지 않음)"""
     history.log_run({"action": f"form-{session['section']}", "stage": stage, "ok": result.get("ok"), "code": result.get("code"),
                      "outcome": result.get("outcome"), "opened_by": result.get("opened_by")})
@@ -92,13 +92,13 @@ def open_form(section: str, entry: str | None, file: str | None = None) -> dict:
     last = _current() or {}
     session = {"id": secrets.token_hex(4), "section": section, "entry": entry, "status": "open", "created": time.time(), "before": {},
                "notices_allowed": [], "files": [], "picked": []}
-    record = _file_record(file) if file else None
+    record = file_record(file) if file else None
     problem = _banner_problem(record) if record and section == "banner" else None
     if problem:
         return {"ok": False, "code": "bad_input", "error": problem, "next": "banner render --out FILE.png makes a fitting picture"}
     kept = _folder() / f"banner-{session['id']}"
-    result = _run(_plan(session, "form-open", keep_banner=str(kept), file=record["path"] if record else None))
-    _log(session, "open", result)
+    result = run_plan(engine_plan(session, "form-open", keep_banner=str(kept), file=record["path"] if record else None))
+    log(session, "open", result)
     if not result.get("ok"):
         return result
     fields = _remember_fields(session, result)
@@ -141,7 +141,7 @@ def _need_session() -> tuple[dict | None, dict | None]:
     return session, None
 
 
-def _file_record(path: str) -> dict:
+def file_record(path: str) -> dict:
     file = Path(path).expanduser()
     if not file.is_file():
         raise store.SettingError(f"no such file: {file.name}")
@@ -151,7 +151,7 @@ def _file_record(path: str) -> dict:
 def _with_files(session: dict, values: dict) -> tuple[dict, list[dict]]:
     """Values for file fields become checked paths"""
     kinds = {name: field["kind"] for field in session["fields"] for name in (field["id"], field["key"], field["label"])}
-    files = {name: _file_record(str(value)) for name, value in values.items() if kinds.get(name) == "file"}
+    files = {name: file_record(str(value)) for name, value in values.items() if kinds.get(name) == "file"}
     return {name: files[name]["path"] if name in files else value for name, value in values.items()}, list(files.values())
 
 
@@ -173,9 +173,12 @@ def _code(session: dict) -> str:
     return hashlib.sha256(json.dumps(content, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:CODE_LENGTH]
 
 
+def read_json_input(source: str | None):
+    return json.loads(sys.stdin.read() if source in (None, "-") else Path(source).read_text(encoding="utf-8-sig"))
+
+
 def _read_values(source: str | None) -> dict:
-    raw = sys.stdin.read() if source in (None, "-") else Path(source).read_text(encoding="utf-8-sig")
-    values = json.loads(raw)
+    values = read_json_input(source)
     if not isinstance(values, dict):
         raise store.SettingError('values are one JSON object: {"field id or label": "text", "f7": true, "f2": {"text": "Exa", "pick": 1}}')
     return values
@@ -188,8 +191,8 @@ def fill(values: dict, button: str | None = None) -> dict:
     values, files = _with_files(session, values)
     if button:
         session["button"] = button
-    result = _run(_plan(session, "form-fill", values=values))
-    _log(session, "fill", result)
+    result = run_plan(engine_plan(session, "form-fill", values=values))
+    log(session, "fill", result)
     if not result.get("ok"):
         return result
     fresh = _remember_fields(session, result)
@@ -219,9 +222,9 @@ def press(name: str | None, nth: int | None, file: str | None) -> dict:
     session, refused = _need_session()
     if refused:
         return refused
-    record = _file_record(file) if file else None
-    result = _run(_plan(session, "form-press", press=name, nth=nth, file=record["path"] if record else None))
-    _log(session, "press", result)
+    record = file_record(file) if file else None
+    result = run_plan(engine_plan(session, "form-press", press=name, nth=nth, file=record["path"] if record else None))
+    log(session, "press", result)
     if not result.get("ok"):
         return result
     session["files"] += [record] if record else []
@@ -260,19 +263,19 @@ def save(confirm: str | None) -> dict:
     if refused:
         return refused
     changed = {key: value for key, value in session["shown"].items() if value != session["before"].get(key, "") and " | file | " not in key}
-    plan = _plan(session, "form-save", shown=session["shown"], picked=session["picked"], changed=changed, button=session["save_button"],
+    plan = engine_plan(session, "form-save", shown=session["shown"], picked=session["picked"], changed=changed, button=session["save_button"],
                  entries_before=session["entries_before"], entry_path=session.get("entry_path"), banner_before=session.get("banner_before"),
                  picture_marks=session.get("picture_marks"))
     session["status"] = "unknown"  # (누르기 전에 기록: 여기서 끊겨도 두 번 저장하지 않음)
     _keep(session)
     try:
-        result = _run(plan)
+        result = run_plan(plan)
     except browser.BrowserError as error:
         if error.code == "browser_not_open":
             session["status"] = "filled"
             _keep(session)
         raise
-    _log(session, "save", result)
+    log(session, "save", result)
     if not result.get("pressed"):
         session["status"] = "filled"
         _keep(session)
@@ -337,7 +340,14 @@ def _mark_undo(record: dict, answer: dict) -> dict:
 
 
 def command(args) -> dict:
-    """form open SECTION | fill --values F | press NAME | look | save --confirm CODE | undo"""
+    """form open SECTION | fill --values F | press NAME | look | save --confirm CODE | undo | plan | run | remove"""
+    if args.action in ("plan", "run", "remove"):
+        from linkedin_ops import form_list
+        if args.action == "plan":
+            return form_list.plan(args.name or "", args.values)
+        if args.action == "run":
+            return form_list.run(args.name or "", args.confirm, json.loads(args.names) if args.names else None, args.retry)
+        return form_list.remove(args.name or "", args.entry, args.confirm)
     if args.action == "open":
         return open_form(args.name or "", args.entry, args.file)
     if args.action == "fill":

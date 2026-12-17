@@ -9,7 +9,8 @@ from linkedin_ops.chrome import BrowserError  # noqa: F401 — the error other m
 
 ENGINE_PATHS = [Path(__file__).with_name(name) for name in (
     "page_engine.py", "page_comments.py", "page_confirm.py", "page_reads.py", "page_owned.py", "page_account.py", "page_realtest.py",
-    "page_account_guard.py", "page_session.py", "page_form_fields.py", "page_form.py", "page_form_save.py")]
+    "page_account_guard.py", "page_session.py", "page_form_fields.py", "page_form.py", "page_form_save.py",
+    "page_form_enter.py")]
 FORM_MODE_PREFIX = "form-"
 
 
@@ -65,7 +66,7 @@ def run_engine(plan: dict, timeout: int = 120) -> dict:
         engine = _engine()
         run = engine["run_form" if plan["mode"].startswith(FORM_MODE_PREFIX) else "run"]
         is_capped = load_guard.cleared_run() is not None
-        if is_capped and plan["mode"] in ("fill", "form-open"):
+        if is_capped and plan["mode"] in ("fill", "form-open", "form-enter", "form-remove"):
             plan["member_check"] = store.read_json(_member_check_path(), {})
         counter, stop_counting = load_guard.count_navigations(page)
         try:

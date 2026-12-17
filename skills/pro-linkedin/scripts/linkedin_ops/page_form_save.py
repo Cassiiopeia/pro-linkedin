@@ -1,6 +1,8 @@
 """Fill, press, save and read back a form that is already open. browser.py appends this file to page_engine.py"""
 
 FORM_FILL_ORDER = {"checkbox": 0, "switch": 0, "radio": 0, "file": 2}  # (스위치 먼저: 켜고 끄면 다른 칸이 생기거나 사라짐)
+FORM_SAVING_WORDS = re.compile(r"^\s*(saving|저장 중|저장하는 중)\b.{0,20}$", re.IGNORECASE)
+FORM_SAVING_WAIT_SECONDS = 120
 FORM_PICTURE_WAIT_SECONDS = 40  # 큰 그림은 올라가는 데 오래 걸림
 
 
@@ -108,10 +110,21 @@ def form_still_shown(page, ids: list[str]) -> bool:
     return any(visible(page.locator(f"[{FORM_FIELD_ATTRIBUTE}='{field_id}']")) for field_id in ids)
 
 
+def form_is_saving(page) -> bool:
+    """LinkedIn's own note that it is still working (the first link card took about a minute)"""
+    return bool(visible(page.get_by_text(FORM_SAVING_WORDS)))
+
+
+def form_wait_saving(page) -> None:
+    deadline = time.time() + FORM_SAVING_WAIT_SECONDS
+    while form_is_saving(page) and time.time() < deadline:
+        page.wait_for_timeout(1000)
+
+
 def form_wait_closed(page, ids: list[str], complaints_before: list[str]) -> tuple[str, list[str]]:
     """closed | complained (the page refused, nothing saved) | still_open"""
     started = time.time()
-    while time.time() - started < FORM_SAVE_WAIT_SECONDS:
+    while time.time() - started < (FORM_SAVING_WAIT_SECONDS if form_is_saving(page) else FORM_SAVE_WAIT_SECONDS):
         page.wait_for_timeout(1000)
         check_login(page)
         if not form_still_shown(page, ids):
@@ -150,12 +163,17 @@ def form_read_back(page, plan: dict) -> dict:
                 if form_saved_values(other, plan, plan["base"] + (plan.get("entry_path") or section["forms"][0])):
                     return {"is_read_back": True, "proof": "the form was opened again and holds the saved values", "entry_id": plan.get("entry_id")}
                 continue
-            other.goto(plan["base"] + section["list"], wait_until="domcontentloaded")
-            rows = form_rows(other)
+            rows = form_reach_list(other, plan)
+            line = plan.get("proof_line")
+            lines = form_page_lines(other) if line else []
+            if line and lines.count(line) > plan.get("lines_before", []).count(line):
+                row = next((row for row in rows if line in normalize(row["text"])), {})
+                return {"is_read_back": True, "proof": f"the list now shows: {line}", "entry_id": row.get("id") if row.get("href") else None,
+                        "place": lines.index(line), "lines": lines}
             known = [row["text"] for row in plan["entries_before"]]
-            for row in rows:
-                if row["text"] in known:
-                    known.remove(row["text"])
+            for row in [] if line else rows:
+                if row["text"][:FORM_ROW_CHARS] in known:
+                    known.remove(row["text"][:FORM_ROW_CHARS])
                 else:
                     return {"is_read_back": True, "proof": f"new in the list: {row['text']}",
                             "entry_id": row["id"] if row["href"] else None}
@@ -192,7 +210,7 @@ def form_save(page, plan: dict) -> dict:
     page.on("filechooser", lambda chooser: None)
     form_require_stamp(page, plan)
     changed = form_differences(plan["shown"], form_fields(page))
-    words = form_plain(scope_of(page).locator("body").inner_text() if form_window(page) is None else form_window(page).inner_text())
+    words = "" if not plan["picked"] else form_plain(scope_of(page).locator("body").inner_text() if form_window(page) is None else form_window(page).inner_text())
     inputs = " ".join(str(value) for value in form_shown(form_fields(page)).values())
     changed += [row["field"] for row in plan["picked"] if row["text"].split(" | ")[0].strip() not in words + inputs]
     if plan.get("picture_marks") and plan["picture_marks"] != form_picture_marks(page):
@@ -214,6 +232,8 @@ def form_save(page, plan: dict) -> dict:
                          next="look at complaints and required fields, then form fill again")
     complaints, ids = form_complaints(page), form_mark_window(page)
     names_before = {button["name"] for button in form_button_rows(page) if button["element"].is_enabled()}
+    if plan.get("before_press"):
+        plan["before_press"]()  # (누르기 전 기록: 끊겨도 다시 누르지 않음)
     row["element"].click()
     try:
         outcome, new_complaints = (form_finish_picture(page, plan, names_before, complaints) if section_is_picture(plan)
@@ -222,6 +242,7 @@ def form_save(page, plan: dict) -> dict:
             page.locator(f"[{FORM_WINDOW_ATTRIBUTE}]").evaluate_all("(all, a) => all.forEach(e => e.removeAttribute(a))", FORM_WINDOW_ATTRIBUTE)
             return {"ok": True, "pressed": True, "outcome": "complained", **form_state(page, plan), "complaints": new_complaints,
                     "screenshot": form_picture(page, plan)}
+        form_wait_saving(page)
         page.wait_for_timeout(1000)
         proof = form_read_back(page, plan)
         next_window = outcome == "closed" and not proof["is_read_back"] and form_window(page) is not None
