@@ -26,6 +26,28 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 - A difficulty, a lesson, thanks or a feeling appear only when the person said one. None is owed.
 - No section names inside a text, no list of virtues, no empty closing line. A wish or recommendation they said is a good ending.
 
+## Material first (retrospective, story, anything longer than a few lines)
+
+Readers stay for what really happened: who said what, what broke, what was thrown away, what was changed the week after.
+A text without one such scene is flat however it is worded. So gather, then write; never a full draft to "see if they like it".
+
+1. `story add` with everything they said so far, sorted into parts: `what`, `thought`, `scene`, `change`, `thanks`, `now`, `fact`, `link`, `picture`,
+   and `keep_out` for what must not appear (a name, inside material). Each with its `source` (`said`, `git`, `notes`, `chat`).
+2. The answer says what is `missing` and where to `look_first`. Look there yourself; add what you find. Best finds are pairs: a remark or a
+   problem, and the change that followed it. Only write "because of" when a record or the person says so.
+3. Still missing: ask `ask_user`, one question. Whatever comes back, however long or messy, goes in with `story add`.
+   Nothing more to find: write with what there is.
+4. Write. Then `story check`: `not_in_text` is what they said and you left out, `paragraphs_without_source` is what came from you.
+5. Show the whole post. Under it, at most three short lines: where a found fact came from, and what you need confirmed.
+
+```json
+{"title": "예시 해커톤 회고록", "kind": "retrospective", "items": [
+  {"part": "scene", "text": "사장님이 바쁜 시간에는 버튼 두 개를 누를 여유가 없다고 하심", "source": "notes"},
+  {"part": "change", "text": "그날 화면 4개를 지웠다", "source": "git"}]}
+```
+
+A correction is about the whole text: find the reason behind it, apply it everywhere, and `memory learn` it, so the next post starts there.
+
 ## When they talk it out (a long message, voice input)
 
 They give you thoughts in the order they came. Your work is the order and the sentences, not a summary.

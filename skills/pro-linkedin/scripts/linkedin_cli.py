@@ -21,7 +21,7 @@ def use_own_python() -> None:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, set_preview, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, writing_commands  # noqa: E402
+from linkedin_ops import banner, set_preview, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, story, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -117,6 +117,10 @@ def build_parser() -> JsonArgumentParser:
         if name == "series":
             command.add_argument("--weeks", type=int, default=4)
             command.add_argument("--per-week", type=int)
+    stories = add("story", story.command, "keep the material of a post (thoughts, scenes, facts with their source), say what is missing, check the draft against it")
+    stories.add_argument("action", choices=["add", "show", "check"])
+    stories.add_argument("--input", default="-", help="JSON; add: title, kind, items [{part, text, source}], no_answer; check: title, text")
+    stories.add_argument("--title", default="", help="show: which one")
     bragging = add("brag", brag.brag_command, "plan, check, card and preview of a 'proud of it' news (post, card, matching profile section)")
     bragging.add_argument("action", choices=["plan", "check", "card", "preview"])
     bragging.add_argument("--input", default="-", help="JSON: type, language, facts, text, card; - for stdin")

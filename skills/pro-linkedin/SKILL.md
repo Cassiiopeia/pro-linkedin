@@ -48,6 +48,7 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 | The user wants | Start with | Read first |
 |---|---|---|
 | Just signed in; profile decorated, "링꾸해줘" | ask once, then `profile read`, then `recommend` | `references/conversation.md`, `references/writing.md`, `references/profile.md` |
+| A retrospective or a longer post (회고, 후기, 겪은 일) | `memory recall`, then `story add` with what they said > look for real scenes > write > `story check` | `references/writing.md` |
 | A post, "올릴 거 있어?" | `topics list`, `memory recall` (`brag plan` only once the facts are in) | `references/writing.md`, `references/conversation.md`, `references/posts.md`, `references/post-kinds.md` |
 | Find the user's projects, what is new, the one thing to add next | `github connect`, `projects scan`, `next` | `references/projects.md` |
 | Finished a release, merged feature, hard bug or award during project work | `topics nudge` | `references/nudge.md` |
