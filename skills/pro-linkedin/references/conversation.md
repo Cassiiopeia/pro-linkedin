@@ -73,12 +73,15 @@ GitHub에 학과 식단을 알려 주는 봇과 빈 강의실을 찾아 주는 �
 ```text
 | 번호 | 카드 | 이미지 |
 |---|---|---|
-| 1 | Lunch Bell: Today's campus menu | 공유 이미지 (영어) |
-| 2 | Empty Room Finder: Find a free classroom | 앱 화면으로 만든 것 |
+| 1 | Today's menu \| Lunch Bell | 공유 이미지 (영어) |
+| 2 | Free rooms now \| RoomFinder | 앱 화면으로 만든 것 |
 
 2번은 원래 이미지에서 글자가 잘려 있어서 다시 만들었어요. "응" 하시면 이 두 장을 이 순서로 올릴게요. 원본이 좋으면 "원본"이라고 해 주세요.
 ```
 - Look at every picture yourself first: cut text, a shortened product name, the wrong language. Name the flaw, show the repaired one.
+- **A card title is the point in two to four words, then the product name, 27 characters at most in all:** "Today's menu | Lunch Bell", not "Never wonder again what the canteen has today | Lunch Bell". LinkedIn cuts the rest, and the name is what gets lost. A long product name stands alone. What it does, for whom and with what goes into the description, its first sentence carrying the most.
+- The same for every line a visitor only sees the start of (headline, first lines of About, post): the point first.
+- A correction to one item ("제목이 길어") counts for all items of the set: fix them all at once, show the new list once.
 - Pictures: the project's own share image first, in the profile's language when there is one; then a card made from a real screen.
 - **What goes in is what was shown last.** After feedback the earlier version is gone: make the set again, show it again, and enter from that newest plan. Before entering, compare each picture and text with the last one shown.
 - After the yes: one sentence ("네, 두 장 올릴게요."), one command for the whole set, then the result. No account of buttons, scripts or retries.

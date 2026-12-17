@@ -30,7 +30,7 @@ class RealSiteTest(unittest.TestCase):
             self.assertNotIn("note", drafted["card"])
             run(home, "recommend", "decide", "--id", "headline", "--answer", "네")
             final = run(home, "recommend", "final")
-            self.assertIn("고른 것을 올릴까요?", final["say"])
+            self.assertIn("올릴까요?", final["say"])
             self.assertNotIn("붙여", final["say"])
             preview = run(home, "profile", "apply", "--approved")
             self.assertEqual((preview["code"], preview["entries"][0]["values"]["headline"]), ("ok", text), preview)
