@@ -7,12 +7,14 @@ FORM_WAIT_SECONDS = 8
 FORM_SAVE_WAIT_SECONDS = 20
 FORM_LOOK_MILLISECONDS = 150
 FORM_STILL_LOOKS = 3
-# 글자 수, 본문이 있는지, 끝까지 내려왔는지 (내려가며 읽음)
+FORM_LOADER_SECONDS = 4  # 사라지지 않는 불러오기 표시는 여기까지만 기다림
+# 글자 수, 본문이 있는지, 끝까지 내려왔는지 (내려가며 읽음), 불러오는 표시가 있는지
 FORM_SETTLE_SCRIPT = """() => {
   const boxes = [document.scrollingElement, document.querySelector('main')].filter(Boolean);
   const isEnd = boxes.every(b => b.scrollTop + b.clientHeight >= b.scrollHeight - 5 || b.scrollHeight <= b.clientHeight + 5 || getComputedStyle(b).overflowY === 'visible' && b !== document.scrollingElement);
   boxes.forEach(b => b.scrollTop = b.scrollHeight);
-  return [document.body.innerText.length, document.body.innerText.trim().length > 0 && document.readyState !== 'loading', isEnd];
+  const isLoading = document.querySelector('[aria-busy=true], [class*=skeleton i], [class*=loader i], [role=progressbar]') !== null;
+  return [document.body.innerText.length, document.body.innerText.trim().length > 0 && document.readyState !== 'loading', isEnd, isLoading];
 }"""
 FORM_BUTTONS_SHOWN = 40
 FORM_NAME_CHARS = 80  # 버튼 이름은 여기서 잘림 (FORM_BUTTON_SCRIPT)
@@ -47,12 +49,12 @@ def form_until(page, is_ready, seconds: float) -> bool:
 
 def form_settle(page, seconds: float = FORM_WAIT_SECONDS) -> None:
     """Until the text stands still with the page scrolled to its end (lazy parts load on the way down)"""
-    last = [None, 0]
+    last, started = [None, 0], time.time()
 
     def is_still() -> bool:
         check_login(page)
         now = page.evaluate(FORM_SETTLE_SCRIPT)
-        last[1] = last[1] + 1 if now == last[0] and now[1] and now[2] else 0
+        last[1] = last[1] + 1 if now == last[0] and now[1] and now[2] and (not now[3] or time.time() - started > FORM_LOADER_SECONDS) else 0
         last[0] = now
         return last[1] >= FORM_STILL_LOOKS
 

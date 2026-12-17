@@ -1,18 +1,20 @@
 """Throwaway profile with a Featured section as the real site shows it: the list answers only under the member's own name (/in/me/... goes
 back to the profile), its overflow menu offers Add a link, one window takes the address, Add, then title and description; a toast says Saving.
 Modes: ko, oldest_first, by_dialog (the list is reached only through Add to profile > Featured), pencil (older page: pencil and + on the
-profile), refuse, lost (saved, but the list never shows it), slow, odd_labels, late_preview (the page replaces the typed title once), member_other"""
+profile), refuse, lost (saved, but the list never shows it), slow, odd_labels, late_preview (the page replaces the typed title once), late_list (the cards come a second after the page, the first press
+of the menu is lost), member_other,
+broken (Card 3 is refused twice), broken_once (Card 3 is refused the first time), stay (the list changes only after loading it again)"""
 import json
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 CARDS, STATE, MODE = [], [], set()
-TEXTS = {"en": {"menu": "Featured overflow menu", "dismiss": "Dismiss", "back": "Back", "article": "Add an article", "image": "Add an image", "document": "Add a document", "other": ["Get started", "Position", "Education", "About", "Skills"],
+TEXTS = {"en": {"menu": "Featured overflow menu", "dismiss": "Dismiss", "back": "Back", "article": "Add an article", "image": "Add an image", "document": "Add a document", "empty": "Nothing to see for now", "other": ["Get started", "Position", "Education", "About", "Skills"],
                 "pencil": "Edit featured", "plus": "Add featured", "section": "Featured", "addsection": "Add profile section", "group": "Recommended",
                 "link": "Add a link", "post": "Add a post", "url": "Paste or type a link to an article, file or video.", "add": "Add", "title": "Title",
                 "description": "Description", "picture": "Edit thumbnail", "apply": "Apply", "save": "Save", "saving": "Saving", "delete": "Delete", "ask": "Delete this item?",
                 "edit": "Edit", "refused": "Please enter a valid title", "notify": "Share this update with your network", "search": ""},
-         "ko": {"menu": "추천 항목 더보기 메뉴", "dismiss": "닫기", "back": "뒤로", "article": "글 추가", "image": "이미지 추가", "document": "문서 추가", "other": ["시작하기", "경력", "학력", "소개", "보유기술"],
+         "ko": {"menu": "추천 항목 더보기 메뉴", "dismiss": "닫기", "back": "뒤로", "article": "글 추가", "image": "이미지 추가", "document": "문서 추가", "empty": "아직 항목이 없습니다", "other": ["시작하기", "경력", "학력", "소개", "보유기술"],
                 "pencil": "추천 항목 수정", "plus": "추천 항목 추가", "section": "추천", "addsection": "프로필 섹션 추가", "group": "추천 항목",
                 "link": "링크 추가", "post": "게시물 추가", "url": "글, 파일 또는 동영상의 링크를 붙여 넣거나 입력하세요.", "add": "추가", "title": "제목",
                 "description": "설명", "picture": "썸네일 이미지 수정", "apply": "적용", "save": "저장", "saving": "저장 중", "delete": "삭제", "ask": "이 항목을 삭제할까요?",
@@ -39,10 +41,14 @@ function profile() {
     + (cards.length && has('pencil') ? `<section><h2>${T.section}</h2><button aria-label="${T.plus}" onclick="menu()">+</button>
        <button aria-label="${T.pencil}" onclick="list()">e</button><ul>${cards.map(c => card(c, false)).join('')}</ul></section>` : '');
 }
+let isFirst = true;
 function list() {
+  if (has('late_list') && isFirst) { isFirst = false; history.pushState({}, '', ME + 'details/featured/');
+    main.innerHTML = `<section><h2>${T.section}</h2><button aria-label="${T.menu}">+</button></section>`;
+    setTimeout(list, 2500); setTimeout(() => { const b = main.querySelector('button'); b.onclick = () => b.onclick = menu; }, 2550); return; }
   history.pushState({}, '', ME + 'details/featured/');
   main.innerHTML = `<section><h2>${T.section}</h2><button aria-label="${has('pencil') ? T.plus : T.menu}" onclick="menu()">+</button>
-    <ul>${cards.map(c => card(c, true)).join('')}</ul><p style="height:1800px">Text below the list</p></section>`;
+    <ul>${cards.map(c => card(c, true)).join('')}</ul><p style="height:1800px">${cards.length ? 'Text below the list' : T.empty}</p></section>`;
 }
 const isList = () => location.pathname.includes('/details/');
 const redraw = () => isList() ? list() : profile();
@@ -76,10 +82,10 @@ function form(id, url) {
     file.onchange = () => { const r = new FileReader(); r.onload = () => { const crop = dialog(`<h2>Crop</h2><img src="${r.result}" width=300><button>${T.apply}</button>`);
       crop.querySelector('button').onclick = () => { picture = r.result; $('img').src = r.result; crop.remove(); }; }; r.readAsDataURL(file.files[0]); }; file.click(); };
   $('#s').onclick = () => {
-    if (has('refuse')) { $('#bad').textContent = T.refused; return; }
+    if (has('refuse') || $('#t').value === 'Card 3' && (has('broken') || has('broken_once') && !sessionStorage.refused)) { sessionStorage.refused = 1; $('#bad').textContent = T.refused; return; }
     const toast = el(`<div role=status>${T.saving}</div>`); document.body.append(toast);
     send({kind: id === null ? 'add' : 'change', id, url: old.url, title: $('#t').value, description: $('#x').value, notify: $('#n').checked, picture})
-      .then(() => setTimeout(() => { toast.remove(); d.remove(); redraw(); }, has('slow') ? 3000 : 500));
+      .then(() => setTimeout(() => { toast.remove(); d.remove(); if (!has('stay')) redraw(); }, has('slow') ? 3000 : 500));
   };
 }
 function drop(id) { const d = dialog(`<h2>${T.ask}</h2><button>${T.back}</button><button id=yes>${T.delete}</button>`);

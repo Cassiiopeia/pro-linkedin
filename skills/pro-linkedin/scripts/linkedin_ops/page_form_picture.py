@@ -14,6 +14,14 @@ FORM_BANNER_SCRIPT = """() => {
 }"""
 
 
+def form_shown_banner(page, plan: dict) -> str:
+    """Key of the banner on the profile now"""
+    if page_key(page.url) != page_key(OWN_PROFILE_PATH):
+        form_go(page, plan, OWN_PROFILE_PATH)
+    form_until(page, lambda: page.evaluate(FORM_BANNER_SCRIPT), 4)
+    return form_picture_key(page.evaluate(FORM_BANNER_SCRIPT))
+
+
 def form_keep_banner(page, plan: dict) -> tuple[str | None, str | None]:
     """(address of the banner shown now, file it was kept in) so that the change can be taken back"""
     if not urlsplit(page.url).path.startswith("/in/") or "/edit/" in page.url:

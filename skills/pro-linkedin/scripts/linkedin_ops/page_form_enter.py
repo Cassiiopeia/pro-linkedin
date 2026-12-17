@@ -1,4 +1,4 @@
-"""One entry of an approved list, from opening the section to reading it back, in one go.
+"""One entry of an approved set: its values into LinkedIn's windows, the last look before saving, and taking an entry out again.
 browser.py appends this file to page_engine.py. Only values with a yes are typed; a step that is not clear goes back to the agent before saving"""
 
 FORM_STEPS_MAX = 5  # 링크 추가 > 주소 > 추가 > 제목·설명처럼 이어지는 창의 상한
@@ -8,7 +8,7 @@ FORM_STEP_WAIT_SECONDS = 20  # 주소의 미리보기를 LinkedIn 이 가져오�
 def form_role_fields(fields: list[dict], roles: dict, values: dict, names: dict) -> dict:
     """role > field. The agent's own naming first, then the words of the role; a role that fits several fields takes a labelled one"""
     found, taken = {}, set()
-    for role in [name for name in values if name != "picture"]:
+    for role in [name for name in values if name != "image"]:
         pattern = re.compile(roles.get(role, re.escape(role)), re.IGNORECASE)
         free = [f for f in fields if f["id"] not in taken and not f.get("is_network_notice")]
         if names.get(role):
@@ -75,7 +75,7 @@ def form_put_roles(page, plan: dict, waiting: dict) -> None:
 
 def form_put_picture(page, plan: dict, waiting: dict) -> None:
     """The approved picture of this entry instead of the one LinkedIn took; a crop window on top of the form is confirmed"""
-    path = waiting.pop("picture")
+    path = waiting.pop("image")
     marks, titles = form_picture_marks(page), {p["key"] for p in plan["placed"].values()}
     plan["file"] = path
     form_put_file(page, plan)
@@ -91,25 +91,13 @@ def form_put_picture(page, plan: dict, waiting: dict) -> None:
     raise form_unclear(page, plan, "picture_not_shown", "the form does not show the approved picture; nothing was saved")
 
 
-def form_enter(page, plan: dict) -> dict:
-    """Open > type each value into its field, window after window > check all > save > read back"""
-    opened = form_open(page, plan)
-    if not opened.get("ok"):
-        return opened
-    plan["entries_before"] = opened["entries"]
-    title = normalize(str(plan["values"][plan["section"]["main_role"]]))
-    if form_count_before(plan, title):  # (이미 있는 항목: 두 번 넣지 않음. 결과를 모르던 항목의 확인도 이것)
-        return {"ok": True, "outcome": "already_there", "pressed": False, "list_way": plan.get("list_way")}
-    if plan.get("is_only_look"):
-        raise StepFailed("entry_unknown", "the last save of this entry was not proven and it is not on the list",
-                         next="read entries on the page with form open; only when it is not there: form run with --retry N")
-    if opened["opened_by"] is None:
-        raise form_unclear(page, plan, "form_not_open_yet", "no button of this section opened a form")
+def form_type_entry(page, plan: dict) -> None:
+    """Each value into its field, window after window, until the form can be saved"""
     waiting, pressed, plan["placed"] = dict(plan["values"]), [], {}
     plan["complaints_seen"] = form_complaints(page)
     for _ in range(FORM_STEPS_MAX):
         form_put_roles(page, plan, waiting)
-        if set(waiting) == {"picture"} and form_save_button(page, plan):
+        if set(waiting) == {"image"} and form_save_button(page, plan):
             form_put_picture(page, plan, waiting)
         if not waiting and form_save_button(page, plan):
             break
@@ -125,8 +113,6 @@ def form_enter(page, plan: dict) -> dict:
             raise form_unclear(page, plan, "no_next_step", f"nothing new after {button['name']!r}")
     else:
         raise form_unclear(page, plan, "fields_unclear", "the form has more windows than expected", missing=list(waiting))
-    result = form_save_checked(page, plan)
-    return {**result, "list_way": plan.get("list_way"), "opened_by": opened["opened_by"]}
 
 
 FORM_DELETE_WORDS = re.compile(r"^(delete|remove|삭제|제거)( .*)?$|(삭제|제거)$", re.IGNORECASE)
@@ -226,4 +212,4 @@ def form_save_checked(page, plan: dict) -> dict:
     return form_save(page, plan)
 
 
-FORM_STEPS.update({"form-enter": form_enter, "form-remove": form_remove})
+FORM_STEPS["form-remove"] = form_remove

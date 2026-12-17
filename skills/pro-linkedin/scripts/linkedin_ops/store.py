@@ -155,5 +155,12 @@ def single_action_lock():
         path.unlink(missing_ok=True)
 
 
+def keep_action_lock() -> None:
+    """A long action is still alive: its lock does not grow stale"""
+    path = work_folder() / "action.lock"
+    if path.exists():
+        os.utime(path)
+
+
 class BusyError(RuntimeError):
     pass

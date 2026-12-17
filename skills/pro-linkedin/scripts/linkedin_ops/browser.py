@@ -10,7 +10,7 @@ from linkedin_ops.chrome import BrowserError  # noqa: F401 — the error other m
 ENGINE_PATHS = [Path(__file__).with_name(name) for name in (
     "page_engine.py", "page_find.py", "page_comments.py", "page_confirm.py", "page_reads.py", "page_owned.py", "page_account.py", "page_realtest.py",
     "page_account_guard.py", "page_session.py", "page_form_fields.py", "page_form.py", "page_form_route.py", "page_form_picture.py", "page_form_save.py",
-    "page_form_enter.py")]
+    "page_form_enter.py", "page_set.py")]
 FORM_MODE_PREFIX = "form-"
 
 
@@ -66,9 +66,10 @@ def run_engine(plan: dict, timeout: int = 120) -> dict:
         engine = _engine()
         run = engine["run_form" if plan["mode"].startswith(FORM_MODE_PREFIX) else "run"]
         is_capped = load_guard.cleared_run() is not None
-        if is_capped and plan["mode"] in ("fill", "form-open", "form-enter", "form-remove"):
+        if is_capped and plan["mode"] in ("fill", "form-open", "form-set", "form-remove"):
             plan["member_check"] = store.read_json(_member_check_path(), {})
         counter, stop_counting = load_guard.count_navigations(page)
+        plan["load_refusal"] = lambda: load_guard.refusal(loads_now=counter["loads"])  # (긴 작업이 도중에 상한을 넘지 않게)
         try:
             result = run(page, plan)
             if result.get("code") == "not_logged_in" and plan["mode"] != "submit" and plan.get("is_signin_allowed", True):

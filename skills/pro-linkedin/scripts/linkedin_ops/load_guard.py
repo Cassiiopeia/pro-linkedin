@@ -74,8 +74,9 @@ def start_pause(now: float | None = None) -> None:
     end_cleared_run()
 
 
-def refusal(now: float | None = None) -> dict | None:
-    """None when the site may be loaded now; otherwise the pause or ceiling with what the user does"""
+def refusal(now: float | None = None, loads_now: int = 0) -> dict | None:
+    """None when the site may be loaded now; otherwise the pause or ceiling with what the user does.
+    loads_now: page loads of the run that is still going, not stored yet"""
     now = time.time() if now is None else now
     until = store.read_json(_pause_path(), {}).get("until", 0)
     if until > now:
@@ -84,11 +85,11 @@ def refusal(now: float | None = None) -> dict | None:
                 "error": f"LinkedIn showed a security check; the tool stays off the site for {hours} more hours",
                 "next": WHAT_THE_USER_DOES}
     run = cleared_run()
-    if run and cleared_run_loads(now) + LOADS_PER_STEP_MARGIN > run["cap"]:
+    if run and cleared_run_loads(now) + loads_now + LOADS_PER_STEP_MARGIN > run["cap"]:
         return {"ok": False, "code": "run_cap_reached", "page_loads_run": cleared_run_loads(now), "pressed": False,
                 "error": f"the run used {cleared_run_loads(now)} page loads (cap {run['cap']})",
                 "next": "stop; report what is left to clean up"}
-    used = len(loads_last_day(now))
+    used = len(loads_last_day(now)) + loads_now
     if used >= DAILY_PAGE_LOAD_CEILING:
         return {"ok": False, "code": "page_load_ceiling", "page_loads_24h": used, "pressed": False,
                 "error": f"{used} page loads in the last 24 hours (ceiling {DAILY_PAGE_LOAD_CEILING})",

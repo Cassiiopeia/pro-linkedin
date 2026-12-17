@@ -160,7 +160,7 @@ def form_read_back(page, plan: dict) -> dict:
                 form_until(other, lambda: form_picture_key(other.evaluate(FORM_BANNER_SCRIPT)) not in ("", form_picture_key(plan.get("banner_before"))), 5)
                 source = other.evaluate(FORM_BANNER_SCRIPT)
                 if source and form_picture_key(source) != form_picture_key(plan.get("banner_before")):
-                    return {"is_read_back": True, "proof": "the profile shows another banner picture"}
+                    return {"is_read_back": True, "proof": "the profile shows another banner picture", "banner_key": form_picture_key(source)}
                 continue
             if section["read_back"] == "form" or plan.get("entry_path"):
                 if form_saved_values(other, plan, plan["base"] + (plan.get("entry_path") or section["forms"][0])):

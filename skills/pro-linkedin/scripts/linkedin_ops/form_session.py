@@ -43,6 +43,17 @@ def _saved() -> list[dict]:
     return store.read_json(_folder() / "saved.json", [])
 
 
+def ways() -> dict:
+    """What worked on this account before: how a section opens, on which side a list grows"""
+    return store.read_json(_folder() / "ways.json", {})
+
+
+def learn(section: str, **found) -> None:
+    known = ways()
+    known[section] = {**known.get(section, {}), **{name: value for name, value in found.items() if value}}
+    store.write_json(_folder() / "ways.json", known)
+
+
 def engine_plan(session: dict, mode: str, **more) -> dict:
     shot = paths.temp_dir("shots") / f"form-{session['id']}-{mode}.png"
     data = sections()
@@ -87,7 +98,7 @@ def _picture(result: dict, text: str) -> dict:
     return {"screenshot": result["screenshot"], "picture_text": text} if result.get("screenshot") else {}
 
 
-def _banner_problem(record: dict) -> str | None:
+def banner_problem(record: dict) -> str | None:
     if Path(record["name"]).suffix.lower() not in BANNER_SUFFIXES:
         return f"{record['name']}: a banner is a {', '.join(BANNER_SUFFIXES)} file"
     return f"{record['name']} is larger than {BANNER_MAX_MEGABYTES} MB" if record["kilobytes"] > BANNER_MAX_MEGABYTES * 1024 else None
@@ -104,7 +115,7 @@ def open_form(section: str, entry: str | None, file: str | None = None) -> dict:
     session = {"id": secrets.token_hex(4), "section": section, "entry": entry, "status": "open", "created": time.time(), "before": {},
                "notices_allowed": [], "files": [], "picked": []}
     record = file_record(file) if file else None
-    problem = _banner_problem(record) if record and section == "banner" else None
+    problem = banner_problem(record) if record and section == "banner" else None
     if problem:
         return {"ok": False, "code": "bad_input", "error": problem, "next": "banner render --out FILE.png makes a fitting picture"}
     kept = _folder() / f"banner-{session['id']}"
@@ -248,7 +259,7 @@ def press(name: str | None, nth: int | None, file: str | None) -> dict:
             "next": "form fill --values - (use {} to get the code for what is shown now)"}
 
 
-def _remember_saved(session: dict, result: dict) -> None:
+def remember_saved(session: dict, result: dict) -> None:
     """Old and new values stay on this computer, so that the change can be taken back"""
     changed = {key: value for key, value in session["shown"].items() if value != session["before"].get(key, "")}
     rows = _saved()
@@ -314,7 +325,7 @@ def _after_press(session: dict, result: dict) -> dict:
                 "next": result.get("next") or f"do not save again; form open {session['section']} shows what is there now"}
     session["status"] = "saved"
     _keep(session)
-    _remember_saved(session, result)
+    remember_saved(session, result)
     return {"summary": "saved and read back", "proof": result["proof"], "entry_id": result.get("entry_id"), **picture,
             "next": "tell the user what was checked (proof); form undo takes it back after a new yes"}
 
@@ -351,14 +362,10 @@ def _mark_undo(record: dict, answer: dict) -> dict:
 
 
 def command(args) -> dict:
-    """form open SECTION | fill --values F | press NAME | look | save --confirm CODE | undo | plan | run | remove"""
-    if args.action in ("plan", "run", "remove"):
-        from linkedin_ops import form_list
-        if args.action == "plan":
-            return form_list.plan(args.name or "", args.values)
-        if args.action == "run":
-            return form_list.run(args.name or "", args.confirm, json.loads(args.names) if args.names else None, args.retry)
-        return form_list.remove(args.name or "", args.entry, args.confirm)
+    """form open SECTION | fill --values F | press NAME | look | save --confirm CODE | undo | remove"""
+    if args.action == "remove":
+        from linkedin_ops import form_remove
+        return form_remove.remove(args.name or "", args.entry, args.confirm)
     if args.action == "open":
         return open_form(args.name or "", args.entry, args.file)
     if args.action == "fill":
