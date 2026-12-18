@@ -84,6 +84,8 @@
   "approval_text": "Review the text, audience and confirmation code before publishing. Any edit needs a fresh approval.",
   "start_title": "Your profile is next",
   "start_1": "Add the skill in your terminal.",
+  "start_1_other": "Codex, omp, pi, Qwen Code, Gemini CLI, Antigravity and Claude Code plugins each have their own install and update command.",
+  "start_1_other_link": "See the install table",
   "agent": "Pick your agent",
   "start_2": "Ask your agent to finish setup.",
   "start_say": "“Set up Linkku and help me dress up my LinkedIn profile.”",

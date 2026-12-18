@@ -84,6 +84,8 @@
   "approval_text": "게시 전에 글과 공개 범위, 확인 코드를 보여 줘요. 내용이 바뀌면 새로 확인을 받아요.",
   "start_title": "이제 내 프로필 차례",
   "start_1": "터미널에서 스킬을 추가하세요.",
+  "start_1_other": "Codex, omp, pi, Qwen Code, Gemini CLI, Antigravity, Claude Code 플러그인은 설치 명령과 업데이트 명령이 각각 있습니다.",
+  "start_1_other_link": "설치 표 보기",
   "agent": "사용할 에이전트",
   "start_2": "에이전트에게 이렇게 말하세요.",
   "start_say": "“링꾸 설치하고 내 링크드인 프로필을 같이 꾸며 줘.”",

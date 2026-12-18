@@ -16,11 +16,25 @@ experience, and shows before and after side by side. You say yes, and it goes up
 
 ## Install
 
-```bash
-npx skills add Cassiiopeia/pro-linkedin -g -a claude-code    # or -a codex; adds the skill to your agent
-```
+Pick your agent. Every way installs the same `skills/pro-linkedin`, and every release reaches it through the update command.
 
-Or install the command from npm: `npm install -g pro-linkedin` (needs Node 18+ and Python 3.9+).
+| Agent | Install | Update |
+|---|---|---|
+| Claude Code | `claude plugin marketplace add Cassiiopeia/pro-linkedin`<br>`claude plugin install pro-linkedin@pro-linkedin-marketplace --scope user` | `claude plugin marketplace update pro-linkedin-marketplace`<br>`claude plugin update pro-linkedin@pro-linkedin-marketplace`, or turn on auto-update for the marketplace in `/plugin` |
+| Codex CLI | `codex plugin marketplace add Cassiiopeia/pro-linkedin`<br>`codex plugin add pro-linkedin@pro-linkedin-marketplace` | `codex plugin marketplace upgrade pro-linkedin-marketplace` |
+| omp (oh-my-pi) | `omp plugin marketplace add Cassiiopeia/pro-linkedin`<br>`omp plugin install pro-linkedin@pro-linkedin-marketplace` | `omp plugin marketplace update pro-linkedin-marketplace`<br>`omp plugin upgrade pro-linkedin@pro-linkedin-marketplace`, or `omp config set marketplace.autoUpdate auto` once |
+| pi | `pi install git:github.com/Cassiiopeia/pro-linkedin` | `pi update --extensions` |
+| Qwen Code | `qwen extensions install Cassiiopeia/pro-linkedin:pro-linkedin` | `qwen extensions update pro-linkedin` |
+| Gemini CLI | `gemini extensions install https://github.com/Cassiiopeia/pro-linkedin` | `gemini extensions update pro-linkedin` |
+| Antigravity | `npx skills add Cassiiopeia/pro-linkedin -g -a antigravity` | `npx skills update -g` |
+| Cursor, GitHub Copilot and others | `npx skills add Cassiiopeia/pro-linkedin -g -a cursor` (or `-a github-copilot`, ...) | `npx skills update -g` |
+| Claude app (account plugins) | Customize > Plugins > Add > Add marketplace, enter `Cassiiopeia/pro-linkedin`, add `pro-linkedin` | Check for updates, or turn on Sync automatically |
+
+Linkku drives Chrome on your computer, so it runs in an agent on your computer. In the Claude app it is added to your account and synced to Claude Code; chat alone cannot open LinkedIn.
+
+Only the command, without a skill: `npm install -g pro-linkedin` (needs Node 18+ and Python 3.9+); update with `npm install -g pro-linkedin@latest`.
+
+Your settings and sign-in live in `~/.pro-linkedin/`, outside the skill folder, so an update keeps them.
 
 Then ask your agent to use pro-linkedin; it runs the steps below and tells you the one thing only you can do.
 By hand (the skill folder is under your agent's skills directory; every command prints the exact `cli` command to paste):
@@ -79,3 +93,10 @@ High. What its three findings are about, and what is true:
 MIT
 
 <sub>LinkedIn is a trademark of LinkedIn Corporation. Linkku is an independent project.</sub>
+
+---
+
+<!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
+## Latest version : v0.4.1
+
+[View the full version history](CHANGELOG.md)

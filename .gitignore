@@ -6,3 +6,9 @@ node_modules/
 
 # 2x originals stay out of the repository (size)
 docs/linkku/art/*@2x.png
+
+# ====================================================================
+# projectops: Auto-added entries
+# ====================================================================
+/.idea
+/.claude/settings.local.json

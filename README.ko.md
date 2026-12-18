@@ -15,11 +15,25 @@
 
 ## 설치
 
-```bash
-npx skills add Cassiiopeia/pro-linkedin -g -a claude-code    # 또는 -a codex; 에이전트에 스킬을 추가합니다
-```
+쓰는 에이전트에 맞는 줄을 고르세요. 어느 방법이든 같은 `skills/pro-linkedin`이 설치되고, 새 버전은 업데이트 명령으로 받습니다.
 
-명령어만 설치하려면 `npm install -g pro-linkedin`을 실행하세요. Node.js 18 이상과 Python 3.9 이상이 필요합니다.
+| 에이전트 | 설치 | 업데이트 |
+|---|---|---|
+| Claude Code | `claude plugin marketplace add Cassiiopeia/pro-linkedin`<br>`claude plugin install pro-linkedin@pro-linkedin-marketplace --scope user` | `claude plugin marketplace update pro-linkedin-marketplace`<br>`claude plugin update pro-linkedin@pro-linkedin-marketplace`, 또는 `/plugin`에서 이 마켓플레이스의 자동 업데이트 켜기 |
+| Codex CLI | `codex plugin marketplace add Cassiiopeia/pro-linkedin`<br>`codex plugin add pro-linkedin@pro-linkedin-marketplace` | `codex plugin marketplace upgrade pro-linkedin-marketplace` |
+| omp (oh-my-pi) | `omp plugin marketplace add Cassiiopeia/pro-linkedin`<br>`omp plugin install pro-linkedin@pro-linkedin-marketplace` | `omp plugin marketplace update pro-linkedin-marketplace`<br>`omp plugin upgrade pro-linkedin@pro-linkedin-marketplace`, 또는 한 번 `omp config set marketplace.autoUpdate auto` |
+| pi | `pi install git:github.com/Cassiiopeia/pro-linkedin` | `pi update --extensions` |
+| Qwen Code | `qwen extensions install Cassiiopeia/pro-linkedin:pro-linkedin` | `qwen extensions update pro-linkedin` |
+| Gemini CLI | `gemini extensions install https://github.com/Cassiiopeia/pro-linkedin` | `gemini extensions update pro-linkedin` |
+| Antigravity | `npx skills add Cassiiopeia/pro-linkedin -g -a antigravity` | `npx skills update -g` |
+| Cursor, GitHub Copilot 등 | `npx skills add Cassiiopeia/pro-linkedin -g -a cursor` (또는 `-a github-copilot` 등) | `npx skills update -g` |
+| Claude 앱 (계정 플러그인) | Customize > Plugins > Add > Add marketplace에서 `Cassiiopeia/pro-linkedin` 입력 후 `pro-linkedin` 추가 | Check for updates, 또는 Sync automatically 켜기 |
+
+링꾸는 내 컴퓨터의 Chrome을 움직이므로 내 컴퓨터에서 도는 에이전트에서 동작합니다. Claude 앱에서는 계정에 추가되어 Claude Code로 동기화되고, 채팅만으로는 LinkedIn을 열 수 없습니다.
+
+스킬 없이 명령어만 설치하려면 `npm install -g pro-linkedin`을 실행하세요(Node.js 18 이상, Python 3.9 이상). 업데이트는 `npm install -g pro-linkedin@latest`입니다.
+
+설정과 로그인은 스킬 폴더 밖의 `~/.pro-linkedin/`에 저장되므로 업데이트해도 그대로 남습니다.
 
 설치가 끝나면 에이전트에게 “pro-linkedin 설정해 줘”라고 하세요. 사용자가 해야 할 일이 생기면 알려 줍니다.
 터미널에서 진행할 때는 각 단계에 표시되는 다음 명령을 복사해 쓰세요.

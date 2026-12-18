@@ -1,0 +1,41 @@
+{
+  "templateVersion": "4.151.0",
+  "installedAt": "2026-12-17 23:47:50",
+  "files": {
+    "PROJECT-COMMON-CLOSE-ISSUES-ON-RELEASE.yaml": {
+      "installed": "sha256:413c297fdbfaf23128aced5215166a4a96c35aa98b5d841a16d6aa90a5d5e3c3",
+      "rendered": "sha256:413c297fdbfaf23128aced5215166a4a96c35aa98b5d841a16d6aa90a5d5e3c3"
+    },
+    "PROJECT-COMMON-QA-ISSUE-CREATION-BOT.yaml": {
+      "installed": "sha256:600ec6bc777c50d2b7c8d725ee9fc4557b79abbca0fb9374312aab2ea8d99afd",
+      "rendered": "sha256:600ec6bc777c50d2b7c8d725ee9fc4557b79abbca0fb9374312aab2ea8d99afd"
+    },
+    "PROJECT-COMMON-README-VERSION-UPDATE.yaml": {
+      "installed": "sha256:d4aa8710b63a9cd67187c51e1f2317821003de86d1c1374becd32c206fb4a7a8",
+      "rendered": "sha256:d4aa8710b63a9cd67187c51e1f2317821003de86d1c1374becd32c206fb4a7a8"
+    },
+    "PROJECT-COMMON-RELEASE-CHANGELOG.yaml": {
+      "installed": "sha256:ad38c63d7061686c3fc0ecc64e32eb1687f3505b76835926280b5405a2dcc872",
+      "rendered": "sha256:ad38c63d7061686c3fc0ecc64e32eb1687f3505b76835926280b5405a2dcc872"
+    },
+    "PROJECT-COMMON-SUH-ISSUE-HELPER.yaml": {
+      "installed": "sha256:a865b364b384f4b1bb4c4448072fcebd08352fe5d0e2cb0fd56b30aef010c95f",
+      "rendered": "sha256:a865b364b384f4b1bb4c4448072fcebd08352fe5d0e2cb0fd56b30aef010c95f"
+    },
+    "PROJECT-COMMON-SYNC-ISSUE-LABELS.yaml": {
+      "installed": "sha256:814d8b1b225a59990d4f3fdf0294dd6dbbf7bd64d2dcf9dab7bb16cd49f15e5c",
+      "rendered": "sha256:814d8b1b225a59990d4f3fdf0294dd6dbbf7bd64d2dcf9dab7bb16cd49f15e5c"
+    },
+    "PROJECT-COMMON-VERSION-CONTROL.yaml": {
+      "installed": "sha256:c269d0c25337753fba31ef0cba3db0fc87c05ab7b73d25c35b9352cbc775d616",
+      "rendered": "sha256:c269d0c25337753fba31ef0cba3db0fc87c05ab7b73d25c35b9352cbc775d616"
+    }
+  },
+  "templates": {
+    ".github/ISSUE_TEMPLATE/design_request.md": "f66424d81f45261c",
+    ".github/ISSUE_TEMPLATE/qa_request.md": "ec00080cc0093cb8",
+    ".github/DISCUSSION_TEMPLATE/announcements.yaml": "addb871755a79c6c",
+    ".github/DISCUSSION_TEMPLATE/documents.yaml": "9534abd4a5899cb4",
+    ".github/config/issue-labels.yml": "d8591784c991c4f0"
+  }
+}
