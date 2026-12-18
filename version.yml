@@ -50,6 +50,8 @@ metadata:
   last_updated: "2026-12-17 23:47:50"
   last_updated_by: "Claude"
   default_branch: "main"
+  development_branch: "main"
+  deploy_branch: "main"   # old name of development_branch, kept equal for older skills
   integrated_from: "projectops"
   integration_date: "2026-12-17"
   template:
@@ -59,6 +61,7 @@ metadata:
     integrated_date: "2026-12-17"
     last_update_date: "2026-12-17"
     options:
+      deploy_trigger_branch: "deploy"   # branch whose push runs the deploy workflows (missing = the default branch)
       intent: "none"   # project kind (app/library/both/none/manual), drives the deploy questions
       deploy: "none"
       publish: []
