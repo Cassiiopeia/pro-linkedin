@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "lastUpdated": "2026-12-18T00:27:29Z",
+    "currentVersion": "0.4.2",
+    "projectType": "node",
+    "projectTypes": [
+      "node"
+    ],
+    "totalReleases": 1
+  },
+  "releases": [
+    {
+      "version": "0.4.2",
+      "project_type": "node",
+      "project_types": [
+        "node"
+      ],
+      "date": "2026-12-18",
+      "pr_number": 211,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release notes\n\n* **Bug fixes**\n  * write the README version on main, the branch GitHub shows",
+      "parsed_changes": {
+        "bug_fixes": {
+          "title": "Bug fixes",
+          "items": [
+            "write the README version on main, the branch GitHub shows"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    }
+  ]
+}
