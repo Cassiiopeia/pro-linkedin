@@ -4,17 +4,17 @@
 # ===================================================================
 #
 # version.yml is the only version source (projectops flow). After a release
-# lands on main, this writes the same version into:
+# PR from main lands on deploy, this writes the same version into:
 # - .claude-plugin/plugin.json             (Claude Code, Claude app, omp)
 # - .claude-plugin/marketplace.json        (plugins[].version)
 # - .codex-plugin/plugin.json              (Codex)
 # - gemini-extension.json                  (Gemini CLI, Qwen Code)
 # Users of these tools get a new copy only when this version changes.
 # Same idea as projectops' PROJECT-TEMPLATE-PLUGIN-VERSION-SYNC.
-# It writes to the default branch, because that is the branch the agents
-# install from (same as PROJECT-COMMON-README-VERSION-UPDATE).
+# It writes to the default branch (main), because that is the branch the agents
+# install from. The release PR has already bumped version.yml on main.
 #
-# Triggers: push to main (a release merge made with GITHUB_TOKEN wakes it
+# Triggers: push to deploy (a release merge made with GITHUB_TOKEN wakes it
 # through workflow_dispatch, see dispatch_downstream.py)
 # ===================================================================
 
@@ -26,7 +26,7 @@ concurrency:
 
 on:
   push:
-    branches: ["main"]
+    branches: ["deploy"]
   workflow_dispatch:
 
 permissions:

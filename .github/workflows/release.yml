@@ -1,11 +1,11 @@
 name: Release
-# version.yml is the version source (projectops flow): a release PR from develop bumps it and
-# lands on main. This then makes the GitHub release v<version> and publishes npm, once.
+# version.yml is the version source (projectops flow): a release PR from main bumps it and
+# lands on deploy. This then makes the GitHub release v<version> and publishes npm, once.
 # A release merge made with GITHUB_TOKEN wakes this through workflow_dispatch (dispatch_downstream.py).
 # The file name stays release.yml: npm trusted publishing names it.
 on:
   push:
-    branches: ["main"]
+    branches: ["deploy"]
   workflow_dispatch:
 
 permissions:

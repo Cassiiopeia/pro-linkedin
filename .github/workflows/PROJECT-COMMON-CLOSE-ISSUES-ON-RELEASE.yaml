@@ -23,7 +23,7 @@ name: CLOSE ISSUES ON RELEASE
 
 on:
   push:
-    branches: ["main"]
+    branches: ["deploy"]  # releases land on deploy here (projectops leaves this on main)
   workflow_dispatch:
 
 concurrency:
