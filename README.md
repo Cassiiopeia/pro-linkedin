@@ -97,6 +97,6 @@ MIT
 ---
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## Latest version : v0.4.1
+## Latest version : v0.4.1 (2026-12-18)
 
 [View the full version history](CHANGELOG.md)
