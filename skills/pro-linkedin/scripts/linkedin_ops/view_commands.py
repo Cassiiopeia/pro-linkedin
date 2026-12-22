@@ -23,6 +23,7 @@ FIXED_PATHS = {
 # 검색 종류 > 결과 화면 이름
 SEARCH_TYPES = {"all": "all", "people": "people", "companies": "companies", "posts": "content",
                 "jobs": "jobs", "groups": "groups", "events": "events"}
+JOBS_PER_PAGE = 25
 COMPANY_TABS = ("home", "about", "posts", "jobs", "people")
 TARGETS = [*FIXED_PATHS, "profile", "company", "post", "search", "page"]
 # 열기만 해도 무언가 바뀌거나 쓰기 화면인 주소
@@ -57,6 +58,10 @@ def target_path(args) -> str | dict:
     if args.target == "search":
         if not args.query:
             return refuse("view search needs --query", 'view search --query "..." --type people')
+        # 채용은 통합 검색이 0건으로 답함: 채용 전용 검색 화면 (한 쪽 25건)
+        if args.type == "jobs":
+            start_part = f"&start={(args.page - 1) * JOBS_PER_PAGE}" if args.page > 1 else ""
+            return f"/jobs/search/?keywords={quote_plus(args.query)}{start_part}"
         page_part = f"&page={args.page}" if args.page > 1 else ""
         return f"/search/results/{SEARCH_TYPES[args.type]}/?keywords={quote_plus(args.query)}{page_part}"
     if args.target == "profile" and not args.url:
