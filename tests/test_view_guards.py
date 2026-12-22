@@ -19,7 +19,10 @@ def view(*arguments: str) -> dict:
 
 class ViewGuards(unittest.TestCase):
     def test_refused_without_opening_a_page(self):
-        self.assertEqual("needs_confirmation", view("messages")["code"])
+        for arguments in (("messages",), ("profile", "--url", "/in/someone-else/"), ("page", "--url", "/in/someone-else/")):
+            answer = view(*arguments)
+            self.assertEqual(("needs_confirmation", 0), (answer["code"], answer["page_loads"]), arguments)
+            self.assertTrue(answer["ask_user"])
         for url in ("/m/logout/", "/messaging/thread/1/", "/in/me/edit/forms/1/", "https://example.com/feed/"):
             self.assertEqual("bad_args", view("page", "--url", url)["code"], url)
 

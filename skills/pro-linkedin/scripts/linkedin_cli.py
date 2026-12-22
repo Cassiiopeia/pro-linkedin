@@ -98,7 +98,8 @@ def build_parser() -> JsonArgumentParser:
     view.add_argument("--tab", choices=view_commands.COMPANY_TABS, default="home", help="company: which tab")
     view.add_argument("--rounds", type=int, default=3, help="screens to scroll down (0-20)")
     view.add_argument("--max-chars", type=int, default=12000, help="longest text returned")
-    view.add_argument("--confirm-read", action="store_true", help="messages: the user agreed that opening may mark them read")
+    view.add_argument("--confirm-seen", "--confirm-read", action="store_true",
+                      help="messages or another person's profile: the user agreed to this one visit being noticed")
     add("drafts", commands.drafts_command, "list drafts")
     add("discard", commands.discard_command, "remove a draft").add_argument("draft")
     add("history", commands.history_command, "recent runs, what worked and notes")
