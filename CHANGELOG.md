@@ -1,7 +1,21 @@
 # Changelog
 
-**Current version:** 0.7.1  
-**Last updated:** 2026-12-22T08:17:49Z  
+**Current version:** 0.7.2  
+**Last updated:** 2026-12-22T09:34:05Z  
+
+---
+
+## [0.7.2] - 2026-12-22
+
+**PR:** #252  
+
+**Bug fixes**
+- A removal code now works once and only for 24 hours, so the same yes cannot delete twice.
+- Undoing a change also empties the fields that were empty before.
+- The attached pictures are counted again right before a post is sent.
+
+**Improvements**
+- Opening another person's profile now asks first, because they can see the visit. The message list keeps asking every time.
 
 ---
 
