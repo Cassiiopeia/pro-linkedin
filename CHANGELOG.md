@@ -1,7 +1,19 @@
 # Changelog
 
-**Current version:** 0.6.0  
-**Last updated:** 2026-12-22T06:20:30Z  
+**Current version:** 0.7.0  
+**Last updated:** 2026-12-22T08:04:57Z  
+
+---
+
+## [0.7.0] - 2026-12-22
+
+**PR:** #243  
+
+**New features**
+- Ask to see your feed, a company page and its notices, a person's profile, or a full post.
+- Search people, companies, posts, jobs, groups and events, read only.
+- See invitations, connections, followed pages, saved posts and unread counts.
+- The message list opens only after you agree, since it can mark a chat as read.
 
 ---
 
