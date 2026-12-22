@@ -260,7 +260,8 @@ def _read_back(state: dict) -> None:
             if not matches:
                 continue
             before = entry.get("ids_before")
-            used = {e.get("created_id") for e in state["entries"]}
+            # id 는 섹션마다 따로 매겨짐: 같은 칸(읽기 종류)에서 이미 잡은 것만 제외
+            used = {e.get("created_id") for e in state["entries"] if ENTRY_KINDS[e["action"]][0] == kind}
             new = [r for r in matches if before is not None and _listed_id(r) not in before and _listed_id(r) not in used]
             if len(new) != 1:
                 entry["undo_note"] = "the new entry could not be told apart from older ones: remove it by hand on the site"
@@ -273,6 +274,18 @@ def _read_back(state: dict) -> None:
             entry["undo"] = {"action": undo_action, "values": (
                 {"activity": entry["created_id"], "quote": wanted[:60]} if kind == "posts"
                 else {"id": entry["created_id"], key: entry["values"][key]})}
+
+
+def _lacks_undo(entry: dict) -> bool:
+    """바꿨는데 되돌리기 기록이 없는 항목 (되돌리는 방법이 원래 없는 action 은 제외)"""
+    return bool(ENTRY_KINDS[entry["action"]][2]) and not entry.get("undo")
+
+
+def _undo_stop(entry: dict) -> dict:
+    n = entry["n"]
+    return {"code": "undo_missing", "error": f"entry {n} was saved but has no undo record; nothing further was saved",
+            "next": f"tell the user that entry {n} is on the profile and can only be taken back by hand; "
+                    f"after a yes to go on: profile apply --resume --resolve {n}:done"}
 
 
 def _summary(state: dict, stop: dict | None) -> dict:
@@ -291,7 +304,8 @@ def _summary(state: dict, stop: dict | None) -> dict:
                 f"{len(skipped)} left as they are, "
                 f"{state['page_loads']} page loads, {round(state['seconds'])} s"}
     why = (stop or {}).get("code", "stopped")
-    return {"ok": False, "code": why, **base, "summary": f"stopped at entry {left[0]}: {why}; entries left: {left}",
+    where = f"stopped at entry {left[0]}" if left else "stopped after the last entry"
+    return {"ok": False, "code": why, **base, "summary": f"{where}: {why}; entries left: {left}",
             "error": (stop or {}).get("error"), "next": (stop or {}).get("next") or "profile apply --resume",
             **{key: (stop or {})[key] for key in ("ask_user", "signed_in_as", "candidates", "step") if key in (stop or {})},
             **profile_apply_approved.unsaved_texts(state["entries"], why)}
@@ -321,6 +335,8 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None, stop_after
         for entry in state["entries"]:
             if str(entry["n"]) == number and entry["status"] == "unknown" and outcome in ("done", "retry"):
                 entry["status"] = "done" if outcome == "done" else "pending"
+            elif str(entry["n"]) == number and outcome == "done":
+                entry.pop("is_undo_missing", None)  # 되돌리기 없이 남은 것을 본인이 확인함
     stop = None
     for entry in state["entries"]:
         if entry["status"] == "unknown" and entry["action"] in TEXT_ACTIONS:
@@ -330,6 +346,9 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None, stop_after
         if entry["status"] == "unknown":
             stop = {"code": "entry_unknown", "error": f"entry {entry['n']} was pressed but not proven; check the site",
                     "next": f"profile apply --resume --resolve {entry['n']}:done (it is there) or {entry['n']}:retry"}
+            break
+        if entry["status"] == "done" and entry.get("is_undo_missing"):
+            stop = _undo_stop(entry)
             break
         if entry["status"] in ("done", "skipped"):
             continue
@@ -354,6 +373,14 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None, stop_after
             break
         entry["status"] = "done"
         store.write_json(_state_path(), state)  # saved after every entry: a stop never loses what is done
+        # 다음 저장 전에 방금 것의 되돌리기 기록부터 확보 (확보 못 하면 여기서 멈춤)
+        started = time.time()
+        _read_back(state)
+        state["seconds"] += time.time() - started
+        if _lacks_undo(entry):
+            entry["is_undo_missing"] = True
+            stop = _undo_stop(entry)
+            break
     started = time.time()
     if (stop or {}).get("code") not in NO_READ_BACK_CODES:
         _read_back(state)
