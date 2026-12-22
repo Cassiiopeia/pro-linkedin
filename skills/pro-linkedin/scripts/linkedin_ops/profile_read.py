@@ -128,7 +128,6 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
                "has_banner": (folder / "banner.img").exists(), "profile_page": {k: dump[k] for k in ("text", "sections", "items")},
                "details": {}, "not_read": [], "not_split": []}
     found = {name: next((s for s in dump["sections"] if s["name"].strip().lower() in words), None) for name, words in SECTION_NAMES.items()}
-    is_known_page = any(found.values()) or bool(profile["about"])  # 아는 제목이 하나도 없으면 "없음"으로 단정하지 않고 상세 화면을 확인
     stopped = None
     contact = _contact_links(slug) if loads + LOADS_PER_PAGE_MARGIN <= max_loads else {}
     loads += contact.get("page_loads", 0)
@@ -139,10 +138,7 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
         profile["not_read"].append("contact")
     for name in DETAIL_PAGES:
         section = found[name]
-        # 추천 칸은 늦게 뜨는 경우가 있어 첫 화면에 없어도 전용 목록으로 확인
-        if section is None and is_known_page and name != "featured":
-            profile["sections"][name], profile["details"][name] = "empty", {"text": "", "items": [], "is_complete": True}
-            continue
+        # 첫 화면에 안 보이는 칸은 늦게 뜨는 것일 수 있음: 전용 목록을 연 뒤에만 empty
         # 추천 칸은 첫 화면에 일부만 뜸: 전용 목록을 열고, 안 열리면 카드 줄을 씀
         if section and name != "featured" and not any(word in section["text"].lower() for word in CUT_OFF_WORDS):
             items = _entries(profile, section, name)
@@ -172,8 +168,9 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
             items, is_complete = section["items"], section.get("is_walked", False)
         if name == "featured":  # 광고 같은 다른 줄 제외: 카드는 첫 줄이 종류 이름
             items = [i for i in items if i.split("\n")[0].strip().lower() in CARD_KINDS] or items
-        profile["sections"][name] = "read" if items else "not_read" if section else "empty"
-        if not items and section:
+        is_proven_empty = is_opened and not section
+        profile["sections"][name] = "read" if items else "empty" if is_proven_empty else "not_read"
+        if not items and not is_proven_empty:
             profile["not_read"].append(name)
         profile["details"][name] = {"text": result["dump"]["text"], "items": items, "is_complete": is_complete}
     profile["page_loads"] = loads
