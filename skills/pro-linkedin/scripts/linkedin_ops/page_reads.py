@@ -32,12 +32,21 @@ def features(raw: dict, categories: dict) -> dict:
             "is_promoted": any(line.startswith(("Promoted", "광고")) for line in lines[:8])}
 
 
+FEED_WAIT_MILLISECONDS = 8000
+FEED_SETTLE_MILLISECONDS = 800
+
+
 def collect(page, plan: dict) -> dict:
     """Scroll at a human pace up to the cap; one list page only"""
     page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
     check_login(page)
-    page.wait_for_timeout(5000)
     items = page.locator("[role=listitem]").filter(has=page.locator('[data-testid="expandable-text-box"]'))
+    # 첫 글이 뜨면 바로 진행 (고정 5초 대신)
+    try:
+        items.first.wait_for(timeout=FEED_WAIT_MILLISECONDS)
+    except Exception:  # 글이 없는 화면: 아래 반복이 빈 목록으로 끝남
+        pass
+    page.wait_for_timeout(FEED_SETTLE_MILLISECONDS)
     found, idle, started = {}, 0, time.time()
     while len(found) < plan["limit"] and idle < 4 and time.time() - started < plan["seconds"]:
         before = len(found)
