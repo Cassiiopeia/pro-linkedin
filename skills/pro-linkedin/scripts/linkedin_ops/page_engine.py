@@ -16,6 +16,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 FIELD_ATTRIBUTE = "data-pl-field"
 UPLOAD_ATTRIBUTE = "data-pl-upload"
+COUNT_ATTRIBUTE = "data-pl-count"  # fill 때 붙어 있던 그림 수
 STAMP_ATTRIBUTE = "data-pl-draft"
 PREVIEW_SELECTOR = "img[src^='blob:'], img[src^='data:'], video, canvas"
 EVIDENCE_CHARS = 80
@@ -267,6 +268,13 @@ def mismatches(page, plan: dict) -> list[str]:
     return wrong
 
 
+def attached_count(page) -> int:
+    """Pictures on the composer now, the ones behind a "+N" tile included"""
+    dialogs = visible(page.locator(DIALOG_SELECTOR))
+    scope = dialogs[-1] if dialogs else page
+    return len(visible(scope.locator(PREVIEW_SELECTOR))) + hidden_count(scope)
+
+
 def final_button(page, plan: dict):
     final = plan["final"]
     if final.get("needs_dialog"):
@@ -329,6 +337,8 @@ def fill(page, plan: dict) -> dict:
     if plan["final"].get("needs_dialog"):
         confirm_dialog(page).evaluate("(e, [a, v]) => e.setAttribute(a, v)", [DIALOG_STAMP_ATTRIBUTE, plan["stamp"]])
     page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [STAMP_ATTRIBUTE, plan["stamp"]])
+    if plan.get("image"):
+        page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [COUNT_ATTRIBUTE, str(attached_count(page))])
     return {"ok": True, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}), "before": state.get("before", {}),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
             **({"picture_order": plan["order_read"], "pictures": len(plan["images"])} if plan.get("images") else {}),
@@ -360,6 +370,8 @@ def submit(page, plan: dict) -> dict:
     wrong = mismatches(page, plan)
     if wrong:
         raise StepFailed("values_differ", "the page changed since fill; nothing was pressed", fields=wrong)
+    if plan.get("image") and page.evaluate("(a) => document.body.getAttribute(a)", COUNT_ATTRIBUTE) != str(attached_count(page)):
+        raise StepFailed("values_differ", "the number of attached pictures changed since fill; nothing was pressed", fields=["image"])
     if plan["final"].get("needs_dialog"):
         dialog = top_dialog(page)
         if dialog is None or dialog.get_attribute(DIALOG_STAMP_ATTRIBUTE) != plan["stamp"]:

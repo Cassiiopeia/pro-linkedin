@@ -63,6 +63,7 @@ def _checked(rows: list[dict]) -> tuple[list[dict], list[str]]:
         is_change = bool(row.get("change"))
         if is_change:  # (있는 항목 고치기: 바꿀 값만. 링크는 LinkedIn 이 바꾸게 하지 않음)
             values.pop("is_current", None)
+            values.update({name: "" for name in row.get("clear", [])})  # (되돌리기: 전에 비어 있던 칸은 비움)
             problems += [f"{n}: changing {row['change']!r} needs a list section and at least one new value"] if not recipe.get("list") or not values else []
             problems += [f"{n}: the link of a card cannot be changed; take the card out and enter it again"] if row["section"] == "featured" and "url" in values else []
         missing = [name for name in [main_role, *recipe.get("needed", [])] if not values.get(name)] if not is_change else []
@@ -76,7 +77,7 @@ def _checked(rows: list[dict]) -> tuple[list[dict], list[str]]:
         key = (row["section"], "change", row["change"]) if is_change else (row["section"], *[str(values.get(role)) for role in recipe.get("same_as", [main_role])])
         problems += [f"{n}: {row.get('change') or values.get(main_role)!r} is in the set twice"] if key in seen else []
         seen.add(key)
-        entries.append({**{name: row[name] for name in ("action", "before", "change") if name in row}, "section": row["section"], "values": values})
+        entries.append({**{name: row[name] for name in ("action", "before", "change", "clear") if name in row}, "section": row["section"], "values": values})
     return entries, problems
 
 
@@ -243,10 +244,12 @@ def undo() -> dict:
     """The changes of the last set the other way round, as a new plan with its own code"""
     state, rows = store.read_json(_state_path(), {}), []
     for entry in state.get("entries", []):
-        was = {name: value for name, value in (entry.get("was") or {}).items() if value}
+        was = entry.get("was") or {}
+        values = {name: value for name, value in was.items() if value not in (None, "")}  # (False 는 값)
+        empty = [name for name, value in was.items() if value == ""]
         if entry["status"] == "saved" and was:
             title = entry["values"].get(_sections()[entry["section"]]["main_role"], entry["change"])
-            rows.append({"section": entry["section"], "change": " ".join(str(title).split()), "values": was})
+            rows.append({"section": entry["section"], "change": " ".join(str(title).split()), "values": values, **({"clear": empty} if empty else {})})
     if not rows:
         return {"ok": False, "code": "nothing_to_undo", "error": "the last set changed no entry; a new entry comes out with form remove, the banner with form undo", "next": None}
     return plan_rows(rows)
