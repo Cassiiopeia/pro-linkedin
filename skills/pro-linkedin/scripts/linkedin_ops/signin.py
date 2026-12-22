@@ -20,10 +20,10 @@ READ_SETTLE_SECONDS = 10  # the same inside a read, which must not hang
 
 ASK_USER = {
     "sign_in_yourself": {
-        "ko": "LinkedIn 로그인 창을 열었어요. 평소 쓰시던 방법으로 로그인해 주세요. "
-              "Google, Microsoft, Apple, 이메일 모두 돼요. 끝나면 제가 이어서 할게요.",
-        "en": "I opened LinkedIn's sign-in window. Sign in the way you always do: Google, Microsoft, Apple "
-              "or email. I carry on as soon as you are in."},
+        "ko": "컴퓨터에 LinkedIn 로그인 창을 열었어요. 처음 한 번은 컴퓨터에서 평소 방법으로 로그인해 주세요. "
+              "Google, Microsoft, Apple, 이메일 모두 돼요. 그 뒤로는 LinkedIn이 다시 묻기 전까지 휴대폰만으로 돼요.",
+        "en": "I opened LinkedIn's sign-in window on the computer. Sign in there once, the way you always do: Google, "
+              "Microsoft, Apple or email. After that your phone is enough until LinkedIn asks again."},
     "needs_phone_approval": {
         "ko": "휴대폰에 Google 알림이 갔어요. \"예\"를 눌러 주세요. 숫자를 고르라고 하면 로그인 창에 보이는 숫자를 누르면 돼요.",
         "en": "Google sent a prompt to your phone. Tap Yes; if it asks for a number, tap the one shown in the sign-in window."},
