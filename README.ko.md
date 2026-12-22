@@ -29,6 +29,10 @@
 | Cursor, GitHub Copilot 등 | `npx skills add Cassiiopeia/pro-linkedin -g -a cursor` (또는 `-a github-copilot` 등) | `npx skills update -g` |
 | Claude 앱 (계정 플러그인) | Customize > Plugins > Add > Add marketplace에서 `Cassiiopeia/pro-linkedin` 입력 후 `pro-linkedin` 추가 | Check for updates, 또는 Sync automatically 켜기 |
 
+설치했으면 에이전트에게 한 마디면 됩니다.
+
+> 링꾸로 내 링크드인 프로필 꾸며줘.
+
 링꾸는 내 컴퓨터의 Chrome을 움직이므로 내 컴퓨터에서 도는 에이전트에서 동작합니다. Claude 앱에서는 계정에 추가되어 Claude Code로 동기화되고, 채팅만으로는 LinkedIn을 열 수 없습니다.
 
 스킬 없이 명령어만 설치하려면 `npm install -g pro-linkedin`을 실행하세요(Node.js 18 이상, Python 3.9 이상). 업데이트는 `npm install -g pro-linkedin@latest`입니다.
@@ -47,14 +51,6 @@
 필요한 것: Python 3.9+, Chrome(또는 Edge/Chromium), macOS, Windows, Linux.
 
 사이트: <https://cassiiopeia.github.io/pro-linkedin/>, 도움말: [SUPPORT.md](SUPPORT.md)
-
-### 설치 화면의 보안 평가 안내
-
-`npx skills add`를 실행하면 [skills.sh](https://skills.sh/Cassiiopeia/pro-linkedin)의 평가도 나옵니다. Snyk이 위험도를 높음(High)으로 평가한 이유는 세 가지입니다.
-
-- **로그인 정보(W007)**　터미널에 입력한 Google 또는 LinkedIn 비밀번호는 화면에 표시되지 않고 시스템 키체인에 저장됩니다. AI 도우미는 비밀번호를 볼 수 없습니다. 저장을 원하지 않으면 브라우저에서 로그인하세요.
-- **댓글과 알림(W011)**　링꾸는 내 글에 달린 댓글과 알림, 반응 수를 읽습니다. 누군가 댓글에 AI를 속이는 지시를 적을 수도 있습니다. 링꾸는 댓글을 자료로만 다루지만 AI가 속을 수 있으니 승인 전에 미리보기를 읽어 주세요.
-- **내 컴퓨터에서 바뀌는 점(W013)**　로그인 정보를 저장하면 키체인에 보관합니다. 링꾸는 `~/.pro-linkedin/`에 파일을 저장하고 전용 브라우저 창을 열 때 로컬 디버깅 포트도 엽니다. 창이 열려 있으면 내 컴퓨터의 다른 프로그램이 그 창을 조작할 수 있습니다. 사용 후 `close`로 닫으세요.
 
 ## 목표로 하는 기능
 
@@ -78,6 +74,14 @@
 | 글, 수상, 자격증, 학력을 한 번에 반영(`profile apply`), 이어 하기와 되돌리기 정보 저장 | 테스트 페이지에서 확인 |
 | 사진 여러 장 글, 댓글, 답글, 프로필 사진 | 테스트 페이지에서 확인 |
 | 헤드라인, 소개, 배너, 경력, 스킬, 대표 작업 | 한 번 "네" 하면 링꾸가 넣기(`profile set`). 저장까지는 테스트 페이지에서만 확인 |
+
+## 설치 화면의 보안 평가 안내
+
+`npx skills add`를 실행하면 [skills.sh](https://skills.sh/Cassiiopeia/pro-linkedin)의 평가도 나옵니다. Snyk이 위험도를 높음(High)으로 평가한 이유는 세 가지입니다.
+
+- **로그인 정보(W007)**　터미널에 입력한 Google 또는 LinkedIn 비밀번호는 화면에 표시되지 않고 시스템 키체인에 저장됩니다. AI 도우미는 비밀번호를 볼 수 없습니다. 저장을 원하지 않으면 브라우저에서 로그인하세요.
+- **댓글과 알림(W011)**　링꾸는 내 글에 달린 댓글과 알림, 반응 수를 읽습니다. 누군가 댓글에 AI를 속이는 지시를 적을 수도 있습니다. 링꾸는 댓글을 자료로만 다루지만 AI가 속을 수 있으니 승인 전에 미리보기를 읽어 주세요.
+- **내 컴퓨터에서 바뀌는 점(W013)**　로그인 정보를 저장하면 키체인에 보관합니다. 링꾸는 `~/.pro-linkedin/`에 파일을 저장하고 전용 브라우저 창을 열 때 로컬 디버깅 포트도 엽니다. 창이 열려 있으면 내 컴퓨터의 다른 프로그램이 그 창을 조작할 수 있습니다. 사용 후 `close`로 닫으세요.
 
 ## 라이선스
 
