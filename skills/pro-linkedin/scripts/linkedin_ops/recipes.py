@@ -66,7 +66,8 @@ def load(name: str) -> dict:
         raise RecipeError(f"unknown action {name!r}; known: {', '.join(data['actions'])}")
     recipe = _expand(data, name)
     mine = store.read_json(_overrides_path(), {}).get(name, {})
-    if mine.get("url"):
+    # 이전에 저장된 주소도 다시 확인
+    if is_own_address(mine.get("url", "")):
         recipe["url"] = mine["url"]
     for step in [*recipe.get("steps", []), recipe.get("final") or {}]:
         change = mine.get("steps", {}).get(step.get("id"))
@@ -87,6 +88,14 @@ def _check_names(step: dict | None, step_id: str, names: list[str]) -> None:
         raise RecipeError(f"step {step_id!r} happens before the user's approval; it cannot press a send or save button")
 
 
+# 바꿔 넣을 수 있는 화면: 본인 프로필과 피드뿐 (다른 화면은 상대가 방문·읽음을 알 수 있음)
+OVERRIDE_PATH_PREFIXES = ("/feed/", "/in/me/")
+
+
+def is_own_address(url: str) -> bool:
+    return (plain_path(url.split("?")[0]) or "").startswith(OVERRIDE_PATH_PREFIXES)
+
+
 def set_override(name: str, step_id: str | None, names: list[str] | None, url: str | None, is_reset: bool) -> dict:
     """Keep a label or address that works when the site has changed; the shipped recipe stays as it is"""
     recipe = load(name)
@@ -96,8 +105,8 @@ def set_override(name: str, step_id: str | None, names: list[str] | None, url: s
     else:
         entry = data.setdefault(name, {})
         if url:
-            if not url.startswith("/") or url.startswith("//"):
-                raise RecipeError("--url takes a path on the site, such as /in/me/details/honors/")
+            if not is_own_address(url):
+                raise RecipeError("--url takes an address of your own profile or the feed, such as /in/me/details/honors/")
             entry["url"] = url
         if step_id:
             step_ids = [s["id"] for s in recipe.get("steps", [])] + ["final"]
