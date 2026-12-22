@@ -1,6 +1,7 @@
 """profile read: the user's own profile into a private folder; nothing is pressed, typed or signed in"""
 from __future__ import annotations
 
+from urllib.parse import unquote
 import base64
 import json
 import os
@@ -119,7 +120,7 @@ def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
     first = _page("/in/me/", folder, "profile", True)
     if not first.get("ok"):
         return {**first, "next": "nothing was pressed; report this and stop"}
-    loads, slug = first["page_loads"], first["url_path"].strip("/").split("/")[-1]
+    loads, slug = first["page_loads"], unquote(first["url_path"].strip("/").split("/")[-1])
     dump = first["dump"]
     card = next((s["text"] for s in dump["sections"] if s["text"]), dump["text"])  # first section with own text: the top card
     top = [line.strip() for line in card.split("\n") if line.strip()]

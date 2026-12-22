@@ -12,7 +12,7 @@ def signed_in_member(page, base: str) -> str | None:
             break
         page.wait_for_timeout(1000)
     match = re.match(r"^/in/([^/]+)", urlsplit(page.url).path)
-    name = match.group(1).lower() if match else ""
+    name = unquote(match.group(1)).lower() if match else ""  # 한글 주소는 %xx 로 옴
     return None if name in ("", "me") else name
 
 
@@ -27,7 +27,7 @@ def session_key(page, base: str) -> str:
 
 def member_refusal(page, plan: dict) -> dict | None:
     """None when the write may go on; else a refusal with a code and the next step"""
-    expected = plan["expected_account"].strip().lower()
+    expected = unquote(plan["expected_account"].strip()).lower()
     known = plan.get("member_check")  # only set in a capped run: same session as a check minutes ago
     if known is not None and expected and known.get("key") and known.get("key") == session_key(page, plan["base"]) \
             and known.get("member") == expected and time.time() - known.get("at", 0) < MEMBER_CHECK_SECONDS:

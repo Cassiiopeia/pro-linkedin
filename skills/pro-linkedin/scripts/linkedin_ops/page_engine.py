@@ -12,7 +12,7 @@ import random
 import re
 import time
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 FIELD_ATTRIBUTE = "data-pl-field"
 UPLOAD_ATTRIBUTE = "data-pl-upload"

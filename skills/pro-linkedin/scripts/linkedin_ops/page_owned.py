@@ -161,18 +161,16 @@ POST_NOT_FOUND = re.compile(r"post (was )?not found|this post (cannot|can.t) be 
 
 
 def post_is_gone(page, plan: dict) -> bool:
-    """Reload the list in another tab: gone only when other posts are listed and this one is not"""
+    """Gone only when the reloaded list lacks it and the post's own page says so (an older post is below the first screen)"""
     other = page.context.new_page()
     try:
         other.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
         check_login(other)
-        try:
-            other.wait_for_selector("a[href*='urn:li:activity:']", timeout=STEP_WAIT_SECONDS * 1000, state="attached")
-        except Exception:  # no other post is listed (the deleted one was the only one): ask the post's own page
-            other.goto(f"{plan['base']}/feed/update/urn:li:activity:{plan['values']['activity']}/", wait_until="domcontentloaded")
-            other.wait_for_timeout(2500)
-            return bool(POST_NOT_FOUND.search(" ".join(other.inner_text("body").split())))
         other.wait_for_timeout(1500)
-        return not other.locator(ACTIVITY_LINK.format(plan["values"]["activity"])).count()
+        if other.locator(ACTIVITY_LINK.format(plan["values"]["activity"])).count():
+            return False
+        other.goto(f"{plan['base']}/feed/update/urn:li:activity:{plan['values']['activity']}/", wait_until="domcontentloaded")
+        other.wait_for_timeout(2500)
+        return bool(POST_NOT_FOUND.search(" ".join(other.inner_text("body").split())))
     finally:
         other.close()

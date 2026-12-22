@@ -163,11 +163,27 @@ def _differs(current: dict, expected: dict) -> list[str]:
     return [name for name, value in expected.items() if name in current and _plain(current[name]) != _plain(value)]
 
 
+def _listed_id(row: dict) -> str | None:
+    return row.get("activity") or row.get("id")
+
+
+def _record_ids_before(entry: dict) -> int:
+    """(추가 전) 이미 있는 항목의 id: 되돌리기가 예전 것을 고르지 않게 함. Returns page loads"""
+    kind = ENTRY_KINDS[entry["action"]][0]
+    if not kind or "ids_before" in entry:
+        return 0
+    read = commands.read_command(argparse.Namespace(what=kind, url=None, limit=20))
+    if read.get("ok"):
+        entry["ids_before"] = [_listed_id(row) for row in read.get("posts" if kind == "posts" else "entries") or []]
+    return read.get("page_loads", 0)
+
+
 def _run_entry(entry: dict, save=lambda: None) -> dict:
     """prepare > fill > submit through the same guarded commands as one-by-one use; returns the failing result or None"""
     stopped = _wait_for_pace()
     if stopped:
         return stopped
+    loads = _record_ids_before(entry)
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
         json.dump(entry["values"], handle, ensure_ascii=False)
     try:
@@ -176,8 +192,7 @@ def _run_entry(entry: dict, save=lambda: None) -> dict:
         Path(handle.name).unlink(missing_ok=True)
     if not prepared.get("draft"):
         return prepared
-    loads = 0
-    filled = commands.fill_command(argparse.Namespace(draft=prepared["draft"]))
+    filled = commands.fill_command(argparse.Namespace(draft=prepared["draft"], pick=None, images=None))
     loads += filled.get("page_loads", 0)
     entry["page_loads"] = loads
     if not filled.get("ok", True):
@@ -217,7 +232,7 @@ def _find_added(state: dict, entry: dict) -> None:
     """결과를 모르는 추가 항목: 다시 누르지 않고 목록에서 찾음. 있으면 done, 없거나 불확실하면 unknown 유지"""
     entry["status"] = "done"
     _read_back(state)
-    if not entry.get("is_read_back"):
+    if not entry.get("created_id"):  # 새로 생긴 것이 증명되지 않으면 done 아님
         entry["status"] = "unknown"
         entry.pop("is_read_back", None)
 
@@ -237,19 +252,27 @@ def _read_back(state: dict) -> None:
         state["page_loads"] += read.get("page_loads", 0)
         rows = read.get("posts") if kind == "posts" else read.get("entries")
         for entry in (e for e in done if ENTRY_KINDS[e["action"]][0] == kind):
-            wanted = " ".join(str(entry["values"][ENTRY_KINDS[entry["action"]][1]]).split())[:60]
+            key = ENTRY_KINDS[entry["action"]][1]
+            # 글은 목록이 읽어 온 만큼(150자) 비교: 시작만 같은 지난 글 제외
+            wanted = " ".join(str(entry["values"][key]).split())[:150 if kind == "posts" else 60]
             matches = [r for r in rows or [] if wanted in " ".join(str(r.get("text", "")).split())]
             entry["is_read_back"] = bool(matches)
-            if matches:
-                row = matches[0] if kind == "posts" else matches[-1]
-                entry["created_id"] = row.get("activity") or row.get("id")
-                undo_action = ENTRY_KINDS[entry["action"]][2]
-                if not undo_action:
-                    entry["undo_note"] = "no undo action yet: remove this entry by hand on the site"
-                    continue
-                entry["undo"] = {"action": undo_action, "values": (
-                    {"activity": entry["created_id"], "quote": wanted} if kind == "posts"
-                    else {"id": entry["created_id"], ENTRY_KINDS[entry["action"]][1]: entry["values"][ENTRY_KINDS[entry["action"]][1]]})}
+            if not matches:
+                continue
+            before = entry.get("ids_before")
+            used = {e.get("created_id") for e in state["entries"]}
+            new = [r for r in matches if before is not None and _listed_id(r) not in before and _listed_id(r) not in used]
+            if len(new) != 1:
+                entry["undo_note"] = "the new entry could not be told apart from older ones: remove it by hand on the site"
+                continue
+            entry["created_id"] = _listed_id(new[0])
+            undo_action = ENTRY_KINDS[entry["action"]][2]
+            if not undo_action:
+                entry["undo_note"] = "no undo action yet: remove this entry by hand on the site"
+                continue
+            entry["undo"] = {"action": undo_action, "values": (
+                {"activity": entry["created_id"], "quote": wanted[:60]} if kind == "posts"
+                else {"id": entry["created_id"], key: entry["values"][key]})}
 
 
 def _summary(state: dict, stop: dict | None) -> dict:
@@ -285,9 +308,14 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None, stop_after
     if not is_resume and confirm != state["code"]:
         return {"ok": False, "code": "confirm_mismatch", "error": "the code does not match the plan the user saw",
                 "next": "show the plan again and use its confirm_code"}
+    if is_resume and state.get("confirmed_code") != state["code"]:  # --resume 은 이미 yes 받은 목록만 이어감
+        return {"ok": False, "code": "not_confirmed", "error": "this plan never got a yes; nothing was entered or sent",
+                "next": f"show the plan again; after a yes: profile apply --confirm {state['code']}"}
     stopped = profile_apply_approved.run_refusal(state)
     if stopped:
         return stopped
+    state["confirmed_code"] = state["code"]
+    store.write_json(_state_path(), state)
     if resolved:  # the user looked at the site: `N:done` or `N:retry` for an entry whose result was unknown
         number, _, outcome = resolved.partition(":")
         for entry in state["entries"]:

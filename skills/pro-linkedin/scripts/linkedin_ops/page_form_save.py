@@ -72,6 +72,13 @@ def form_press(page, plan: dict) -> dict:
                              buttons=form_buttons(page), next="name one of buttons; for equal names add --nth 1, 2 ...")
         row = rows[min(plan.get("nth") or 1, len(rows)) - 1]
         steps = plan["section"].get("steps_before_save", [])
+        is_form_shown = form_window(page) is not None or form_menu(page) is not None or form_is_open(page)
+        section = plan["section"]
+        leading_words = [*section.get("opener", []), *section.get("opener_on_list", []), *section.get("further", []),
+                         *([section["list_opener"]] if section.get("list_opener") else [])]
+        if not is_form_shown and row["name"] not in steps and not any(re.search(w, row["name"], re.IGNORECASE) for w in leading_words):
+            raise StepFailed("not_pressed", f"no form is open, so only the section's own opening buttons are pressed, not {row['name']!r}",
+                             next="run `form open` for the section again, or ask the user to do it in the window")
         if FORM_FORBIDDEN_WORDS.search(row["name"]):
             raise StepFailed("not_pressed", f"{row['name']!r} deletes something or reaches other people; the form tool does not press it")
         if (FORM_SENDING_WORDS.match(row["name"]) or row["isSubmit"]) and row["name"] not in steps:
