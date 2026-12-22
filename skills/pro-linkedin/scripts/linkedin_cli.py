@@ -235,10 +235,23 @@ def run(argv: list) -> dict:
     except browser.BrowserError as error:
         return {"ok": False, "code": error.code, "error": str(error), "next": error.next_step}
     except json.JSONDecodeError as error:
-        return {"ok": False, "code": "bad_input", "error": f"not a JSON object: {error}",
+        is_empty = not error.doc.strip()
+        return {"ok": False, "code": "bad_input", "error": "no input was given" if is_empty else f"not a JSON object: {error}",
                 "next": "pipe one JSON object to stdin (`--input -`); shapes: references/profile.md and posts.md"}
     except OSError as error:
         return {"ok": False, "code": "bad_input", "error": str(error)}
+    except Exception as error:  # 화면 읽기 실패 등: traceback 대신 JSON (눌렸는지는 알 수 없음)
+        return unexpected_failure(error)
+
+
+def unexpected_failure(error: Exception) -> dict:
+    """Anything not foreseen > one JSON answer; a press may or may not have happened, so it is never claimed either way"""
+    is_page_failure = type(error).__module__.startswith("playwright")
+    first_line = (str(error).strip().splitlines() or [type(error).__name__])[0]
+    return {"ok": False, "code": "page_failed" if is_page_failure else "unexpected_error",
+            "error": f"{type(error).__name__}: {first_line}",
+            "next": ("check the connection, then `status`; " if is_page_failure else "")
+            + "if this was a post or a save, look at LinkedIn first and do not send it again before that"}
 
 
 def main(argv: list | None = None) -> int:
