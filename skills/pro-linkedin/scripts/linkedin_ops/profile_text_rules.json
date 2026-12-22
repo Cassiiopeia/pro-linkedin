@@ -20,6 +20,8 @@
     "junior": {"headline": ["role", "one thing made or one result"], "about": ["what they do now and for whom", "one or two made things or results", "direction, if said"]},
     "senior": {"headline": ["role and scope", "one proof"], "about": ["what they are responsible for now", "one or two things made or changed, for whom", "direction, if said"]}
   },
+  "_tool_words_note": "English text only; in Korean text every Latin word must come from the facts",
+  "tool_words": ["kubernetes", "docker", "kafka", "java", "javascript", "typescript", "python", "golang", "rust", "kotlin", "swift", "spring", "react", "vue", "angular", "node.js", "django", "flask", "fastapi", "flutter", "android", "ios", "aws", "azure", "gcp", "terraform", "jenkins", "redis", "mysql", "postgresql", "mongodb", "elasticsearch", "spark", "hadoop", "airflow", "tensorflow", "pytorch", "llm", "graphql", "linux", "c++", "c#", "php", "ruby", "scala", "figma", "unity"],
   "title_words": ["senior", "시니어", "lead", "리드", "팀장", "cto", "principal", "staff", "스태프", "manager", "매니저", "founder", "창업자", "director", "이사"],
   "fact_keys": ["role", "company", "school", "skills", "proof", "project", "team", "looking_for", "years"]
 }
