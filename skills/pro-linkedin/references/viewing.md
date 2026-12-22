@@ -19,16 +19,24 @@ Answer any "show me / what is / did anything come" question about LinkedIn. One 
 | Honors, certificates, education | `read honors` · `read certifications` · `read education` |
 | Invitations, connections, people and pages followed | `view invitations` · `connections` · `following` · `pages` |
 | Saved posts, my groups, events, newsletters, recommended jobs | `view saved` · `groups` · `events` · `newsletters` · `jobs` |
-| Messages | `view messages` (see below) |
+| Messages | `view messages` (ask first, see below) |
 | Anything else on LinkedIn | `view page --url /...` |
 
-## Side effects (say them in one sentence)
+## What another person notices: ask first, every time
+
+`messages` and another person's profile (by `view profile` or `view page --url /in/...`) are noticed by someone else.
+The first call opens nothing: it answers `needs_confirmation` with `ask_user`.
+
+1. Say `ask_user` to the user in their language, in plain words.
+2. Only after their yes, run the same command with `--confirm-seen`. You do the opening; do not send them to LinkedIn.
+3. The yes is for that one visit. Never keep it as a setting or a memory, and never add the flag beforehand.
+4. Messages: read the list only. Do not open another chat, reply or react.
 
 | View | What the other side or the account notices |
 |---|---|
-| `messages` | the newest conversation may be marked as read, and its sender may see that. The first call only answers `needs_confirmation`; after the user's yes, `view messages --confirm-read` |
+| `messages` | the newest conversation may be marked as read, and its sender may see that |
 | `profile` of someone else | that person can see the user viewed their profile |
-| `invitations`, `read notifications` | the menu badge is cleared |
+| `invitations`, `read notifications` | only the user's own menu badge is cleared (no question needed) |
 
 ## Rules
 

@@ -33,6 +33,12 @@ SIDE_EFFECTS = {
     "invitations": "opening it clears the invitation badge",
     "messages": "opening it can mark the newest conversation as read, and the sender may see that",
 }
+# 상대가 알게 되는 화면: 매번 동의를 받은 뒤에만 엶 (동의는 저장하지 않음). 값은 사용자에게 그대로 물을 문장
+CONSENT_QUESTIONS = {
+    "messages": ("Opening your message list can mark the newest chat as read, and the person who sent it may see that "
+                 "you read it. Shall I open it?"),
+    "profile": "If I open this profile, its owner can see that you viewed it. Shall I open it?",
+}
 MAX_ROUNDS = 20
 MAX_CHARS = 60000
 
@@ -88,18 +94,30 @@ def target_path(args) -> str | dict:
     return path
 
 
+def seen_by_others(path: str) -> str | None:
+    """Kind of page whose visit another person notices; None for the user's own pages"""
+    if path.startswith("/messaging"):
+        return "messages"
+    parts = path.split("?")[0].split("/")
+    if len(parts) > 2 and parts[1] == "in" and parts[2] not in ("", "me", store.settings()["expected_account"]):
+        return "profile"  # (`view page --url /in/...` 로 돌아가지 못함)
+    return None
+
+
 def command(args) -> dict:
     path = target_path(args)
     if isinstance(path, dict):
         return path
     if not 0 <= args.rounds <= MAX_ROUNDS or not 500 <= args.max_chars <= MAX_CHARS or args.page < 1:
         return {"ok": False, "code": "bad_args", "error": f"--rounds 0-{MAX_ROUNDS}, --max-chars 500-{MAX_CHARS}, --page 1 or more"}
-    side_effect = SIDE_EFFECTS.get(args.target) if not (args.target == "profile" and not args.url) else None
-    # 읽음 처리는 되돌릴 수 없음: 사용자 동의 전에는 화면을 열지 않음
-    if args.target == "messages" and not args.confirm_read:
+    seen_kind = seen_by_others(path)
+    side_effect = SIDE_EFFECTS.get(seen_kind or args.target) if not path.startswith("/in/") or seen_kind else None
+    # 상대에게 보이는 것은 되돌릴 수 없음: 사용자 동의 전에는 화면을 열지 않음
+    if seen_kind and not args.confirm_seen:
+        hint = " (`view badges` shows the unread count without opening anything)" if seen_kind == "messages" else ""
         return {"ok": False, "code": "needs_confirmation", "side_effect": side_effect, "page_loads": 0,
-                "next": "tell the user this in one sentence; only after their yes: view messages --confirm-read "
-                        "(`view badges` shows the unread count without opening anything)"}
+                "ask_user": CONSENT_QUESTIONS[seen_kind],
+                "next": f"ask the user this in their language; only after their yes to this one visit: the same command with --confirm-seen{hint}"}
     plan = {"mode": "view", "kind": args.target, "url": path, "rounds": args.rounds, "max_chars": args.max_chars}
     with store.single_action_lock():
         result = browser.run_engine(plan, timeout=180)
