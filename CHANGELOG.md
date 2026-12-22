@@ -1,7 +1,16 @@
 # Changelog
 
-**Current version:** 0.7.0  
-**Last updated:** 2026-12-22T08:04:57Z  
+**Current version:** 0.7.1  
+**Last updated:** 2026-12-22T08:17:49Z  
+
+---
+
+## [0.7.1] - 2026-12-22
+
+**PR:** #247  
+
+**Bug fixes**
+- A post or entry that was confirmed on the page is no longer reported as unknown when reading it back afterwards fails.
 
 ---
 
