@@ -39,6 +39,9 @@ CONSENT_QUESTIONS = {
                  "you read it. Shall I open it?"),
     "profile": "If I open this profile, its owner can see that you viewed it. Shall I open it?",
 }
+# 열어도 되는 첫 칸. 목록에 없는 주소는 어디로 넘어갈지 몰라 막음 (/pub, /comm 등은 남의 프로필로 넘어감)
+KNOWN_SECTIONS = ("", "feed", "in", "company", "school", "showcase", "search", "jobs", "posts", "pulse", "groups", "events",
+                  "mynetwork", "my-items", "notifications", "newsletters", "analytics", "dashboard", "messaging")
 MAX_ROUNDS = 20
 MAX_CHARS = 60000
 
@@ -47,7 +50,7 @@ def linkedin_path(url: str) -> str | None:
     """Full address or path > path with query on the site; None for another site"""
     parts = urlsplit(url)
     host = parts.hostname or ""
-    if host and host != urlsplit(recipes.base_url()).hostname and not host.endswith("linkedin.com"):
+    if host and host != urlsplit(recipes.base_url()).hostname and host != "linkedin.com" and not host.endswith(".linkedin.com"):
         return None
     if not parts.path.startswith("/"):
         return None
@@ -79,6 +82,9 @@ def target_path(args) -> str | dict:
     path = linkedin_path(args.url)
     if path is None:
         return refuse("--url must be a LinkedIn address or a path starting with /", "view page --url /...")
+    plain = recipes.plain_path(path.split("?")[0])
+    if plain is None or plain.split("/")[1] not in KNOWN_SECTIONS:
+        return refuse("that address is not one view can read safely", "use a plain address from the links of `view`")
     if args.target in ("profile", "company"):
         prefix = "/in/" if args.target == "profile" else "/company/"
         if not path.startswith(prefix):
@@ -87,19 +93,20 @@ def target_path(args) -> str | dict:
         if args.target == "profile":
             return base
         return base if args.tab == "home" else f"{base}{args.tab}/"
-    if any(mark in path for mark in ACTING_PATH_MARKS):
+    if any(mark in plain or mark in path.lower() for mark in ACTING_PATH_MARKS):
         return refuse("that address acts or edits; view only reads", "use the matching command of this skill")
-    if path.startswith("/messaging"):
+    if plain.split("/")[1] == "messaging":
         return refuse("messages have their own target", "view messages")
     return path
 
 
 def seen_by_others(path: str) -> str | None:
     """Kind of page whose visit another person notices; None for the user's own pages"""
-    if path.startswith("/messaging"):
+    parts = (recipes.plain_path(path.split("?")[0]) or "").split("/")
+    if len(parts) > 1 and parts[1] == "messaging":
         return "messages"
-    parts = path.split("?")[0].split("/")
-    if len(parts) > 2 and parts[1] == "in" and parts[2] not in ("", "me", store.settings()["expected_account"]):
+    own = ("", "me", (store.settings()["expected_account"] or "").lower())
+    if len(parts) > 2 and parts[1] == "in" and parts[2] not in own:
         return "profile"  # (`view page --url /in/...` 로 돌아가지 못함)
     return None
 
@@ -111,7 +118,7 @@ def command(args) -> dict:
     if not 0 <= args.rounds <= MAX_ROUNDS or not 500 <= args.max_chars <= MAX_CHARS or args.page < 1:
         return {"ok": False, "code": "bad_args", "error": f"--rounds 0-{MAX_ROUNDS}, --max-chars 500-{MAX_CHARS}, --page 1 or more"}
     seen_kind = seen_by_others(path)
-    side_effect = SIDE_EFFECTS.get(seen_kind or args.target) if not path.startswith("/in/") or seen_kind else None
+    side_effect = SIDE_EFFECTS.get(seen_kind or args.target) if not path.lower().startswith("/in/") or seen_kind else None
     # 상대에게 보이는 것은 되돌릴 수 없음: 사용자 동의 전에는 화면을 열지 않음
     if seen_kind and not args.confirm_seen:
         hint = " (`view badges` shows the unread count without opening anything)" if seen_kind == "messages" else ""

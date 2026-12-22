@@ -6,7 +6,7 @@ import json
 import os
 import re
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, unquote
 
 from linkedin_ops import store
 
@@ -112,12 +112,20 @@ def set_override(name: str, step_id: str | None, names: list[str] | None, url: s
     return load(name)
 
 
+def plain_path(path: str) -> str | None:
+    """Path as the site will read it (decoded, lower case) for guards; None when it can be read in more than one way"""
+    decoded = unquote(path)
+    if re.search(r"[\x00-\x20\\%]|//|(^|/)\.{1,2}(/|$)", decoded):
+        return None
+    return decoded.lower()
+
+
 def post_path(url: str) -> str:
     """A post address the user gave > path on the site. Only LinkedIn posts (or the fixture site)"""
     parts = urlsplit((url or "").strip())
     allowed = SITE_HOSTS if not is_local_site() else (*SITE_HOSTS, *LOCAL_HOSTS)
     if parts.hostname and parts.hostname not in allowed:
         raise RecipeError("url must be a linkedin.com post")
-    if not re.match(r"^/(feed/update/|posts/)", parts.path):
+    if plain_path(parts.path) is None or not re.match(r"^/(feed/update/|posts/)", parts.path):
         raise RecipeError("url must be a post address (/feed/update/... or /posts/...)")
     return parts.path + (f"?{parts.query}" if parts.query else "")
