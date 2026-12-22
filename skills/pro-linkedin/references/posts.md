@@ -1,6 +1,6 @@
 # Writing a 자랑하기 post
 
-Read before writing a post: `writing.md` (how to write). Which kind: `post-kinds.md`. Flow: `conversation.md`; examples: `post-examples.md`.
+Read before writing a post: `writing.md` and `writing-posts.md` (how to write). Which kind: `post-kinds.md`. Flow: `conversation.md`; examples: `post-examples.md`.
 
 `brag plan` gives the checked facts; **you write the post** in the user's own voice (`memory recall`, their earlier posts, what they typed). Then `brag check` (add `"said"`: their earlier posts and what they typed, so their own habits pass), then `brag preview`. Nothing is published before the user's yes.
 

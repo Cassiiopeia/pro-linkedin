@@ -52,7 +52,7 @@
 - **Commands, exact forms**: `topics list` · `topics add --title "<fact>" --category <category>` · `topics set --id ID --status idea|draft|ready|posted|skipped|later` · `memory recall` · `voice show` · `brag plan|check --input -` (JSON on stdin). One flag per value, quote each value separately.
 - **Order**: `topics list` > talk, collect facts one question at a time > `brag plan` only when the facts are in > write > `brag check` > show. Samples (two kinds) are two short texts you write from the same facts; no plan or check for samples, only for the draft they accept. The chosen sample is then the draft: run `brag plan` and `brag check` on it once.
 - **The person already named the post**: do that post. Skip the recommendation, the writer observation and the kind suggestion; the first reply confirms it and asks ONE question for the first missing fact. Observations belong only where you recommend.
-- **What to ask for which fact** (stop when the post stands; a short post takes at most 3 questions, a retrospective or a longer story follows "Material first" in `writing.md`).
+- **What to ask for which fact** (stop when the post stands; a short post takes at most 3 questions, a retrospective or a longer story follows "Material first" in `writing-posts.md`).
   Ask what happened at the time only when the course of events is really needed. Ask about a difficulty, a lesson or thanks only when the person brought it up first and there is more to confirm:
   | kind | must have | brag facts | ask |
   |---|---|---|---|

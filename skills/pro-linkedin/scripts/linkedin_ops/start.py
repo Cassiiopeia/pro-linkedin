@@ -30,6 +30,53 @@ def update_copy(name: str, value: str) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def _copy_row(section: str, values: dict):
+    """저장한 항목 > 프로필 사본의 (칸 이름, 한 줄, 이름) 모양"""
+    name = values.get("title") or values.get("name") or values.get("school")
+    if section == "experience":
+        return "experience", {"lines": [str(v) for v in (name, values.get("company")) if v]}, name
+    if section in ("projects", "awards"):
+        return section, {"name" if section == "projects" else "title": name}, name
+    return section, name, name
+
+
+def _row_name(row) -> str:
+    if isinstance(row, dict):
+        return row.get("name") or row.get("title") or next(iter(row.get("lines") or []), "")
+    return row
+
+
+def update_entries(entries: list[dict], is_removed: bool = False) -> None:
+    """profile set, form remove 로 바뀐 칸만 사본에 반영 (다음 대화가 같은 것을 다시 권하지 않게)"""
+    path = latest_profile()
+    if not path:
+        return
+    data = json.loads(path.read_text(encoding="utf-8"))
+    snapshot = data.setdefault("snapshot", {})
+    for entry in entries:
+        section, values = entry["section"], entry.get("values", {})
+        if section == "banner":
+            snapshot["has_custom_banner"] = True
+            continue
+        if section == "certificates":  # 사본에는 개수만 있음
+            step = -1 if is_removed else 0 if entry.get("change") else 1
+            snapshot["certification_count"] = max(0, snapshot.get("certification_count", 0) + step)
+            continue
+        key, row, name = _copy_row(section, values)
+        rows = snapshot.get(key, [])
+        old_name = entry.get("change") or name
+        kept = [r for r in rows if _row_name(r) != old_name and _row_name(r) != name]
+        if entry.get("change") and not name:  # 이름은 그대로 두고 설명만 고친 수정
+            continue
+        if not is_removed:
+            kept.append(row)
+        snapshot[key] = kept
+        for counted, count_name in (("featured", "featured_count"), ("education", "education_count")):
+            if key == counted:
+                snapshot[count_name] = len(kept)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def _profile() -> dict | None:
     path = latest_profile()
     if not path:

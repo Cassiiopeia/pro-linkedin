@@ -6,7 +6,7 @@ import json
 import secrets
 import time
 
-from linkedin_ops import form_session, history, realtest, recipes, store
+from linkedin_ops import form_session, history, realtest, recipes, start, store
 
 
 def _pending_path():
@@ -45,4 +45,5 @@ def remove(name: str, title: str | None, confirm: str | None) -> dict:
         return {**result, "ok": False}
     if not result["is_read_back"]:
         return {"ok": False, "code": "result_unknown", "error": "delete was pressed but the entry still shows", "next": f"form open {name} shows what is there now"}
+    start.update_entries([{"section": name, "values": {recipe.get("main_role", "title"): title}}], is_removed=True)
     return {"summary": f"{title!r} is gone from the list", "page_loads": result.get("page_loads", 0), "next": "tell the user it is taken out"}
