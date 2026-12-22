@@ -83,10 +83,10 @@ High. What its three findings are about, and what is true:
 
 | Item | State |
 |---|---|
-| Text posts, deleting your own posts, reading views, reactions and notifications | Run on real LinkedIn |
+| Text posts, a post with one picture, deleting your own posts, reading views, reactions and notifications | Run on real LinkedIn |
 | Posts, awards, certificates and education in one go (`profile apply`), with resume and undo data | Run on the test site |
-| Image posts, comments, replies, profile photo | Run on the test site |
-| Headline, About, banner, experience, skills, featured | Linkku writes the text and draws the banner; you paste them in |
+| Posts with several pictures, comments, replies, profile photo | Run on the test site |
+| Headline, About, banner, experience, skills, featured | Entered for you after one yes (`profile set`); saving is proven on the test site only |
 
 ## License
 
