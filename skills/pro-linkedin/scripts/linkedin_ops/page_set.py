@@ -118,7 +118,7 @@ def set_is_changed(page, plan: dict, item: dict) -> bool:
     if not form_count_title(page, title):
         return False
     text = normalize(str(values.get("description", "")))
-    if text[:SET_PROOF_CHARS] in normalize(page.inner_text("body")):
+    if text and text[:SET_PROOF_CHARS] in normalize(page.inner_text("body")):
         return True
     pencil = form_entry_button(page, title, r"^edit\b|수정|편집")
     if pencil is None:
