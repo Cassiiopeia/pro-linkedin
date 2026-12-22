@@ -87,6 +87,16 @@ def close_composer(page) -> None:
         raise StepFailed("composer_not_closed", "the composer is still open; check the window", step="composer")
 
 
+def restore_audience(page, choices: list[dict], wanted: dict) -> None:
+    """게시 범위를 '전체'로 넓힘 > 댓글 복원 > 게시 범위 복원. '1촌만'에서는 댓글 메뉴에 '누구나'가 없음 (#237)"""
+    visibility = next(step for step in choices if step["param"] == "visibility")
+    choose(page, visibility, {"visibility": "anyone"})
+    for step in choices:
+        if step is not visibility:
+            choose(page, step, wanted)
+    choose(page, visibility, wanted)
+
+
 def read_composer_audience(page, plan: dict) -> dict:
     """Open the composer, read (and with plan['restore'] set) the remembered audience, close it empty"""
     open_read(page, plan, "button")
@@ -96,8 +106,7 @@ def read_composer_audience(page, plan: dict) -> dict:
     require_empty_composer(page)
     choices = [step for step in plan["steps"] if step["do"] == "choose"]
     if plan.get("restore"):
-        for step in choices:
-            choose(page, step, plan["restore"])
+        restore_audience(page, choices, plan["restore"])
     found = {step["param"]: audience_of(page, step) for step in choices}
     close_composer(page)
     return {"ok": True, **found}

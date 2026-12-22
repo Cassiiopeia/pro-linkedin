@@ -56,8 +56,9 @@ def doctor_command(args) -> dict:
     missing = missing_credential()
     if missing:
         return {**missing, "checks": checks}
+    local_note = {"submits_note": "presses on a local test site are not counted"} if recipes.is_local_site() else {}
     return {"checks": checks, "cli": paths.cli_command(), "settings": _shown_settings(), "home": str(paths.home()), "base_url": recipes.base_url(),
-            "submits_last_24h": len(history.submit_times()), "next": "login"}
+            "submits_last_24h": len(history.submit_times()), **local_note, "next": "login"}
 
 
 def _shown_settings() -> dict:

@@ -15,6 +15,7 @@ PROFILE_URL = "/in/me/"
 COMPOSER_URL = "/feed/"
 READ_LIMIT = 500
 CHOICE_PARAMS = ("visibility", "comments")
+SELF_CHANGING_SECTIONS = ("Dashboard", "대시보드")  # LinkedIn 이 스스로 바꾸는 숫자 칸, 비교에서 제외
 FIND_TRIES = 6  # a new post can take a moment to show up in the own list
 FIND_PAUSE_SECONDS = 10
 
@@ -201,6 +202,8 @@ def differences(before: dict, now: dict) -> list[str]:
     rows = []
     for kind in ("posts", "sections"):
         for key in sorted(set(before[kind]) | set(now[kind])):
+            if kind == "sections" and key in SELF_CHANGING_SECTIONS:
+                continue
             if key not in now[kind]:
                 rows.append(f"{kind}: {key} is gone")
             elif key not in before[kind]:
