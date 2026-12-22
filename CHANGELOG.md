@@ -1,7 +1,21 @@
 # Changelog
 
-**Current version:** 0.5.0  
-**Last updated:** 2026-12-22T04:54:27Z  
+**Current version:** 0.5.1  
+**Last updated:** 2026-12-22T05:49:44Z  
+
+---
+
+## [0.5.1] - 2026-12-22
+
+**PR:** #236  
+
+**Bug fixes**
+- `profile apply` works again, including headline, About and posts.
+- `--resume` continues only a plan you already said yes to.
+- Undo and resume no longer pick an older entry or post as the new one.
+- `form press` cannot react, repost or endorse when no form is open.
+- A delete is reported as done only when the post's own page says it is gone.
+- Accounts whose profile address is not plain English letters can write.
 
 ---
 
