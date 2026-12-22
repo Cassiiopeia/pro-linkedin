@@ -335,6 +335,22 @@ def fill(page, plan: dict) -> dict:
             "screenshot": screenshot(page, plan)}
 
 
+def read_back(page, plan: dict, confirmed: bool) -> dict:
+    """확인된 결과의 되읽기 (그림, 게시글 본문). 실패해도 확인 결과는 유지 (#244)"""
+    kind = plan["success"]["kind"]
+    found: dict = {}
+    try:
+        if confirmed and (kind == "new_text" or (kind == "listed" and plan.get("image"))):
+            state = picture_state(page, plan)
+            if plan.get("image"):
+                found["picture"] = state
+        if "post_url" in plan:
+            found["post_page"] = read_post(page, plan["post_url"])
+    except Exception as error:
+        found["read_back_failed"] = type(error).__name__
+    return found
+
+
 def submit(page, plan: dict) -> dict:
     """One press of the final button. `pressed` tells the caller whether anything may have been sent"""
     check_login(page)
@@ -357,11 +373,7 @@ def submit(page, plan: dict) -> dict:
     try:
         button.click()
         confirmed = wait_for_confirmation(page, plan, before)
-        kind = plan["success"]["kind"]
-        state = picture_state(page, plan) if confirmed and (kind == "new_text" or (kind == "listed" and plan.get("image"))) else None
-        picture = {"picture": state} if state and plan.get("image") else {}
-        if "post_url" in plan:
-            picture["post_page"] = read_post(page, plan["post_url"])
+        picture = read_back(page, plan, confirmed)
         return {"ok": True, "pressed": True, "confirmed": confirmed, **picture, **({"post_url": plan["post_url"]} if "post_url" in plan else {}), "url_path": urlsplit(page.url).path,
                 "screenshot": screenshot(page, plan)}
     except Exception as error:
