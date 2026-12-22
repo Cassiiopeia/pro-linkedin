@@ -1,7 +1,16 @@
 # Changelog
 
-**Current version:** 0.7.5  
-**Last updated:** 2026-12-22T10:09:27Z  
+**Current version:** 0.7.6  
+**Last updated:** 2026-12-22T10:23:10Z  
+
+---
+
+## [0.7.6] - 2026-12-22
+
+**PR:** #265  
+
+**Bug fixes**
+- A saved repair address can only point at your own profile or the feed, so no page that someone else notices opens without your yes.
 
 ---
 
