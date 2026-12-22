@@ -20,6 +20,10 @@ def use_own_python() -> None:
     if target.exists() and Path(sys.prefix).resolve() != target.parent.parent.resolve() and "setup" not in sys.argv[1:2]:
         sys.exit(subprocess.call([str(target), str(Path(__file__).resolve()), *sys.argv[1:]]))
 
+
+if __name__ == "__main__":  # 아래 import 전에 넘김: 뒤에서 넘기면 모듈을 두 번 읽음
+    use_own_python()
+
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
 from linkedin_ops import banner, photo_sheet, set_preview, start, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, story, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
@@ -280,7 +284,6 @@ def main(argv: list | None = None) -> int:
 
 
 if __name__ == "__main__":
-    use_own_python()
     for stream in (sys.stdout, sys.stdin):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
