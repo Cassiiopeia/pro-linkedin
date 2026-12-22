@@ -33,6 +33,7 @@ A picture comes only when a step needs a look; it is for the user's chat.
 | Answer | Do |
 |---|---|
 | `form_not_open_yet`, `file_problem`, `button_not_found` | Choose from `buttons`: `form press "NAME"`, and `form press "NAME" --file FILE` for the one that takes a picture. Then `form fill --values -` with `{}` gives the code |
+| `not_pressed` | No form is open (only the section's opening buttons are pressed) or the button deletes or reaches people: `form open` the section again, or the user does it in the window |
 | `save_button` is null | `form fill --values - --button "NAME"` with `{}` |
 | `needs_yes` | That button may save: go through `form fill` and `form save` |
 | `not_saved_yet` | LinkedIn refused; read `complaints`, fix, fill again |

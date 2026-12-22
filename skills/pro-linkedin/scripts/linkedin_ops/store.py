@@ -1,6 +1,7 @@
 """Files pro-linkedin keeps outside the repo: settings (config.json `linkedin` section), local records and the lock"""
 from __future__ import annotations
 
+from urllib.parse import unquote
 import json
 import os
 import time
@@ -101,6 +102,7 @@ def parse_setting(key: str, raw: str):
     if key in CHOICES and raw not in CHOICES[key]:
         raise SettingError(f"{key} must be one of {', '.join(CHOICES[key])}")
     if key in TEXT_SETTINGS:
+        raw = unquote(raw)
         if not raw.replace("-", "").replace("_", "").isalnum():
             raise SettingError(f"{key} takes letters, digits, - and _")
         return raw

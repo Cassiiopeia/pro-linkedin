@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
-from linkedin_ops import commands, profile_apply, profile_apply_approved, store  # noqa: E402
+from linkedin_ops import browser, commands, profile_apply, profile_apply_approved, store  # noqa: E402
 
 
 class DiesAfterThePress(unittest.TestCase):
@@ -32,6 +32,18 @@ class DiesAfterThePress(unittest.TestCase):
             answer = profile_apply.apply(None, True, None)
         self.assertEqual(len(submits), 1)
         self.assertEqual(answer["code"], "entry_unknown")
+
+
+class OnlyAfterAYes(unittest.TestCase):
+    def test_resume_needs_a_yes_and_a_yes_reaches_the_form(self):
+        def engine(plan, timeout=120):
+            return {"ok": True, "url_path": "/feed/", "matched": {}, "switches": {}, "pressed": True, "confirmed": True, "posts": []}
+
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKEDIN_HOME": home}), \
+                mock.patch.object(browser, "run_engine", engine), mock.patch.object(profile_apply, "_wait_for_pace", return_value=None):
+            code = profile_apply.preview([{"action": "post", "values": {"text": "hello"}}])["confirm_code"]
+            self.assertEqual(profile_apply.apply(None, True, None)["code"], "not_confirmed")
+            self.assertEqual(profile_apply.apply(code, False, None)["done"], [1])
 
 
 if __name__ == "__main__":
