@@ -18,6 +18,12 @@ def view(*arguments: str) -> dict:
 
 
 class ViewGuards(unittest.TestCase):
+    def test_other_spellings_of_a_guarded_address_do_not_open(self):
+        for url in ("/IN/x/", "/in//x/", "/feed/../in/x/", "/%69n/x/", "/in%2fx/", "/feed/%2e%2e/in/x/", "/comm/in/x/", "/pub/x/",
+                    "/Messaging/", "https://www.linkedin.com/IN/x/", "//in/x/", "/posts/../in/x/"):
+            self.assertIn(view("page", "--url", url)["code"], ("needs_confirmation", "bad_args"), url)
+        self.assertEqual("bad_input", view("post", "--url", "/posts/../in/x/")["code"])  # 주소 거절
+
     def test_refused_without_opening_a_page(self):
         for arguments in (("messages",), ("profile", "--url", "/in/someone-else/"), ("page", "--url", "/in/someone-else/")):
             answer = view(*arguments)
