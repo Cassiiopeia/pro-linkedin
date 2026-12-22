@@ -5,6 +5,7 @@
 | What can be done | `actions`, `show <page action>` (post, cert-add ...; not for `profile` or `brag`) |
 | Publish or change | `prepare <action> --input -` (JSON on stdin) → show preview, one yes → `fill <draft>` (checks the form against it) → `submit <draft> --confirm <code>` |
 | Read | `read honors` · `read certifications` · `read comments --url <post>` |
+| Look anything up (feed, profiles, companies, search, messages) | `view <target>`; see `viewing.md` |
 | Own account | `read posts` · `read post-stats [--url <post>]` (latest post without it) · `read viewers` · `read notifications [--limit 20]` |
 | Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off); defaults from `config set --key post_visibility` / `post_comments` (both `connections`) |
 | Delete your own | `post-delete` {activity, quote} (ids from `read posts`) · `comment-delete` {url, author, quote} |

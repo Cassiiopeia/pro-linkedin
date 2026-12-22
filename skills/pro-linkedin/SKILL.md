@@ -1,7 +1,7 @@
 ---
 name: pro-linkedin
 version: "1.1"
-description: "링꾸 (Linkku) - decorate the user's own LinkedIn profile by conversation (banner, headline, About, featured, experience, 자랑하기 post), and manage their LinkedIn: post, comment, reply, awards, certifications, photo, delete own posts and comments, read viewers, post numbers and notifications, plan and draft posts in their voice. Nothing is published without the user's confirmation. Use for anything about the user's own LinkedIn (링꾸, 링크드인 꾸며줘, 프로필 꾸며줘, decorate my LinkedIn, 링크드인 글, 댓글, 수상 등록, 게시글 추천)."
+description: "링꾸 (Linkku) - decorate the user's own LinkedIn profile by conversation (banner, headline, About, featured, experience, 자랑하기 post), and manage their LinkedIn: post, comment, reply, awards, certifications, photo, delete own posts and comments, read viewers, post numbers and notifications, plan and draft posts in their voice, and look things up on LinkedIn read only: feed, a post in full, company pages and their notices, people profiles, search for people, companies, posts and jobs, invitations, connections, saved items, message list. Nothing is published without the user's confirmation. Use for anything about the user's own LinkedIn (링꾸, 링크드인 꾸며줘, 프로필 꾸며줘, decorate my LinkedIn, 링크드인 글, 댓글, 수상 등록, 게시글 추천, 링크드인 피드 보여줘, 게시글 보여줘, 공지 확인, 알림 확인, 회사 페이지, 사람 검색, 채용 검색, 메시지 목록)."
 ---
 
 # pro-linkedin
@@ -12,8 +12,9 @@ Run `python3 <this folder>/scripts/linkedin_cli.py <command>` (`setup` and `doct
 ## When to use
 
 The user's own LinkedIn: decorating the profile, writing and publishing posts, comments, replies, awards and certifications,
-deleting their own things, reading who viewed and post numbers. Not for other people's profiles, mass messaging, job
-applications or recruiting tools, and not for other sites' profiles (GitHub README, resume, blog).
+deleting their own things, reading who viewed and post numbers. Looking things up for them is included, read only and one page
+at a time (`references/viewing.md`). Not for collecting profiles, mass messaging, job applications or recruiting tools, and not
+for other sites' profiles (GitHub README, resume, blog).
 
 ## The first rule
 
@@ -47,6 +48,7 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 
 | The user wants | Start with | Read first |
 |---|---|---|
+| See or check anything: feed, a post, notices, notifications, a company, a person, search, jobs, invitations, messages ("보여줘", "확인해줘", "뭐 올라왔어") | `view` or `read` | `references/viewing.md` |
 | Just signed in; profile decorated, "링꾸해줘" | ask once, then `profile read`, then `recommend` | `start`, then `references/first-talk.md`, `references/writing.md` |
 | A retrospective or a longer post (회고, 후기, 겪은 일) | `memory recall`, then `story add` with what they said > look for real scenes > write > `story check` | `references/writing.md` |
 | A post, "올릴 거 있어?" | `topics list`, `memory recall` (`brag plan` only once the facts are in) | `references/writing.md`, `references/conversation.md`, `references/posts.md`, `references/post-kinds.md` |
