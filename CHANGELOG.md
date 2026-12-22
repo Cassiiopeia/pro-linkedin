@@ -1,7 +1,16 @@
 # Changelog
 
-**Current version:** 0.7.4  
-**Last updated:** 2026-12-22T10:07:51Z  
+**Current version:** 0.7.5  
+**Last updated:** 2026-12-22T10:09:27Z  
+
+---
+
+## [0.7.5] - 2026-12-22
+
+**PR:** #261  
+
+**Bug fixes**
+- The question before visiting another profile can no longer be skipped by writing the address differently.
 
 ---
 
