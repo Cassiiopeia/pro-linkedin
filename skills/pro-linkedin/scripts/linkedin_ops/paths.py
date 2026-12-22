@@ -31,5 +31,8 @@ def temp_dir(*parts: str) -> Path:
 
 def cli_command() -> str:
     """The command to paste into a terminal for this install (no `pro-linkedin` is on PATH after `npx skills add`)"""
+    installed_command = os.environ.get("PRO_LINKEDIN_COMMAND")
+    if installed_command:
+        return installed_command
     script = Path(__file__).resolve().parents[1] / "linkedin_cli.py"
     return f'{"python" if os.name == "nt" else "python3"} "{script}"'

@@ -31,6 +31,10 @@ Pick your agent. Every way installs the same `skills/pro-linkedin`, and every re
 | Cursor, GitHub Copilot and others | `npx skills add Cassiiopeia/pro-linkedin -g -a cursor` (or `-a github-copilot`, ...) | `npx skills update -g` |
 | Claude app (account plugins) | Customize > Plugins > Add > Add marketplace, enter `Cassiiopeia/pro-linkedin`, add `pro-linkedin` | Check for updates, or turn on Sync automatically |
 
+Then start with one sentence to your agent:
+
+> Decorate my LinkedIn profile.
+
 Linkku drives Chrome on your computer, so it runs in an agent on your computer. In the Claude app it is added to your account and synced to Claude Code; chat alone cannot open LinkedIn.
 
 Only the command, without a skill: `npm install -g pro-linkedin` (needs Node 18+ and Python 3.9+); update with `npm install -g pro-linkedin@latest`.
@@ -49,21 +53,6 @@ Want later sign-ins to run by themselves? `login --ask` offers to keep a Google 
 Requirements: Python 3.9+, Chrome (or Edge/Chromium), macOS, Windows or Linux.
 
 Site: <https://cassiiopeia.github.io/pro-linkedin/> · Help: [SUPPORT.md](SUPPORT.md)
-
-### About the installer's security rating
-
-`npx skills add` shows the ratings of [skills.sh](https://skills.sh/Cassiiopeia/pro-linkedin). Snyk rates this skill
-High. What its three findings are about, and what is true:
-
-- **Credentials (W007).** You may store a sign-in (Google or LinkedIn password). You type it yourself in your terminal
-  with hidden input, it goes into your system keychain, and the assistant never sees it. If you would rather store
-  nothing, sign in by hand in the window.
-- **Text written by others (W011).** The assistant reads comments, notifications and numbers on your own posts. Someone
-  could write text there that tries to steer it. The skill treats that text as data only and writes nothing without your
-  yes, but an AI model can still be fooled: read every preview before you say yes.
-- **Changes on your computer (W013).** It writes to your keychain (only if you store a sign-in), keeps files under
-  `~/.pro-linkedin/`, and opens its own browser window with a local debugging port. While that window is open, other
-  programs running on your computer could control it. `close` shuts it.
 
 ## What it is for
 
@@ -87,6 +76,21 @@ High. What its three findings are about, and what is true:
 | Posts, awards, certificates and education in one go (`profile apply`), with resume and undo data | Run on the test site |
 | Posts with several pictures, comments, replies, profile photo | Run on the test site |
 | Headline, About, banner, experience, skills, featured | Entered for you after one yes (`profile set`); saving is proven on the test site only |
+
+## About the installer's security rating
+
+`npx skills add` shows the ratings of [skills.sh](https://skills.sh/Cassiiopeia/pro-linkedin). Snyk rates this skill
+High. What its three findings are about, and what is true:
+
+- **Credentials (W007).** You may store a sign-in (Google or LinkedIn password). You type it yourself in your terminal
+  with hidden input, it goes into your system keychain, and the assistant never sees it. If you would rather store
+  nothing, sign in by hand in the window.
+- **Text written by others (W011).** The assistant reads comments, notifications and numbers on your own posts. Someone
+  could write text there that tries to steer it. The skill treats that text as data only and writes nothing without your
+  yes, but an AI model can still be fooled: read every preview before you say yes.
+- **Changes on your computer (W013).** It writes to your keychain (only if you store a sign-in), keeps files under
+  `~/.pro-linkedin/`, and opens its own browser window with a local debugging port. While that window is open, other
+  programs running on your computer could control it. `close` shuts it.
 
 ## License
 

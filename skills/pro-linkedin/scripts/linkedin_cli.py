@@ -5,6 +5,7 @@ Output is always JSON (ok, code, summary, next). Standard library only; extras i
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -33,7 +34,7 @@ BRIEF_KEYS = ("ok", "code", "summary", "next", "error", "draft", "preview", "con
 
 
 def build_parser() -> JsonArgumentParser:
-    parser = JsonArgumentParser(prog="linkedin_cli.py", description=__doc__)
+    parser = JsonArgumentParser(prog=os.environ.get("PRO_LINKEDIN_COMMAND", "linkedin_cli.py"), description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add(name: str, handler, help_text: str):
