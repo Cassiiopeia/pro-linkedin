@@ -247,8 +247,9 @@ def check_login(page) -> None:
 
 
 def page_key(url: str) -> str:
-    """Path to compare: LinkedIn replaces /in/me/ with the member's own name"""
-    return re.sub(r"^/in/[^/]+", "/in/me", urlsplit(url).path).rstrip("/")
+    """Path to compare: LinkedIn replaces /in/me/ with the member's own name, /feed/ with its first tab"""
+    path = re.sub(r"^/in/[^/]+", "/in/me", urlsplit(url).path).rstrip("/")
+    return re.sub(r"^/feed/(foryou|following)$", "/feed", path)
 
 
 def kept_fields(plan: dict) -> list[str]:
