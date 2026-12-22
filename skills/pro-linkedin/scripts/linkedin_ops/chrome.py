@@ -64,6 +64,14 @@ def endpoint() -> str | None:
     return None
 
 
+def is_home_redirected() -> bool:
+    """HOME 이 계정의 실제 홈과 다른지 (macOS 는 이 경우 로그인 키체인을 못 찾아 페이지 이동이 멈춤, #31)"""
+    if sys.platform != "darwin":
+        return False
+    import pwd
+    return os.path.realpath(os.path.expanduser("~")) != os.path.realpath(pwd.getpwuid(os.getuid()).pw_dir)
+
+
 def start() -> str:
     running = endpoint()
     if running:
@@ -79,6 +87,8 @@ def start() -> str:
                  "--disable-backgrounding-occluded-windows"]
     if not settings["headed"]:
         arguments.append("--headless=new")
+    if is_home_redirected():  # 임시 홈에서는 실제 키체인 대신 메모리 키체인 (창을 닫으면 저장한 로그인은 유지 안 됨)
+        arguments.append("--use-mock-keychain")
     if os.environ.get("PRO_LINKEDIN_NO_SANDBOX"):
         arguments.append("--no-sandbox")
     detached = ({"creationflags": 0x00000008 | 0x00000200} if sys.platform == "win32"

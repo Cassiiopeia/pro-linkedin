@@ -46,8 +46,6 @@
 
 필요한 것: Python 3.9+, Chrome(또는 Edge/Chromium), macOS, Windows, Linux.
 
-알려진 한계(초기 버전): `HOME` 을 빈 폴더로 바꾸면 스킬의 브라우저가 동작하지 않으므로([#31](https://github.com/Cassiiopeia/pro-linkedin/issues/31)) 실제 `HOME` 으로 실행하세요.
-
 사이트: <https://cassiiopeia.github.io/pro-linkedin/>, 도움말: [SUPPORT.md](SUPPORT.md)
 
 ### 설치 화면의 보안 평가 안내
