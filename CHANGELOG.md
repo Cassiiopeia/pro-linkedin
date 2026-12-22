@@ -1,7 +1,16 @@
 # Changelog
 
-**Current version:** 0.7.2  
-**Last updated:** 2026-12-22T09:34:05Z  
+**Current version:** 0.7.3  
+**Last updated:** 2026-12-22T09:54:20Z  
+
+---
+
+## [0.7.3] - 2026-12-22
+
+**PR:** #256  
+
+**Bug fixes**
+- Posting works again after LinkedIn started sending the feed to a new address.
 
 ---
 
