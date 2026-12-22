@@ -9,6 +9,8 @@ from linkedin_ops import adcheck, brag, natural, profile_check
 RULES_PATH = Path(__file__).with_name("profile_text_rules.json")
 SENTENCE_END = re.compile(r"[.!?。]|\n")
 WORD = re.compile(r"\w+")
+LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z0-9+#.]*")
+HANGUL = re.compile(r"[가-힣]")
 PUNCTUATION = re.compile(r"[\s.,!?·|:;\-—'\"]+")
 
 
@@ -56,6 +58,19 @@ def build_plan(plan_input: dict) -> dict:
             "next": "write the variants in the user's voice (SKILL.md, Writing headline and About), run `profile text-check`"}
 
 
+def _latin_words(text: str) -> dict:
+    """lower-case > as written; a sentence-ending dot is not part of the word"""
+    return {word.rstrip(".").lower(): word.rstrip(".") for word in LATIN_WORD.findall(text)}
+
+
+def _names_not_given(text: str, source: str, tool_words: list) -> list[str]:
+    """Tool and product names the user never gave. Korean text: every Latin word; English text: known tool names"""
+    words, known = _latin_words(text), _latin_words(source)
+    is_korean = bool(HANGUL.search(text))
+    return [written for word, written in words.items()
+            if len(word) > 1 and word not in known and (is_korean or word in tool_words)]
+
+
 def _first_sentence(text: str) -> str:
     return SENTENCE_END.split(text.strip(), 1)[0]
 
@@ -85,6 +100,8 @@ def _check_one(kind: str, text: str, level: str, facts: dict, banner_text: str, 
     for word in brag.load_types()["check"]["boasting_words"]["ko"] + brag.load_types()["check"]["boasting_words"]["en"]:
         if word in lowered:
             flag("boasting_word", word)
+    for name in _names_not_given(text, f"{source}\n{said}", rules["tool_words"]):
+        flag("name_not_in_facts", f"'{name}' is not in the facts or the user's words")
     for opener in level_rules["weak_about_openers"]:
         if kind == "about" and lowered.startswith(opener):
             flag("weak_opener", opener)
