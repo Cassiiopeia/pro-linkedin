@@ -1,6 +1,6 @@
 {
   "name": "pro-linkedin",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "description": "Manage your own LinkedIn by talking to your AI agent: decorate your profile, post and reply in your voice, read your numbers. Drafts first; nothing is published until you confirm.",
   "skills": "./skills/"
 }
