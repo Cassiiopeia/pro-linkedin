@@ -1,7 +1,20 @@
 # Changelog
 
-**Current version:** 0.7.6  
-**Last updated:** 2026-12-22T10:23:10Z  
+**Current version:** 0.8.0  
+**Last updated:** 2026-12-22T14:08:39Z  
+
+---
+
+## [0.8.0] - 2026-12-22
+
+**PR:** #268  
+
+**Bug fixes**
+- After cards, skills or other entries are saved or removed, a later talk no longer offers the same item again.
+- The sign-in message says again that the first sign-in happens once at the computer, and the phone is enough after that.
+
+**Improvements**
+- A first talk about a profile loads less than half as much text.
 
 ---
 
