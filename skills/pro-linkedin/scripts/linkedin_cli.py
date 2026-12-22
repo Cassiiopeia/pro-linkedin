@@ -25,7 +25,7 @@ if __name__ == "__main__":  # 아래 import 전에 넘김: 뒤에서 넘기면 �
     use_own_python()
 
 from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
-from linkedin_ops import banner, photo_sheet, set_preview, start, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, story, writing_commands  # noqa: E402
+from linkedin_ops import banner, photo_sheet, set_preview, start, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, story, view_commands, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
@@ -89,6 +89,16 @@ def build_parser() -> JsonArgumentParser:
                                        "notifications"])
     read.add_argument("--url", help="post address or number (comments, post-stats)")
     read.add_argument("--limit", type=int, default=20, help="rows of posts or notifications (1-100)")
+    view = add("view", view_commands.command, "read any LinkedIn page: feed, profiles, company pages, search, posts, messages; nothing is written")
+    view.add_argument("target", choices=view_commands.TARGETS)
+    view.add_argument("--url", help="profile, company, post, page: address or path")
+    view.add_argument("--query", help="search: words to look for")
+    view.add_argument("--type", choices=list(view_commands.SEARCH_TYPES), default="all", help="search: what to look for")
+    view.add_argument("--page", type=int, default=1, help="search: result page")
+    view.add_argument("--tab", choices=view_commands.COMPANY_TABS, default="home", help="company: which tab")
+    view.add_argument("--rounds", type=int, default=3, help="screens to scroll down (0-20)")
+    view.add_argument("--max-chars", type=int, default=12000, help="longest text returned")
+    view.add_argument("--confirm-read", action="store_true", help="messages: the user agreed that opening may mark them read")
     add("drafts", commands.drafts_command, "list drafts")
     add("discard", commands.discard_command, "remove a draft").add_argument("draft")
     add("history", commands.history_command, "recent runs, what worked and notes")

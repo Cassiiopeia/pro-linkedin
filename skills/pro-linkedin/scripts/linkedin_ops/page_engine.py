@@ -406,7 +406,7 @@ def run(page, plan: dict) -> dict:
             refusal = member_refusal(page, plan)
             if refusal:
                 return refusal
-        modes = {"fill": fill, "submit": submit, "read": read, "status": status, "collect": globals().get("collect"),
+        modes = {"fill": fill, "submit": submit, "read": read, "status": status, "view": globals().get("view_page"), "collect": globals().get("collect"),
                  "probe": globals().get("probe")}
         if plan["mode"] == "member":  # who is signed in; the caller compares and never prints it
             member = signed_in_member(page, plan["base"])

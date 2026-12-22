@@ -10,6 +10,7 @@ experience, and shows before and after side by side. You say yes, and it goes up
 - **Decorate your profile**: banner, headline, About, featured, experience, and a post to announce what you are proud of
 - **Write in your voice**: posts, comments and replies drafted from your own projects and the way you talk
 - **See what landed**: views, reactions, comments, and who visited your profile
+- **Just ask**: your feed, a company's notices, someone's profile, a search for people, posts or jobs, read one page at a time
 - **You decide**: every change is shown first, and only what you approve is published
 
 [한국어](README.ko.md) · [Website](https://cassiiopeia.github.io/pro-linkedin/) · [Milestones](https://github.com/Cassiiopeia/pro-linkedin/milestones)
@@ -68,6 +69,7 @@ High. What its three findings are about, and what is true:
 
 - Post, comment, reply, and keep awards and certifications up to date
 - See who viewed your profile and how your posts did
+- Look anything up, read only: feed, company pages, profiles, search, invitations, saved items ([what it can read](skills/pro-linkedin/references/viewing.md))
 - Turn your projects and recent work into a backlog of posts, grouped into series, drafted in your voice
 - Learn from your edits and feedback on drafts, kept on your computer, so the next draft needs fewer changes
 
