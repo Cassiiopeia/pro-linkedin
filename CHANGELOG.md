@@ -1,7 +1,17 @@
 # Changelog
 
-**Current version:** 0.8.0  
-**Last updated:** 2026-12-22T14:08:39Z  
+**Current version:** 0.8.1  
+**Last updated:** 2026-12-22T16:33:41Z  
+
+---
+
+## [0.8.1] - 2026-12-22
+
+**PR:** #270  
+
+**Bug fixes**
+- Undo now covers every entry that a plan added, also when two sections give their entries the same id.
+- If a saved change has no undo record, nothing further is saved and you are told.
 
 ---
 
