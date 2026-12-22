@@ -47,7 +47,7 @@ Want later sign-ins to run by themselves? `login --ask` offers to keep a Google 
 
 Requirements: Python 3.9+, Chrome (or Edge/Chromium), macOS, Windows or Linux.
 
-Known limits (early release): `pro-linkedin --version` is not supported yet ([#34](https://github.com/Cassiiopeia/pro-linkedin/issues/34)); the skill's browser does not work when `HOME` is redirected to an empty folder ([#31](https://github.com/Cassiiopeia/pro-linkedin/issues/31)), so run it with your real `HOME`.
+Known limits (early release): the skill's browser does not work when `HOME` is redirected to an empty folder ([#31](https://github.com/Cassiiopeia/pro-linkedin/issues/31)), so run it with your real `HOME`.
 
 Site: <https://cassiiopeia.github.io/pro-linkedin/> · Help: [SUPPORT.md](SUPPORT.md)
 

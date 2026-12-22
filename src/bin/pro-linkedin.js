@@ -3,6 +3,12 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 
+// 버전 원본은 package.json 하나 (#34)
+if (["--version", "-V"].includes(process.argv[2])) {
+  console.log(`pro-linkedin ${require("../../package.json").version}`);
+  process.exit(0);
+}
+
 const script = path.join(__dirname, "..", "..", "skills", "pro-linkedin", "scripts", "linkedin_cli.py");
 for (const python of process.platform === "win32" ? ["python", "py", "python3"] : ["python3", "python"]) {
   const probe = spawnSync(python, ["-c", "import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)"]);
