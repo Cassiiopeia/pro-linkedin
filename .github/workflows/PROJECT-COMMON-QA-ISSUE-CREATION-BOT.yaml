@@ -88,7 +88,7 @@ jobs:
       # The posted text is built by .github/scripts/qa_bot_messages.py in the version.yml language (options.language) (#787).
       # Fetch only the needed files. Settings are read from the default branch, so a PR cannot swap the language.
       - name: Check out the message module
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           sparse-checkout: |
             .github/scripts
