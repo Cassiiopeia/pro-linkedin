@@ -1,7 +1,21 @@
 # Changelog
 
-**Current version:** 0.5.1  
-**Last updated:** 2026-12-22T05:49:44Z  
+**Current version:** 0.6.0  
+**Last updated:** 2026-12-22T06:20:30Z  
+
+---
+
+## [0.6.0] - 2026-12-22
+
+**PR:** #241  
+
+**Bug fixes**
+- The real-account test now puts the composer's comment setting back and no longer reports LinkedIn's own dashboard counters as a change.
+- On macOS the browser no longer hangs when `HOME` points somewhere else.
+- `doctor` now says that presses on a local test site are not counted.
+
+**Documentation**
+- Added a page about the architecture and data formats.
 
 ---
 
