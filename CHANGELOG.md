@@ -1,7 +1,19 @@
 # Changelog
 
-**Current version:** 0.7.3  
-**Last updated:** 2026-12-22T09:54:20Z  
+**Current version:** 0.7.4  
+**Last updated:** 2026-12-22T10:07:51Z  
+
+---
+
+## [0.7.4] - 2026-12-22
+
+**PR:** #259  
+
+**Bug fixes**
+- The npm command names itself in usage and next-step messages
+
+**Documentation**
+- The README starts with one sentence to say to the agent
 
 ---
 
