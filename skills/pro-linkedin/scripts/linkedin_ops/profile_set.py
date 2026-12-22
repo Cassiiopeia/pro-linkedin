@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, form_session, history, paths, realtest, recipes, set_plan, store
+from linkedin_ops import browser, form_session, history, paths, realtest, recipes, set_plan, start, store
 
 VALUE_NAMES = {"link": "url", "picture": "image", "issuing_organization": "organization"}  # 다른 명령의 이름 > 계획의 이름
 DONE = ("saved", "already_there")
@@ -203,6 +203,8 @@ def run(confirm: str | None, is_resume: bool, names: dict, retry: int | None) ->
         return {**result, "ok": False}
     for name, facts in result["sections"].items():
         form_session.learn(name, list_way=facts.get("list_way"))
+    saved_now = {row["n"] for row in todo}
+    start.update_entries([e for e in state["entries"] if e["n"] in saved_now and e["status"] in DONE])
     return _answer(state, recipes_of, result, round(time.time() - started, 1))
 
 

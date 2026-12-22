@@ -54,7 +54,7 @@ def _answer(title: str, story: dict, rules: dict) -> dict:
             "summary": f"{len(story['items'])} item(s) kept" + (f", missing: {', '.join(gaps)}" if gaps else ", ready to write"),
             "next": ("look in `look_first` yourself, `story add` what you find, then ask `ask_user` only if it is still missing; "
                      "they do not know: `story add` with \"no_answer\": [part]") if gaps
-            else "write the post from these items (references/writing.md), then `story check`"}
+            else "write the post from these items (references/writing.md, writing-posts.md), then `story check`"}
 
 
 def add(data: dict) -> dict:
