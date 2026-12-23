@@ -1,6 +1,6 @@
 # Writing a post or a longer text
 
-Read with `writing.md`, before a post, a retrospective, a story or a long spoken message.
+Read with `writing.md`, before a post, a retrospective, a story or a long spoken message. In Korean read `korean-voice.md` first: how people write, what gives a machine away, and where to find this person's own voice.
 
 ## The way of a post (retrospective, story, anything longer than a few lines)
 
@@ -70,7 +70,7 @@ They give you thoughts in the order they came. Your work is the order and the se
 
 앱은 간단했지만 대회는 그렇지 않았다. 내야 할 서류가 생각보다 훨씬 많았고, 하나를 끝내면 다음 것이 기다리고 있었다. 벅찼지만 어떻게든 하나씩 따라갔다.
 
-그동안은 기능을 많이 넣으면 좋은 앱이라고 생각했다. 가게 사장님 세 분을 만나고 나서 생각이 바뀌었다. 바쁜 시간에 버튼 두 개를 누를 여유가 없다고 하셨다. 그날 화면 네 개를 지웠다.
+그동안은 기능을 많이 넣으면 좋은 앱이라고 생각했는데, 가게 사장님들을 만나 보니 바쁜 시간에는 버튼 두 개를 누를 여유도 없다고 하셨다. 그 말씀을 듣고 정말 많은 화면을 지웠다. (아까웠다)
 
 상은 받지 못해 아쉽다. 그래도 두 가게는 지금도 빵지도를 쓰고 있다. 대회용으로 끝내지 않고 계속 만들어 보려고 한다.
 ```

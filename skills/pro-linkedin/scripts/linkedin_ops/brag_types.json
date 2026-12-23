@@ -298,11 +298,11 @@
    "en": 20
   },
   "max_characters": {
-   "ko": 1200,
-   "en": 1800
+   "ko": 2600,
+   "en": 2800
   },
-  "max_emoji": 2,
-  "max_first_line_characters": 70,
+  "max_emoji": 6,
+  "max_first_line_characters": 110,
   "boasting_words": {
    "ko": [
     "최고",
@@ -335,33 +335,12 @@
    "그러다",
    "결국"
   ],
-  "call_to_action_words": [
-   "알려 주세요",
-   "알려주세요",
-   "댓글",
-   "공유해",
-   "팔로우",
-   "함께해요",
-   "어떻게 생각",
-   "여러분"
-  ],
+  "call_to_action_words": ["댓글", "팔로우", "함께해요", "어떻게 생각"],
   "short_note_below": {
    "ko": 30,
    "en": 60
   },
-  "filler_words": [
-   "먼저",
-   "이미",
-   "벌써",
-   "정말",
-   "드디어",
-   "무사히",
-   "열심히",
-   "꾸준히",
-   "지금은",
-   "단계예요",
-   "봐 줬어요"
-  ]
+  "filler_words": ["이미", "무사히", "열심히", "꾸준히", "단계예요", "봐 줬어요"]
  },
  "card_max_words": 6
 }

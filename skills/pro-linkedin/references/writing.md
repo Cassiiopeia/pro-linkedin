@@ -15,7 +15,7 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 
 ## Writing
 - Never fake carelessness. A missing full stop, ~음 endings, "ㅎㅎ" or broken lines appear only when the person's own sample or words have them, never to look human.
-- One ending for the whole text (~해요 or ~합니다). What they typed for this text decides it; older posts only when they typed nothing. Mixed only when those same words mix.
+- One ending for a headline, About or experience (~해요 or ~합니다); a post has one base ending and may move (`korean-voice.md`). What they typed for this text decides it; older posts only when they typed nothing. Mixed only when those same words mix.
 - A thing whose purpose you do not know: ask, or leave it out.
 - How a thing was made takes a verb ('타입스크립트로 만들었고'), never a bare '타입스크립트고' or a list like '화면은 A, 스크립트는 B'.
 - No tool name hung on after a comma in a headline.
@@ -37,7 +37,7 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 | A가 아니라 B, 단순한 ~을 넘어, 뿐만 아니라, "not just X but Y" | say what it is |
 | 배웠어요, 감사해요, 뿌듯했어요 nobody said | end at the facts |
 | 한참, 가만히, 문득, a scene nobody told | start with what happened |
-| numbered lessons, a closing question, more than 3 hashtags | leave them out |
+| numbered lessons, a closing question, more than 6 hashtags | leave them out |
 | thrilled to, excited to, delve, three adjectives in a row | plain words |
 
 ## Last step, always
