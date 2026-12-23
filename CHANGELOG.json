@@ -1,14 +1,33 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-23T22:36:46Z",
-    "currentVersion": "0.10.1",
+    "lastUpdated": "2026-12-23T22:37:58Z",
+    "currentVersion": "0.10.2",
     "projectType": "node",
     "projectTypes": [
       "node"
     ],
-    "totalReleases": 16
+    "totalReleases": 17
   },
   "releases": [
+    {
+      "version": "0.10.2",
+      "project_type": "node",
+      "project_types": [
+        "node"
+      ],
+      "date": "2026-12-23",
+      "pr_number": 301,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release notes\n\n* **Bug fixes**\n  * Drafts no longer add exclamation marks or emoji you never use, even before your own posts are read",
+      "parsed_changes": {
+        "bug_fixes": {
+          "title": "Bug fixes",
+          "items": [
+            "Drafts no longer add exclamation marks or emoji you never use, even before your own posts are read"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.10.1",
       "project_type": "node",

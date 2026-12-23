@@ -1,7 +1,16 @@
 # Changelog
 
-**Current version:** 0.10.1  
-**Last updated:** 2026-12-23T22:36:46Z  
+**Current version:** 0.10.2  
+**Last updated:** 2026-12-23T22:37:58Z  
+
+---
+
+## [0.10.2] - 2026-12-23
+
+**PR:** #301  
+
+**Bug fixes**
+- Drafts no longer add exclamation marks or emoji you never use, even before your own posts are read
 
 ---
 
