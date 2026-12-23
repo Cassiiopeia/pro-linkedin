@@ -27,8 +27,9 @@ or when the check says `machine_signs_old` (90 days). Old lists on the web are n
 Short posts are weaker ground: of 13 posts by people under 400 characters 2 were flagged, and no model text that short was in the sample.
 The person's own numbers and words do not count when the material is given.
 
-Rules that did not tell people from models became notes in posts and comments (people / models): 직접 10% / 12%, A가 아니라 B 16% / 13%,
-two 의 14% / 2%. A staged scene (4% / 17%) is still refused.
+Rules that did not tell people from models became notes in posts and comments (people / models): A가 아니라 B 16% / 13%,
+two 의 14% / 2%. A staged scene (4% / 17%) is still refused. 직접 (10% / 12%) tells nobody
+apart either, but the owner of this skill does not want it in a draft: it is refused unless the person said it.
 
 Notes on the same 162 texts: `particle` had no false alarm and found every wrong particle put in on purpose; the texts themselves had none.
 `short_run` came up in 1 post by a person (wrong) and 6 by models (4 fair, 2 a matter of taste). It stays a note.

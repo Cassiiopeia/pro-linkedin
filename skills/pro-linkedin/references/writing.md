@@ -29,7 +29,7 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 
 ## Never (the check refuses them; words the person wrote themselves pass)
 
-In posts and comments the rows on 직접, two 의, A가 아니라 B and the translated particles are notes, not refusals: people write them as often as models do
+In posts and comments the rows on two 의, A가 아니라 B and the translated particles are notes, not refusals: people write them as often as models do
 (50 posts by people, issue 276). Look at each one, keep it when it is how this person talks.
 
 | Not this | Instead |
