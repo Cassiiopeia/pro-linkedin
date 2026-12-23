@@ -46,11 +46,11 @@ def check(text: str, banned: list[str] | None = None, said: str = "") -> list[di
         flags.append(("mentions_ai_tool", "keep only if the user asked for it"))
     if bullets >= 4 and bullets > len(lines) / 2:
         flags.append(("feature_list", "mostly bullet lines; tell what happened and why it mattered"))
-    if len(re.findall("[\U0001F300-\U0001FAFF✀-➿]", text)) > 5:
-        flags.append(("many_emoji", "more than five"))
-    if len(re.findall(r"#\w+", text)) > 4:
-        flags.append(("many_hashtags", "keep four or fewer"))
-    if len(text) > 1800:
+    if len(re.findall("[\U0001F300-\U0001FAFF✀-➿]", text)) > 6:
+        flags.append(("many_emoji", "more than six"))
+    if len(re.findall(r"#\w+", text)) > 10:
+        flags.append(("many_hashtags", "keep ten or fewer"))
+    if len(text) > 2600:
         flags.append(("long", f"{len(text)} characters"))
     first = lines[0] if lines else ""
     if len(first) > 150:

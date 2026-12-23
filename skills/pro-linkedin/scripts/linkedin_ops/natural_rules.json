@@ -1,9 +1,9 @@
 {
   "_note": "Single source of the natural-text rules (issue 124): every text check reads this file. Words the person wrote themselves always pass. kinds: post, headline, about, experience, comment, banner, doc (README, site, UI strings)",
-  "max_hashtags": 6,
+  "max_hashtags": 10,
   "symbols": {"characters": "·・‧･⋅∙•—→", "hint": "use a comma, 와/과 or 'and', or write two sentences"},
   "words": [
-    {"id": "word_directly", "regex": "직접", "hint": "drop it, or say which part: '어떤 부분을 맡으셨어요?'"},
+    {"id": "word_directly", "hint_only_kinds": ["post", "comment"], "regex": "직접", "hint": "drop it, or say which part: '어떤 부분을 맡으셨어요?'"},
     {"id": "word_title", "is_only_against_said": true, "regex": "백엔드|프론트엔드|풀스택|[Bb]ack-?[Ee]nd|[Ff]ront-?[Ee]nd|[Ff]ull-?[Ss]tack", "hint": "never sharpen a job title on your own: keep their word, or ask '백엔드 개발자라고 써도 될까요?'"}
   ],
   "translation_style": [
@@ -20,7 +20,7 @@
     "hint": "unpack it with a verb: '서비스 성능 개선 경험' > '서비스를 빠르게 만들었어요'"
   },
   "patterns": [
-    {"id": "not_a_but_b", "regex": "아니라(?![서고면])", "hint": "say only what it is"},
+    {"id": "not_a_but_b", "hint_only_kinds": ["post", "comment"], "regex": "아니라(?![서고면])", "hint": "say only what it is"},
     {"id": "beyond", "hint_only_kinds": ["post", "comment"], "regex": "(단순한|단순히).{0,30}(넘어|아니)|[을를] 넘어(?!가|오)|뿐만 아니라", "hint": "say the thing once, without the build-up"},
     {"id": "wish_to_leave", "group": "wish", "is_checked_even_if_said": true, "kinds": ["post", "headline", "about", "experience", "banner"], "regex": "(옮기|이직|전직|퇴사)[^.\\n]{0,12}(싶|준비|희망|고민)|이직 준비|구직|(일자리|직장|인턴( 자리| 기회)?|새 (회사|자리|기회))[을를]? ?(찾|구해|구하|희망|하고 싶)|연봉|퇴사 (이유|사유)|(?i:open to work|looking for [^.\\n]{0,30}(job|role|position|internship|opportunit)|seeking [^.\\n]{0,30}(job|role|position|internship))", "hint": "the current employer can read this: ask first, and show the version without it"},
     {"id": "lesson_not_given", "group": "lesson", "regex": "배웠|깨달았|깨닫게|교훈", "kinds": ["post", "about", "experience"], "hint": "end at the facts; a lesson only when the person said one"},
@@ -38,20 +38,38 @@
   "closing_question_kinds": ["post", "about", "experience"],
   "same_ending_kinds": ["post", "about", "experience", "comment"],
   "same_ending": {"count": 3, "ending_characters": 2, "length_slack": 4, "length_slack_ratio": 0.2},
+  "particles": {
+    "_note": "Particle after an English name follows how it is said in Korean (notes only). Capital names: the last letter; words: the lists",
+    "letters_with_final": "LMNR", "words_with_final": ["Spring", "Python", "JSON", "Slack", "Notion", "LinkedIn", "Zoom", "Google", "Excel", "Amazon", "Kotlin", "app", "web", "Vercel", "Mac", "Facebook"],
+    "words_without_final": ["GitHub", "README", "Docker", "React", "Flutter", "Java", "Figma", "Claude", "Codex", "Gemini", "Jenkins", "Redis", "Linux", "iOS", "Android", "DevOps", "SaaS", "Firebase", "Cursor", "JavaScript", "TypeScript", "Swift", "Naver", "Kakao"],
+    "words_with_rieul": ["Google", "Excel", "Vercel"], "letters_with_rieul": "LR",
+    "pairs": {"을": "를", "은": "는", "이": "가", "과": "와", "으로": "로"}
+  },
+  "short_run": {"count": 3, "max_characters": 22, "hint": "short sentences in a row: join the ones that are cause and result or one after the other"},
   "machine_signs": {
     "_note": "Signs that a Korean post was written by a current model (issue 276). Measured, not taken from old lists: models change fast. Measure again with tools/voice_study.py, then set checked_on",
-    "checked_on": "2026-12-24", "refresh_after_days": 90, "models": "Claude Opus 5.6, Sonnet 5.6, Haiku 5.5",
-    "kinds": ["post"], "min_sentences": 6, "max_signs": 3,
+    "checked_on": "2026-12-24", "refresh_after_days": 90, "models": "Claude Sonnet 5.6 and Haiku 5.5, GPT (Codex CLI 0.177), Gemini (Antigravity CLI)",
+    "kinds": ["post"], "min_sentences": 6, "max_signs": 4,
     "signs": [
       {"id": "no_long_sentence", "long_characters": 60, "min_long_sentences": 2, "or_one_of_characters": 75, "hint": "one fact per sentence: join cause, result and order where they belong together, split where the subject changes"},
-      {"id": "spotless", "max": 0, "regex": "!|:\\)|ㅎㅎ|ㅋㅋ|\\^\\^|\\.\\.|…|~(?!\\d)|\\([^)\\n]*[가-힣][^)\\n]*\\)|[🌀-🫿]", "hint": "no !, :), emoji or bracket anywhere: does this person write like that?"},
       {"id": "too_many_counts", "min_per_100_words": 2.0, "regex": "(?:한|두|세|네|다섯|여섯|몇|\\d+) ?(?:가지|번|명|개(?!월)|달|주|분|줄|시간|년)|\\d+ ?일", "hint": "many exact counts: keep the ones that are true and make the story, drop the decoration"},
       {"id": "staged_quotes", "min": 2, "regex": "[\"“][^\"”\\n]+[\"”]", "hint": "at most one quoted line, and only what somebody really said"},
       {"id": "not_but", "min": 1, "regex": "아니라|아니었습|아니에요|아니었어", "hint": "say what it is"},
       {"id": "geodeunyo", "min": 1, "regex": "거든요", "hint": "~거든요 is rare in people's posts: only if this person says it"},
       {"id": "no_wish", "max": 0, "regex": "고 ?싶|것 ?같", "hint": "no wish and no guess of the person (~하고 싶습니다, ~인 것 같습니다)"},
-      {"id": "no_degree", "max": 1, "regex": "정말|너무|참 |워낙|굉장히|진짜|훌륭|많은", "hint": "nothing is stressed: what did the person stress?"}
+      {"id": "no_degree", "max": 1, "regex": "정말|너무|참 |워낙|굉장히|진짜|훌륭|많은", "hint": "nothing is stressed: what did the person stress?"},
+      {"id": "even_sentences", "seen_in": "all", "max_length_variation": 0.5, "hint": "sentences are all about as long: let one run and one stop short"},
+      {"id": "even_paragraphs", "seen_in": "GPT, Gemini", "max_paragraph_variation": 1.0, "hint": "paragraphs are all about as long: give the main one room"},
+      {"id": "model_phrases", "seen_in": "all", "min_phrases": 2, "hint": "phrases models like: say it the way this person would"},
+      {"id": "many_model_phrases", "seen_in": "all", "min_phrases": 4, "hint": "a text full of them: write the passage new"}
     ],
+    "phrases": {
+      "_note": "regex > the models that used it far more than people did",
+      "저 역시": "GPT", "조금씩": "GPT", "과정에서": "GPT", "고민을": "GPT", "비슷한 (고민|경험|상황)": "GPT", "오래 (기억|남)": "GPT", "분들께": "GPT, Gemini",
+      "편하게": "Gemini, Claude", "거창": "Gemini", "훨씬": "Gemini", "제일": "Gemini", "딱 ": "Gemini", "솔직히": "Gemini, Claude", "묵묵히": "Gemini", "사실이": "Gemini",
+      "처음엔": "Claude", "생각보다": "Claude, Gemini", "댓글(에|로)": "Claude, Gemini", "더라고요": "Claude", "['\"”]\\s?라고": "Claude, Gemini",
+      "무사히": "Gemini", "돌아보니": "Claude", "한동안": "Gemini", "당연하게": "GPT", "결국": "Claude, Gemini"
+    },
     "claude_words": {"regex": "갈린다|갈립니다|못 박|걷어내|걷어냅|걷어냈|새는 구조|조용히 (실패|안 |사라)|한 덩어리|두 축|세 축|의 결을|기둥|짚어 ?(보|드|주)|닫습니다|구조입니다", "hint": "a word Claude overuses in Korean (github.com/ahnbu/claude-saturi, 2026-10): use the plain word"}
   }
 }

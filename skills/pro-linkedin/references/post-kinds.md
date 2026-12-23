@@ -45,7 +45,7 @@
 - **Length**: never pad, never mention a character count or limit to the person. `brag check` only refuses a text under 10 characters; under 30 it adds `notes: short_but_true` instead: a short true post is fine, say "이렇게 써 봤어요." or offer "나중에" to wait for one more real fact. Text added only to make it longer ("지금은 ~ 단계예요", "이미", "열심히") is an invented fact: remove it.
 - **One fact only** (news with just `what`): ask one thing ("어떤 부분을 맡으셨어요?"). "몰라" > write the short plain post from what exists, or offer "나중에". Do not look for a scene that is not there.
 - **No past posts and no facts in the topic**: ask one question about what happened first; the two samples then use only what the person said.
-- **Closing lines**: no bait ("댓글", "팔로우"); one plain sentence to the reader ("많은 관심 부탁드립니다", "편하게 알려 주세요") is how people close and is fine; and no link words ("그래서", "그 뒤로", "때문에") unless the person said them; `brag check` refuses the invitations and only notes the link words.
+- **Closing lines**: no bait ("댓글", "팔로우"); one plain sentence to the reader ("많은 관심 부탁드립니다", "써 보시고 이상한 게 있으면 알려 주세요") is how people close and is fine; and no link words ("그래서", "그 뒤로", "때문에") unless the person said them; `brag check` refuses the invitations and only notes the link words.
 - **thought / belief**: `facts.what` = the theme in a few words; the episode goes in `facts.moment`; `facts.own_words` exactly as said, ending included. The person's words win over the default ~해요 tone and over every check. No picture or card for these; the post is text only.
 
 ## Order, commands and what to ask (from round 2 talks)

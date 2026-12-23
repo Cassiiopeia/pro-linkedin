@@ -3,6 +3,7 @@ Words the person wrote themselves (`said`) always pass"""
 import datetime
 import json
 import re
+import statistics
 from pathlib import Path
 
 RULES_PATH = Path(__file__).with_name("natural_rules.json")
@@ -10,6 +11,9 @@ NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 SENTENCE = re.compile(r"[^.!?。\n]+[.!?。]*")
 WORD = re.compile(r"[가-힣A-Za-z0-9]+")
 HASHTAG = re.compile(r"(?<![\w&])#[\w가-힣]+")
+# 사람도 모델만큼 쓰는 표현은 거절하지 않고 알림만 주는 종류 (#276)
+PEOPLE_WRITE_FREELY = ("post", "comment")
+TWO_UI_HINT = "keep one '의' or use a verb"
 SAME_ENDING_HINT = "three sentences in a row end alike and are as long"
 LINK_OR_HASHTAG = re.compile(r"https?://\S+|#\S+")
 TRAILING_LINE = re.compile(r"^\s*(https?://\S+|(#\S+\s*)+)\s*$")
@@ -109,11 +113,21 @@ def machine_signs(text: str, said: str = "", kind: str = "post", rules: dict | N
     if kind not in rule["kinds"] or len(sentences) < rule["min_sentences"] or text.strip() in said:
         return []
     lengths, word_count = [len(s) for s in sentences], len(WORD.findall(prose))
+    phrase_count = sum(bool(re.search(phrase, prose)) for phrase in rule["phrases"] if phrase != "_note")
+    paragraphs = [count for block in re.split(r"\n\s*\n", prose)
+                  if (count := sum(len(re.findall("[가-힣]", s)) > 3 for s in SENTENCE.findall(block)))]
 
     def has_sign(sign: dict) -> bool:
         if "long_characters" in sign:
             return sum(n >= sign["long_characters"] for n in lengths) < sign["min_long_sentences"] and max(lengths) < sign["or_one_of_characters"]
-        found = len(re.findall(sign["regex"], prose))
+        if "max_length_variation" in sign:
+            return statistics.pstdev(lengths) / statistics.mean(lengths) < sign["max_length_variation"]
+        if "max_paragraph_variation" in sign:
+            return len(paragraphs) > 2 and statistics.pstdev(paragraphs) < sign["max_paragraph_variation"]
+        if "min_phrases" in sign:
+            return phrase_count >= sign["min_phrases"]
+        # 본인이 말한 표현과 숫자는 세지 않음
+        found = sum(hit.group(0) not in said for hit in re.finditer(sign["regex"], prose)) if "max" not in sign else len(re.findall(sign["regex"], prose))
         if "min_per_100_words" in sign:
             return 100 * found / word_count >= sign["min_per_100_words"]
         return found <= sign["max"] if "max" in sign else found >= sign["min"]
@@ -131,10 +145,9 @@ def check(text: str, said: str = "", kind: str = "post", allowed: set | None = N
     rules = load_rules()
     problems = _symbol_problems(text, said, rules) + _pattern_problems(text, said, kind, allowed or set(), rules)
     sentences = [s.strip() for s in SENTENCE.findall(text) if s.strip()]
-    for name, finder, hint in (("two_ui", _two_ui, "keep one '의' or use a verb"),):
-        found = next((hit for s in sentences if (hit := finder(s, rules)) and hit not in said), "")
-        if found:
-            problems.append(_problem(name, found, hint))
+    two_ui = next((hit for s in sentences if (hit := _two_ui(s, rules)) and hit not in said), "")
+    if two_ui and kind not in PEOPLE_WRITE_FREELY:
+        problems.append(_problem("two_ui", two_ui, TWO_UI_HINT))
     last = _last_prose_line(text)
     if kind in rules["closing_question_kinds"] and last.endswith(("?", "？")) and last not in said:
         problems.append(_problem("closing_question", last[-20:], "end at the facts, without asking readers"))
@@ -165,11 +178,47 @@ def hints(text: str, said: str = "", kind: str = "post") -> list[str]:
     chain = next((hit for s in sentences if (hit := _noun_chain(s, rules)) and hit not in said), "")
     if chain:
         notes.append(f"noun_chain '{chain}': {rules['noun_chain']['hint']}")
-    for rule in rules["translation_style"] + rules["patterns"]:
+    two_ui = next((hit for s in sentences if (hit := _two_ui(s, rules)) and hit not in said), "")
+    if two_ui and kind in PEOPLE_WRITE_FREELY:
+        notes.append(f"two_ui '{two_ui}': {TWO_UI_HINT}")
+    for rule in rules["words"] + rules["translation_style"] + rules["patterns"]:
         found = re.search(rule["regex"], text) if kind in rule.get("hint_only_kinds", []) else None
         if found and not re.search(rule["regex"], said):
             notes.append(f"{rule['id']} '{found.group(0).strip()}': people write this too, fine once or twice")
     return notes + _machine_notes(text, said, kind, rules)
+
+
+def wrong_particles(text: str, rules: dict | None = None) -> list[str]:
+    """영어 이름 뒤 조사 <-> 한국어로 읽을 때의 받침 > ['API을 > API를']"""
+    rule, wrong = (rules or load_rules())["particles"], []
+    fits = {**{particle: True for particle in rule["pairs"]}, **{particle: False for particle in rule["pairs"].values()}}
+    for name, particle in re.findall(r"([A-Za-z][A-Za-z/]*)(으로|[을를은는이가과와로])(?![가-힣])", text):
+        word = name.split("/")[-1]
+        if word in rule["words_with_final"] or word in rule["words_without_final"]:
+            has_final, has_rieul = word in rule["words_with_final"], word in rule["words_with_rieul"]
+        elif word.isupper():
+            has_final, has_rieul = word[-1] in rule["letters_with_final"], word[-1] in rule["letters_with_rieul"]
+        else:
+            continue
+        # ㄹ 받침 뒤에는 '로'
+        needs_final = has_final and not (has_rieul and particle in ("로", "으로"))
+        if fits[particle] != needs_final:
+            other = rule["pairs"].get(particle) or next(key for key, value in rule["pairs"].items() if value == particle)
+            wrong.append(f"{name}{particle} > {name}{other}")
+    return list(dict.fromkeys(wrong))
+
+
+def _short_run(text: str, rules: dict) -> str:
+    """한 문단 안에서 짧은 문장이 이어짐 > 그 문장들 (목록 줄과 질문은 제외)"""
+    rule = rules["short_run"]
+    for block in re.split(r"\n\s*\n", text):
+        run = []
+        for sentence in (s.strip() for s in SENTENCE.findall(block)):
+            is_short = not re.match(r"[^\w\"'“‘(]", sentence) and not sentence.endswith((",", "?")) and len(re.findall("[가-힣]", sentence)) > 3 and len(sentence) <= rule["max_characters"]
+            run = [*run, sentence] if is_short else []
+            if len(run) >= rule["count"]:
+                return " ".join(run)
+    return ""
 
 
 def _machine_notes(text: str, said: str, kind: str, rules: dict) -> list[str]:
@@ -177,8 +226,12 @@ def _machine_notes(text: str, said: str, kind: str, rules: dict) -> list[str]:
     rule = rules["machine_signs"]
     if kind not in rule["kinds"] or not re.search("[가-힣]", text):
         return []
+    short_run = _short_run(text, rules)
     signs, word = machine_signs(text, said, kind, rules), re.search(rule["claude_words"]["regex"], text)
     notes = [f"machine_sign {sign['id']}: {sign['hint']}" for sign in signs] if len(signs) <= rule["max_signs"] else []
+    notes += [f"particle '{pair}'" for pair in wrong_particles(text, rules)]
+    if short_run and short_run not in said:
+        notes.append(f"short_run '{short_run}': {rules['short_run']['hint']}")
     if word and word.group(0) not in said:
         notes.append(f"claude_word '{word.group(0)}': {rule['claude_words']['hint']}")
     age = (datetime.date.today() - datetime.date.fromisoformat(rule["checked_on"])).days

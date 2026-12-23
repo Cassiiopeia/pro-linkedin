@@ -15,6 +15,11 @@
     "change": {"ko": "그 일 뒤로 뭘 바꾸셨어요?", "en": "What did you change after that?"},
     "now": {"ko": "지금은 어떻게 쓰고 있어요?", "en": "What is happening with it now?"}
   },
+  "invitation": {
+    "ko": "어떻게 시작했는지, 하면서 기억에 남은 일이나 들은 말, 지금 드는 생각을 떠오르는 대로 들려주세요. 순서 상관없이 길게 말해도 괜찮아요.",
+    "en": "Tell me anything that comes to mind: how it started, what annoyed you most, what people said, how you feel about it now. Any order, as long as you like."
+  },
+  "enough_said_characters": 400,
   "look_first": [
     "what they already said in this chat",
     "the project's git history around those dates: what was removed, renamed, added right after a meeting",

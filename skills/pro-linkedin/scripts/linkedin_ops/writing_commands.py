@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 
-from linkedin_ops import adcheck, audience, backlog, memory, nudge, post_kinds, sources, store, writing
+from linkedin_ops import adcheck, audience, backlog, memory, nudge, own_voice, post_kinds, sources, store, writing
 
 LIST_OPTIONS = ("sources", "note_folders", "blocked_words", "company_folders", "disclosure")
 
@@ -92,7 +92,9 @@ def series(args) -> dict:
 
 def voice(args) -> dict:
     if args.action == "show":
-        return {"voice": writing.voice(), "playbook_common": audience.playbook()["common"]}
+        return {"voice": writing.voice(), "playbook_common": audience.playbook()["common"], **own_voice.shown()}
+    if args.action in ("learn", "forget"):
+        return own_voice.command(args)
     return {"voice": writing.change_voice(args.key, args.value or "", args.action == "unset")}
 
 

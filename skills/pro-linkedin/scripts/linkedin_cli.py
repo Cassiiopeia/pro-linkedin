@@ -120,7 +120,7 @@ def build_parser() -> JsonArgumentParser:
             ("topics", writing_commands.topics, ["list", "refresh", "add", "set", "nudge"],
              ["sources", "title", "date", "category", "theme", "series", "status", "id", "reason", "missing", "repo", "session", "draft", "text"], "the backlog of things to post"),
             ("series", writing_commands.series, ["add", "calendar"], ["name", "ids"], "group topics and plan dates"),
-            ("voice", writing_commands.voice, ["show", "set", "unset"], ["key", "value"], "the user's tone and rules"),
+            ("voice", writing_commands.voice, ["show", "set", "unset", "learn", "forget"], ["key", "value", "skip", "input"], "the user's tone and rules; learn: habits from their own posts"),
             ("memory", memory.command, ["recall", "learn", "forget", "tidy"],
              ["text", "kind", "tags", "before", "after", "id", "query", "input"],
              "lessons from the user's own edits and feedback, on this computer")):
@@ -130,6 +130,8 @@ def build_parser() -> JsonArgumentParser:
             command.add_argument("--" + flag)
         if name in ("topics", "memory"):
             command.add_argument("--limit", type=int, default=20)
+        if name == "voice":
+            command.add_argument("--limit", type=int, default=5, help="learn: how many recent posts")
         if name == "topics":
             command.add_argument("--days", type=int)
             command.add_argument("--is-private", action="store_true", help="nudge: the repository is private")

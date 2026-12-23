@@ -1,56 +1,47 @@
 # How people write Korean posts, and what gives a machine away
 
-Read before any Korean post of more than a few lines. Measured on 2026-12-24 (issue 276): posts by people, most from before ChatGPT, next to
-posts current Claude models wrote on the same subjects. Small samples: a direction, not a law. Lists of "AI words" on the web are mostly about
-older models and are often wrong today.
+Read before any Korean post of more than a few lines. Measured on 2026-12-24 (issues 276 and 295): 50 posts by people, most from before ChatGPT,
+next to 112 posts current Claude, GPT and Gemini models wrote. Still a small sample: a direction, not a law. Lists of "AI words" on the web are
+mostly about older models and are often wrong today.
 
 ## 1. The person's own voice wins over this page
 
-- `voice show`, `memory recall`. Nothing there: `read posts`, then open each post in full: `https://www.linkedin.com/embed/feed/update/urn:li:activity:<number>`.
-- Note the base ending, the marks (! :) emoji), the length of a paragraph, how they open and close, whether they joke. Keep it: `voice set`, `memory learn`.
-- Trust the posts they wrote themselves and what they type in this chat. A post an agent wrote for them is not their voice.
-- No posts: ~습니다 as the base, with section 3.
+- `voice show`: their habits and their own posts in full. Nothing learned yet: `voice learn` (reads their latest posts, nothing is pressed).
+- Ask once whether they wrote those posts themselves. A post an agent wrote is not their voice: `voice learn --skip NUMBER`.
+- Read the posts, not only the numbers: how they open, joke, thank, close. What they type in this chat is their voice too.
+- No posts: ask for one text they wrote (`voice learn --input FILE`), else ~습니다 as the base, with section 3.
+- `story check` says `mark_not_theirs` for a :), .. or emoji they never use. Take it out.
 
 ## 2. Ask for a lot, once
 
-Before the first draft send one open invitation, not a form: "어떻게 시작하게 됐는지, 어떤 점이 가장 답답했는지, 지금은 어떤 마음인지 생각나는 대로 편하게 말씀해 주세요. 길어도 괜찮아요."
-The more they talk, the less you make up. Already said a lot: do not ask, use it. A detail nobody told you (a night, a remark, a number) stays out.
+`story add` answers with one open invitation the first time. Send it as it is and wait. The more they talk, the less you make up.
+They already said a lot: it asks nothing, use what they said. A detail nobody told you (a night, a remark, a number) stays out.
 
 ## 3. What people do more than models
 
 | | People | Models |
 |---|---|---|
-| Two or more sentences of 60+ characters, joined with ~고, ~며, ~지만 | nearly all | few |
-| An ! or :) or ㅎㅎ, a remark in brackets, a trailing .. | nearly all | few |
-| 많은, 정말, 너무 | 57% have 많은 | 12% |
-| ~할 수 있는, ~할 수 있었습니다 | 76% | 32% |
-| ~로서, 다양한, 통해, 앞으로 | about 25% each | almost none |
-| 부탁드립니다, 많은 관심 | 23% | 5% |
-| ~하고 싶습니다 (per 1,000 words) | 8.8 | 2.9 |
+| Length of sentences varies (deviation divided by average) | 0.56 | 0.37 to 0.43 |
+| Length of paragraphs varies: a line, then a long one | 1.6 | GPT 0.6, Gemini 0.9, Claude 1.2 |
+| 많은, 정말, 너무 | most | few |
+| ~할 수 있는, ~로서, 다양한, 통해, 앞으로 | common | Claude almost never |
+| ~하고 싶습니다, ~인 것 같습니다 | common | less |
 | Loose spacing (한달, 해보고, 할수) | some | never |
 
 So a plain, slightly worn sentence is human: "많은 분들이 써 보셨으면 좋겠습니다". Do not polish it away. Never add a typing slip on purpose.
 
 ## 4. What models do more than people
 
-| | People | Models |
-|---|---|---|
-| Short, even sentences (longest one in a text, average) | 94 characters | 58 |
-| Exact counts: 세 번, 이틀, 8명 (per 1,000 words) | 13.6 | 26 |
-| Somebody's remark in quotes, then "라고" | 4% | 20% |
-| Staging: 한참, 이틀, 새벽 | 4% | 27% |
-| 솔직히 | 9% | 25% |
-| ~더라고요, ~더군요 | 14% | 30% |
-| ~구요, ~고요 at the end | 14% | 40% |
-| 처음 | 23% | 65% |
-| ~거든요 (per 1,000 words) | 0 | 2 |
-| A가 아니라 B (per 1,000 words) | 0.7 | 2.9 |
+| Model | What it does |
+|---|---|
+| all | even sentences, 과정에서, 결국, a neat last line |
+| Claude | short sentences, exact counts (세 번, 이틀), 처음엔, 생각보다, ~더라고요, ~거든요, "…"라고, A가 아니라 B, a witty line after every paragraph |
+| Gemini | 편하게, 거창한, 훨씬, 제일, 딱, 솔직히, 묵묵히, staged offices and nights, A가 아니라 B |
+| GPT | 저 역시, 조금씩, 고민을, 비슷한 고민, 분들께, 오래 기억에 남는, ~할 수 있었습니다, every sentence ~습니다, paragraphs of equal size |
 
-Talking endings and 솔직히 are how a model plays human. One is fine if the person talks like that. Several together are a costume.
-
-Also a machine: a witty last line on every paragraph; a wise sentence at the end; a product as the subject of every sentence
-("projectX는 ~해 줘요"); one feature per paragraph; 직접 where nothing is lost without it; the words in `claude_words` (갈린다, 못 박다, 걷어내다, ~하는 구조입니다).
-
+One of them is fine if the person talks like that. Talking endings, 솔직히, :) and .. are how a model plays human: several together are a costume.
+Also a machine: a product as the subject of every sentence, one feature per paragraph, 직접 where nothing is lost without it,
+the words in `claude_words` (갈린다, 못 박다, 걷어내다, ~하는 구조입니다).
 The numbers above find a machine text. They do not make a good one: never write towards them.
 
 ## 5. Particles and joints
@@ -58,7 +49,7 @@ The numbers above find a machine text. They do not make a good one: never write 
 - For each sentence: who does what? Choose 은/는, 이/가, 을/를, 에/에서 to fit that verb. The same subject goes on: leave it out. It changes: name it.
 - After an English name the particle follows the way it is said in Korean: PR을, GitHub에서, CI/CD를, README가.
 - Join by cause, result or order of time. The subject or the point changes: start a new sentence. Length is something to look at, never a target.
-- The person is the subject ("저는", "저희는", or nobody), not the product.
+- The person is the usual subject ("저는", "저희는", or nobody). The product may be one where it acts, not in every sentence.
 - English names stay as developers say them, without a gloss in brackets.
 
 Flat: "projectX는 배포를 자동화해 줘요. 버전도 관리해 줘요. 해커톤에서 유용했어요."
@@ -79,7 +70,7 @@ Before writing, go through the material and pick one or two of these. Without on
 - It goes into the first two lines, which show before "더 보기". The rest answers the question it raises.
 - Every paragraph brings something new. A paragraph that only lists features is cut to one sentence.
 - True numbers and real remarks make a story. Invented ones, or numbers for effect, are what readers smell.
-- Not every post is a story of failure and growth. Never boast.
+- Not every post is a story of failure and growth: a small good thing may simply be told. Say what happened, without praising yourself.
 
 ## 7. Order of work
 
@@ -88,4 +79,13 @@ Before writing, go through the material and pick one or two of these. Without on
 3. At most three features. Everything else goes behind the link.
 4. Read it aloud. Rewrite what they would not say.
 5. `story check` (or `brag check`). `reads_like_ai`: look at each sign in its place, then write the passage new. Never add a "!" or a long sentence only to pass.
+   Notes to read, not to obey: `particle` (a wrong one after an English name), `short_run` (short sentences that belong together), `machine_sign`.
 6. Another model reads it when one is at hand (the owner of this skill found Codex good at Korean): give it the facts, the person's older post and this page, and ask what is dull and what sounds wrong.
+
+## 8. Comments
+
+Measured on 85 comments by people and 36 by models. People write about 40 characters, call the person by name with 님 (29%, models never),
+double the mark (!!) or write ㅎㅎ, ㅠㅠ, ^^ (28%, models never). Models write a small speech: 축하, then a remembered detail nobody told them, then a wish.
+One line is enough: "고생 많으셨습니다 예시님!! 다음 소식도 기다릴게요 ㅎㅎ". Only marks this person uses.
+
+About and headline were not measured: LinkedIn does not let public profiles be read by a program. They keep the rules of `writing.md`.
