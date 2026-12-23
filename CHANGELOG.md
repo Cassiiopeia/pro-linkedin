@@ -1,7 +1,24 @@
 # Changelog
 
-**Current version:** 0.8.1  
-**Last updated:** 2026-12-22T16:33:41Z  
+**Current version:** 0.9.0  
+**Last updated:** 2026-12-23T16:07:24Z  
+
+---
+
+## [0.9.0] - 2026-12-23
+
+**PR:** #278  
+
+**New features**
+- Korean posts now read like the person wrote them
+- Drafts that sound like AI are caught before you see them
+- Tips that make a post worth reading
+
+**Improvements**
+- Everyday words, emoji and longer posts are no longer refused
+
+**Documentation**
+- The site shows the install command for each AI tool right away
 
 ---
 
