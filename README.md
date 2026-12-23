@@ -74,9 +74,9 @@ Where each action has been run (real account checks used LinkedIn in English, De
 
 | Item | State |
 |---|---|
-| Text posts, a post with one picture, deleting your own posts, reading views, reactions and notifications | Run on real LinkedIn |
+| Text posts, a post with one picture, commenting on your own post, deleting your own posts and comments, reading views, reactions and notifications | Run on real LinkedIn |
 | Posts, awards, certificates and education in one go (`profile apply`), with resume and undo data | Run on the test site |
-| Posts with several pictures, comments, replies, deleting your own comments | Run on the test site |
+| Posts with several pictures, replies | Run on the test site |
 | Adding and editing awards and certifications, profile photo, LinkedIn in Korean | Run on the test site |
 | Headline, About, banner, experience, skills, featured | Entered for you after one yes (`profile set`); saving is proven on the test site only |
 | Attaching a video or document, reading who reacted to a post | Not yet |
