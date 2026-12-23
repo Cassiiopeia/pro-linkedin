@@ -74,6 +74,44 @@ def start_pause(now: float | None = None) -> None:
     end_cleared_run()
 
 
+def _hold_path():
+    return store.work_folder() / "writes-held.json"
+
+
+def is_paused(now: float | None = None) -> bool:
+    now = time.time() if now is None else now
+    return store.read_json(_pause_path(), {}).get("until", 0) > now
+
+
+def stop_for_check(now: float | None = None) -> None:
+    """점검 화면 발견: 하루 정지(진행 중이면 연장 안 함) > 로그인된 화면이 읽힐 때까지 쓰기 보류 (#290)"""
+    now = time.time() if now is None else now
+    if not is_paused(now):
+        start_pause(now)
+    store.write_json(_hold_path(), {"since": now})
+
+
+def notice_parked_check() -> None:
+    """창에 남아 있는 점검 화면: 처음 본 것만 정지, 이미 보류 중이면 다시 걸지 않음"""
+    if not is_held():
+        stop_for_check()
+
+
+def is_held() -> bool:
+    return bool(store.read_json(_hold_path(), {}))
+
+
+def release_hold() -> None:
+    if is_held():
+        store.write_json(_hold_path(), {})
+
+
+def held_refusal() -> dict:
+    return {"ok": False, "code": "security_check_hold", "pressed": False,
+            "error": "LinkedIn showed a security check; nothing is written until a signed-in page has been read",
+            "next": "after the person answered the check, run `status`; write only when it answers signed in"}
+
+
 def refusal(now: float | None = None, loads_now: int = 0) -> dict | None:
     """None when the site may be loaded now; otherwise the pause or ceiling with what the user does.
     loads_now: page loads of the run that is still going, not stored yet"""

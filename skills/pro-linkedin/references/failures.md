@@ -13,6 +13,7 @@
 | `account_not_saved` | Ask the user the `ask_user` question; after a yes run the printed `config set --key expected_account --value <name>` |
 | `wrong_account` · `account_unreadable` | Nothing was done. Tell the user which member is signed in; never write until it is the saved one |
 | `protection_check` | LinkedIn is checking the browser. Stop, tell the user in plain words, do not retry. When LinkedIn lifts it is unknown: say so. The tool stays off the site for about a day |
+| `security_check_hold` | A security check was seen and no signed-in page has been read since. Nothing is written. After the person answered it and the day pause is over, run `status`; write only on `signed_in` |
 | `chrome_path_invalid` | `PRO_LINKEDIN_CHROME` points nowhere: fix the path or unset it |
 | `selector_drift` | A label changed: take it from `candidates`, `override <action> --step <id> --names "..."`, fill again |
 | `not_found` | The element the step needs is not on that page; open it and check |
