@@ -49,7 +49,7 @@ Deletion cannot be undone: show the preview, and get a yes for that exact post o
 ## Not yet verified on the real site
 
 A text post to connections and its deletion were run once on the real site (2026-12-15, English interface), an image
-post on 2026-12-22 (#42), a comment on an own post and its deletion on 2026-12-24. Not yet run (reply does not open, #305): reply, comment deletion, the profile actions, the media window after upload, video and document
+post on 2026-12-22 (#42), a comment on an own post and its deletion on 2026-12-24. Not yet run (reply does not open, #305): reply, the profile actions, the media window after upload, video and document
 attachments, and the Korean interface. Who reacted to a post is not read yet.
 Treat the first real use of an action as a trial.
 
