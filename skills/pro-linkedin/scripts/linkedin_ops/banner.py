@@ -107,6 +107,8 @@ def chrome_run(arguments: list[str], profile: Path, timeout: int = 60) -> subpro
     """Own headless Chrome with a throw-away profile (never the signed-in window)"""
     command = [chrome.executable(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
                f"--user-data-dir={profile}", *arguments]
+    if sys.platform == "win32":  # an elevated caller: Chrome would relaunch itself and the picture or DOM is lost
+        command.insert(1, "--do-not-de-elevate")
     # utf-8 explicit: Windows decodes with cp1252 otherwise and the Korean DOM dump breaks the read
     return subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
 
