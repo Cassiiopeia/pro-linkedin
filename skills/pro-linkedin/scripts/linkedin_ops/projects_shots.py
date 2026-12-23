@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import ipaddress
 import json
-import os
 import re
 import socket
 import struct
@@ -29,11 +28,26 @@ SQUARE_TOLERANCE = 0.1
 MAXIMUM_IMAGE_BYTES = 8_000_000
 REQUEST_TIMEOUT_SECONDS = 15
 CAPTURE_TIMEOUT_SECONDS = 60
-IS_LOCAL_ALLOWED = bool(os.environ.get("PRO_LINKEDIN_SHOTS_ALLOW_LOCAL"))  # 시험용: 내 컴퓨터의 가짜 사이트
 # 화면 이름 > (창 너비, 창 높이, 배율, 모바일 UA 여부)
 SITE_VIEWS = {"desktop": (1280, 800, 1, False), "phone": (390, 844, 2, True)}
 PHONE_USER_AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"
 MAGIC = {b"\x89PNG": "png", b"\xff\xd8\xff": "jpg", b"RIFF": "webp"}
+
+
+def resolved_addresses(host: str, port: int) -> list[str]:
+    return [info[4][0] for info in socket.getaddrinfo(host, port)]
+
+
+def folder_name_of(project_name: str) -> str:
+    """프로젝트 이름 > 폴더 이름 (경로 구분자, 상위 폴더 이동 차단)"""
+    return re.sub(r"[^\w.\-]+", "_", project_name).strip("._") or "project"
+
+
+def pinned_host_rule(url: str) -> str:
+    """검사한 주소로 브라우저 접속 고정 (검사 뒤 DNS 응답이 내부망으로 바뀌는 것 차단)"""
+    parts = urlsplit(url)
+    address = resolved_addresses(parts.hostname, parts.port or 443)[0]
+    return f"--host-resolver-rules=MAP {parts.hostname} {f'[{address}]' if ':' in address else address}"
 
 
 def refusal_reason(url: str) -> str | None:
@@ -41,10 +55,8 @@ def refusal_reason(url: str) -> str | None:
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
         return "not a web address"
-    if IS_LOCAL_ALLOWED:
-        return None
     try:
-        addresses = {info[4][0] for info in socket.getaddrinfo(parts.hostname, parts.port or 443)}
+        addresses = resolved_addresses(parts.hostname, parts.port or 443)
     except OSError:
         return "address does not resolve"
     if any(not ipaddress.ip_address(a).is_global for a in addresses):
@@ -112,11 +124,9 @@ def capture_site(url: str, view: str, target: Path) -> tuple[int | None, int | N
     with tempfile.TemporaryDirectory() as profile:
         command = [chrome.executable(), "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={profile}",
                    "--no-first-run", f"--window-size={width},{height}", f"--force-device-scale-factor={scale}",
-                   "--virtual-time-budget=8000", f"--screenshot={target}"]
+                   "--virtual-time-budget=8000", f"--screenshot={target}", pinned_host_rule(url)]
         if is_phone:
             command.append(f"--user-agent={PHONE_USER_AGENT}")
-        if os.environ.get("PRO_LINKEDIN_NO_SANDBOX"):
-            command.append("--no-sandbox")
         subprocess.run([*command, url], capture_output=True, timeout=CAPTURE_TIMEOUT_SECONDS, check=False)
     if not target.exists() or target.stat().st_size < 500:
         raise OSError("the browser produced no picture")
@@ -127,7 +137,7 @@ def shots_of(project: dict, folder: Path, known: dict, is_fresh: bool) -> tuple[
     """Pictures and refusals of one project; a source already saved is not fetched again"""
     taken, refused = [], []
     name = project["name"]
-    target_folder = folder / "shots" / name
+    target_folder = folder / "shots" / folder_name_of(name)
     for link in project.get("links", []):
         url, is_store = link["url"], link.get("is_store")
         if not link.get("is_live"):
