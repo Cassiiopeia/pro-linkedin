@@ -1,7 +1,20 @@
 # Changelog
 
-**Current version:** 0.10.2  
-**Last updated:** 2026-12-23T22:37:58Z  
+**Current version:** 0.10.3  
+**Last updated:** 2026-12-23T23:20:18Z  
+
+---
+
+## [0.10.3] - 2026-12-23
+
+**PR:** #311  
+
+**Bug fixes**
+- Posts you say are not yours leave the learned voice at once, even when none are left
+- When LinkedIn shows a robot check, the tool stops and waits instead of going on
+
+**Documentation**
+- Commenting on your own post and deleting comments are listed as checked on the real site
 
 ---
 

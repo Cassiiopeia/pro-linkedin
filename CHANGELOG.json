@@ -1,14 +1,40 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-23T22:37:58Z",
-    "currentVersion": "0.10.2",
+    "lastUpdated": "2026-12-23T23:20:18Z",
+    "currentVersion": "0.10.3",
     "projectType": "node",
     "projectTypes": [
       "node"
     ],
-    "totalReleases": 17
+    "totalReleases": 18
   },
   "releases": [
+    {
+      "version": "0.10.3",
+      "project_type": "node",
+      "project_types": [
+        "node"
+      ],
+      "date": "2026-12-23",
+      "pr_number": 311,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release notes\n\n* **Bug fixes**\n  * Posts you say are not yours leave the learned voice at once, even when none are left\n  * When LinkedIn shows a robot check, the tool stops and waits instead of going on\n\n* **Documentation**\n  * Commenting on your own post and deleting comments are listed as checked on the real site",
+      "parsed_changes": {
+        "bug_fixes": {
+          "title": "Bug fixes",
+          "items": [
+            "Posts you say are not yours leave the learned voice at once, even when none are left",
+            "When LinkedIn shows a robot check, the tool stops and waits instead of going on"
+          ]
+        },
+        "documentation": {
+          "title": "Documentation",
+          "items": [
+            "Commenting on your own post and deleting comments are listed as checked on the real site"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.10.2",
       "project_type": "node",
