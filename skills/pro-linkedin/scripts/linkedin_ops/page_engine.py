@@ -246,6 +246,23 @@ def check_login(page) -> None:
         raise StepFailed("not_logged_in", "LinkedIn is asking to sign in", url_path=path)
 
 
+# 빈 읽기 결과일 때 로그인 화면 이동을 기다리는 시간 (밀리초)
+SIGNED_OUT_REDIRECT_WAIT_MILLISECONDS = 6000
+READ_CONTENT_KEYS = ("posts", "entries", "comments", "viewers", "anonymous", "total", "notifications", "stats", "has_photo")
+
+
+def check_login_when_empty(page, result: dict) -> None:
+    """로그아웃 프로필 화면(HTTP 999 뒤 스크립트가 늦게 /authwall 로 이동)이 빈 결과로 읽히지 않게 다시 판정 (#273)"""
+    if not result.get("ok") or any(result.get(key) for key in READ_CONTENT_KEYS):
+        return
+    try:
+        page.wait_for_url(lambda address: urlsplit(address).path.startswith(LOGIN_PATHS),
+                          timeout=SIGNED_OUT_REDIRECT_WAIT_MILLISECONDS)
+    except Exception:  # 이동 없음: 로그인된 창의 진짜 빈 결과
+        return
+    check_login(page)
+
+
 def page_key(url: str) -> str:
     """Path to compare: LinkedIn replaces /in/me/ with the member's own name, /feed/ with its first tab"""
     path = re.sub(r"^/in/[^/]+", "/in/me", urlsplit(url).path).rstrip("/")
@@ -437,6 +454,9 @@ def run(page, plan: dict) -> dict:
             member = signed_in_member(page, plan["base"])
             check_protection(page)
             return {"ok": True, "member": member}
-        return modes[plan["mode"]](page, plan)
+        result = modes[plan["mode"]](page, plan)
+        if plan["mode"] == "read":
+            check_login_when_empty(page, result)
+        return result
     except StepFailed as failure:
         return {"ok": False, "code": failure.code, "error": str(failure), "pressed": False, **failure.details}
