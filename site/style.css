@@ -103,7 +103,7 @@ label:hover input:not(:checked) + span { background: #eff0ff }
 .demo:has([value=before]:checked) .old { visibility: visible }
 .demo:has([value=before]:checked) .profile { transform: none }
 
-#use, #start, .voice, #status, #questions { padding-block: clamp(72px,9vw,128px) }
+#use, #start, .voice, #features, #questions { padding-block: clamp(72px,9vw,128px) }
 #use { background: #e4e9ff; overflow: hidden }
 .quote { display: flex; gap: 24px; align-items: center; max-width: 920px; margin: auto auto 8vw }
 .quote img { width: 11%; border-radius: 50% }
@@ -131,7 +131,7 @@ small { display: block; color: var(--quiet); font-size: 14px }
 #start label:has(:focus-visible) { outline-color: #ffdc43; outline-offset: 7px }
 #start input:checked + span { background: var(--ink) }
 #start small { min-height: 24px }
-#start .chapter, #status, #questions { align-items: start }
+#start .chapter, #questions { align-items: start }
 ol { padding-left: 50px; list-style: none; counter-reset: steps }
 li { counter-increment: steps; position: relative }
 li + li { margin-top: 28px }
@@ -150,16 +150,11 @@ code { font-size: 16px; user-select: all; flex: 1; word-break: normal }
 .copy-state { position: absolute; left: -100vw }
 button { cursor: pointer; font: inherit; font-weight: 700; background: white; border-radius: 10px; min-height: 44px; border: none; padding: 0 16px; color: var(--ink) }
 button:focus-visible, footer a:focus-visible { outline-color: #ffdc43 }
-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 16px }
-td, th { padding: 14px 8px 14px 0; border-bottom: 1px solid var(--line); font-weight: 600 }
-td { width: 39%; color: var(--quiet) }
-thead th { border-color: var(--ink); font-weight: 800 }
-td span { display: flex; align-items: baseline; gap: 9px }
-td span::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #74747c; flex: none }
-.works::before { background: #178655 }
-.trial::before { background: #e68424 }
-.paste::before { background: var(--blue) }
-.reads { margin-top: 25px; color: var(--quiet) }
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 48px; margin-top: 48px }
+.features article { border-top: 2px solid var(--ink); padding-block: 24px 40px }
+.features p { margin-top: 10px; color: var(--quiet) }
+.verified { color: var(--quiet); font-size: 15px }
+.verified a { min-width: 0; text-decoration: underline }
 #questions { border-top: 1px solid var(--line) }
 details { border-bottom: 1px solid var(--line) }
 summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; padding-block: 16px; font-weight: 740; font-size: 19px }
@@ -190,6 +185,7 @@ footer small { color: #d3d4df; width: 100% }
   .pill { padding-inline: 16px }
 }
 @media (max-width: 850px) {
+  .features { grid-template-columns: repeat(2, 1fr); gap: 0 28px }
   header nav:first-of-type { display: none }
   header { height: 76px }
   .hero { grid-template-columns: 1fr; padding: 22px 0 64px; gap: 62px }
@@ -238,14 +234,14 @@ footer small { color: #d3d4df; width: 100% }
   h3, summary { font-size: 18px }
   .sheet { padding: 21px; border-radius: 18px }
   .pages img { top: 15%; right: -24% }
-  #use, #start, .voice, #status, #questions { padding-block: 58px }
+  #use, #start, .voice, #features, #questions { padding-block: 58px }
   ol { padding-left: 36px }
   li::before { left: -36px; width: 26px; height: 26px; line-height: 26px }
   .command { flex-direction: column; align-items: stretch }
   code { font-size: 14px }
   label span { min-width: 90px; padding-inline: 16px }
-  table { font-size: 14px }
-  td { width: 44%; padding-right: 0 }
+  .features { grid-template-columns: 1fr; margin-top: 28px }
+  .features article { padding-block: 18px 24px }
   footer .wrap { gap: 10px 17px; font-size: 14px }
 }
 @media (max-width: 370px) {
