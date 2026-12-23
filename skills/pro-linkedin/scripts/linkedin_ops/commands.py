@@ -338,7 +338,9 @@ def submit_command(args) -> dict:
         realtest.record_deleted(draft)
     if unknown:
         return unknown
-    return {"summary": PICTURE_SUMMARIES[result.get("picture")], "screenshot": result.get("screenshot"), "draft": draft["id"],
+    pending = {"next": "the new post is not in your list yet: run `read posts` in a few minutes for its address; "
+                       "do not publish it again"} if result.get("is_post_url_pending") else {}
+    return {**pending, "summary": PICTURE_SUMMARIES[result.get("picture")], "screenshot": result.get("screenshot"), "draft": draft["id"],
             **{key: result[key] for key in ("picture", "post_url") if key in result}, "page_loads": result.get("page_loads", 0)}
 
 

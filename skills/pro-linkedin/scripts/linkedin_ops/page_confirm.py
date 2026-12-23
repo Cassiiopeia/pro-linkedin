@@ -83,6 +83,39 @@ def picture_state(page, plan: dict) -> str:
         other.close()
 
 
+# 새 글이 내 글 목록에 뜨기까지 기다리는 횟수와 간격 (실제 사이트 약 90초)
+POST_LIST_ATTEMPTS = 7
+POST_LIST_WAIT_MILLISECONDS = 20_000
+
+
+def is_new_post(plan: dict) -> bool:
+    return plan["success"]["kind"] == "new_text" and plan["url"] == "/feed/"
+
+
+def own_post_rows(page, plan: dict) -> list[dict]:
+    """내 글 목록을 새 탭에서 읽기 (작성 창은 그대로)"""
+    other = page.context.new_page()
+    try:
+        other.goto(plan["base"] + ACTIVITY_PATH, wait_until="domcontentloaded")
+        check_login(other)
+        other.wait_for_timeout(2500)
+        return other.locator("[role=listitem]").evaluate_all(POSTS_SCRIPT)
+    finally:
+        other.close()
+
+
+def new_post_url(page, plan: dict, known_ids: set[str]) -> str | None:
+    """누르기 전에 없던 id 중 첫 줄이 같은 글의 주소. 옛 글은 고르지 않음 (#306)"""
+    wanted = " ".join(plan["values"][plan["editor_param"]].strip().splitlines()[0].split())[:80]
+    for attempt in range(POST_LIST_ATTEMPTS):
+        if attempt:
+            page.wait_for_timeout(POST_LIST_WAIT_MILLISECONDS)
+        found = [row for row in own_post_rows(page, plan) if row["activity"] not in known_ids and row["text"].startswith(wanted)]
+        if found:
+            return f"https://www.linkedin.com/feed/update/urn:li:activity:{found[0]['activity']}/"
+    return None
+
+
 def read_post(page, url: str) -> dict:
     """The published post on its own page: whole text, number of pictures, sizes of the tiles shown"""
     other = page.context.new_page()
