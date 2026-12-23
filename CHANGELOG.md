@@ -1,7 +1,30 @@
 # Changelog
 
-**Current version:** 0.9.0  
-**Last updated:** 2026-12-23T16:07:24Z  
+**Current version:** 0.10.0  
+**Last updated:** 2026-12-23T22:32:46Z  
+
+---
+
+## [0.10.0] - 2026-12-23
+
+**PR:** #297  
+
+**New features**
+- Learns how you write from your own LinkedIn posts, so drafts sound like you
+- Asks one open question first, and nothing more when you already said a lot
+- Points out a wrong Korean particle after an English name
+
+**Improvements**
+- The check for AI-sounding Korean now knows how current Claude, GPT and Gemini write
+- Everyday expressions people use are no longer refused in posts and comments
+- Example posts are written again in plainer Korean
+
+**Bug fixes**
+- A signed-out window no longer reads as an empty profile
+- Homepage captures keep to public addresses
+
+**Documentation**
+- The site shows what Linkku does, and search engines can find every language page
 
 ---
 

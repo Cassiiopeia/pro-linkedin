@@ -1,14 +1,56 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-23T16:07:24Z",
-    "currentVersion": "0.9.0",
+    "lastUpdated": "2026-12-23T22:32:46Z",
+    "currentVersion": "0.10.0",
     "projectType": "node",
     "projectTypes": [
       "node"
     ],
-    "totalReleases": 14
+    "totalReleases": 15
   },
   "releases": [
+    {
+      "version": "0.10.0",
+      "project_type": "node",
+      "project_types": [
+        "node"
+      ],
+      "date": "2026-12-23",
+      "pr_number": 297,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release notes\n\n* **New features**\n  * Learns how you write from your own LinkedIn posts, so drafts sound like you\n  * Asks one open question first, and nothing more when you already said a lot\n  * Points out a wrong Korean particle after an English name\n\n* **Improvements**\n  * The check for AI-sounding Korean now knows how current Claude, GPT and Gemini write\n  * Everyday expressions people use are no longer refused in posts and comments\n  * Example posts are written again in plainer Korean\n\n* **Bug fixes**\n  * A signed-out window no longer reads as an empty profile\n  * Homepage captures keep to public addresses\n\n* **Documentation**\n  * The site shows what Linkku does, and search engines can find every language page",
+      "parsed_changes": {
+        "new_features": {
+          "title": "New features",
+          "items": [
+            "Learns how you write from your own LinkedIn posts, so drafts sound like you",
+            "Asks one open question first, and nothing more when you already said a lot",
+            "Points out a wrong Korean particle after an English name"
+          ]
+        },
+        "improvements": {
+          "title": "Improvements",
+          "items": [
+            "The check for AI-sounding Korean now knows how current Claude, GPT and Gemini write",
+            "Everyday expressions people use are no longer refused in posts and comments",
+            "Example posts are written again in plainer Korean"
+          ]
+        },
+        "bug_fixes": {
+          "title": "Bug fixes",
+          "items": [
+            "A signed-out window no longer reads as an empty profile",
+            "Homepage captures keep to public addresses"
+          ]
+        },
+        "documentation": {
+          "title": "Documentation",
+          "items": [
+            "The site shows what Linkku does, and search engines can find every language page"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.9.0",
       "project_type": "node",
