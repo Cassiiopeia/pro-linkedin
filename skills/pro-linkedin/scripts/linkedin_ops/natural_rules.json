@@ -3,7 +3,7 @@
   "max_hashtags": 10,
   "symbols": {"characters": "·・‧･⋅∙•—→", "hint": "use a comma, 와/과 or 'and', or write two sentences"},
   "words": [
-    {"id": "word_directly", "hint_only_kinds": ["post", "comment"], "regex": "직접", "hint": "drop it, or say which part: '어떤 부분을 맡으셨어요?'"},
+    {"id": "word_directly", "regex": "직접", "hint": "drop it, or say which part: '어떤 부분을 맡으셨어요?'"},
     {"id": "word_title", "is_only_against_said": true, "regex": "백엔드|프론트엔드|풀스택|[Bb]ack-?[Ee]nd|[Ff]ront-?[Ee]nd|[Ff]ull-?[Ss]tack", "hint": "never sharpen a job title on your own: keep their word, or ask '백엔드 개발자라고 써도 될까요?'"}
   ],
   "translation_style": [
