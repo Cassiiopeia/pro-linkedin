@@ -10,6 +10,9 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
 PAGE_NAMES = {"en": "index.html", "ko": "ko.html"}
+SITE_URL = "https://cassiiopeia.github.io/pro-linkedin/"
+# 검색엔진에 알리는 주소: 영어는 폴더 주소, 한국어는 ko.html (template.html 의 hreflang 과 같은 값)
+PAGE_URLS = {"en": SITE_URL, "ko": f"{SITE_URL}ko.html"}
 # 에이전트별 설치 명령: README.md 의 Install 표와 같은 명령
 SKILLS_ADD = "npx skills add Cassiiopeia/pro-linkedin -g -a"
 AGENT_INSTALLS = (
@@ -59,6 +62,19 @@ def render(language: str) -> str:
     return page
 
 
+def sitemap() -> str:
+    """Both language pages, each naming the other, so a search engine can find them without a link."""
+    alternates = "".join(
+        f'<xhtml:link rel="alternate" hreflang="{language}" href="{url}"/>' for language, url in PAGE_URLS.items()
+    )
+    urls = "".join(f"<url><loc>{url}</loc>{alternates}</url>\n" for url in PAGE_URLS.values())
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        f"{urls}</urlset>\n"
+    )
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -68,6 +84,7 @@ def main() -> None:
         (output / page_name).write_text(render(language), encoding="utf-8", newline="\n")
     shutil.copy2(SITE / "style.css", output)
     shutil.copytree(SITE / "img", output / "img", dirs_exist_ok=True)  # 압축본 그림만
+    (output / "sitemap.xml").write_text(sitemap(), encoding="utf-8", newline="\n")
     (output / ".nojekyll").write_text("", encoding="utf-8")
 
 
