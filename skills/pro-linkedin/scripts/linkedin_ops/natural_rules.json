@@ -1,17 +1,17 @@
 {
   "_note": "Single source of the natural-text rules (issue 124): every text check reads this file. Words the person wrote themselves always pass. kinds: post, headline, about, experience, comment, banner, doc (README, site, UI strings)",
-  "max_hashtags": 3,
+  "max_hashtags": 6,
   "symbols": {"characters": "·・‧･⋅∙•—→", "hint": "use a comma, 와/과 or 'and', or write two sentences"},
   "words": [
     {"id": "word_directly", "regex": "직접", "hint": "drop it, or say which part: '어떤 부분을 맡으셨어요?'"},
     {"id": "word_title", "is_only_against_said": true, "regex": "백엔드|프론트엔드|풀스택|[Bb]ack-?[Ee]nd|[Ff]ront-?[Ee]nd|[Ff]ull-?[Ss]tack", "hint": "never sharpen a job title on your own: keep their word, or ask '백엔드 개발자라고 써도 될까요?'"}
   ],
   "translation_style": [
-    {"id": "eseo_ui", "regex": "에서의|(?<!앞)으로의|(?<![가-힣]으)로의 |로서의|[와과]의 ", "hint": "say it with a verb: '회사에서의 경험' > '회사에서 겪은 일'"},
-    {"id": "about_something", "regex": "에 (대한|대해)", "hint": "use 을/를 or drop it: '성능에 대한 고민' > '성능 고민'"},
-    {"id": "in_doing", "regex": "에 있어(서)?(?![야요])|함으로써|음으로써", "hint": "'~할 때' or '~해서'"},
-    {"id": "through", "regex": "[을를] 통(해|하여)", "hint": "'~로' or '~해서'"},
-    {"id": "for_the_sake", "regex": "[을를] 위(한|해)", "hint": "'~하려고' or drop it"}
+    {"id": "eseo_ui", "hint_only_kinds": ["post", "comment"], "regex": "에서의|(?<!앞)으로의|(?<![가-힣]으)로의 |로서의|[와과]의 ", "hint": "say it with a verb: '회사에서의 경험' > '회사에서 겪은 일'"},
+    {"id": "about_something", "hint_only_kinds": ["post", "comment"], "regex": "에 (대한|대해)", "hint": "use 을/를 or drop it: '성능에 대한 고민' > '성능 고민'"},
+    {"id": "in_doing", "hint_only_kinds": ["post", "comment"], "regex": "에 있어(서)?(?![야요])|함으로써|음으로써", "hint": "'~할 때' or '~해서'"},
+    {"id": "through", "hint_only_kinds": ["post", "comment"], "regex": "[을를] 통(해|하여)", "hint": "'~로' or '~해서'"},
+    {"id": "for_the_sake", "hint_only_kinds": ["post", "comment"], "regex": "[을를] 위(한|해)", "hint": "'~하려고' or drop it"}
   ],
   "words_ending_in_ui": ["회의", "주의", "강의", "동의", "정의", "논의", "협의", "문의", "합의", "편의", "호의", "성의", "창의", "결의", "제의", "건의", "유의", "거의", "의의", "심의", "모의", "하의", "상의"],
   "noun_chain": {
@@ -21,7 +21,7 @@
   },
   "patterns": [
     {"id": "not_a_but_b", "regex": "아니라(?![서고면])", "hint": "say only what it is"},
-    {"id": "beyond", "regex": "(단순한|단순히).{0,30}(넘어|아니)|[을를] 넘어(?!가|오)|뿐만 아니라", "hint": "say the thing once, without the build-up"},
+    {"id": "beyond", "hint_only_kinds": ["post", "comment"], "regex": "(단순한|단순히).{0,30}(넘어|아니)|[을를] 넘어(?!가|오)|뿐만 아니라", "hint": "say the thing once, without the build-up"},
     {"id": "wish_to_leave", "group": "wish", "is_checked_even_if_said": true, "kinds": ["post", "headline", "about", "experience", "banner"], "regex": "(옮기|이직|전직|퇴사)[^.\\n]{0,12}(싶|준비|희망|고민)|이직 준비|구직|(일자리|직장|인턴( 자리| 기회)?|새 (회사|자리|기회))[을를]? ?(찾|구해|구하|희망|하고 싶)|연봉|퇴사 (이유|사유)|(?i:open to work|looking for [^.\\n]{0,30}(job|role|position|internship|opportunit)|seeking [^.\\n]{0,30}(job|role|position|internship))", "hint": "the current employer can read this: ask first, and show the version without it"},
     {"id": "lesson_not_given", "group": "lesson", "regex": "배웠|깨달았|깨닫게|교훈", "kinds": ["post", "about", "experience"], "hint": "end at the facts; a lesson only when the person said one"},
     {"id": "thanks_not_given", "group": "thanks", "regex": "고마워|고맙|감사", "kinds": ["post", "about", "experience"], "hint": "thanks only when the person said it"},
@@ -34,8 +34,24 @@
     {"id": "en_machine_words", "regex": "(?i)\\bdelv|\\bin today'?s\\b|\\btestament to\\b|\\bjourney\\b|\\bpassionate about\\b", "hint": "use a plain word"},
     {"id": "en_rule_of_three", "regex": "(?i)\\b\\w+(ly|ive|ful|able|ous), \\w+(ly|ive|ful|able|ous),? and \\w+(ly|ive|ful|able|ous)\\b", "hint": "keep the one that is true"}
   ],
-  "mixed_endings": {"kinds": ["post", "about", "experience"], "formal": "니다$", "polite": "요$", "hint": "one ending for the whole text (~해요 or ~합니다), mixed only when the person mixes"},
+  "mixed_endings": {"kinds": ["about", "experience"], "formal": "니다$", "polite": "요$", "hint": "one ending for the whole text (~해요 or ~합니다), mixed only when the person mixes"},
   "closing_question_kinds": ["post", "about", "experience"],
   "same_ending_kinds": ["post", "about", "experience", "comment"],
-  "same_ending": {"count": 3, "ending_characters": 2, "length_slack": 4, "length_slack_ratio": 0.2}
+  "same_ending": {"count": 3, "ending_characters": 2, "length_slack": 4, "length_slack_ratio": 0.2},
+  "machine_signs": {
+    "_note": "Signs that a Korean post was written by a current model (issue 276). Measured, not taken from old lists: models change fast. Measure again with tools/voice_study.py, then set checked_on",
+    "checked_on": "2026-12-24", "refresh_after_days": 90, "models": "Claude Opus 5.6, Sonnet 5.6, Haiku 5.5",
+    "kinds": ["post"], "min_sentences": 6, "max_signs": 3,
+    "signs": [
+      {"id": "no_long_sentence", "long_characters": 60, "min_long_sentences": 2, "or_one_of_characters": 75, "hint": "one fact per sentence: join cause, result and order where they belong together, split where the subject changes"},
+      {"id": "spotless", "max": 0, "regex": "!|:\\)|ㅎㅎ|ㅋㅋ|\\^\\^|\\.\\.|…|~(?!\\d)|\\([^)\\n]*[가-힣][^)\\n]*\\)|[🌀-🫿]", "hint": "no !, :), emoji or bracket anywhere: does this person write like that?"},
+      {"id": "too_many_counts", "min_per_100_words": 2.0, "regex": "(?:한|두|세|네|다섯|여섯|몇|\\d+) ?(?:가지|번|명|개(?!월)|달|주|분|줄|시간|년)|\\d+ ?일", "hint": "many exact counts: keep the ones that are true and make the story, drop the decoration"},
+      {"id": "staged_quotes", "min": 2, "regex": "[\"“][^\"”\\n]+[\"”]", "hint": "at most one quoted line, and only what somebody really said"},
+      {"id": "not_but", "min": 1, "regex": "아니라|아니었습|아니에요|아니었어", "hint": "say what it is"},
+      {"id": "geodeunyo", "min": 1, "regex": "거든요", "hint": "~거든요 is rare in people's posts: only if this person says it"},
+      {"id": "no_wish", "max": 0, "regex": "고 ?싶|것 ?같", "hint": "no wish and no guess of the person (~하고 싶습니다, ~인 것 같습니다)"},
+      {"id": "no_degree", "max": 1, "regex": "정말|너무|참 |워낙|굉장히|진짜|훌륭|많은", "hint": "nothing is stressed: what did the person stress?"}
+    ],
+    "claude_words": {"regex": "갈린다|갈립니다|못 박|걷어내|걷어냅|걷어냈|새는 구조|조용히 (실패|안 |사라)|한 덩어리|두 축|세 축|의 결을|기둥|짚어 ?(보|드|주)|닫습니다|구조입니다", "hint": "a word Claude overuses in Korean (github.com/ahnbu/claude-saturi, 2026-10): use the plain word"}
+  }
 }
