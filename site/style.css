@@ -153,6 +153,8 @@ button:focus-visible, footer a:focus-visible { outline-color: #ffdc43 }
 .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 48px; margin-top: 48px }
 .features article { border-top: 2px solid var(--ink); padding-block: 24px 40px }
 .features p { margin-top: 10px; color: var(--quiet) }
+.verified { color: var(--quiet); font-size: 15px }
+.verified a { min-width: 0; text-decoration: underline }
 #questions { border-top: 1px solid var(--line) }
 details { border-bottom: 1px solid var(--line) }
 summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; padding-block: 16px; font-weight: 740; font-size: 19px }

@@ -87,11 +87,14 @@
   "feature_2_title": "게시글 쓰고 올리기",
   "feature_2_text": "내 말투로 써요. 사진은 한 장도, 여러 장도 돼요. 1촌만 볼지 모두 볼지 골라요.",
   "feature_3_title": "댓글과 답글",
-  "feature_3_text": "페이지를 열지 않고 답해요. 내가 쓴 건 언제든 지워요.",
+  "feature_3_text": "LinkedIn에 들어가지 않고 답해요. 내가 쓴 건 언제든 지울 수 있어요.",
   "feature_4_title": "수상과 자격증 올리기",
-  "feature_4_text": "수상, 자격증, 학력을 하나씩 넣거나 한 번 승인으로 모두 넣어요.",
+  "feature_4_text": "수상, 자격증, 학력을 하나씩 넣거나, 한 번만 승인하면 한꺼번에 넣어요.",
   "feature_5_title": "반응 확인",
   "feature_5_text": "노출, 반응, 댓글, 알림, 내 프로필을 본 사람을 알려 줘요.",
   "feature_6_title": "다음 글감 찾기",
-  "feature_6_text": "릴리스와 프로젝트에서 올릴 만한 이야기를 골라 날짜까지 짜 줘요."
+  "feature_6_text": "릴리스와 프로젝트에서 올릴 만한 이야기를 골라 올릴 날짜까지 짜 줘요.",
+  "verified_before": "기능마다 어디까지 확인했는지는 ",
+  "verified_after": "에 적어 뒀어요.",
+  "verified_url": "https://github.com/Cassiiopeia/pro-linkedin/blob/main/README.ko.md#지금-되는-것"
 }
