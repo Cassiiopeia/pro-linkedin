@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlsplit
 
-from linkedin_ops import creds, paths, signin_google, store
+from linkedin_ops import creds, load_guard, paths, security_check, signin_google, store
 
 LOGIN_PATHS = ("/login", "/authwall", "/checkpoint", "/uas/", "/signup")
 VERIFICATION_PATH = "/checkpoint/challenge"
@@ -36,6 +36,11 @@ ASK_USER = {
     "needs_verification": {
         "ko": "LinkedIn이 본인 확인을 요청했어요. 열린 창에서 확인을 마쳐 주세요. 끝나면 바로 이어서 할게요.",
         "en": "LinkedIn asks for a verification. Finish it in the open window; I carry on right after."},
+    "protection_check": {
+        "ko": "LinkedIn이 로봇인지 확인하는 화면을 띄웠어요. 제가 대신 누르지 않아요. 컴퓨터에 열린 LinkedIn 창에서 "
+              "확인해 주세요. 하루 쉰 다음에 이어서 할게요.",
+        "en": "LinkedIn is checking that you are not a robot. I do not answer it. Please finish the check yourself in the "
+              "LinkedIn window on the computer. I go on after a day."},
     "finish_in_window": {
         "ko": "로그인 창은 열려 있어요. 남은 단계만 창에서 마쳐 주세요. 끝나면 바로 이어서 할게요.",
         "en": "The sign-in window is open. Finish the last step there; I carry on right after."},
@@ -108,6 +113,18 @@ def _stop(code: str, message: str) -> dict:
                     "(notices the sign-in by itself; run it again while they are at it)"}
 
 
+def security_check_answer() -> dict:
+    """로봇 확인 화면: 누르지 않고 재시도도 하지 않음"""
+    return {"ok": False, "code": "protection_check", "is_logged_in": False, "pressed": False,
+            "error": "LinkedIn is showing a security check; nothing was pressed and nothing is retried",
+            "ask_user": ASK_USER["protection_check"], "next": load_guard.WHAT_THE_USER_DOES}
+
+
+def _stop_for_check() -> dict:
+    load_guard.stop_for_check()
+    return security_check_answer()
+
+
 def _password_form(page, secret: dict) -> None:
     page.locator("input[type=email], input[name=session_key], #username").first.fill(secret["user"])
     box = page.locator("input[type=password]:visible").first
@@ -146,6 +163,8 @@ def _person_step(page) -> str | None:
 def wait_for_linkedin(page, base: str, wait_seconds: int, known_step: str | None = None) -> dict | None:
     """Signed in > ok; a step the person has not heard of > answered at once; None: nothing happened in time"""
     for second in range(wait_seconds + 1):
+        if security_check.has_robot_check(page):
+            return _stop_for_check()
         if is_signed_in(page, base):
             return _finish(page)
         step = _person_step(page)
@@ -191,7 +210,13 @@ def run(page, base: str, wait_seconds: int | None = None) -> dict:
     """Open step of an earlier call > open session > the person's window or the stored sign-in"""
     settings = store.settings()
     patience = wait_seconds or 0
-    is_by_person = settings["signin_method"] == "manual" or _failure_mark().exists()
+    if security_check.has_robot_check(page):
+        load_guard.notice_parked_check()
+        return security_check_answer()
+    if load_guard.is_paused():  # 정지 중: 창을 움직이지 않고 보기만
+        return _finish(page) if is_signed_in(page, base) else load_guard.refusal()
+    # 점검 뒤에는 저장된 비밀번호를 다시 넣지 않음
+    is_by_person = settings["signin_method"] == "manual" or _failure_mark().exists() or load_guard.is_held()
     if is_by_person and _is_on_sign_in_page(page, base):
         return _by_the_person(page, base, patience)
     if not is_by_person:
@@ -219,10 +244,14 @@ def _by_stored_sign_in(page, base: str, settings: dict, settle_seconds: int) -> 
     except creds.CredentialError as error:
         return {"ok": False, "code": "credential_missing", "is_logged_in": False, "error": str(error)}
     except Exception as error:  # a changed screen: the person finishes, nothing is typed again
+        if security_check.has_robot_check(page):
+            return _stop_for_check()
         _set_failure_mark()
         return _stop("signin_screen_changed", f"the sign-in screen did not behave as expected ({type(error).__name__}): "
                      f"{signin_google.describe(page)}")
     if stopped:
+        if security_check.has_robot_check(page):
+            return _stop_for_check()
         if stopped["code"] == "signin_failed":
             _set_failure_mark()
         return stopped

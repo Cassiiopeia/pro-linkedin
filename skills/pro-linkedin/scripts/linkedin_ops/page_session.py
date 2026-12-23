@@ -8,8 +8,7 @@ def status(page, plan: dict) -> dict:
     """Signed in or not, proven by one load; `is_logged_in` is None when nothing may be loaded"""
     # 보안 점검 화면에 머무는 창: 사람이 답하는 중. 새로 열지 않고 정지 기간도 새로 걸지 않음
     address = urlsplit(page.url)
-    if ((address.hostname or "").endswith(PROTECTION_HOST_SUFFIXES) or address.path.startswith(PROTECTION_PATHS)
-            or page.locator("form#captcha-challenge").count()):
+    if address.path.startswith(PROTECTION_PATHS) or security_check.has_robot_check(page):
         return {"ok": True, "url_path": address.path, "is_logged_in": None, "is_security_check": True}
     # 로그인 화면에 머무는 창: 사람이 입력 중일 수 있어 새로 열지 않음
     if page.url.startswith(plan["base"]) and urlsplit(page.url).path.startswith(LOGIN_PATHS):

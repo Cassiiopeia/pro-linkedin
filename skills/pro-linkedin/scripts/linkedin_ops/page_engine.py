@@ -14,6 +14,8 @@ import time
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
+from linkedin_ops import security_check
+
 FIELD_ATTRIBUTE = "data-pl-field"
 UPLOAD_ATTRIBUTE = "data-pl-upload"
 COUNT_ATTRIBUTE = "data-pl-count"  # fill 때 붙어 있던 그림 수
@@ -23,8 +25,7 @@ EVIDENCE_CHARS = 80
 STEP_WAIT_SECONDS = 12
 SUCCESS_WAIT_SECONDS = 20
 LOGIN_PATHS = ("/login", "/authwall", "/checkpoint", "/uas/", "/signup")
-# LinkedIn's own security check of the browser: the page address is on the protection host or a challenge path
-PROTECTION_HOST_SUFFIXES = ("protechts.net",)
+# LinkedIn's own security check of the browser: a challenge path, or what security_check sees on the page
 PROTECTION_PATHS = ("/checkpoint/challenge",)
 # The messaging pop-up at the bottom is a dialog too and never belongs to an action
 DIALOG_SELECTOR = ("[role=dialog]:not(.msg-overlay-container *):visible, "
@@ -233,7 +234,7 @@ def set_switch_off(page, step: dict) -> str:
 def check_protection(page) -> None:
     """Stop at once on LinkedIn's security check; never retried, never worked around"""
     address = urlsplit(page.url)
-    if ((address.hostname or "").endswith(PROTECTION_HOST_SUFFIXES) or address.path.startswith(PROTECTION_PATHS) or page.locator("form#captcha-challenge").count()):
+    if address.path.startswith(PROTECTION_PATHS) or security_check.has_robot_check(page):
         raise StepFailed("protection_check", "LinkedIn is checking this browser; nothing was sent and nothing is "
                          "retried. Look at the window yourself, wait some hours before trying again",
                          url_path=address.path)
