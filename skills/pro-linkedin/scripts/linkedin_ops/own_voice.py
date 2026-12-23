@@ -64,7 +64,23 @@ def habits(texts: list[str]) -> dict:
 
 
 def kept() -> dict:
-    return backlog.load(STORE_NAME, {})
+    """배운 말투 (없으면 빈 값: 제외한 글 번호만 있는 경우 포함)"""
+    voice = backlog.load(STORE_NAME, {})
+    return voice if voice.get("habits") else {}
+
+
+def _skipped() -> list[str]:
+    return backlog.load(STORE_NAME, {}).get("skipped", [])
+
+
+def _drop(skipped: list[str]) -> None:
+    """본인 글이 아닌 것을 배운 말투에서 제거 > 남은 글로 다시 계산 (남은 글 없음: 제외 번호만 저장)"""
+    voice = kept()
+    left = [post for post in voice.get("posts", []) if post["activity"] not in skipped]
+    if left:
+        _keep(left, skipped)
+    else:
+        backlog.save(STORE_NAME, {"skipped": skipped})
 
 
 def _keep(posts: list[dict], skipped: list[str]) -> dict:
@@ -75,8 +91,11 @@ def _keep(posts: list[dict], skipped: list[str]) -> dict:
 
 def learn(limit: int = 5, skip: str = "", input_path: str = "") -> dict:
     """본인 글 최근 N개(또는 파일) > 전문 > 습관 저장; skip: 본인이 쓰지 않은 글 번호 (다음에도 제외)"""
-    skipped = sorted(set(kept().get("skipped", [])) | {part.strip() for part in skip.split(",") if part.strip()})
+    skipped = sorted(set(_skipped()) | {part.strip() for part in skip.split(",") if part.strip()})
     hidden = []
+    # 읽기 전에 먼저 제외 (읽기 실패, 남은 글 없음에도 적용)
+    if skip:
+        _drop(skipped)
     if input_path:
         blocks = Path(input_path).read_text(encoding="utf-8").split(TEXT_SEPARATOR)
         posts = [{"activity": "", "text": block.strip()} for block in blocks if block.strip()]
@@ -91,7 +110,8 @@ def learn(limit: int = 5, skip: str = "", input_path: str = "") -> dict:
     posts = [post for post in posts if len(re.findall("[가-힣]", post["text"])) >= MIN_KOREAN_CHARACTERS]
     if not posts:
         return {"ok": False, "code": "no_own_text", "error": "no post of their own could be read in full", "not_public": hidden,
-                "next": "`view post --url NUMBER` for a post only connections see, or ask for one text they wrote; save the texts to a file "
+                "skipped": skipped,
+                "next": "`view post --url NUMBER` for a post only connections see, or ask for one text they typed without AI (chat messages they agree to share do); save the texts to a file "
                         f"({TEXT_SEPARATOR} between two) and run `voice learn --input FILE`"}
     return {"habits": _keep(posts, skipped), "learned_from": [{"activity": post["activity"], "starts": post["text"][:60]} for post in posts],
             "not_public": hidden, "skipped": skipped, "summary": f"voice learned from {len(posts)} post(s)",
@@ -110,8 +130,8 @@ def notes(text: str, said: str = "") -> list[str]:
 
 
 def forget() -> dict:
-    backlog.save(STORE_NAME, {})
-    return {"summary": "the learned voice is removed"}
+    backlog.save(STORE_NAME, {"skipped": _skipped()})
+    return {"summary": "the learned voice is removed; skipped post numbers stay"}
 
 
 def shown() -> dict:

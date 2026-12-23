@@ -8,6 +8,8 @@ mostly about older models and are often wrong today.
 
 - `voice show`: their habits and their own posts in full. Nothing learned yet: `voice learn` (reads their latest posts, nothing is pressed).
 - Ask once whether they wrote those posts themselves. A post an agent wrote is not their voice: `voice learn --skip NUMBER`.
+  All of them were: ask for something typed without AI, chat messages with their yes. Leave out what they only pasted there (scripts, news, notices).
+  Take their words and manner from it, not the chat's length, and never its content.
 - Read the posts, not only the numbers: how they open, joke, thank, close. What they type in this chat is their voice too.
 - No posts: ask for one text they wrote (`voice learn --input FILE`), else ~습니다 as the base, with section 3.
 - `story check` says `mark_not_theirs` for a :), .. or emoji they never use. Take it out.

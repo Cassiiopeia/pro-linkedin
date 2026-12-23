@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
-from linkedin_ops import backlog, store, story  # noqa: E402
+from linkedin_ops import backlog, own_voice, store, story  # noqa: E402
 
 TITLE = "예시 해커톤 회고록"
 ITEMS = [
@@ -44,6 +44,19 @@ class StoryTest(unittest.TestCase):
         self.assertIn("순서 상관없이", answer["ask_user"])
         self.assertIn("장면 하나", story.add({"title": TITLE})["ask_user"])
         self.assertNotIn("scene", story.add({"title": TITLE, "no_answer": ["scene"]})["missing"])
+
+    def test_skipped_posts_leave_the_learned_voice(self):
+        own, by_agent = ({"activity": number, "text": "가게에 다녀왔습니다!! 정말 재미있었습니다."} for number in ("1", "2"))
+        self.kept["own_voice"] = {"habits": own_voice.habits([own["text"]]), "posts": [own, by_agent], "skipped": []}
+        with mock.patch("linkedin_ops.commands.read_command", lambda args: {"ok": False, "code": "offline"}):
+            own_voice.learn()
+            self.assertEqual(len(own_voice.shown()["own_posts"]), 2)
+            own_voice.learn(skip="2")
+            self.assertEqual(len(own_voice.shown()["own_posts"]), 1)
+            own_voice.learn(skip="1")
+        self.assertIsNone(own_voice.shown()["learned"])
+        own_voice.forget()
+        self.assertEqual(self.kept["own_voice"], {"skipped": ["1", "2"]})
 
     def test_items_add_up_and_are_not_kept_twice(self):
         story.add({"title": TITLE, "items": ITEMS})
