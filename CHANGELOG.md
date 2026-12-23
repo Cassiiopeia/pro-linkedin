@@ -1,7 +1,16 @@
 # Changelog
 
-**Current version:** 0.10.0  
-**Last updated:** 2026-12-23T22:32:46Z  
+**Current version:** 0.10.1  
+**Last updated:** 2026-12-23T22:36:46Z  
+
+---
+
+## [0.10.1] - 2026-12-23
+
+**PR:** #299  
+
+**Bug fixes**
+- Drafts no longer use the Korean word 직접 unless you said it yourself
 
 ---
 
