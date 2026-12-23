@@ -100,12 +100,13 @@ def learn(limit: int = 5, skip: str = "", input_path: str = "") -> dict:
 
 def notes(text: str, said: str = "") -> list[str]:
     """초안 <-> 본인 습관: 저장된 말투 없음, 본인이 안 쓰는 표시"""
-    voice = kept()
-    if not voice:
-        return ["no_voice_kept: this draft does not know how the person writes; run `voice learn` first"]
-    marks, prose = voice["habits"]["marks"], _prose(text)
+    voice, prose = kept(), _prose(text)
+    marks = voice["habits"]["marks"] if voice else {}
     foreign = [name for name, regex in MARKS.items() if not marks.get(name) and re.search(regex, prose) and not re.search(regex, said)]
-    return [f"mark_not_theirs: {', '.join(foreign)} is in none of their posts; take it out"] if foreign else []
+    found = [] if voice else ["no_voice_kept: this draft does not know how the person writes; run `voice learn` first"]
+    if foreign:
+        found.append(f"mark_not_theirs: {', '.join(foreign)} is in none of their posts or words; take it out")
+    return found
 
 
 def forget() -> dict:
