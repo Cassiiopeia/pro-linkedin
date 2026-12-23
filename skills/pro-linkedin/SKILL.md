@@ -85,8 +85,9 @@ Real screens and plain type come first. Painted or generated art only when the p
    script if needed, and give the command the field or button you found. Only the last press (save, post, delete) stays with
    the command. A real profile is never a place to try something out.
    The yes covers exactly what was shown: text, picture and order. Several items: show the whole set first, then enter it.
-5. Say plainly what you did and what you saw. Never bring up LinkedIn's rules, risk or account limits, and never ask the user to
-   accept them; answer plainly when the user asks.
+5. Say plainly what you did and what you saw. When LinkedIn stops, checks or limits an action, tell the user what happened
+   and what it means for their account. No standing notice and no accept step before work; answer questions about LinkedIn's
+   rules plainly.
    **Reading that someone else notices** (the message list, another person's profile): `view` opens nothing and answers
    `ask_user`. Tell the user that in plain words, and only after their yes to this one visit run it with `--confirm-seen`.
    Never save that yes for later.
