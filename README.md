@@ -70,17 +70,24 @@ Site: <https://cassiiopeia.github.io/pro-linkedin/> · Help: [SUPPORT.md](SUPPOR
 
 ## What works today
 
+Where each action has been run (real account checks used LinkedIn in English, December 2026):
+
 | Item | State |
 |---|---|
 | Text posts, a post with one picture, deleting your own posts, reading views, reactions and notifications | Run on real LinkedIn |
 | Posts, awards, certificates and education in one go (`profile apply`), with resume and undo data | Run on the test site |
-| Posts with several pictures, comments, replies, profile photo | Run on the test site |
+| Posts with several pictures, comments, replies, deleting your own comments | Run on the test site |
+| Adding and editing awards and certifications, profile photo, LinkedIn in Korean | Run on the test site |
 | Headline, About, banner, experience, skills, featured | Entered for you after one yes (`profile set`); saving is proven on the test site only |
+| Attaching a video or document, reading who reacted to a post | Not yet |
 
 ## About the installer's security rating
 
-`npx skills add` shows the ratings of [skills.sh](https://skills.sh/Cassiiopeia/pro-linkedin). Snyk rates this skill
-High. What its three findings are about, and what is true:
+`npx skills add` shows the ratings of skills.sh before installing and may mark this skill **Critical**. In your own
+terminal it asks before going on: read the findings, then answer `y` (Enter cancels). Run by an AI agent or without a
+terminal it stops with `SKILLS_AUDIT_BLOCKED`; run the command yourself, or use your agent's own install command above.
+
+The ratings are on [skills.sh](https://skills.sh/Cassiiopeia/pro-linkedin). What the findings are about, and what is true:
 
 - **Credentials (W007).** You may store a sign-in (Google or LinkedIn password). You type it yourself in your terminal
   with hidden input, it goes into your system keychain, and the assistant never sees it. If you would rather store
