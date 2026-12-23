@@ -364,7 +364,7 @@ def fill(page, plan: dict) -> dict:
             "screenshot": screenshot(page, plan)}
 
 
-def read_back(page, plan: dict, confirmed: bool) -> dict:
+def read_back(page, plan: dict, confirmed: bool, known_ids: set[str] | None = None) -> dict:
     """확인된 결과의 되읽기 (그림, 게시글 본문). 실패해도 확인 결과는 유지 (#244)"""
     kind = plan["success"]["kind"]
     found: dict = {}
@@ -373,6 +373,13 @@ def read_back(page, plan: dict, confirmed: bool) -> dict:
             state = picture_state(page, plan)
             if plan.get("image"):
                 found["picture"] = state
+        if confirmed and is_new_post(plan) and known_ids is not None:
+            plan.pop("post_url", None)  # 목록 첫 일치는 옛 글일 수 있음
+            url = new_post_url(page, plan, known_ids)
+            if url:
+                plan["post_url"] = url
+            else:
+                found["is_post_url_pending"] = True
         if "post_url" in plan:
             found["post_page"] = read_post(page, plan["post_url"])
     except Exception as error:
@@ -397,6 +404,12 @@ def submit(page, plan: dict) -> dict:
             raise StepFailed("page_changed", "the confirmation window of this draft is gone; nothing was pressed")
     kind = plan["success"]["kind"]
     before = listed_count(page, plan) if kind in ("listed", "unlisted") else evidence_count(page, plan) if kind == "new_text" else 0
+    known_ids = None
+    if is_new_post(plan):
+        try:
+            known_ids = {row["activity"] for row in own_post_rows(page, plan)}
+        except Exception:  # 목록을 못 읽으면 주소를 추측하지 않음
+            known_ids = None
     button, _ = final_button(page, plan)
     if not button.is_enabled():
         raise StepFailed("button_disabled", "the send button is disabled; nothing was pressed")
@@ -404,7 +417,7 @@ def submit(page, plan: dict) -> dict:
     try:
         button.click()
         confirmed = wait_for_confirmation(page, plan, before)
-        picture = read_back(page, plan, confirmed)
+        picture = read_back(page, plan, confirmed, known_ids)
         return {"ok": True, "pressed": True, "confirmed": confirmed, **picture, **({"post_url": plan["post_url"]} if "post_url" in plan else {}), "url_path": urlsplit(page.url).path,
                 "screenshot": screenshot(page, plan)}
     except Exception as error:

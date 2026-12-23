@@ -42,6 +42,17 @@ def find_comment(page, step: dict, values: dict):
     return found[0]
 
 
+# 지금 커서가 있는 요소의 모양 (태그, 역할, 편집 가능 여부)
+FOCUSED_SHAPE_SCRIPT = """() => { const e = document.activeElement; return e ? [e.tagName, e.getAttribute('role'),
+  e.getAttribute('contenteditable'), e.getAttribute('aria-label')] : null }"""
+
+
+def innermost(elements: list) -> list:
+    """겹친 편집 상자(감싼 상자 + 안쪽 상자)는 안쪽만"""
+    return [outer for outer in elements
+            if not any(outer is not inner and outer.evaluate("(a, b) => a.contains(b)", inner.element_handle()) for inner in elements)]
+
+
 def open_reply(page, step: dict, values: dict):
     """Press Reply under that comment and return the text box that appears"""
     page.wait_for_selector(", ".join(step["selectors"]), timeout=STEP_WAIT_SECONDS * 1000)
@@ -56,10 +67,13 @@ def open_reply(page, step: dict, values: dict):
         raise StepFailed("not_found", "that comment has no Reply button", step=step.get("id"))
     buttons[0].click()  # a comment's own button comes before those of the replies nested in it
     deadline = time.time() + STEP_WAIT_SECONDS
+    new = []
     while time.time() < deadline:
-        new = [element for element in visible(page.locator(EDITOR_SELECTOR))
-               if not any(element.evaluate("(a, b) => a === b", old) for old in before)]
+        new = innermost([element for element in visible(page.locator(EDITOR_SELECTOR))
+                         if not any(element.evaluate("(a, b) => a === b", old) for old in before)])
         if len(new) == 1:
             return new[0]
         page.wait_for_timeout(300)
-    raise StepFailed("not_found", "no single reply box appeared", step=step.get("id"))
+    # 실패 원인 확인용: 나타난 창의 모양만 남기고 글자는 남기지 않음
+    raise StepFailed("not_found", "no single reply box appeared", step=step.get("id"), new_boxes=len(new),
+                     boxes_before=len(before), focused=page.evaluate(FOCUSED_SHAPE_SCRIPT))
