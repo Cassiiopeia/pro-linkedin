@@ -33,7 +33,7 @@
       <h1>{{hero_1}}<br><em>{{hero_2}}<svg viewBox="0 0 253 24" aria-hidden="true"><path d="M4 17Q128 -3 248 10Q173 9 123 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/></svg></em> {{hero_3}}</h1>
       <p class="lead">{{hero_lead}}</p>
       <div class="actions">
-        <a class="pill" href="#start">{{cta}} <span aria-hidden="true">↗</span></a>
+        <a class="pill" href="#start">{{cta}} <span aria-hidden="true">↓</span></a>
         <a href="#use">{{example}} <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -61,6 +61,25 @@
         <svg class="new sparks" aria-hidden="true" viewBox="0 0 88 96"><path fill="#ffca32" stroke="#171722" stroke-width="3" d="M38 5Q41 39 71 44Q39 49 35 83Q31 49 4 44Q34 39 38 5Z"/><path fill="#304cff" d="M71 60Q73 75 88 77Q74 80 71 95Q68 80 54 77Q69 74 71 60Z"/></svg>
         <svg class="new rays" aria-hidden="true" viewBox="0 0 82 68"><path d="m10 38 4-31m12 34L51 9M40 54l35-8" fill="none" stroke="#344afa" stroke-width="7" stroke-linecap="round"/></svg>
       </div>
+    </div>
+  </section>
+  <section id="start">
+    <div class="wrap chapter">
+      <div>
+        <h2>{{start_title}}</h2>
+        <p class="lead">{{start_intro}}</p>
+      </div>
+      <ol>
+        <li>
+          <h3>{{start_1}}</h3>
+          {{agent_installs}}
+          <p>{{start_1_other}} <a href="https://github.com/Cassiiopeia/pro-linkedin#install">{{start_1_other_link}}</a></p>
+        </li>
+        <li><h3>{{start_2}}</h3>
+          <div class="command say"><q>{{start_say}}</q><button type="button" hidden data-copy="{{start_say}}" aria-label="{{copy_request}}">{{copy}}</button></div></li>
+        <li><h3>{{start_3}}</h3><p>{{start_3_text}}</p></li>
+      </ol>
+      <p class="copy-state" role="status"></p>
     </div>
   </section>
   <section id="use">
@@ -102,29 +121,6 @@
       </div>
       <div class="draft"><p>{{post_one}}</p><p>{{post_two}}</p></div>
       <h3>{{approval}}</h3><p>{{approval_text}}</p>
-    </div>
-  </section>
-  <section id="start">
-    <div class="wrap chapter">
-      <div>
-        <h2>{{start_title}}</h2>
-        <p class="lead">{{start_intro}}</p>
-      </div>
-      <ol>
-        <li>
-          <h3>{{start_1}}</h3>
-          <div class="switch" role="group" aria-label="{{agent}}">
-            <label><input type="radio" name="agent" value="claude-code" checked><span>Claude Code</span></label>
-            <label><input type="radio" name="agent" value="codex"><span>Codex</span></label>
-          </div>
-          <div class="command"><code>npx skills add Cassiiopeia/pro-linkedin -g -a <span>claude-code</span><span>codex</span></code>
-          <button type="button" hidden aria-label="{{copy_install}}">{{copy}}</button></div>
-          <small role="status"></small>
-          <p>{{start_1_other}} <a href="https://github.com/Cassiiopeia/pro-linkedin#install">{{start_1_other_link}}</a></p>
-        </li>
-        <li><h3>{{start_2}}</h3><p>{{start_say}}</p></li>
-        <li><h3>{{start_3}}</h3><p>{{start_3_text}}</p></li>
-      </ol>
     </div>
   </section>
   <section id="status" class="wrap chapter">
@@ -172,19 +168,23 @@
   </div>
 </footer>
 <script>
-  // 화면에 보이는 명령만 복사해 에이전트 선택과 설치 대상이 어긋나지 않게 한다.
-  const copy = document.querySelector('.command button');
-  const message = document.querySelector('#start [role=status]');
-  copy.hidden = false;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(document.querySelector('code').innerText);
-      message.textContent = {{js:copied}};
-    } catch {
-      message.textContent = {{js:copy_failed}};
-    }
-  });
-  document.querySelector('#start').addEventListener('change', () => message.textContent = '');
+  // 고른 에이전트의 설치 명령만 보임
+  const agentPicks = document.querySelectorAll('[name=agent]');
+  const showPickedAgent = () => agentPicks.forEach(pick => document.getElementById(pick.value).hidden = !pick.checked);
+  agentPicks.forEach(pick => pick.addEventListener('change', showPickedAgent));
+  showPickedAgent();
+
+  const copyState = document.querySelector('.copy-state');
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      let isCopied = true;
+      try { await navigator.clipboard.writeText(button.dataset.copy); } catch { isCopied = false; }
+      copyState.textContent = isCopied ? {{js:copied}} : {{js:copy_failed}};
+      if (isCopied) button.textContent = {{js:copied}};
+      setTimeout(() => { button.textContent = {{js:copy}}; copyState.textContent = ''; }, 3000);
+    });
+  }
 
   // 본문을 숨기지 않고 종이와 음반이 처음 들어올 때만 움직인다.
   if ('IntersectionObserver' in window) {

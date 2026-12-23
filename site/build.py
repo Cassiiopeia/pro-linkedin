@@ -10,14 +10,40 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
 PAGE_NAMES = {"en": "index.html", "ko": "ko.html"}
+# 에이전트별 설치 명령: README.md 의 Install 표와 같은 명령
+SKILLS_ADD = "npx skills add Cassiiopeia/pro-linkedin -g -a"
+AGENT_INSTALLS = (
+    ("Claude Code", "claude plugin marketplace add Cassiiopeia/pro-linkedin\n"
+                    "claude plugin install pro-linkedin@pro-linkedin-marketplace --scope user"),
+    ("Codex", "codex plugin marketplace add Cassiiopeia/pro-linkedin\ncodex plugin add pro-linkedin@pro-linkedin-marketplace"),
+    ("Antigravity", f"{SKILLS_ADD} antigravity"),
+    ("Gemini CLI", "gemini extensions install https://github.com/Cassiiopeia/pro-linkedin"),
+    ("Cursor", f"{SKILLS_ADD} cursor"),
+    ("GitHub Copilot", f"{SKILLS_ADD} github-copilot"),
+    ("omp", "omp plugin marketplace add Cassiiopeia/pro-linkedin\nomp plugin install pro-linkedin@pro-linkedin-marketplace"),
+    ("pi", "pi install git:github.com/Cassiiopeia/pro-linkedin"),
+    ("Qwen Code", "qwen extensions install Cassiiopeia/pro-linkedin:pro-linkedin"),
+)
 PLACEHOLDER = re.compile(r"\{\{(?:(js):)?(\w+)\}\}")
+
+
+def agent_installs(texts: dict) -> str:
+    """에이전트 선택 탭과 명령 상자 (스크립트가 꺼지면 이름과 함께 모두 보임)"""
+    picks, boxes = [], []
+    for index, (name, command) in enumerate(AGENT_INSTALLS):
+        checked = " checked" if index == 0 else ""
+        picks.append(f'<label><input type="radio" name="agent" value="agent-{index}"{checked}><span>{name}</span></label>')
+        boxes.append(f'<div class="command" id="agent-{index}"><code aria-label="{name}">{command}</code>'
+                     f'<button type="button" hidden data-copy="{command}" aria-label="{name}: {texts["copy_install"]}">{texts["copy"]}</button></div>')
+    return f'<div class="picks" role="radiogroup" aria-label="{texts["agent"]}">{"".join(picks)}</div>{"".join(boxes)}'
 
 
 def render(language: str) -> str:
     """Every placeholder has to have a text, and every text a placeholder: a page with a gap is not built"""
     texts = json.loads((SITE / f"texts.{language}.json").read_text(encoding="utf-8"))
     texts["lang"] = language
-    used = set()
+    texts["agent_installs"] = agent_installs(texts)
+    used = {"agent", "copy_install"}
 
     def fill(match: re.Match) -> str:
         kind, key = match.groups()
