@@ -40,7 +40,9 @@ class StoryTest(unittest.TestCase):
         answer = story.add({"title": TITLE, "items": ITEMS[:1]})
         self.assertEqual(answer["missing"][0], "scene")
         self.assertTrue(answer["look_first"])
-        self.assertIn("장면 하나", answer["ask_user"])
+        # 처음 한 번은 열린 초대, 그 다음부터 좁은 질문
+        self.assertIn("순서 상관없이", answer["ask_user"])
+        self.assertIn("장면 하나", story.add({"title": TITLE})["ask_user"])
         self.assertNotIn("scene", story.add({"title": TITLE, "no_answer": ["scene"]})["missing"])
 
     def test_items_add_up_and_are_not_kept_twice(self):

@@ -77,7 +77,7 @@ class NaturalTexts(unittest.TestCase):
         def names(text, said="", kind="post"):
             return {p["check"] for p in natural.check(text, said, kind)}
         machine = "Flutter · Java. 성능에 대한 고민을 직접 했고 속도가 아니라 방향을 배웠어요. 어떠셨나요?"
-        self.assertEqual(names(machine), {"symbol", "word_directly", "not_a_but_b", "lesson_not_given", "closing_question"})
+        self.assertEqual(names(machine), {"symbol", "lesson_not_given", "closing_question"})
         self.assertEqual(names(machine, said=machine), set())
         formal = "버그를 모두 고쳤습니다. 시험도 새로 붙였습니다. 배포도 오늘 마쳤습니다."
         self.assertNotIn("same_ending", names(formal))  # 참고 표시만
@@ -87,9 +87,10 @@ class NaturalTexts(unittest.TestCase):
         flat = "도구를 만들었어요. 이틀이 걸렸어요. 세 번 고쳤어요. 두 명이 썼어요. 한 명은 안 썼어요. 문제는 속도가 아니라 설정이었어요."
         self.assertIn("reads_like_ai", names(flat))
         self.assertNotIn("reads_like_ai", names(flat, said=flat))
+        self.assertEqual(natural.wrong_particles("PR을 보고 API을 고쳐 Google로 README이"), ["API을 > API를", "README이 > README가"])
         said = "백엔드로 옮기고 싶어"
         self.assertIn("wish_to_leave", names("백엔드 개발로 옮기고 싶어요.", said=said, kind="about"))
-        self.assertIn("two_ui", names("우리 팀의 서비스의 속도를 봤어요"))
+        self.assertIn("two_ui", names("우리 팀의 서비스의 속도를 봤어요", kind="about"))
         self.assertNotIn("two_ui", names("회의 주의 사항을 적었어요"))
 
     def test_job_wish_and_company_numbers_wait_for_their_own_yes(self):

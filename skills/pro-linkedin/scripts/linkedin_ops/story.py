@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from linkedin_ops import backlog, brag, store
+from linkedin_ops import backlog, brag, own_voice, store
 
 STORE_NAME = "stories"
 RULES_FILE = Path(__file__).with_name("story_rules.json")
@@ -45,15 +45,26 @@ def _gaps(story: dict, rules: dict) -> list[str]:
     return [part for part in rules["kinds"][story["kind"]] if part not in kept_parts and part not in asked_parts]
 
 
+def _question(gaps: list[str], story: dict, rules: dict) -> str | None:
+    """처음: 열린 초대 1번 > 그 뒤: 빈 곳 질문 1개 > 많이 말했으면 묻지 않음"""
+    said_characters = sum(len(item["text"]) for item in story["items"] if item["source"] == SOURCE_SAID)
+    if not gaps or said_characters >= rules["enough_said_characters"]:
+        return None
+    if not story.get("is_invited"):
+        story["is_invited"] = True
+        return rules["invitation"][story["language"]]
+    return rules["questions"][gaps[0]][story["language"]]
+
+
 def _answer(title: str, story: dict, rules: dict) -> dict:
     """저장된 재료 > 빈 곳, 먼저 찾아볼 곳, 질문 1개"""
     gaps = _gaps(story, rules)
-    question = rules["questions"][gaps[0]][story["language"]] if gaps else None
-    shown = {key: value for key, value in story.items() if key != "versions"}
+    question = _question(gaps, story, rules)
+    shown = {key: value for key, value in story.items() if key not in ("versions", "is_invited")}
     return {"title": title, **shown, "versions_kept": len(story.get("versions", [])), "missing": gaps, "look_first": rules["look_first"] if "scene" in gaps else [], "ask_user": question,
             "summary": f"{len(story['items'])} item(s) kept" + (f", missing: {', '.join(gaps)}" if gaps else ", ready to write"),
-            "next": ("look in `look_first` yourself, `story add` what you find, then ask `ask_user` only if it is still missing; "
-                     "they do not know: `story add` with \"no_answer\": [part]") if gaps
+            "next": ("look in `look_first` yourself, `story add` what you find, then ask `ask_user` as it is, one message, and wait: no draft before their answer unless they say go on "
+                     "(`ask_user` is null: they said enough, write with what is there); they do not know: `story add` with \"no_answer\": [part]") if gaps
             else "write the post from these items (references/writing.md, writing-posts.md), then `story check`"}
 
 
@@ -78,9 +89,10 @@ def add(data: dict) -> dict:
     if not isinstance(no_answer, list):
         raise store.SettingError('no_answer is a list of parts, for example ["thought"]')
     story["no_answer"] = sorted(set(story["no_answer"]) | set(no_answer))
+    answer = _answer(title, story, rules)
     stories[title] = story
     backlog.save(STORE_NAME, stories)
-    return _answer(title, story, rules)
+    return answer
 
 
 def _paragraphs(text: str) -> list[str]:
@@ -142,7 +154,7 @@ def check(title: str, text: str, story: dict) -> dict:
               and not _is_told(item, usable, text, rules["min_shared_ratio_item"])]
     loose = [block for block in _paragraphs(text) if _shared_ratio(block, f"{title}\n{material}") < rules["min_shared_ratio_paragraph"]]
     activities = re.findall(rules["activity_pattern"], text)
-    notes = list(result["notes"])
+    notes = list(result["notes"]) + own_voice.notes(text, said)
     if len(activities) > rules["max_activity_sentences"]:
         notes.append(f"activity_list: {len(activities)} sentences only report a thing done ({', '.join(activities[:4])}); keep the ones that led to something")
     if usable and not any(item["part"] == "scene" for item in usable):

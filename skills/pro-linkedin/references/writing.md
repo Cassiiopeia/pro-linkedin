@@ -28,6 +28,10 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 - No section names inside a text, no list of virtues, no empty closing line. A wish or recommendation they said is a good ending.
 
 ## Never (the check refuses them; words the person wrote themselves pass)
+
+In posts and comments the rows on 직접, two 의, A가 아니라 B and the translated particles are notes, not refusals: people write them as often as models do
+(50 posts by people, issue 276). Look at each one, keep it when it is how this person talks.
+
 | Not this | Instead |
 |---|---|
 | middle dot, bullet dot, long dash, arrow | a comma, 와/과, or two sentences |
@@ -37,7 +41,7 @@ A colleague reads it and says "yes, that is how they talk". A stranger knows in 
 | A가 아니라 B, 단순한 ~을 넘어, 뿐만 아니라, "not just X but Y" | say what it is |
 | 배웠어요, 감사해요, 뿌듯했어요 nobody said | end at the facts |
 | 한참, 가만히, 문득, a scene nobody told | start with what happened |
-| numbered lessons, a closing question, more than 6 hashtags | leave them out |
+| numbered lessons, a closing question, more than 10 hashtags | leave them out |
 | thrilled to, excited to, delve, three adjectives in a row | plain words |
 
 ## Last step, always
