@@ -215,6 +215,8 @@ def read_photo_current(page, plan: dict) -> dict:
 PROFILE_DUMP_SCRIPT = """() => {
   const entry = "li, [role=listitem], [componentkey*='entity-collection-item']";
   const root = document.querySelector('main') || document.body;
+  // 사이트 바닥글도 main 안의 목록이라, 그 링크는 항목이 아님
+  const isEntry = i => !i.parentElement.closest(entry) && !i.closest('footer, [role=contentinfo]');
   // 카드 줄(carousel)은 따로 감싼 section 이어도 제목 있는 바깥 section 의 것
   const whole = 'section:not([data-testid=carousel])';
   const own = section => {
@@ -225,9 +227,9 @@ PROFILE_DUMP_SCRIPT = """() => {
   return {
     text: root.innerText, html: root.outerHTML,
     sections: [...root.querySelectorAll(whole)].map(s => ({name: ((s.querySelector('h1,h2,h3') || {}).innerText || '').split('\\n')[0].trim(), text: own(s),
-      items: [...s.querySelectorAll(entry)].filter(i => i.closest(whole) === s && !i.parentElement.closest(entry))
+      items: [...s.querySelectorAll(entry)].filter(i => i.closest(whole) === s && isEntry(i))
         .map(i => i.innerText.trim()).filter(Boolean)})),
-    items: [...root.querySelectorAll(entry)].filter(i => !i.parentElement.closest(entry))
+    items: [...root.querySelectorAll(entry)].filter(isEntry)
       .map(i => i.innerText.trim()).filter(Boolean),
     images: [...root.querySelectorAll('img')].map(i => ({src: i.currentSrc || i.src, alt: i.alt, width: i.naturalWidth, height: i.naturalHeight}))
   };
