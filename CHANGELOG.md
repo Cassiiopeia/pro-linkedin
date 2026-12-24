@@ -1,7 +1,19 @@
 # Changelog
 
-**Current version:** 0.16.1  
-**Last updated:** 2026-12-24T14:23:46Z  
+**Current version:** 0.17.0  
+**Last updated:** 2026-12-24T16:00:05Z  
+
+---
+
+## [0.17.0] - 2026-12-24
+
+**PR:** #361  
+
+**New features**
+- Choose your own limits: seconds between changes (25 and up, or a range), up to 100 changes and 600 page loads a day, and `--until today` so a raised limit goes back by itself. `limit show` lists what holds now.
+
+**Improvements**
+- The website and README say what Linkku does in plain words.
 
 ---
 
