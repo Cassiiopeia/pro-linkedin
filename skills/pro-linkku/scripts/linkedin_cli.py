@@ -25,7 +25,7 @@ def use_own_python() -> None:
 if __name__ == "__main__":  # 아래 import 전에 넘김: 뒤에서 넘기면 모듈을 두 번 읽음
     use_own_python()
 
-from linkedin_ops import audience, browser, commands, drafts, history, recipes, store  # noqa: E402
+from linkedin_ops import audience, browser, commands, drafts, history, limits, recipes, store  # noqa: E402
 from linkedin_ops import banner, photo_sheet, set_preview, start, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, story, view_commands, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
@@ -44,7 +44,8 @@ def build_parser() -> JsonArgumentParser:
 
     config = add("config", commands.config_command, "show or change settings (the agent does this, not the user)")
     config.add_argument("action", nargs="?", choices=["show", "set", "unset"], default="show")
-    config.add_argument("--key")
+    config.add_argument("--key", help="a setting, or a limit: " + ", ".join(limits.TABLE))
+    config.add_argument("--until", help="set: a limit holds this long, then comes back: today, YYYY-MM-DD or \"YYYY-MM-DD HH:MM\"")
     config.add_argument("--value")
     config.add_argument("--said", help="the user's own words, for a change that loosens account protection")
     add("doctor", commands.doctor_command, "check the browser, packages and settings").add_argument(
@@ -87,9 +88,9 @@ def build_parser() -> JsonArgumentParser:
     submit.add_argument("--confirm", required=True, help="confirm_code of the content the user approved")
     limit = add("limit", history.limit_command, "changes of the last 24 hours; allow: a few more, only after the user's yes")
     limit.add_argument("action", choices=["show", "allow"])
-    limit.add_argument("--pages", type=int, help="allow: page loads the user allowed on top, for one hour")
+    limit.add_argument("--pages", type=int, help="allow: page loads the user allowed on top, for yes_valid_minutes")
     limit.add_argument("--said", help="allow: the user's own words")
-    limit.add_argument("--count", type=int, default=1, help="allow: how many changes the user named (1-5)")
+    limit.add_argument("--count", type=int, default=1, help="allow: how many changes the user named (up to changes_per_yes)")
     read = add("read", commands.read_command, "read your own pages; nothing is pressed")
     read.add_argument("what", choices=["honors", "certifications", "education", "photo-current", "comments", "posts", "post-stats",
                                        "viewers",
@@ -171,7 +172,7 @@ def build_parser() -> JsonArgumentParser:
     profiler = add("profile", profile_commands.profile_command, "score a profile snapshot against its own level (beginner, junior, senior)")
     profiler.add_argument("action", choices=["check", "text-plan", "text-check", "entries", "apply", "read", "set"])
     profiler.add_argument("--out", help="read: private folder for profile.json, page copies and pictures")
-    profiler.add_argument("--max-loads", type=int, default=12, help="read: page load budget")
+    profiler.add_argument("--max-loads", type=int, help="read: page load budget")
     profiler.add_argument("--names", help='set: JSON {"featured": {"title": "label on the form"}} when a field was not recognised')
     profiler.add_argument("--retry", type=int, help="set: enter item N again after you saw that it is not on the profile")
     profiler.add_argument("--plan", help="set: JSON {entries:[{section, values}]} (or {banner, cards}); shows it and its code. apply: plan file (JSON entries, a `brag plan` result with post_text, or a `profile entries` plan); prints the preview and its code")

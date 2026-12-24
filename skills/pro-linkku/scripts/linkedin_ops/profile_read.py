@@ -13,7 +13,6 @@ from pathlib import Path
 from linkedin_ops import browser, recipes, store
 
 COUNT_LINE = re.compile(r"^(팔로워\s*)?[\d,.]+\+?\s*(followers?|connections?|명|$)|^1촌\s*[\d,.]+", re.I)
-DEFAULT_MAX_LOADS = 12
 LOADS_PER_PAGE_MARGIN = 2  # one page is one load, two when the site answers with a redirect
 # 읽는 순서 = 상한에 걸려도 중요한 칸이 먼저
 DETAIL_PAGES = ("experience", "skills", "honors", "projects", "featured", "education", "certifications")
@@ -111,9 +110,10 @@ def _detail_section(dump: dict, name: str) -> dict:
     return {"items": dump["items"], "text": named["text"] if named else ""}
 
 
-def read_profile(out: str, max_loads: int = DEFAULT_MAX_LOADS) -> dict:
+def read_profile(out: str, max_loads: int | None = None) -> dict:
     """Profile page first, then the detail pages; stops at a check, a sign-in page or the load budget"""
     started = time.time()
+    max_loads = max_loads or store.limit_value("profile_read_loads")
     folder = Path(out).expanduser()
     folder.mkdir(parents=True, exist_ok=True)
     os.chmod(folder, 0o700)

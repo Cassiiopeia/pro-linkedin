@@ -10,6 +10,7 @@
 | Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off; a connections-only post takes connections only); defaults from `config set --key post_visibility` / `post_comments` (both `connections`) |
 | Change the text of a post that is out | `post-edit` {activity, `replace`: [{old, new}]} or {activity, text}; the preview shows only the changed paragraphs; pictures stay (LinkedIn does not let them be changed) |
 | Delete your own | `post-delete` {activity, quote} (ids from `read posts`) · `comment-delete` {url, author, quote} |
+| See or change a limit | `limit show` (value, until when, what comes back, range, used) · `config set --key daily_limit --value 30 --until today --said "THEIR WORDS"` (`--until today`, `YYYY-MM-DD` or `"YYYY-MM-DD HH:MM"`; without it the value stays). Stored in `config.json` under `limits`; editing the file by hand works too |
 | How long things took | `history --times` (per command: median and longest seconds, output size) · `history` (changes in the last 24 hours against `daily_limit`, `page_loads_left`) |
 | Did the site change | `doctor --site` (looks, presses nothing) |
 | How the network writes (off by default) | `config set --key audience --value on` → `audience run --limit 80` (kinds of post, topics, length; ads left out) |
