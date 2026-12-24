@@ -1,7 +1,20 @@
 # Changelog
 
-**Current version:** 0.13.0  
-**Last updated:** 2026-12-24T02:14:43Z  
+**Current version:** 0.14.0  
+**Last updated:** 2026-12-24T02:26:44Z  
+
+---
+
+## [0.14.0] - 2026-12-24
+
+**PR:** #334  
+
+**New Features**
+- 이름이 `pro-linkedin`에서 `pro-linkku`(링꾸, 영어로는 Linkku)로 바뀌었습니다. 쓰던 설정과 로그인은 그대로 이어집니다.
+- 소개 페이지가 새 주소로 옮겨졌고 검색과 링크 공유에 필요한 정보를 보강했습니다.
+
+**Documentation**
+- 설치 명령과 문서를 새 이름으로 바꿨습니다.
 
 ---
 
