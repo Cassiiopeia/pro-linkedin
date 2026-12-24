@@ -9,6 +9,7 @@ from linkedin_ops import paths, store
 
 DAY_SECONDS = 86400
 MAX_TIME_ROWS = 500
+MAX_TIMES_BYTES = 200_000  # 넘으면 최근 MAX_TIME_ROWS 줄만 남김
 # 하루 한도를 넘는 허락: 사용자 말 필수, 한 번에 최대 5개, 1시간 뒤 만료
 ALLOWANCE_SECONDS = 3600
 MAX_ALLOWED_CHANGES = 5
@@ -99,9 +100,11 @@ def log_time(command: str, seconds: float, output_bytes: int, page_loads: int | 
     """명령 하나의 시간, 출력 크기, 페이지 수 (내용은 남기지 않음)"""
     path = _times_path()
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file() and path.stat().st_size > MAX_TIMES_BYTES:
+        path.write_text("\n".join(path.read_text(encoding="utf-8").splitlines()[-MAX_TIME_ROWS:]) + "\n", encoding="utf-8")
     row = {"command": command, "seconds": seconds, "output_bytes": output_bytes, "page_loads": page_loads or 0}
-    kept = path.read_text(encoding="utf-8").splitlines()[-MAX_TIME_ROWS + 1:] if path.is_file() else []
-    path.write_text("\n".join([*kept, json.dumps(row)]) + "\n", encoding="utf-8")
+    with open(path, "a", encoding="utf-8") as stream:  # 동시에 도는 명령의 줄이 지워지지 않게 덧붙임
+        stream.write(json.dumps(row) + "\n")
 
 
 def times() -> list[dict]:

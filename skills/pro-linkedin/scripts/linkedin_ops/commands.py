@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, load_guard, paths, realtest, recipes, signin_choice, store, photo_sheet, post_check, post_edit
+from linkedin_ops import browser, chrome, creds, drafts, history, install, load_guard, paths, realtest, recipes, signin_choice, store, photo_sheet, post_check, post_edit
 
 
 def _mask_words() -> list[str] | None:
@@ -71,6 +71,9 @@ def doctor_command(args) -> dict:
         checks["playwright"] = True
     except chrome.BrowserError as error:
         return {"ok": False, "code": error.code, "error": str(error), "next": error.next_step, "checks": checks}
+    missing_modules = install.missing_modules()
+    if missing_modules:  # 예전에 설치한 환경
+        return {"ok": False, "code": "setup_needed", "error": f"not installed: {', '.join(missing_modules)}", "next": "setup", "checks": checks}
     if getattr(args, "site", False):
         return site_check()
     missing = missing_credential()

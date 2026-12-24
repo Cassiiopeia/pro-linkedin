@@ -13,6 +13,8 @@ GIF_MAXIMUM_FRAMES = 500
 RECOMMENDED_MINIMUM_SIZE = (552, 276)  # 너비, 높이
 WIDEST_RATIO, TALLEST_RATIO = 3 / 1, 4 / 5  # 너비 / 높이, 벗어나면 가운데만 남고 잘림
 SUFFIX_BY_FORMAT = {"JPEG": ".jpg", "PNG": ".png", "GIF": ".gif", "WEBP": ".webp"}  # PC 웹에서 그대로 올라가는 형식
+MOVING_FORMATS = ("GIF", "WEBP")
+EXIF_ORIENTATION = 0x0112  # 5 이상: 옆으로 누워 저장된 사진
 HEIC_SUFFIXES = (".heic", ".heif")
 SHRINK_STEPS = ((None, 92), (4096, 90), (2560, 88), (1920, 85), (1280, 80))  # 긴 변 픽셀, JPEG 품질
 
@@ -69,7 +71,10 @@ def store_copy(source: Path, folder: Path, name: str, is_for_feed: bool) -> tupl
     readable = _readable(source, folder)
     try:
         with Image.open(readable) as image:
-            size, pixels, frames = image.size, image.width * image.height, getattr(image, "n_frames", 1)
+            # 휴대폰 JPG(MPO)도 장면이 여럿이라 움직이는 형식만 셈, 크기는 화면에 보이는 방향으로
+            frames = getattr(image, "n_frames", 1) if image.format in MOVING_FORMATS else 1
+            is_on_its_side = image.getexif().get(EXIF_ORIENTATION, 1) >= 5
+            size, pixels = image.size[::-1] if is_on_its_side else image.size, image.width * image.height
             bytes_before = source.stat().st_size
             is_moving = frames > 1
             if is_moving and (pixels > GIF_MAXIMUM_PIXELS or frames > GIF_MAXIMUM_FRAMES or readable.stat().st_size > UPLOAD_MAXIMUM_BYTES):

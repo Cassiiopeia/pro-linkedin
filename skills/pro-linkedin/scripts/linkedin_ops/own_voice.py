@@ -26,7 +26,7 @@ MARKS = {"!": r"!", ":)": r":\)|:D", "ㅎㅎ, ㅋㅋ": r"ㅎㅎ|ㅋㅋ", "..": r
          "brackets": r"\([^)\n]*[가-힣][^)\n]*\)"}
 
 
-def _full_text(activity: str) -> str | None:
+def full_text(activity: str) -> str | None:
     """공개 글 번호 > 줄바꿈을 살린 전문 (공개가 아니면 None)"""
     request = urllib.request.Request(PUBLIC_POST_URL.format(activity=activity), headers={"User-Agent": "Mozilla/5.0"})
     try:
@@ -105,7 +105,7 @@ def learn(limit: int = 5, skip: str = "", input_path: str = "") -> dict:
         if not answer.get("ok"):
             return answer
         rows = [row for row in answer["posts"] if row["activity"] not in skipped][:limit]
-        found = [{"activity": row["activity"], "text": _full_text(row["activity"])} for row in rows]
+        found = [{"activity": row["activity"], "text": full_text(row["activity"])} for row in rows]
         posts, hidden = [post for post in found if post["text"]], [post["activity"] for post in found if not post["text"]]
     posts = [post for post in posts if len(re.findall("[가-힣]", post["text"])) >= MIN_KOREAN_CHARACTERS]
     if not posts:

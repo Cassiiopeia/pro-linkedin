@@ -4,10 +4,16 @@ from __future__ import annotations
 import subprocess
 import sys
 import venv
+from importlib.util import find_spec
 
 from linkedin_ops import paths
 
 PACKAGES = ["playwright>=1.40", "keyring>=24", "Pillow>=10"]
+MODULES = ("playwright", "keyring", "PIL")  # PACKAGES 를 불러오는 이름
+
+
+def missing_modules() -> list[str]:
+    return [name for name in MODULES if find_spec(name) is None]
 
 
 def command(args) -> dict:
