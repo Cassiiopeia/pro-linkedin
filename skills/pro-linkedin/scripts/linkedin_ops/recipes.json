@@ -71,6 +71,80 @@
       "success": {"kind": "new_text", "param": "text", "selectors": ["[componentkey*=':li:comment:']", "article.comments-comment-entity", "article.comments-comment-item", "[data-id^='urn:li:comment']"]},
       "not_kept": ["author", "quote"]
     },
+    "post-edit": {
+      "summary": "Change the text of one of your own published posts; pictures and audience stay",
+      "url": "/in/me/recent-activity/all/",
+      "params": {
+        "activity": {
+          "is_required": true,
+          "type": "activity_id"
+        },
+        "quote": {
+          "is_required": true
+        },
+        "before": {
+          "is_required": true,
+          "is_multiline": true
+        },
+        "text": {
+          "is_required": true,
+          "is_multiline": true,
+          "max": 3000
+        }
+      },
+      "steps": [
+        {
+          "id": "menu",
+          "do": "open_post_menu",
+          "names": [
+            "control menu",
+            "컨트롤 메뉴",
+            "옵션 더보기",
+            "게시물에 대한 관리 메뉴 열기"
+          ]
+        },
+        {
+          "id": "edit",
+          "do": "click",
+          "role": "menuitem",
+          "names": [
+            "Edit post",
+            "게시물 수정",
+            "글 수정",
+            "업데이트 수정"
+          ]
+        },
+        {
+          "id": "text",
+          "do": "fill_editor",
+          "role": "textbox",
+          "names": [
+            "Share your thoughts",
+            "Text editor for creating content",
+            "콘텐츠를 만들기 위한 텍스트 편집기"
+          ],
+          "param": "text",
+          "must_show": "before"
+        }
+      ],
+      "final": {
+        "id": "final",
+        "role": "button",
+        "names": [
+          "Save",
+          "저장"
+        ]
+      },
+      "success": {
+        "kind": "edited_post",
+        "param": "text"
+      },
+      "not_kept": [
+        "activity",
+        "quote",
+        "before"
+      ]
+    },
     "post-delete": {
       "summary": "Delete one of your own posts",
       "url": "/in/me/recent-activity/all/",

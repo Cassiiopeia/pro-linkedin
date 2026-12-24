@@ -16,7 +16,7 @@ KOREAN = re.compile("[가-힣]")
 # 규칙 자체를 적은 파일은 금지어를 담고 있어 제외
 # recipes.json 은 LinkedIn 화면에 있는 버튼 이름
 RULE_FILES = {"natural_rules.json", "ad_rules.json", "projects_rules.json", "recipes.json"}
-TALK_PAGES = ("SKILL.md", "references/conversation.md", "references/post-kinds.md", "references/posts.md", "references/profile.md", "references/nudge.md")
+TALK_PAGES = ("SKILL.md", "references/one-post.md", "references/conversation.md", "references/post-kinds.md", "references/posts.md", "references/profile.md", "references/nudge.md")
 EXAMPLE_PAGES = ("references/post-examples.md", "references/profile-text-examples.md")
 
 

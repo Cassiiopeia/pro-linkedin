@@ -32,6 +32,17 @@ def record_loads(count: int, now: float | None = None) -> None:
         store.write_json(_loads_path(), [*loads_last_day(now), *([now] * count)])
 
 
+def loads_left(now: float | None = None) -> int:
+    return max(0, DAILY_PAGE_LOAD_CEILING - len(loads_last_day(now)))
+
+
+def loads_back_at(count: int, now: float | None = None) -> str:
+    """count번을 다시 열 수 있게 되는 시각 (24시간 지난 기록부터 빠짐)"""
+    stamps = sorted(loads_last_day(now))
+    index = min(len(stamps), len(stamps) + count - DAILY_PAGE_LOAD_CEILING) - 1
+    return time.strftime("%Y-%m-%d %H:%M", time.localtime(stamps[index] + DAY_SECONDS)) if index >= 0 else "now"
+
+
 def _cleared_path():
     return store.work_folder() / "cleared-run.json"
 

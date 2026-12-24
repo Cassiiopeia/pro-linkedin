@@ -5,15 +5,12 @@ import hashlib
 import json
 import re
 import secrets
-import shutil
 import time
 from pathlib import Path
 
-from linkedin_ops import recipes, store
+from linkedin_ops import picture_file, post_edit, recipes, store
 
 KEEP_DAYS = 30
-IMAGE_SUFFIXES = (".jpg", ".jpeg", ".png", ".gif")
-IMAGE_MAXIMUM_BYTES = 8 * 1024 * 1024
 ID_PATTERN_LENGTH = 8
 
 
@@ -68,11 +65,16 @@ def _check_value(name: str, spec: dict, value):
 
 def _picture(name: str, value) -> Path:
     path = Path(str(value)).expanduser()
-    if not path.is_file() or path.suffix.lower() not in IMAGE_SUFFIXES:
-        raise DraftError(f"{name} must be an existing jpg, png or gif file")
-    if path.stat().st_size > IMAGE_MAXIMUM_BYTES:
-        raise DraftError(f"{name} is larger than 8 MB")
+    if not path.is_file():
+        raise DraftError(f"{name}: no such file: {path.name}")
     return path
+
+
+def _stored_picture(source: Path, name: str, action: str) -> tuple[Path, list[str]]:
+    try:
+        return picture_file.store_copy(source, _folder(), name, is_for_feed=action == "post")
+    except picture_file.PictureError as error:
+        raise DraftError(str(error)) from error
 
 
 def build(action: str, raw: dict) -> dict:
@@ -117,14 +119,13 @@ def build(action: str, raw: dict) -> dict:
             if draft["values"].get(other) not in allowed:
                 raise DraftError(f"with {name} = {draft['values'][name]}, {other} must be one of {', '.join(allowed)}")
     if image_source:
-        copy = _folder() / f"{draft['id']}{image_source.suffix.lower()}"
-        shutil.copyfile(image_source, copy)
+        copy, notes = _stored_picture(image_source, draft["id"], action)
+        draft["picture_notes"] = [notes]
         draft["image"], draft["image_hash"] = str(copy), _file_hash(copy)
         draft["image_name"] = image_source.name
     if several:
-        copies = [_folder() / f"{draft['id']}-{number}{source.suffix.lower()}" for number, source in enumerate(several, 1)]
-        for source, copy in zip(several, copies):
-            shutil.copyfile(source, copy)
+        stored = [_stored_picture(source, f"{draft['id']}-{number}", action) for number, source in enumerate(several, 1)]
+        copies, draft["picture_notes"] = [copy for copy, _ in stored], [notes for _, notes in stored]
         draft["images"], draft["image_names"] = [str(c) for c in copies], [s.name for s in several]
         draft["image_hashes"] = [_file_hash(c) for c in copies]
         # image, image_hash: 그림이 있는 글의 단계와 확인이 그대로 쓰는 값
@@ -136,7 +137,11 @@ def build(action: str, raw: dict) -> dict:
 def preview(draft: dict) -> str:
     """Exactly what will be entered — the agent shows this to the user as is"""
     lines = [f"Action: {draft['action']}", f"Page: {recipes.base_url()}{draft['url']}"]
-    for name, value in draft["values"].items():
+    values = draft["values"]
+    if draft["action"] == "post-edit":
+        lines.append("changes:\n" + post_edit.changes(values["before"], values["text"]))
+        values = {"activity": values["activity"]}
+    for name, value in values.items():
         lines.append(f"{name}:\n{value}" if "\n" in value else f"{name}: {value}")
     if draft.get("images"):
         lines += [f"picture {number}: {name} ({Path(file).stat().st_size // 1024} KB)"
@@ -144,6 +149,9 @@ def preview(draft: dict) -> str:
     elif draft.get("image"):
         size = Path(draft["image"]).stat().st_size
         lines.append(f"image: {draft['image_name']} ({size // 1024} KB)")
+    many = len(draft.get("picture_notes") or []) > 1
+    for number, notes in enumerate(draft.get("picture_notes") or [], 1):
+        lines += [f"note{f' (picture {number})' if many else ''}: {note}" for note in notes]
     return "\n".join(lines)
 
 

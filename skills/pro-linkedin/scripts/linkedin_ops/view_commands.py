@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from urllib.parse import quote_plus, urlsplit
 
-from linkedin_ops import browser, recipes, store
+from linkedin_ops import audience, browser, recipes, store
 
 # 주소가 고정된 화면
 FIXED_PATHS = {
@@ -125,7 +125,8 @@ def command(args) -> dict:
         return {"ok": False, "code": "needs_confirmation", "side_effect": side_effect, "page_loads": 0,
                 "ask_user": CONSENT_QUESTIONS[seen_kind],
                 "next": f"ask the user this in their language; only after their yes to this one visit: the same command with --confirm-seen{hint}"}
-    plan = {"mode": "view", "kind": args.target, "url": path, "rounds": args.rounds, "max_chars": args.max_chars}
+    plan = {"mode": "view", "kind": args.target, "url": path, "rounds": args.rounds, "max_chars": args.max_chars,
+            "as_text": args.as_text, "feed_types": audience.playbook()["feed_types"]}
     with store.single_action_lock():
         result = browser.run_engine(plan, timeout=180)
     if side_effect and result.get("ok"):

@@ -104,9 +104,48 @@ def own_post_rows(page, plan: dict) -> list[dict]:
         other.close()
 
 
+ANSWER_MAX_BYTES = 400_000
+MAX_ANSWERED_IDS = 3
+
+
+def watch_new_ids(page, known_ids: set[str]) -> list[str]:
+    """게시를 누른 뒤 페이지가 받은 응답 속 새 글 번호 (요청은 페이지가 보냄, 여기서는 듣기만)"""
+    found: list[str] = []
+
+    def on_finished(request) -> None:
+        if request.method != "POST" or request.resource_type not in ("xhr", "fetch"):
+            return
+        try:
+            body = request.response().body()
+        except Exception:  # 이동으로 사라진 응답
+            return
+        if len(body) <= ANSWER_MAX_BYTES:
+            for number in re.findall(rb"urn(?::|%3A)li(?::|%3A)activity(?::|%3A)(\d{15,})", body):
+                if number.decode() not in known_ids and number.decode() not in found:
+                    found.append(number.decode())
+
+    page.on("requestfinished", on_finished)
+    return found
+
+
+def answered_post_url(page, plan: dict) -> str | None:
+    """응답에서 들은 번호 중 본문이 승인한 글과 같은 글의 주소"""
+    squeeze = lambda text: re.sub(r"\s+", "", LINK_IN_TEXT.sub("", text))
+    for number in plan.get("answered_ids", [])[:MAX_ANSWERED_IDS]:
+        url = f"https://www.linkedin.com/feed/update/urn:li:activity:{number}/"
+        seen = read_post(page, url)
+        if squeeze(plan["values"][plan["editor_param"]])[:200] in squeeze(seen["text"]):
+            plan["post_page_read"] = seen
+            return url
+    return None
+
+
 def new_post_url(page, plan: dict, known_ids: set[str]) -> str | None:
     """누르기 전에 없던 id 중 첫 줄이 같은 글의 주소. 옛 글은 고르지 않음 (#306)"""
     wanted = " ".join(plan["values"][plan["editor_param"]].strip().splitlines()[0].split())[:80]
+    answered = answered_post_url(page, plan)
+    if answered:
+        return answered
     for attempt in range(POST_LIST_ATTEMPTS):
         if attempt:
             page.wait_for_timeout(POST_LIST_WAIT_MILLISECONDS)
@@ -143,6 +182,9 @@ def wait_for_confirmation(page, plan: dict, before: int) -> bool:
         is_form_open = bool(visible(page.locator(DIALOG_SELECTOR)))
         if kind == "gone_post":
             if not is_form_open and post_is_gone(page, plan):
+                return True
+        elif kind == "edited_post":
+            if not is_form_open and post_shows_text(page, plan):
                 return True
         elif kind == "gone_comment":
             if not is_form_open and not matching_comments(page, plan):

@@ -46,6 +46,7 @@ def build_parser() -> JsonArgumentParser:
     config.add_argument("action", choices=["show", "set", "unset"])
     config.add_argument("--key")
     config.add_argument("--value")
+    config.add_argument("--said", help="the user's own words, for a change that loosens account protection")
     add("doctor", commands.doctor_command, "check the browser, packages and settings").add_argument(
         "--site", action="store_true", help="also look for each page's first control on the live site")
     login = add("login", commands.login_command, "open the browser window and sign in")
@@ -102,12 +103,14 @@ def build_parser() -> JsonArgumentParser:
     view.add_argument("--page", type=int, default=1, help="search: result page")
     view.add_argument("--tab", choices=view_commands.COMPANY_TABS, default="home", help="company: which tab")
     view.add_argument("--rounds", type=int, default=3, help="screens to scroll down (0-20)")
+    view.add_argument("--as-text", action="store_true", help="feed: the whole page as text instead of the list of posts")
     view.add_argument("--max-chars", type=int, default=12000, help="longest text returned")
     view.add_argument("--confirm-seen", "--confirm-read", action="store_true",
                       help="messages or another person's profile: the user agreed to this one visit being noticed")
     add("drafts", commands.drafts_command, "list drafts")
     add("discard", commands.discard_command, "remove a draft").add_argument("draft")
-    add("history", commands.history_command, "recent runs, what worked and notes")
+    add("history", commands.history_command, "recent runs, what worked and notes").add_argument(
+        "--times", action="store_true", help="only how long each command took and how much it printed")
     add("note", commands.note_command, "remember something about the site on this computer").add_argument("text")
     override = add("override", commands.override_command, "keep a working label or address on this computer")
     override.add_argument("action")
@@ -297,6 +300,12 @@ def main(argv: list | None = None) -> int:
         if is_brief:
             payload = {key: value for key, value in payload.items() if key in BRIEF_KEYS}
         text, is_found = json.dumps(payload, ensure_ascii=False, default=str), True
+    # 기록 실패가 명령 결과를 가리지 않게
+    try:
+        words = [token for token in argv[:2] if not token.startswith("-") and token.replace("-", "").isalpha()]
+        history.log_time(" ".join(words), payload.get("seconds", 0), len(text.encode("utf-8")), payload.get("page_loads"))
+    except OSError:
+        pass
     sys.stdout.write(text + "\n")
     return 0 if payload["ok"] and is_found else 1
 
