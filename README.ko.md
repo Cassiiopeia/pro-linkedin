@@ -97,4 +97,4 @@ npx skills add Cassiiopeia/pro-linkku -g
 
 MIT
 
-<sub>LinkedIn은 LinkedIn Corporation의 상표이며.</sub>
+<sub>LinkedIn은 LinkedIn Corporation의 상표입니다.</sub>
