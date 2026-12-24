@@ -1,7 +1,21 @@
 # Changelog
 
-**Current version:** 0.14.1  
-**Last updated:** 2026-12-24T02:58:05Z  
+**Current version:** 0.15.0  
+**Last updated:** 2026-12-24T05:22:57Z  
+
+---
+
+## [0.15.0] - 2026-12-24
+
+**PR:** #346  
+
+**New features**
+- Posts can carry a video (MP4, MOV, WEBM, MKV up to 100 MB)
+- Length, size and first frame are shown before your yes
+
+**Bug fixes**
+- After posting, the comparison with the draft is shown again
+- On Windows, banners and cards save to a relative path
 
 ---
 
