@@ -6,13 +6,15 @@ import time
 from linkedin_ops import store
 
 DAY_SECONDS = 86400
-DAILY_PAGE_LOAD_CEILING = 150  # page loads per 24 hours across all runs (a person opens far more)
-ALLOWANCE_SECONDS = 3600
-MAX_ALLOWED_PAGES = 50  # 허락 한 번에 더 여는 페이지 수
 PAUSE_AFTER_CHECK_SECONDS = DAY_SECONDS
 LOADS_PER_STEP_MARGIN = 4  # one engine step loads at most this many pages; a capped run stops before passing its cap
 WHAT_THE_USER_DOES = ("show the window with `browser shot`; the user answers LinkedIn's security check in the LinkedIn app "
                       "or at the computer; the tool does not answer it and does not retry. After the pause, `profile apply --resume` goes on from the saved plan")
+
+
+def daily_ceiling() -> int:
+    """Page loads per 24 hours across all runs (limits table: daily_page_loads)"""
+    return store.limit_value("daily_page_loads")
 
 
 def _loads_path():
@@ -39,15 +41,15 @@ def _allowance_path():
 
 
 def allow_more(count: int, now: float | None = None) -> None:
-    """사용자가 허락한 만큼만, 1시간 동안 (보안 점검 뒤의 정지는 풀지 않음)"""
+    """사용자가 허락한 만큼만, 정한 시간 동안 (보안 점검 뒤의 정지는 풀지 않음)"""
     now = time.time() if now is None else now
-    store.write_json(_allowance_path(), {"ceiling": max(DAILY_PAGE_LOAD_CEILING, len(loads_last_day(now))) + count, "until": now + ALLOWANCE_SECONDS})
+    store.write_json(_allowance_path(), {"ceiling": max(daily_ceiling(), len(loads_last_day(now))) + count, "until": now + store.limit_value("yes_valid_minutes") * 60})
 
 
 def ceiling(now: float | None = None) -> int:
     now = time.time() if now is None else now
     allowance = store.read_json(_allowance_path(), {})
-    return allowance["ceiling"] if now < allowance.get("until", 0) else DAILY_PAGE_LOAD_CEILING
+    return allowance["ceiling"] if now < allowance.get("until", 0) else daily_ceiling()
 
 
 def loads_left(now: float | None = None) -> int:
@@ -57,7 +59,7 @@ def loads_left(now: float | None = None) -> int:
 def loads_back_at(count: int, now: float | None = None) -> str:
     """count번을 다시 열 수 있게 되는 시각 (24시간 지난 기록부터 빠짐)"""
     stamps = sorted(loads_last_day(now))
-    index = min(len(stamps), len(stamps) + count - DAILY_PAGE_LOAD_CEILING) - 1
+    index = min(len(stamps), len(stamps) + count - daily_ceiling()) - 1
     return time.strftime("%Y-%m-%d %H:%M", time.localtime(stamps[index] + DAY_SECONDS)) if index >= 0 else "now"
 
 

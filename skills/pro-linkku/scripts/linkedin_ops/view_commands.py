@@ -42,7 +42,6 @@ CONSENT_QUESTIONS = {
 # 열어도 되는 첫 칸. 목록에 없는 주소는 어디로 넘어갈지 몰라 막음 (/pub, /comm 등은 남의 프로필로 넘어감)
 KNOWN_SECTIONS = ("", "feed", "in", "company", "school", "showcase", "search", "jobs", "posts", "pulse", "groups", "events",
                   "mynetwork", "my-items", "notifications", "newsletters", "analytics", "dashboard", "messaging")
-MAX_ROUNDS = 20
 MAX_CHARS = 60000
 
 
@@ -115,8 +114,9 @@ def command(args) -> dict:
     path = target_path(args)
     if isinstance(path, dict):
         return path
-    if not 0 <= args.rounds <= MAX_ROUNDS or not 500 <= args.max_chars <= MAX_CHARS or args.page < 1:
-        return {"ok": False, "code": "bad_args", "error": f"--rounds 0-{MAX_ROUNDS}, --max-chars 500-{MAX_CHARS}, --page 1 or more"}
+    most_rounds = store.limit_value("view_rounds_per_run")
+    if not 0 <= args.rounds <= most_rounds or not 500 <= args.max_chars <= MAX_CHARS or args.page < 1:
+        return {"ok": False, "code": "bad_args", "error": f"--rounds 0-{most_rounds}, --max-chars 500-{MAX_CHARS}, --page 1 or more"}
     seen_kind = seen_by_others(path)
     side_effect = SIDE_EFFECTS.get(seen_kind or args.target) if not path.lower().startswith("/in/") or seen_kind else None
     # 상대에게 보이는 것은 되돌릴 수 없음: 사용자 동의 전에는 화면을 열지 않음

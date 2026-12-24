@@ -8,10 +8,8 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from linkedin_ops import paths
+from linkedin_ops import limits, paths
 
-# key > (default, lowest, highest); pacing limits are clamped so they cannot be switched off
-NUMBER_SETTINGS = {"min_gap_seconds": (120, 60, 3600), "daily_limit": (10, 1, 25)}
 TEXT_SETTINGS = {"browser_profile": "default", "signin_method": "manual", "credential": "", "github_credential": "",
                  "post_visibility": "connections", "post_comments": "connections",
                  "expected_account": ""}  # address name of the member that writes go to (/in/<name>/)
@@ -59,15 +57,25 @@ def _read_config() -> dict:
 
 def settings() -> dict:
     section = _read_config()
-    values = {}
-    for key, (default, low, high) in NUMBER_SETTINGS.items():
-        raw = section.get(key, default)
-        values[key] = min(high, max(low, raw)) if isinstance(raw, int) and not isinstance(raw, bool) else default
+    states, _ = limits.read(section)
+    values = {name: limits.number(limits.TABLE[name], state["value"]) for name, state in states.items()}
+    values["gap_range"] = list(limits.bounds(limits.TABLE["min_gap_seconds"], states["min_gap_seconds"]["value"]))
     for key, default in TEXT_SETTINGS.items():
         values[key] = section.get(key) if isinstance(section.get(key), str) and section.get(key) else default
     for key, default in BOOL_SETTINGS.items():
         values[key] = section.get(key) if isinstance(section.get(key), bool) else default
     return values
+
+
+def limit_states() -> tuple[dict, list[str]]:
+    """Every limit as it holds now, and what is wrong in config.json"""
+    data = _read_config()
+    path = paths.config_file()
+    return limits.read(data, path.read_text(encoding="utf-8-sig") if path.is_file() else "")
+
+
+def limit_value(name: str) -> int:
+    return limits.number(limits.TABLE[name], limit_states()[0][name]["value"])
 
 
 def is_signin_chosen() -> bool:
@@ -89,11 +97,11 @@ def remember_account(name: str, is_removed: bool = False) -> None:
 
 
 def parse_setting(key: str, raw: str):
-    if key in NUMBER_SETTINGS:
-        _, low, high = NUMBER_SETTINGS[key]
-        if not raw.isdigit() or not low <= int(raw) <= high:
-            raise SettingError(f"{key} must be a whole number from {low} to {high}")
-        return int(raw)
+    if key in limits.TABLE:
+        try:
+            return limits.normalize(limits.TABLE[key], raw)
+        except ValueError as error:
+            raise SettingError(f"{key} {error}") from error
     if key in BOOL_SETTINGS:
         words = {"true": True, "on": True, "false": False, "off": False}
         if raw.lower() not in words:
@@ -106,7 +114,7 @@ def parse_setting(key: str, raw: str):
         if not raw.replace("-", "").replace("_", "").isalnum():
             raise SettingError(f"{key} takes letters, digits, - and _")
         return raw
-    known = sorted([*NUMBER_SETTINGS, *TEXT_SETTINGS, *BOOL_SETTINGS])
+    known = sorted([*limits.TABLE, *TEXT_SETTINGS, *BOOL_SETTINGS])
     raise SettingError(f"unknown setting {key!r}; known: {', '.join(known)}")
 
 
@@ -121,15 +129,45 @@ def save_config(data: dict) -> None:
     write_json(path, data)
 
 
-def change_setting(key: str, raw: str | None) -> dict:
-    """Set (raw) or remove (None) one setting; everything else in the file is kept"""
+def change_setting(key: str, raw: str | None, until: str | None = None) -> dict:
+    """Set (raw) or remove (None) one setting; everything else in the file is kept
+    until: a limit holds this long, then the value before comes back by itself"""
     data = _read_config()
-    if raw is None:
+    if key in limits.TABLE:
+        _change_limit(data, key, raw, until)
+    elif until:
+        raise SettingError(f"--until works with limits only: {', '.join(limits.TABLE)}")
+    elif raw is None:
         data.pop(key, None)
     else:
         data[key] = parse_setting(key, raw)
     save_config(data)
     return settings()
+
+
+def _change_limit(data: dict, key: str, raw: str | None, until: str | None) -> None:
+    """Write into `limits`; the older top-level key moves there"""
+    section = data.get(limits.SECTION, {})
+    if not isinstance(section, dict):
+        raise SettingError(f"config.json {limits.SECTION} must be an object; fix the file first")
+    before = limits.permanent(limits.stored(data, key))
+    data.pop(key, None)
+    if raw is None:
+        section.pop(key, None)
+    else:
+        value = parse_setting(key, raw)
+        if until:
+            try:
+                entry = {"value": value, "until": limits.parse_until(until)}
+            except ValueError as error:
+                raise SettingError(str(error)) from error
+            section[key] = entry if before is None else {**entry, "before": before}
+        else:
+            section[key] = value
+    if section:
+        data[limits.SECTION] = section
+    else:
+        data.pop(limits.SECTION, None)
 
 
 @contextmanager

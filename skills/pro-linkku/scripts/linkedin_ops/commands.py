@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, install, load_guard, paths, realtest, recipes, signin_choice, store, photo_sheet, post_check, post_edit
+from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, realtest, recipes, signin_choice, store, photo_sheet, post_check, post_edit
 
 
 def _mask_words() -> list[str] | None:
@@ -33,13 +33,16 @@ def _engine_plan(draft: dict, mode: str) -> dict:
 
 
 def loosened_safety(key: str, raw: str | None) -> str | None:
-    """계정 보호가 약해지는 설정 변경의 설명 (한도 올리기, 간격 줄이기, 쓰는 계정 바꾸기), 그 외는 None"""
+    """계정 보호가 약해지는 설정 변경의 설명 (limits 표의 값을 느슨하게, 쓰는 계정 바꾸기), 그 외는 None"""
     now = store.settings()
-    after = store.NUMBER_SETTINGS[key][0] if raw is None and key in store.NUMBER_SETTINGS else store.parse_setting(key, raw) if raw is not None else ""
-    if key == "daily_limit" and after > now[key]:
-        return f"하루에 바꿀 수 있는 횟수 {now[key]}번 > {after}번"
-    if key == "min_gap_seconds" and after < now[key]:
-        return f"변경 사이 간격 {now[key]}초 > {after}초"
+    if key in limits.TABLE:
+        limit = limits.TABLE[key]
+        states, _ = store.limit_states()
+        after = limit.default if raw is None else store.parse_setting(key, raw)
+        if limit.is_yes_needed and limits.is_looser(key, states[key]["value"], after):
+            return f"{limit.label_ko} {limits.number(limit, states[key]['value'])} > {limits.number(limit, after)}"
+        return None
+    after = store.parse_setting(key, raw) if raw is not None else ""
     if key == "expected_account" and now[key] and after != now[key]:
         return f"글을 쓰는 계정 {now[key]} > {after or '없음'}"
     return None
@@ -47,20 +50,25 @@ def loosened_safety(key: str, raw: str | None) -> str | None:
 
 def config_command(args) -> dict:
     if args.action == "show":
-        return {"settings": store.settings(), "file": str(paths.config_file()), "next": "config set --key K --value V"}
+        _, problems = store.limit_states()
+        return {"settings": store.settings(), **({"problems": problems} if problems else {}), "file": str(paths.config_file()),
+                "next": "config set --key K --value V (limits also take --until today)"}
     if not args.key:
         return {"ok": False, "code": "bad_args", "error": "config set and unset need --key"}
     if args.action == "set" and args.value is None:
         return {"ok": False, "code": "bad_args", "error": "config set needs --value"}
+    until = args.until if args.action == "set" else None
     loosened, said = loosened_safety(args.key, args.value if args.action == "set" else None), (args.said or "").strip()
+    if loosened and until:
+        loosened += f" ({until}까지)"
     if loosened and not said:
         return {"ok": False, "code": "needs_yes", "error": f"this setting protects the account: {loosened}",
                 "ask_user": f"계정을 보호하는 설정입니다. 이렇게 바꿀까요? {loosened}",
                 "next": "only after their yes: the same command with --said \"WHAT THEY SAID\""}
+    values = store.change_setting(args.key, args.value if args.action == "set" else None, until)
     if loosened:
         history.log_run({"action": "config", "change": loosened, "said": said[:200]})
-    values = store.change_setting(args.key, args.value if args.action == "set" else None)
-    return {"settings": values, "summary": f"{args.key} {'saved' if args.action == 'set' else 'removed'}"}
+    return {"settings": values, "summary": f"{args.key} {'saved' if args.action == 'set' else 'removed'}{f' until {until}' if until else ''}"}
 
 
 def doctor_command(args) -> dict:
@@ -388,8 +396,9 @@ def read_command(args) -> dict:
         if not args.url:
             return {"ok": False, "code": "bad_args", "error": "read comments needs --url"}
         url = recipes.post_path(args.url)
-    if not 1 <= args.limit <= 100:
-        return {"ok": False, "code": "bad_args", "error": "--limit must be 1-100"}
+    most_rows = store.limit_value("read_rows_per_run")
+    if not 1 <= args.limit <= most_rows:
+        return {"ok": False, "code": "bad_args", "error": f"--limit must be 1-{most_rows}"}
     with store.single_action_lock():
         if args.what == "post-stats":
             if args.url:

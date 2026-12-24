@@ -7,8 +7,11 @@
   "github_credential": "",
   "browser_profile": "default",
   "headed": true,
-  "min_gap_seconds": 120,
-  "daily_limit": 10,
+  "limits": {
+    "min_gap_seconds": 120,
+    "daily_limit": 10,
+    "daily_page_loads": 150
+  },
   "audience": false,
   "voice": {"language": "", "tone": "", "rules": [], "banned": []}
 }

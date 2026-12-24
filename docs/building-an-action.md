@@ -35,7 +35,7 @@ Do not change something that saves neither time nor tokens.
 | Reading own pages, the feed, a public page | nothing |
 | Reading that another person notices | a yes for that visit (`--confirm-seen`) |
 | Publishing, changing, deleting | the exact preview, a yes, then the `confirm_code` of that preview |
-| Loosening protection: `daily_limit`, `min_gap_seconds`, `expected_account`, `limit allow` | the user's own words (`--said`) |
+| Loosening protection: any limit (`limits.py`), `expected_account`, `limit allow` | the user's own words (`--said`) |
 
 A new command that changes something without one of these is not merged.
 
@@ -46,7 +46,7 @@ Check limits in `prepare`, so the user hears it before saying yes and not after 
 
 ## Testing on an account
 
-At most 20 changes a day, 120 seconds apart. 150 page loads a day. Needs more: name the number and ask the owner first (`limit allow`). Only posts that `realtest` made are deleted.
+Defaults: 10 changes a day, 120 seconds apart, 150 page loads a day (all in `linkedin_ops/limits.py`; `limit show` prints what holds now). Needs more: name the number and ask the owner first (`limit allow`, or `config set ... --until today`). Only posts that `realtest` made are deleted.
 
 ## Speed and tokens
 

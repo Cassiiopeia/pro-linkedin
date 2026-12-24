@@ -2,17 +2,16 @@
 from __future__ import annotations
 
 import json
+import random
 import statistics
 import time
 
-from linkedin_ops import load_guard, paths, store
+from linkedin_ops import limits, load_guard, paths, store
 
 DAY_SECONDS = 86400
 MAX_TIME_ROWS = 500
 MAX_TIMES_BYTES = 200_000  # 넘으면 최근 MAX_TIME_ROWS 줄만 남김
-# 하루 한도를 넘는 허락: 사용자 말 필수, 한 번에 최대 5개, 1시간 뒤 만료
-ALLOWANCE_SECONDS = 3600
-MAX_ALLOWED_CHANGES = 5
+# 하루 한도를 넘는 허락: 사용자 말 필수, 개수와 유효 시간은 limits 표
 LIMIT_QUESTION = ("오늘 이 도구로 바꾼 횟수가 {count}번이라 하루 한도({limit}번)에 닿았어요. LinkedIn이 막은 것은 아니고, "
                   "짧은 시간에 많이 바꾸면 계정이 제한될 수 있어 이 도구가 정해 둔 한도예요. 이번 {what} 하나만 더 진행할까요?")
 
@@ -46,17 +45,42 @@ def limit_command(args) -> dict:
             return {"ok": False, "code": "needs_yes", "error": "the user's own words are missing",
                     "next": "ask `ask_user` of daily_limit_reached; only after their yes: limit allow --said \"WHAT THEY SAID\""}
         if args.pages is not None:
-            if not 1 <= args.pages <= load_guard.MAX_ALLOWED_PAGES:
-                return {"ok": False, "code": "bad_args", "error": f"--pages is 1 to {load_guard.MAX_ALLOWED_PAGES}", "next": "allow only what the user named"}
+            most_pages = store.limit_value("pages_per_yes")
+            if not 1 <= args.pages <= most_pages:
+                return {"ok": False, "code": "bad_args", "error": f"--pages is 1 to {most_pages}", "next": "allow only what the user named"}
             load_guard.allow_more(args.pages)
             log_run({"action": "limit-allow", "pages": args.pages, "said": said[:200]})
             return {"page_loads_left": load_guard.loads_left(), "next": "run the refused command again"}
-        if not 1 <= args.count <= MAX_ALLOWED_CHANGES:
-            return {"ok": False, "code": "bad_args", "error": f"--count is 1 to {MAX_ALLOWED_CHANGES}", "next": "allow only what the user named"}
-        store.write_json(_allowance_path(), {"left": args.count, "until": time.time() + ALLOWANCE_SECONDS})
+        most_changes = store.limit_value("changes_per_yes")
+        if not 1 <= args.count <= most_changes:
+            return {"ok": False, "code": "bad_args", "error": f"--count is 1 to {most_changes}", "next": "allow only what the user named"}
+        store.write_json(_allowance_path(), {"left": args.count, "until": time.time() + store.limit_value("yes_valid_minutes") * 60})
         log_run({"action": "limit-allow", "count": args.count, "said": said[:200]})
     return {"ok": True, "code": "ok", "count_24h": len(submit_times()), "daily_limit": store.settings()["daily_limit"],
-            "allowed_changes": allowed_changes(), "next": "run the refused command again" if args.action == "allow" else None}
+            "allowed_changes": allowed_changes(), **limit_rows(), "next": "run the refused command again" if args.action == "allow" else None}
+
+
+def limit_rows() -> dict:
+    """Each limit: value now, how long, what comes back, allowed range, what was used; plus file problems"""
+    states, problems = store.limit_states()
+    used = {"daily_limit": len(submit_times()), "daily_page_loads": len(load_guard.loads_last_day())}
+    rows = []
+    for name, limit in limits.TABLE.items():
+        state = states[name]
+        row = {"name": name, "value": list(limits.bounds(limit, state["value"])) if limit.is_range else state["value"],
+               "default": limit.default, "range": [limit.lowest, limit.highest], "meaning": limit.description}
+        if state["until"]:
+            row.update(until=state["until"], then=limit.default if state["before"] is None else state["before"])
+        if name in used:
+            row["used_24h"] = used[name]
+        rows.append(row)
+    return {"limits": rows, **({"problems": problems} if problems else {})}
+
+
+def gap_after(settings: dict, previous: float) -> int:
+    """The pause after one change, picked inside the range; the same previous change gives the same answer"""
+    shortest, longest = settings.get("gap_range") or (settings["min_gap_seconds"],) * 2
+    return random.Random(previous).randint(shortest, longest)
 
 
 def pacing_refusal(settings: dict, is_local_site: bool, now: float | None = None) -> dict | None:
@@ -71,10 +95,11 @@ def pacing_refusal(settings: dict, is_local_site: bool, now: float | None = None
                 "ask_user": LIMIT_QUESTION.format(count=len(recent), limit=settings["daily_limit"], what="변경"),
                 "next": "nothing was pressed. Ask `ask_user`; after their yes: limit allow --said \"WHAT THEY SAID\", then this command again. "
                         "Never allow it by yourself"}
-    wait = int(settings["min_gap_seconds"] - (now - max(recent))) if recent else 0
+    gap = gap_after(settings, max(recent)) if recent else 0
+    wait = int(gap - (now - max(recent))) if recent else 0
     if wait > 0:
         return {"ok": False, "code": "too_soon", "wait_seconds": wait,
-                "error": f"the previous action was less than {settings['min_gap_seconds']} seconds ago",
+                "error": f"the previous action was less than {gap} seconds ago",
                 "next": f"submit again after {wait} seconds"}
     return None
 
