@@ -24,6 +24,16 @@
     "career": {"label": "Career and hiring", "keywords": ["join", "intern", "hired", "hiring", "career", "입사", "인턴", "채용", "취업", "이직"], "why": "The network learns where you are heading", "structure": ["Hook: the change", "Why this direction", "What I want to work on next"], "hooks": ["Starting something new on Monday."], "mistakes": ["Employer confidential details"], "media": "image"},
     "milestone": {"label": "Milestone", "keywords": ["stars", "users", "downloads", "anniversary", "certified", "certification", "자격", "돌파", "주년", "합격"], "why": "Marks progress", "structure": ["Hook: the number or the certificate", "What it took", "What is next"], "hooks": ["The project reached people I have never met."], "mistakes": ["Numbers without context"], "media": "image"}
   },
+  "feed_types": [
+    {"id": "hiring", "label": "Hiring, looking for people", "regex": "채용|모집|모십니다|함께할 (분|동료)|we.?re hiring|#hiring"},
+    {"id": "one_liner", "label": "A joke or remark of a few lines", "max_length": 200},
+    {"id": "reaction", "label": "News or a tool, with one's own reaction", "regex": "네요|군요|실화|ㄷㄷ|;;|ㅋㅋ", "min_count": 2, "max_length": 700},
+    {"id": "story_told", "label": "A story told in ~다 sentences", "regex": "(?<!니)다\\.", "min_count": 5, "min_length": 300},
+    {"id": "advice_list", "label": "Advice or outlook in numbered points", "regex": "^\\s*(\\d+[.)]|[①-⑨❶-❾]|[1-9]\\uFE0F?\\u20E3)", "min_count": 2},
+    {"id": "own_project", "label": "Something the writer made", "regex": "\\A[\\s\\S]{0,300}?(만들었|만들어 ?봤|개발했|출시했|배포했|공개했|오픈소스|I built|I made|we built|launched|released|Could .{0,60} help us build)"},
+    {"id": "news", "label": "News with a link", "needs_link": true, "max_length": 700},
+    {"id": "own_story", "label": "The writer's own days, a look back", "regex": "(저는|제가|저희|나는|내가|올해)[^\\n]{0,80}(습니다|어요|았다|었다|했다)"}
+  ],
   "kinds": {
     "_note": "Six kinds of posts shown to people in plain words. from_categories maps the categories above to a kind (no second list); brag_type is the `brag` type that plans it",
     "news": {"say": {"ko": "큰 소식으로"}, "label": {"ko": "굵직한 소식", "en": "Big news"}, "occasion": "release, award, certificate, new job", "must_have": ["what", "result", "own part"], "length": [10, 700], "from_categories": ["award", "promotion", "career"], "brag_types": ["award", "launch", "certificate", "job", "talk"]},

@@ -15,7 +15,17 @@ def language_of(text: str) -> str:
     return "korean" if share > 0.7 else "english" if share < 0.05 else "mixed"
 
 
-def features(raw: dict, categories: dict) -> dict:
+def feed_type_of(text: str, has_link: bool, feed_types: list) -> str:
+    """글 유형: 위에서부터 처음 맞는 규칙 (playbook.json feed_types)"""
+    for rule in feed_types:
+        is_match = len(text) <= rule.get("max_length", len(text)) and len(text) >= rule.get("min_length", 0)
+        is_match = is_match and (has_link or not rule.get("needs_link"))
+        if is_match and len(re.findall(rule.get("regex", ""), text, re.IGNORECASE | re.MULTILINE)) >= rule.get("min_count", 1):
+            return rule["id"]
+    return "other"
+
+
+def features(raw: dict, categories: dict, feed_types: list) -> dict:
     text, lines = raw["text"], [line.strip() for line in raw["all"].splitlines() if line.strip()]
     counts = [int(line.replace(",", "")) for line in lines[-6:] if re.fullmatch(r"\d[\d,]*", line)]
     lower = text.lower()
@@ -27,7 +37,7 @@ def features(raw: dict, categories: dict) -> dict:
             "length": len(text), "format": kind, "has_link": bool(raw["links"]),
             "hashtags": len(re.findall(r"#\w+", text)), "emoji": len(re.findall("[\U0001F300-\U0001FAFF☀-➿]", text)),
             "has_bullets": bool(re.search(r"(?m)^\s*([-•·▶✅✔️➡️]|\d+\.)\s", text)),
-            "has_question": "?" in text, "category": best if best and scores[best] else "other",
+            "has_question": "?" in text, "feed_type": feed_type_of(text, bool(raw["links"]), feed_types), "category": best if best and scores[best] else "other",
             "reactions": counts[0] if counts else 0, "comments": counts[1] if len(counts) > 1 else 0,
             "is_promoted": any(line.startswith(("Promoted", "광고")) for line in lines[:8])}
 
@@ -52,7 +62,7 @@ def collect(page, plan: dict) -> dict:
         before = len(found)
         for index in range(items.count()):
             try:
-                item = features(items.nth(index).evaluate(ITEM_SCRIPT, timeout=2000), plan["categories"])
+                item = features(items.nth(index).evaluate(ITEM_SCRIPT, timeout=2000), plan["categories"], plan["feed_types"])
             except Exception:  # the feed swaps items while scrolling
                 continue
             if not item["is_promoted"]:

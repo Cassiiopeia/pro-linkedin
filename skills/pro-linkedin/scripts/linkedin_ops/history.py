@@ -7,6 +7,11 @@ import time
 from linkedin_ops import paths, store
 
 DAY_SECONDS = 86400
+# 하루 한도를 넘는 허락: 사용자 말 필수, 한 번에 최대 5개, 1시간 뒤 만료
+ALLOWANCE_SECONDS = 3600
+MAX_ALLOWED_CHANGES = 5
+LIMIT_QUESTION = ("오늘 이 도구로 바꾼 횟수가 {count}번이라 하루 한도({limit}번)에 닿았어요. LinkedIn이 막은 것은 아니고, "
+                  "짧은 시간에 많이 바꾸면 계정이 제한될 수 있어 이 도구가 정해 둔 한도예요. 이번 {what} 하나만 더 진행할까요?")
 
 
 def _ledger_path():
@@ -19,16 +24,44 @@ def submit_times(now: float | None = None) -> list[float]:
     return [stamp for stamp in store.read_json(_ledger_path(), []) if now - stamp < DAY_SECONDS]
 
 
+def _allowance_path():
+    return store.work_folder() / "limit-allowance.json"
+
+
+def allowed_changes(now: float | None = None) -> int:
+    """사용자가 허락한 추가 변경 중 남은 횟수 (만료되면 0)"""
+    now = time.time() if now is None else now
+    allowance = store.read_json(_allowance_path(), {})
+    return allowance.get("left", 0) if now < allowance.get("until", 0) else 0
+
+
+def limit_command(args) -> dict:
+    """하루 한도 상태 보기 / 사용자가 허락한 만큼만 더 열기"""
+    if args.action == "allow":
+        said = (args.said or "").strip()
+        if not said:
+            return {"ok": False, "code": "needs_yes", "error": "the user's own words are missing",
+                    "next": "ask `ask_user` of daily_limit_reached; only after their yes: limit allow --said \"WHAT THEY SAID\""}
+        if not 1 <= args.count <= MAX_ALLOWED_CHANGES:
+            return {"ok": False, "code": "bad_args", "error": f"--count is 1 to {MAX_ALLOWED_CHANGES}", "next": "allow only what the user named"}
+        store.write_json(_allowance_path(), {"left": args.count, "until": time.time() + ALLOWANCE_SECONDS})
+        log_run({"action": "limit-allow", "count": args.count, "said": said[:200]})
+    return {"ok": True, "code": "ok", "count_24h": len(submit_times()), "daily_limit": store.settings()["daily_limit"],
+            "allowed_changes": allowed_changes(), "next": "run the refused command again" if args.action == "allow" else None}
+
+
 def pacing_refusal(settings: dict, is_local_site: bool, now: float | None = None) -> dict | None:
     """None when the final button may be pressed now"""
     now = time.time() if now is None else now
     if is_local_site:
         return None
     recent = submit_times(now)
-    if len(recent) >= settings["daily_limit"]:
+    if len(recent) >= settings["daily_limit"] and not allowed_changes(now):
         return {"ok": False, "code": "daily_limit_reached", "count_24h": len(recent),
                 "error": f"{len(recent)} actions in the last 24 hours (limit {settings['daily_limit']})",
-                "next": "stop for today; tell the user"}
+                "ask_user": LIMIT_QUESTION.format(count=len(recent), limit=settings["daily_limit"], what="변경"),
+                "next": "nothing was pressed. Ask `ask_user`; after their yes: limit allow --said \"WHAT THEY SAID\", then this command again. "
+                        "Never allow it by yourself"}
     wait = int(settings["min_gap_seconds"] - (now - max(recent))) if recent else 0
     if wait > 0:
         return {"ok": False, "code": "too_soon", "wait_seconds": wait,
@@ -40,7 +73,12 @@ def pacing_refusal(settings: dict, is_local_site: bool, now: float | None = None
 def record_submit(now: float | None = None) -> None:
     """Called before the click, so a crash during it still counts"""
     now = time.time() if now is None else now
-    store.write_json(_ledger_path(), [*submit_times(now), now])
+    recent = submit_times(now)
+    # 한도 안의 변경은 허락 횟수를 쓰지 않음
+    if len(recent) >= store.settings()["daily_limit"] and allowed_changes(now):
+        allowance = store.read_json(_allowance_path(), {})
+        store.write_json(_allowance_path(), {**allowance, "left": allowance["left"] - 1})
+    store.write_json(_ledger_path(), [*recent, now])
 
 
 def log_run(entry: dict) -> None:
