@@ -1,6 +1,6 @@
 {
   "name": "pro-linkedin",
-  "version": "0.10.3",
+  "version": "0.10.4",
   "description": "Manage your own LinkedIn by talking to your AI agent. Drafts first; nothing is published until you confirm.",
   "bin": {
     "pro-linkedin": "src/bin/pro-linkedin.js"

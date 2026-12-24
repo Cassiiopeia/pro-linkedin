@@ -1,7 +1,19 @@
 # Changelog
 
-**Current version:** 0.10.3  
-**Last updated:** 2026-12-23T23:20:18Z  
+**Current version:** 0.10.4  
+**Last updated:** 2026-12-24T01:21:54Z  
+
+---
+
+## [0.10.4] - 2026-12-24
+
+**PR:** #317  
+
+**Bug fixes**
+- Replying to a comment works when the post's own comment box appears late
+
+**Documentation**
+- The README shows the logo and lists replying to a comment as checked on the real site
 
 ---
 
