@@ -1,7 +1,16 @@
 # Changelog
 
-**Current version:** 0.15.3  
-**Last updated:** 2026-12-24T10:42:40Z  
+**Current version:** 0.16.1  
+**Last updated:** 2026-12-24T14:23:46Z  
+
+---
+
+## [0.16.1] - 2026-12-24
+
+**PR:** #356  
+
+**Bug fixes**
+- Turning comments off on a connections-only post is now refused when the post is prepared, because it cannot be proven there.
 
 ---
 
