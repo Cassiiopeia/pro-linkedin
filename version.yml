@@ -61,6 +61,9 @@ metadata:
     integrated_date: "2026-12-17"
     last_update_date: "2026-12-17"
     options:
+      # finish-issue refuses to close an issue without result evidence (projectops #1774)
+      evidence:
+        level: block
       deploy_trigger_branch: "deploy"   # branch whose push runs the deploy workflows (missing = the default branch)
       intent: "none"   # project kind (app/library/both/none/manual), drives the deploy questions
       deploy: "none"
