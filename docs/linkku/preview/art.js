@@ -53,15 +53,15 @@ function portraitSvg(p, isBefore, style) {
 
 // 파일 우선, 없으면 대체 SVG: <img> 가 오류 나면 SVG 로 바꾼다
 function artHtml(pid, style, kind, variant, cssClass) {
-  const file = `../art/${pid}-${kind === "banner" ? "banner-" + style : kind === "post" ? "post-" + style : "thumb-" + (style === "topic" ? "proof" : style) + "-" + ((variant || 0) + 1)}.png`;
+  const file = `../art/${pid}-${kind === "banner" ? "banner-" + style : kind === "post" ? "post-" + style : "thumb-" + (style === "topic" ? "proof" : style) + "-" + ((variant || 0) + 1)}.webp`;
   const svg = artSvg(pid, style, kind, variant);
   // 주제형 게시물 그림이 없으면 증거형 그림을 그대로 쓰고, 그것도 없으면 대체 SVG
-  const reuse = kind === "post" && style === "topic" ? `this.src='../art/${pid}-post-proof.png';this.onerror=function(){this.onerror=null;this.src='data:image/svg+xml;utf8,${encodeURIComponent(svg)}'};` : `this.src='data:image/svg+xml;utf8,${encodeURIComponent(svg)}'`;
+  const reuse = kind === "post" && style === "topic" ? `this.src='../art/${pid}-post-proof.webp';this.onerror=function(){this.onerror=null;this.src='data:image/svg+xml;utf8,${encodeURIComponent(svg)}'};` : `this.src='data:image/svg+xml;utf8,${encodeURIComponent(svg)}'`;
   return `<img class="${cssClass}" src="${file}" alt="" onerror="this.onerror=null;${reuse}">`;
 }
 function portraitHtml(p, isBefore, style) {
   // 수정 전 사진: 같은 초상을 어둡고 어긋나게 잘라 비교가 공정하도록
-  const file = `../art/${p.key}-portrait.png`;
+  const file = `../art/${p.key}-portrait.webp`;
   const svg = portraitSvg(p, isBefore, style);
   return `<img class="photo-img ${isBefore ? "photo-bad" : ""}" src="${file}" alt="" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,${encodeURIComponent(svg)}'">`;
 }

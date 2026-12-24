@@ -6,6 +6,7 @@ node_modules/
 
 # 2x originals stay out of the repository (size)
 docs/linkku/art/*@2x.png
+docs/linkku/art/*@2x.webp
 
 # ====================================================================
 # projectops: Auto-added entries
