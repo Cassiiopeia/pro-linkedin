@@ -1,14 +1,36 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-24T01:57:54Z",
-    "currentVersion": "0.12.0",
+    "lastUpdated": "2026-12-24T02:03:29Z",
+    "currentVersion": "0.12.1",
     "projectType": "node",
     "projectTypes": [
       "node"
     ],
-    "totalReleases": 21
+    "totalReleases": 22
   },
   "releases": [
+    {
+      "version": "0.12.1",
+      "project_type": "node",
+      "project_types": [
+        "node"
+      ],
+      "date": "2026-12-24",
+      "pr_number": 328,
+      "raw_summary": "## Summary by CodeRabbit\n\n* **Bug Fixes**\n  * 예전에 설치한 환경에서 사진이 있는 글을 준비할 수 없던 문제를 고쳤습니다. 필요한 패키지가 없으면 설치 방법을 알려 줍니다.\n  * 5MB가 넘는 휴대폰 사진이 거절되던 문제와 세로 사진의 비율을 잘못 읽던 문제를 고쳤습니다.\n  * 글의 일부를 지우는 수정도 저장됐는지 정확히 확인합니다.\n  * 명령에 걸린 시간이 0초로 기록되던 문제를 고쳤습니다.",
+      "parsed_changes": {
+        "bug_fixes": {
+          "title": "Bug Fixes",
+          "items": [
+            "예전에 설치한 환경에서 사진이 있는 글을 준비할 수 없던 문제를 고쳤습니다. 필요한 패키지가 없으면 설치 방법을 알려 줍니다.",
+            "5MB가 넘는 휴대폰 사진이 거절되던 문제와 세로 사진의 비율을 잘못 읽던 문제를 고쳤습니다.",
+            "글의 일부를 지우는 수정도 저장됐는지 정확히 확인합니다.",
+            "명령에 걸린 시간이 0초로 기록되던 문제를 고쳤습니다."
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.12.0",
       "project_type": "node",
