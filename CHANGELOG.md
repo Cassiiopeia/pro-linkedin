@@ -1,7 +1,21 @@
 # Changelog
 
-**Current version:** 0.17.0  
-**Last updated:** 2026-12-24T16:00:05Z  
+**Current version:** 0.18.0  
+**Last updated:** 2026-12-24T21:39:07Z  
+
+---
+
+## [0.18.0] - 2026-12-24
+
+**PR:** #367  
+
+**New features**
+- `actions` shows, for each thing you can enter, the command and when it was last confirmed on LinkedIn.
+
+**Bug fixes**
+- A page that could not be read is no longer treated as empty, and the score says so when nothing could be read.
+- A GitHub sign-in that does not say who you are is no longer reported as connected.
+- Banner text turns white on a dark background colour.
 
 ---
 
