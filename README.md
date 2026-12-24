@@ -83,39 +83,11 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 - Turn your projects and recent work into a backlog of posts, grouped into series, drafted in your voice
 - Learn from your edits and feedback on drafts, kept on your computer, so the next draft needs fewer changes
 
-## Measured
-
-| What | Result |
-|---|---|
-| The check for text that sounds like AI, on Korean posts written by people | flags 3 of 50 by mistake |
-| The same check on posts written by AI models | catches 40 of 48 by Claude, 27 of 32 by Gemini, 12 of 32 by GPT |
-| Publish an approved post and get its address | about 20 seconds (95 before) |
-| Save an approved edit and compare the whole public text | 6.3 seconds |
-
-Measured on 2026-12-24. How the texts were chosen and where the check is weak: [docs/voice-study.md](docs/voice-study.md).
-
 ## Principles
 
 1. Nothing is published, sent or changed without your confirmation.
 2. Personal data stays on your computer (`~/.pro-linkku/`). Nothing personal is in this repository or the package.
 3. Scripts do the deterministic work and return JSON; your agent does the judgement.
-
-## Where it has been run
-
-On a real LinkedIn account, December 2026:
-
-- Posts with text, one picture, several pictures or a video, and changing the text of a post that is out
-- Comments and replies on your own post, deleting your own posts and comments
-- Views, reactions and notifications
-- Adding and deleting an award and a certification, adding education (LinkedIn in Korean)
-
-On the test site so far:
-
-- Headline, About, banner, experience, skills and featured in one go (`profile set`)
-- Posts, awards, certificates and education in one go (`profile apply`), with resume and undo
-- Editing awards and certifications, and the profile photo
-
-It does not attach documents, and does not read who reacted to a post.
 
 ## What stays on your computer
 
@@ -127,7 +99,7 @@ It does not attach documents, and does not read who reacted to a post.
 
 MIT
 
-<sub>LinkedIn is a trademark of LinkedIn Corporation. Linkku is an independent project.</sub>
+<sub>LinkedIn is a trademark of LinkedIn Corporation.</sub>
 
 ---
 
