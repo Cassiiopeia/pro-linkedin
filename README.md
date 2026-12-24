@@ -1,3 +1,5 @@
+<img src="site/img/mark.svg" width="64" height="64" alt="pro-linkedin logo">
+
 # pro-linkedin · 링꾸
 
 ![Before and after: a made-up test profile](site/img/linkku-before-after.en.jpg)
@@ -68,18 +70,19 @@ Site: <https://cassiiopeia.github.io/pro-linkedin/> · Help: [SUPPORT.md](SUPPOR
 2. Personal data stays on your computer (`~/.pro-linkedin/`). Nothing personal is in this repository or the package.
 3. Scripts do the deterministic work and return JSON; your agent does the judgement.
 
-## What works today
+## Where it has been run
 
 Where each action has been run (real account checks used LinkedIn in English, December 2026):
 
-| Item | State |
+| Item | Run on |
 |---|---|
-| Text posts, a post with one picture, commenting on your own post, deleting your own posts and comments, reading views, reactions and notifications | Run on real LinkedIn |
-| Posts, awards, certificates and education in one go (`profile apply`), with resume and undo data | Run on the test site |
-| Posts with several pictures, replies | Run on the test site |
-| Adding and editing awards and certifications, profile photo, LinkedIn in Korean | Run on the test site |
-| Headline, About, banner, experience, skills, featured | Entered for you after one yes (`profile set`); saving is proven on the test site only |
-| Attaching a video or document, reading who reacted to a post | Not yet |
+| Text posts, a post with one picture, commenting on your own post, deleting your own posts and comments, reading views, reactions and notifications | Real LinkedIn |
+| Posts, awards, certificates and education in one go (`profile apply`), with resume and undo data | Test site |
+| Posts with several pictures, replies | Test site |
+| Adding and editing awards and certifications, profile photo, LinkedIn in Korean | Test site |
+| Headline, About, banner, experience, skills, featured | Entered for you after one yes (`profile set`); saving checked on the test site |
+
+It does not attach videos or documents, and does not read who reacted to a post.
 
 ## About the installer's security rating
 
