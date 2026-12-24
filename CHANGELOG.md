@@ -1,7 +1,19 @@
 # Changelog
 
-**Current version:** 0.14.0  
-**Last updated:** 2026-12-24T02:26:44Z  
+**Current version:** 0.14.1  
+**Last updated:** 2026-12-24T02:58:05Z  
+
+---
+
+## [0.14.1] - 2026-12-24
+
+**PR:** #340  
+
+**Documentation**
+- The README starts with one install command
+- Measured results and what ran on real LinkedIn
+- First steps for contributors and AI agents
+- Questions now have a place in Discussions
 
 ---
 
