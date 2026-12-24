@@ -10,8 +10,6 @@
   "copy_failed": "Could not copy. Please select the text yourself.",
   "copy_install": "Copy the install command",
   "copy_request": "Copy this sentence",
-  "gate_3_title": "How often can Linkku post?",
-  "gate_3_text": "At least 2 minutes between actions and at most 10 in 24 hours. When the result is unclear, it never sends again; it asks you to check the site.",
   "start_intro": "You need Node.js for the first command, Python 3.9 or newer and Chrome (or Edge or Chromium). It runs on macOS, Windows and Linux.",
   "questions_title": "Questions",
   "question_2": "Can it publish without asking me?",
