@@ -29,7 +29,8 @@ def saved_items() -> list[dict]:
 
 def collect(limit: int, url: str = "/feed/") -> list[dict]:
     plan = {"mode": "collect", "url": url, "limit": max(1, min(limit, MAX_ITEMS)), "seconds": SCRIPT_SECONDS,
-            "categories": {name: data["keywords"] for name, data in playbook()["categories"].items()}}
+            "categories": {name: data["keywords"] for name, data in playbook()["categories"].items()},
+            "feed_types": playbook()["feed_types"]}
     result = browser.run_engine(plan, timeout=SCRIPT_SECONDS + 25)
     if not result.get("ok"):
         raise browser.BrowserError(result.get("code", "collect_failed"), str(result.get("error")), "doctor")
@@ -60,14 +61,14 @@ def field_value(item: dict, field: str):
         return "short(<300)" if item["length"] < 300 else "medium(300-900)" if item["length"] < 900 else "long(900+)"
     if field == "hashtags":
         return "0" if not item["hashtags"] else "1-4" if item["hashtags"] <= 4 else "5+"
-    return item[field]
+    return item.get(field, "not_measured")
 
 
 def report(items: list[dict] | None = None) -> dict:
     items = saved_items() if items is None else items
     if not items:
         return {"count": 0}
-    fields = ("category", "language", "format", "length", "hashtags", "has_bullets", "has_question", "has_link")
+    fields = ("feed_type", "category", "language", "format", "length", "hashtags", "has_bullets", "has_question", "has_link")
     return {"count": len(items), "engagement": "median of reactions + 2 x comments",
             **{field: _table(items, field) for field in fields}}
 

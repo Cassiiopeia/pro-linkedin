@@ -10,7 +10,7 @@
 | Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off); defaults from `config set --key post_visibility` / `post_comments` (both `connections`) |
 | Delete your own | `post-delete` {activity, quote} (ids from `read posts`) · `comment-delete` {url, author, quote} |
 | Did the site change | `doctor --site` (looks, presses nothing) |
-| How the network writes (off by default) | `config set --key audience --value on` → `audience run --limit 80` |
+| How the network writes (off by default) | `config set --key audience --value on` → `audience run --limit 80` (kinds of post, topics, length; ads left out) |
 | Sources and backlog | `writing set --key sources --value github,sessions` → `topics refresh` → `topics list` |
 | Tell a fact | `topics add --title "..." --category milestone` |
 | Series and calendar | `series add --name "..." --ids a,b` → `series calendar` |

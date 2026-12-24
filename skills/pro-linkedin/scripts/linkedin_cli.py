@@ -25,7 +25,7 @@ def use_own_python() -> None:
 if __name__ == "__main__":  # 아래 import 전에 넘김: 뒤에서 넘기면 모듈을 두 번 읽음
     use_own_python()
 
-from linkedin_ops import audience, browser, commands, drafts, recipes, store  # noqa: E402
+from linkedin_ops import audience, browser, commands, drafts, history, recipes, store  # noqa: E402
 from linkedin_ops import banner, photo_sheet, set_preview, start, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, story, view_commands, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
@@ -84,6 +84,10 @@ def build_parser() -> JsonArgumentParser:
     submit = add("submit", commands.submit_command, "press the final button once")
     submit.add_argument("draft")
     submit.add_argument("--confirm", required=True, help="confirm_code of the content the user approved")
+    limit = add("limit", history.limit_command, "changes of the last 24 hours; allow: a few more, only after the user's yes")
+    limit.add_argument("action", choices=["show", "allow"])
+    limit.add_argument("--said", help="allow: the user's own words")
+    limit.add_argument("--count", type=int, default=1, help="allow: how many changes the user named (1-5)")
     read = add("read", commands.read_command, "read your own pages; nothing is pressed")
     read.add_argument("what", choices=["honors", "certifications", "education", "photo-current", "comments", "posts", "post-stats",
                                        "viewers",

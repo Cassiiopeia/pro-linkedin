@@ -23,7 +23,8 @@
 | `needs_premium` | LinkedIn shows that only to Premium members; say so. `premium_limited: true` means a partial list |
 | `comment_not_unique` · `comment_not_found` | Ask which comment; use the exact author name and words |
 | `page_changed` · `values_differ` | Fill the draft again |
-| `too_soon` · `daily_limit_reached` | Wait; do not change the limits to get around it |
+| `too_soon` | Wait `wait_seconds`; do not change the setting |
+| `daily_limit_reached` | This tool's own limit, not LinkedIn's. Ask `ask_user`. After their yes `limit allow --said "THEIR WORDS"` opens one more change (`--count` up to 5 when they named more) for an hour, then run the command again. Never without their yes, never by raising the setting |
 | `protection_check` · `paused_after_check` | LinkedIn showed a security check: stop, attach `browser shot`, the user answers it in the LinkedIn app or at the computer (never you); the tool stays off the site for a day, then `profile apply --resume` goes on |
 | `page_load_ceiling` | 150 page loads in 24 hours: stop for today, resume tomorrow |
 | `result_unknown` | Do not press again. Look yourself what is there: `form open` the same section, `read`, or `read photo-current` after a photo |

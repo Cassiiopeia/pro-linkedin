@@ -3,12 +3,14 @@ import copy
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
-from linkedin_ops import approvals  # noqa: E402
+from linkedin_ops import approvals, history, store  # noqa: E402
 
 
 class ApprovalsTest(unittest.TestCase):
@@ -22,6 +24,19 @@ class ApprovalsTest(unittest.TestCase):
                 broken = copy.deepcopy(data)
                 change(broken)
                 self.assertIsNotNone(approvals.problem(broken))
+
+    def test_the_daily_limit_opens_only_as_far_as_the_user_allowed(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKEDIN_HOME": home}):
+            settings, now = store.settings(), time.time()
+            for number in range(settings["daily_limit"]):
+                history.record_submit(now - 7200 + number)
+            self.assertTrue(history.pacing_refusal(settings, False)["ask_user"])
+            self.assertEqual("needs_yes", history.limit_command(SimpleNamespace(action="allow", said=" ", count=1))["code"])
+            history.limit_command(SimpleNamespace(action="allow", said="이번만 올려줘", count=1))
+            self.assertIsNone(history.pacing_refusal(settings, False))
+            self.assertIsNotNone(history.pacing_refusal(settings, False, now + 3700))  # 1시간 뒤 만료
+            history.record_submit(now - 600)
+            self.assertEqual("daily_limit_reached", history.pacing_refusal(settings, False)["code"])
 
 
 if __name__ == "__main__":

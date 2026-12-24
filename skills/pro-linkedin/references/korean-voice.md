@@ -74,7 +74,26 @@ Before writing, go through the material and pick one or two of these. Without on
 - True numbers and real remarks make a story. Invented ones, or numbers for effect, are what readers smell.
 - Not every post is a story of failure and growth: a small good thing may simply be told. Say what happened, without praising yourself.
 
-## 7. Order of work
+## 7. What people write right now
+
+Most posts of the study are older. Before a post, look at today: `view feed --rounds 15` (read only, one visit). Take the tone, never a sentence, a joke or a story.
+With the person's yes (`config set --key audience --value on`), `audience run --limit 45` sorts the feed into kinds without ads and shows which get reactions. It keeps counts only.
+One feed on 2026-12-24, 45 posts, median of reactions + 2 x comments. Small, and followers are unknown: a hint, not a rule.
+
+| Kind (`feed_type`) | Posts | Median |
+|---|---|---|
+| A story told about people at work | 3 | 183 |
+| The writer's own days, a look back | 8 | 116 |
+| Something the writer made | 4 | 82 |
+| Advice in numbered points | 4 | 72 |
+| A joke or remark of a few lines | 2 | 30 |
+| No clear kind | 18 | 88 |
+
+- Telling what happened does better than advising. A post about a project is better told as the writer's own story than as a feature list.
+- Long posts (900+ characters, median 131) do not do worse than short ones (43).
+- "..", ";;", "ㅋㅋㅋ" are ordinary there. They still come from the person, never from you.
+
+## 8. Order of work
 
 1. One line: what should the reader feel or do?
 2. Write with the person's words, manner and view, and only their facts. Put the paragraphs in the order that reads best; people tell things as they come to mind.
@@ -84,7 +103,7 @@ Before writing, go through the material and pick one or two of these. Without on
    Notes to read, not to obey: `particle` (a wrong one after an English name), `short_run` (short sentences that belong together), `machine_sign`.
 6. Another model reads it when one is at hand (the owner of this skill found Codex good at Korean): give it the facts, the person's older post and this page, and ask what is dull and what sounds wrong.
 
-## 8. Comments
+## 9. Comments
 
 Measured on 85 comments by people and 36 by models. People write about 40 characters, call the person by name with 님 (29%, models never),
 double the mark (!!) or write ㅎㅎ, ㅠㅠ, ^^ (28%, models never). Models write a small speech: 축하, then a remembered detail nobody told them, then a wish.
