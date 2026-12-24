@@ -1,7 +1,18 @@
 # Changelog
 
-**Current version:** 0.15.2  
-**Last updated:** 2026-12-24T09:32:16Z  
+**Current version:** 0.15.3  
+**Last updated:** 2026-12-24T10:42:40Z  
+
+---
+
+## [0.15.3] - 2026-12-24
+
+**PR:** #353  
+
+**Improvements**
+- `config` without an action shows the settings.
+- The repository checks fail on a document link to a file that does not exist.
+- Sample pictures are WebP, about 30 MB smaller to clone.
 
 ---
 

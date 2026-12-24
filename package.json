@@ -1,6 +1,6 @@
 {
   "name": "pro-linkku",
-  "version": "0.15.2",
+  "version": "0.15.3",
   "description": "Manage your own LinkedIn by talking to your AI agent. Drafts first; nothing is published until you confirm.",
   "bin": {
     "pro-linkku": "src/bin/pro-linkku.js"
