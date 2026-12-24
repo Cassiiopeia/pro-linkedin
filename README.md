@@ -142,6 +142,6 @@ MIT
 ---
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## Latest version : v0.14.1 (2026-12-24)
+## Latest version : v0.15.0 (2026-12-24)
 
 [View the full version history](CHANGELOG.md)
