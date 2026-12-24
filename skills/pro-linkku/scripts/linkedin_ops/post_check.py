@@ -44,6 +44,10 @@ def _order(files: list, sizes: list) -> str:
 
 
 def compare(draft: dict, seen: dict) -> dict:
+    if draft.get("video"):
+        return {"text": "same" if _is_text_there(draft["values"].get("text", ""), seen["text"]) else "differs",
+                "video": "seen" if seen.get("videos") else "not_seen",
+                "audience": {"value": draft["values"].get("visibility"), "checked": "set and read back before the press"}}
     files = draft.get("images") or ([draft["image"]] if draft.get("image") else [])
     return {"text": "same" if _is_text_there(draft["values"].get("text", ""), seen["text"]) else "differs",
             "pictures": {"wanted": len(files), "shown": seen["pictures"]},

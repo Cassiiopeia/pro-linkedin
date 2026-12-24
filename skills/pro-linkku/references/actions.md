@@ -37,12 +37,17 @@ order of at most 4, and which ones show other people's faces or names large (bet
 
 Up to 20 pictures, JPG, PNG, GIF, WEBP or HEIC. `prepare` makes the copy LinkedIn takes: HEIC becomes JPG, anything over 5 MB or
 36 megapixels is made smaller, a picture that fits is left byte for byte. `note:` lines in the preview say so, and say when the feed
-shows only the middle (outside 3:1 to 4:5) or a picture is small. Video cannot be posted yet: say so. Exchange or add one after filling: `fill <draft> --pick "..."` (or `--images FILE...`) refills the whole
+shows only the middle (outside 3:1 to 4:5) or a picture is small. Exchange or add one after filling: `fill <draft> --pick "..."` (or `--images FILE...`) refills the whole
 set as a new draft and drops the old one; show the new preview. The original file goes in: never crop or retouch unless the
 person asks. When they pick one you advised against, use it, without a second remark.
 
+One video: `"video": "FILE"` instead of `image`/`images` (MP4, MOV, WEBM or MKV, up to 100 MB; not together with pictures).
+`prepare` reads length and size and returns `first_frame`: attach that picture with the preview, plus file name, length and size.
+LinkedIn uploads it only after the press, so `submit` can take minutes for a large file: say so before it, run it in the background
+and leave the window open. LinkedIn does not state a length limit; when it refuses the file, `fill` returns its own words.
+
 After `submit`, `post_check` is the post's own page against the draft: tell the user `post_url` and what was checked
-(text, number of pictures, order, audience). `differs` or `not_checked`: say which, do not ask them to check what is `same`.
+(text, number of pictures, order, audience; for a video whether it is there). `differs` or `not_checked`: say which, do not ask them to check what is `same`.
 
 ## Audience and deletion
 
@@ -53,7 +58,7 @@ Deletion cannot be undone: show the preview, and get a yes for that exact post o
 ## Not yet verified on the real site
 
 A text post to connections and its deletion were run once on the real site (2026-12-15, English interface), an image
-post on 2026-12-22 (#42), a comment on an own post and its deletion on 2026-12-24. Not yet run (reply does not open, #305): reply, the profile actions, the media window after upload, video and document
+post on 2026-12-22 (#42), a comment on an own post and its deletion on 2026-12-24, a 5-second video post and its deletion on 2026-12-24. Not yet run (reply does not open, #305): reply, the profile actions, the media window after upload, large videos, document
 attachments, and the Korean interface. Who reacted to a post is not read yet.
 Treat the first real use of an action as a trial.
 

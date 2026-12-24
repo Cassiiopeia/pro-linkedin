@@ -18,6 +18,7 @@ from linkedin_ops import security_check
 
 FIELD_ATTRIBUTE = "data-pl-field"
 UPLOAD_ATTRIBUTE = "data-pl-upload"
+VIDEO_WAIT_SECONDS = 180  # 큰 파일의 미리보기까지
 COUNT_ATTRIBUTE = "data-pl-count"  # fill 때 붙어 있던 그림 수
 STAMP_ATTRIBUTE = "data-pl-draft"
 MESSAGE_SELECTOR = "[role=alert], [role=status], [class*=error i]"
@@ -104,11 +105,11 @@ def upload(page, step: dict, plan: dict) -> None:
     if len(files) > 1 and not chooser.evaluate("e => e.multiple"):
         raise StepFailed("one_picture_only", "the file box takes one picture only; nothing was published", step=step["id"])
     chooser.set_input_files(files)
-    deadline = time.time() + STEP_WAIT_SECONDS
+    deadline = time.time() + (VIDEO_WAIT_SECONDS if plan.get("video") else STEP_WAIT_SECONDS)
     while len(visible(page.locator(PREVIEW_SELECTOR))) + (hidden_count(page) if len(files) > 1 else 0) < previews + len(files):
         if time.time() > deadline:
             said = page_messages(page)
-            raise StepFailed("image_not_shown", "the page shows no preview of the image"
+            raise StepFailed("image_not_shown", f"the page shows no preview of the {'video' if plan.get('video') else 'image'}"
                              + (f"; LinkedIn says: {said}" if said else ""), step=step["id"])
         page.wait_for_timeout(300)
     if len(files) > 1:

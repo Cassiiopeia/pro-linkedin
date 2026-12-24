@@ -26,7 +26,7 @@ def _engine_plan(draft: dict, mode: str) -> dict:
     return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": recipe["final"],
             "success": recipe["success"], "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
-            "images": draft.get("images"), "image_hashes": draft.get("image_hashes"),
+            "images": draft.get("images"), "image_hashes": draft.get("image_hashes"), "video": draft.get("video"),
             "screenshot": str(shot), "mask_words": _mask_words(), "stamp": f"{draft['id']}:{drafts.confirm_code(draft)}",
             "filled_path": draft.get("filled_path", ""), "known": draft.get("known", {}),
             "expected_account": store.settings()["expected_account"] if mode == "fill" else None}
@@ -257,6 +257,7 @@ def prepare_command(args) -> dict:
         return {"ok": False, "code": "photo_backup_missing", "next": "read photo-current",
                 "error": "the current photo is not saved yet: run `read photo-current` first, so the change can be undone"}
     return {"draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": drafts.confirm_code(draft),
+            **({"first_frame": draft["first_frame"]} if draft.get("first_frame") else {}),
             "summary": "draft stored; nothing was entered or sent",
             "next": f"show the preview to the user as is, then fill {draft['id']}"}
 
@@ -370,8 +371,8 @@ def submit_command(args) -> dict:
         return unknown
     pending = {"next": "the new post is not in your list yet: run `read posts` in a few minutes for its address; "
                        "do not publish it again"} if result.get("is_post_url_pending") else {}
-    return {**pending, "summary": PICTURE_SUMMARIES[result.get("picture")], "screenshot": result.get("screenshot"), "draft": draft["id"],
-            **{key: result[key] for key in ("picture", "post_url") if key in result}, "page_loads": result.get("page_loads", 0)}
+    return {**pending, "summary": PICTURE_SUMMARIES[result.get("picture")].replace("picture", "video" if draft.get("video") else "picture"), "screenshot": result.get("screenshot"), "draft": draft["id"],
+            **{key: result[key] for key in ("picture", "post_url", "post_check") if key in result}, "page_loads": result.get("page_loads", 0)}
 
 
 def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:
