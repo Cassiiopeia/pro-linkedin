@@ -3,7 +3,7 @@ Level rules shorten (senior) or ask for material (beginner); a number must be in
 import json
 from pathlib import Path
 
-from linkedin_ops import brag, natural, profile_check
+from linkedin_ops import brag, natural, profile_check, proof
 
 RULES_PATH = Path(__file__).with_name("profile_entries_rules.json")
 
@@ -57,11 +57,11 @@ def _shorten(section_name: str, items: list[dict], level: str, level_rules: dict
     return items
 
 
-def _plan_section(name: str, section: dict, wanted: list[dict], current: list[dict], removes: list[str], proven: str, note: str) -> list[dict]:
+def _plan_section(name: str, section: dict, wanted: list[dict], current: list[dict], removes: list[str], is_proven: bool, note: str) -> list[dict]:
     """add / edit / reorder / delete (only listed) for one section; edit and delete keep `before` for undo"""
     entries, current_by_key = [], {_key(section, c): c for c in current}
     wanted_keys = [_key(section, w) for w in wanted]
-    base = {"section": name, "proven_on_real_site": proven == "proven", "note": None if proven == "proven" else note}
+    base = {"section": name, "proven_on_real_site": is_proven, "note": None if is_proven else note}
     for position, item in enumerate(wanted):
         key = wanted_keys[position]
         fields = {field: item[field] for field in section["fields"] if field in item}
@@ -108,7 +108,7 @@ def build_plan(plan_input: dict) -> dict:
         accepted = _shorten(name, accepted, level, level_rules, rules, left_out, language)
         current = [_normalize(name, c) for c in plan_input.get("current", {}).get(name, [])]
         entries += _plan_section(name, section, accepted, current, plan_input.get("remove", {}).get(name, []),
-                                 rules["section_proof_status"][name], rules["unproven_note"][language])
+                                 proof.is_proven(name), rules["unproven_note"][language])
         if name == "featured" and len(accepted) < level_rules["levels"][level]["featured_min_count"]:
             questions += level_rules["levels"][level]["questions"][language]
     summary = f"{level}: {len(entries)} entries, {len(left_out)} left out, {len(refused)} refused"
