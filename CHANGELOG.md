@@ -1,7 +1,16 @@
 # Changelog
 
-**Current version:** 0.15.0  
-**Last updated:** 2026-12-24T05:22:57Z  
+**Current version:** 0.15.1  
+**Last updated:** 2026-12-24T06:14:30Z  
+
+---
+
+## [0.15.1] - 2026-12-24
+
+**PR:** #349  
+
+**Bug fixes**
+- Reading your profile no longer counts the page footer links as honors or certifications
 
 ---
 
