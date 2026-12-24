@@ -122,6 +122,10 @@ def find_participation_awards(profile: dict, rules: dict) -> list[str]:
     return found
 
 
+# sections `profile read` takes from their own pages; the others come from the first screen
+READABLE_SECTIONS = ("featured", "experience", "skills", "education", "certs")
+
+
 def check_profile(profile: dict, language: str = "en", given_level: str | None = None) -> dict:
     """profile snapshot > level (given or detected) > points per section > gaps (largest first) in plain words"""
     rules = load_rules()
@@ -143,6 +147,9 @@ def check_profile(profile: dict, language: str = "en", given_level: str | None =
     award_problems = [{"title": title, "message": rules["award_rules"]["messages"]["participation_is_not_an_award"][language].format(title=title)}
                       for title in find_participation_awards(profile, rules)]
     score = earned * sum(weights.values()) / (sum(read_weights.values()) or 1)
-    return {"level": level, "level_source": "given" if given_level else "detected", "score": round(score),
+    # 읽는 칸을 하나도 못 읽었으면 점수를 말하지 않음
+    is_unread = all(section in profile.get("not_read", []) for section in weights if section in READABLE_SECTIONS)
+    shown = {"en": "not read", "ko": "읽지 못함"}[language] if is_unread else round(score)
+    return {"level": level, "level_source": "given" if given_level else "detected", "score": shown,
             "gaps": gaps, "section_order": rules["levels"][level]["section_order"],
             "questions": rules["levels"][level]["questions"][language], "picture_problems": picture_problems, "award_problems": award_problems}
