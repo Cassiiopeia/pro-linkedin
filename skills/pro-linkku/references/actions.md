@@ -7,7 +7,7 @@
 | Read | `read honors` · `read certifications` · `read comments --url <post>` |
 | Look anything up (feed, profiles, companies, search, messages) | `view <target>`; see `viewing.md` |
 | Own account | `read posts` · `read post-stats [--url <post>]` (latest post without it) · `read viewers` · `read notifications [--limit 20]` |
-| Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off); defaults from `config set --key post_visibility` / `post_comments` (both `connections`) |
+| Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off; a connections-only post takes connections only); defaults from `config set --key post_visibility` / `post_comments` (both `connections`) |
 | Change the text of a post that is out | `post-edit` {activity, `replace`: [{old, new}]} or {activity, text}; the preview shows only the changed paragraphs; pictures stay (LinkedIn does not let them be changed) |
 | Delete your own | `post-delete` {activity, quote} (ids from `read posts`) · `comment-delete` {url, author, quote} |
 | How long things took | `history --times` (per command: median and longest seconds, output size) · `history` (changes in the last 24 hours against `daily_limit`, `page_loads_left`) |

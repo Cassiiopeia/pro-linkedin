@@ -19,7 +19,8 @@
         "visibility": {"type": "choice", "choices": ["anyone", "connections"], "default_setting": "post_visibility"},
         "comments": {"type": "choice", "choices": ["anyone", "connections", "off"], "default_setting": "post_comments"}
       },
-      "limits": {"visibility": {"connections": {"comments": ["connections", "off"]}}},
+      "limits": {"visibility": {"connections": {"comments": ["connections"]}}},
+      "limit_notes": {"visibility": "LinkedIn does not show comments off on a connections-only post, so it cannot be proven there"},
       "steps": [
         {"id": "open", "do": "click", "role": "button", "names": ["Start a post", "글 올리기", "업데이트 작성"]},
         {"id": "clean", "do": "check", "without_buttons": true, "names": ["Remove media", "Remove", "미디어 삭제", "삭제"]},
