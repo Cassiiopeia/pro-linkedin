@@ -24,7 +24,8 @@ def load_rules() -> dict:
 
 
 def _score(profile: dict, level: str) -> int:
-    return profile_check.check_profile(profile, given_level=level)["score"]
+    score = profile_check.check_profile(profile, given_level=level)["score"]
+    return score if isinstance(score, int) else 0
 
 
 def _canonical(name: str, aliases: dict) -> str:
@@ -159,11 +160,12 @@ def next_gap(profile: dict, facts: dict | None, language: str = "en", given_leve
     # 점수 상승 > 찾은 것이 있는 항목 > 수준별 칸 순서 (같으면 만든 순서 = 강한 것 먼저)
     open_items.sort(key=lambda i: (i.get("note", {}).get("answer") in DEMOTED, -(i["score_after"] - now), not i["found"], order.index(i["section"]) if i["section"] in order else len(order)))
     noted = [{"id": key, **row} for key, row in answers.items() if row["answer"] in DEMOTED]
-    result = {"ok": True, "level": level, "score_now": now, "left": len(open_items), **({"noted": noted} if noted else {})}
+    shown = profile_check.check_profile(profile, language, level)["score"]
+    result = {"ok": True, "level": level, "score_now": shown, "left": len(open_items), **({"noted": noted} if noted else {})}
     if not open_items:
-        return {**result, "item": None, "summary": f"score {now} of 100; nothing useful left to ask"}
+        return {**result, "item": None, "summary": f"score {shown}; nothing useful left to ask"}
     item = {k: v for k, v in open_items[0].items() if k != "change"}
-    return {**result, "item": item, "summary": f"score {now} > {item['score_after']} with this ({item['section']})",
+    return {**result, "item": item, "summary": f"score {shown} > {item['score_after']} with this ({item['section']})",
             "next": f"ask the user this one thing in plain words; then `next --answer done|skip|later|none --id \"{item['id']}\"`"}
 
 
