@@ -43,7 +43,7 @@ def build_parser() -> JsonArgumentParser:
         return command
 
     config = add("config", commands.config_command, "show or change settings (the agent does this, not the user)")
-    config.add_argument("action", choices=["show", "set", "unset"])
+    config.add_argument("action", nargs="?", choices=["show", "set", "unset"], default="show")
     config.add_argument("--key")
     config.add_argument("--value")
     config.add_argument("--said", help="the user's own words, for a change that loosens account protection")
