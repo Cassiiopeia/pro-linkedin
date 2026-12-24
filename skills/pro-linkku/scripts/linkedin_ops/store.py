@@ -1,4 +1,4 @@
-"""Files pro-linkedin keeps outside the repo: settings (config.json `linkedin` section), local records and the lock"""
+"""Files pro-linkku keeps outside the repo: settings (config.json `linkedin` section), local records and the lock"""
 from __future__ import annotations
 
 from urllib.parse import unquote
@@ -148,7 +148,7 @@ def single_action_lock():
             break
         except FileExistsError as error:
             if time.time() > deadline:
-                raise BusyError("another pro-linkedin action is running") from error
+                raise BusyError("another pro-linkku action is running") from error
             time.sleep(0.2)
     try:
         os.close(descriptor)

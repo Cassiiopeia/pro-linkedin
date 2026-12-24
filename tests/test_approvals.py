@@ -9,14 +9,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkku" / "scripts"))
 from linkedin_ops import approvals, history, load_guard, store  # noqa: E402
 
 
 class ApprovalsTest(unittest.TestCase):
     def test_a_change_after_the_yes_is_refused(self):
         item = {"id": "headline", "section": "headline", "op": "replace", "before": "old", "after": "new", "answer": "yes", "yes_at": "2026-12-16T10:00:00"}
-        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKEDIN_HOME": home}):
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKKU_HOME": home}):
             data = approvals.write("made-up-id", "profile.json", [item, {**item, "id": "about", "section": "about"}])
             self.assertEqual(approvals.load()[0]["code"], data["code"])
             for change in (lambda d: d["items"][0].update(after="other"), lambda d: d["items"].pop(), lambda d: d.update(account="someone-else"),
@@ -26,7 +26,7 @@ class ApprovalsTest(unittest.TestCase):
                 self.assertIsNotNone(approvals.problem(broken))
 
     def test_the_daily_limit_opens_only_as_far_as_the_user_allowed(self):
-        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKEDIN_HOME": home}):
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKKU_HOME": home}):
             settings, now = store.settings(), time.time()
             for number in range(settings["daily_limit"]):
                 history.record_submit(now - 7200 + number)

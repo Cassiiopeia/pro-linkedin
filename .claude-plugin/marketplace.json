@@ -1,15 +1,15 @@
 {
-  "name": "pro-linkedin-marketplace",
+  "name": "pro-linkku-marketplace",
   "owner": {
     "name": "Cassiiopeia",
     "url": "https://github.com/Cassiiopeia"
   },
   "metadata": {
-    "description": "pro-linkedin (Linkku): manage your own LinkedIn by talking to your AI agent"
+    "description": "Linkku: manage your own LinkedIn by talking to your AI agent"
   },
   "plugins": [
     {
-      "name": "pro-linkedin",
+      "name": "pro-linkku",
       "source": "./",
       "description": "Manage your own LinkedIn by talking to your AI agent: decorate your profile, post and reply in your voice, read your numbers. Drafts first; nothing is published until you confirm.",
       "version": "0.13.0",

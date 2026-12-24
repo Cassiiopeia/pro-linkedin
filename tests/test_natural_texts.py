@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "pro-linkedin"
+SKILL = ROOT / "skills" / "pro-linkku"
 OPS = SKILL / "scripts" / "linkedin_ops"
 sys.path.insert(0, str(SKILL / "scripts"))
 from linkedin_ops import natural, profile_text  # noqa: E402

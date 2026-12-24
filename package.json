@@ -1,9 +1,9 @@
 {
-  "name": "pro-linkedin",
+  "name": "pro-linkku",
   "version": "0.13.0",
   "description": "Manage your own LinkedIn by talking to your AI agent. Drafts first; nothing is published until you confirm.",
   "bin": {
-    "pro-linkedin": "src/bin/pro-linkedin.js"
+    "pro-linkku": "src/bin/pro-linkku.js"
   },
   "files": [
     "src/bin/",
@@ -13,11 +13,11 @@
     "!**/*.pyc"
   ],
   "license": "MIT",
-  "homepage": "https://github.com/Cassiiopeia/pro-linkedin#readme",
-  "bugs": "https://github.com/Cassiiopeia/pro-linkedin/issues",
+  "homepage": "https://github.com/Cassiiopeia/pro-linkku#readme",
+  "bugs": "https://github.com/Cassiiopeia/pro-linkku/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Cassiiopeia/pro-linkedin.git"
+    "url": "git+https://github.com/Cassiiopeia/pro-linkku.git"
   },
   "keywords": [
     "linkedin",

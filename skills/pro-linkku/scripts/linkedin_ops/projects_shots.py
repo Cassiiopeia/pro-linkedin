@@ -77,7 +77,7 @@ def open_url(url: str, limit: int = MAXIMUM_IMAGE_BYTES) -> tuple[bytes, str]:
     if reason:
         raise OSError(reason)
     opener = urllib.request.build_opener(PublicOnlyRedirects)
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pro-linkedin shots"})
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pro-linkku shots"})
     with opener.open(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
         return response.read(limit), response.geturl()
 

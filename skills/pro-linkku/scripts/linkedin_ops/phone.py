@@ -34,7 +34,7 @@ def shot(args) -> dict:
         return {"ok": False, "code": "browser_not_open", "error": "no window is open", "next": "login"}
     target = Path(args.out) if args.out else store.work_folder() / "shots" / "window.png"
     target.parent.mkdir(parents=True, exist_ok=True)
-    words = [word for word in os.environ.get("PRO_LINKEDIN_MASK", "").split(",") if word]
+    words = [word for word in os.environ.get("PRO_LINKKU_MASK", "").split(",") if word]
     with chrome.playwright_session() as playwright:
         # 로그인 팝업이 있으면 마지막에 열린 창
         page = chrome.connect(playwright).contexts[0].pages[-1]

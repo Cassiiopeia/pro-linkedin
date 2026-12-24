@@ -98,7 +98,7 @@ def render_card(card: dict, out_path: str | None) -> dict:
     problems += [f"{p['check']} {p['detail']}" for key in ("headline", "project") for p in natural.check(str(card.get(key, "")), str(card.get("said", "")), "banner")]
     if problems:
         return {"ok": False, "code": "bad_card_spec", "summary": "; ".join(problems), "next": "fix the card spec"}
-    work = Path(tempfile.mkdtemp(prefix="pro-linkedin-card-"))
+    work = Path(tempfile.mkdtemp(prefix="pro-linkku-card-"))
     try:
         html_path = work / "card.html"
         html_path.write_text(card_html(card, rules), encoding="utf-8")

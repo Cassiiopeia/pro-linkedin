@@ -18,7 +18,7 @@ ASK_SCOPES = "a fine-grained token with read-only Metadata and Contents on the r
 
 
 def api_base() -> str:
-    return os.environ.get("PRO_LINKEDIN_GITHUB_API", "https://api.github.com").rstrip("/")
+    return os.environ.get("PRO_LINKKU_GITHUB_API", "https://api.github.com").rstrip("/")
 
 
 def _run(command: list[str], stdin: str | None = None) -> str:
@@ -38,7 +38,7 @@ def find_token() -> tuple[str, str]:
     entry = store.settings()["github_credential"]
     if entry:
         return creds.load(entry)["password"], f"keychain entry {entry}"
-    if os.environ.get("PRO_LINKEDIN_NO_SYSTEM_SIGNIN"):  # tests: never touch the machine's own sign-ins
+    if os.environ.get("PRO_LINKKU_NO_SYSTEM_SIGNIN"):  # tests: never touch the machine's own sign-ins
         return "", "no sign-in (public data only)"
     if shutil.which("gh"):
         token = _run(["gh", "auth", "token"]).strip()
@@ -70,7 +70,7 @@ class Client:
 
     def _fetch(self, path: str, is_retry: bool = False):
         request = urllib.request.Request(api_base() + path, headers={
-            "Accept": "application/vnd.github+json", "User-Agent": "pro-linkedin",
+            "Accept": "application/vnd.github+json", "User-Agent": "pro-linkku",
             **({"Authorization": f"Bearer {self.token}"} if self.token else {})})
         self.requests += 1
         try:

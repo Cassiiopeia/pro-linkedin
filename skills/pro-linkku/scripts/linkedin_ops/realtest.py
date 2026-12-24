@@ -9,7 +9,7 @@ from pathlib import Path
 
 from linkedin_ops import browser, load_guard, paths, recipes, store
 
-TEST_TEXT_PREFIX = "pro-linkedin test "  # every test post starts with this and holds no mention or tag
+TEST_TEXT_PREFIX = "pro-linkku test "  # every test post starts with this and holds no mention or tag
 POSTS_URL = "/in/me/recent-activity/all/"
 PROFILE_URL = "/in/me/"
 COMPOSER_URL = "/feed/"

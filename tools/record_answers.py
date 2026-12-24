@@ -4,7 +4,7 @@
     python tools/record_answers.py /feed/update/urn:li:activity:NUMBER/
 
 Only looks: nothing is pressed, no request is made by hand. The answers stay on this computer
-(~/.pro-linkedin/work/answers, owner only); values, headers, cookies and tokens are never printed.
+(~/.pro-linkku/work/answers, owner only); values, headers, cookies and tokens are never printed.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import shutil
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkku" / "scripts"))
 from linkedin_ops.paths import venv_python  # noqa: E402
 
 if __name__ == "__main__" and Path(sys.prefix).resolve() != Path(venv_python()).parent.parent.resolve():

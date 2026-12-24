@@ -25,8 +25,8 @@
   "issues": "Report a problem",
   "milestones": "Milestones",
   "brand": "Linkku",
-  "title": "Linkku: Still doing LinkedIn solo?",
-  "description": "Say one line about what you built. Linkku rewrites your LinkedIn banner, headline and experience, then drafts the post in your voice.",
+  "title": "Linkku: dress up your LinkedIn profile by talking to AI",
+  "description": "Say one line about what you built. Linkku rewrites your LinkedIn banner, headline, About and experience, then drafts posts in your voice. Free and open source.",
   "nav_use": "How it works",
   "nav_features": "Features",
   "nav_q": "FAQ",
@@ -96,5 +96,6 @@
   "feature_6_text": "Your releases and projects become a list of things worth posting, with dates.",
   "verified_before": "Where each action has been run: see the ",
   "verified_after": "",
-  "verified_url": "https://github.com/Cassiiopeia/pro-linkedin/blob/main/README.md#where-it-has-been-run"
+  "verified_url": "https://github.com/Cassiiopeia/pro-linkku/blob/main/README.md#where-it-has-been-run",
+  "share_image_alt": "A made-up LinkedIn profile before and after Linkku"
 }

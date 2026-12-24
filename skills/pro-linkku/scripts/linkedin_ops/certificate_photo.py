@@ -56,7 +56,7 @@ def command(args) -> dict:
     try:
         from PIL import Image  # noqa: F401
     except ImportError:
-        return {"ok": False, "code": "setup_needed", "error": "Pillow is not installed for pro-linkedin", "next": "setup"}
+        return {"ok": False, "code": "setup_needed", "error": "Pillow is not installed for pro-linkku", "next": "setup"}
     target = paths.work_dir("prepared") / f"{source.stem}-award.jpg"
     try:
         facts = prepare_image(source, target, args.rotate, args.crop, args.mask or [])

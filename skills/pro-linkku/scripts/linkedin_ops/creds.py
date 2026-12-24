@@ -7,7 +7,8 @@ from pathlib import Path
 
 from linkedin_ops import paths, store
 
-SERVICE = "pro-linkedin"
+SERVICE = "pro-linkku"
+FORMER_SERVICE = "pro-linkedin"  # 예전 이름으로 저장된 항목도 읽음
 
 
 class CredentialError(ValueError):
@@ -20,7 +21,7 @@ def _keyring():
     try:
         import keyring
     except ImportError as error:
-        raise CredentialError("the keyring package is missing; run `pro-linkedin setup`") from error
+        raise CredentialError("the keyring package is missing; run `pro-linkku setup`") from error
     return keyring
 
 
@@ -37,7 +38,7 @@ def save(name: str, user: str, password: str) -> None:
 
 
 def load(name: str) -> dict:
-    raw = _keyring().get_password(SERVICE, name) if name else None
+    raw = (_keyring().get_password(SERVICE, name) or _keyring().get_password(FORMER_SERVICE, name)) if name else None
     if not raw:
         raise CredentialError(f"no stored credential named {name!r}", "credential_missing",
                               f"{paths.cli_command()} cred set {name or '<name>'}  (the user runs this in their own terminal)")
@@ -46,7 +47,10 @@ def load(name: str) -> dict:
 
 def command(args) -> dict:
     if args.action == "remove":
-        _keyring().delete_password(SERVICE, args.name)
+        load(args.name)
+        for service in (SERVICE, FORMER_SERVICE):  # 한쪽에만 남아 다시 읽히지 않게 둘 다
+            if _keyring().get_password(service, args.name):
+                _keyring().delete_password(service, args.name)
         store.remember_account(args.name, is_removed=True)
         return {"summary": f"{args.name} removed"}
     if args.action == "check":

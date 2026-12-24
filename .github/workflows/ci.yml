@@ -35,6 +35,6 @@ jobs:
         run: |
           npm pack --pack-destination "$RUNNER_TEMP"
           mkdir "$RUNNER_TEMP/clean" && cd "$RUNNER_TEMP/clean"
-          npm init -y >/dev/null && npm install "$RUNNER_TEMP"/pro-linkedin-*.tgz
-          PRO_LINKEDIN_HOME="$RUNNER_TEMP/home" npx --no-install pro-linkedin actions --brief
-          PRO_LINKEDIN_HOME="$RUNNER_TEMP/home" npx --no-install pro-linkedin config show
+          npm init -y >/dev/null && npm install "$RUNNER_TEMP"/pro-linkku-*.tgz
+          PRO_LINKKU_HOME="$RUNNER_TEMP/home" npx --no-install pro-linkku actions --brief
+          PRO_LINKKU_HOME="$RUNNER_TEMP/home" npx --no-install pro-linkku config show

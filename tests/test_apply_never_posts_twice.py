@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkku" / "scripts"))
 from linkedin_ops import browser, commands, profile_apply, profile_apply_approved, store  # noqa: E402
 
 
@@ -19,7 +19,7 @@ class DiesAfterThePress(unittest.TestCase):
             submits.append(args)
             raise KeyboardInterrupt  # 누른 직후 프로세스 종료
 
-        with mock.patch.dict(os.environ, {"PRO_LINKEDIN_HOME": tempfile.mkdtemp()}), \
+        with mock.patch.dict(os.environ, {"PRO_LINKKU_HOME": tempfile.mkdtemp()}), \
                 mock.patch.object(profile_apply_approved, "run_refusal", return_value=None), \
                 mock.patch.object(profile_apply, "_wait_for_pace", return_value=None), \
                 mock.patch.object(commands, "prepare_command", return_value={"draft": "d"}), \
@@ -39,7 +39,7 @@ class OnlyAfterAYes(unittest.TestCase):
         def engine(plan, timeout=120):
             return {"ok": True, "url_path": "/feed/", "matched": {}, "switches": {}, "pressed": True, "confirmed": True, "posts": []}
 
-        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKEDIN_HOME": home}), \
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"PRO_LINKKU_HOME": home}), \
                 mock.patch.object(browser, "run_engine", engine), mock.patch.object(profile_apply, "_wait_for_pace", return_value=None):
             code = profile_apply.preview([{"action": "post", "values": {"text": "hello"}}])["confirm_code"]
             self.assertEqual(profile_apply.apply(None, True, None)["code"], "not_confirmed")

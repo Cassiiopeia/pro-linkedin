@@ -68,7 +68,7 @@ def build_preview(plan_input: dict, out_path: str | None) -> dict:
                               plan_input.get("inside_numbers"), plan_input.get("is_numbers_public") is True)
     if not verdict["ok"]:
         return {**verdict, "summary": "no preview: " + verdict["summary"]}
-    work = Path(tempfile.mkdtemp(prefix="pro-linkedin-preview-"))
+    work = Path(tempfile.mkdtemp(prefix="pro-linkku-preview-"))
     try:
         card_png = None
         if plan_input.get("card"):

@@ -14,4 +14,4 @@ user's terms. A rule the user states outright ("never use hashtags") belongs in 
 | `recall` answers `next: memory tidy`, or now and then | `memory tidy`: ask the user about `similar` pairs and `stale` lessons; it removes nothing itself |
 
 Long or multi-line edits: `memory learn --input -` with `{"text", "kind", "tags", "before", "after"}` on stdin.
-Lessons stay in `~/.pro-linkedin/work/memory.json` (at most 200).
+Lessons stay in `~/.pro-linkku/work/memory.json` (at most 200).
