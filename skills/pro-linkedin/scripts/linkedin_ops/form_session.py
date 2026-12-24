@@ -9,10 +9,9 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, commands, history, paths, realtest, recipes, store
+from linkedin_ops import confirm_code, browser, commands, history, paths, realtest, recipes, store
 
 SECTIONS_PATH = Path(__file__).with_name("form_sections.json")
-CODE_LENGTH = 8
 RADIOS_SHOWN = 8
 SAVED_KEPT = 30  # 되돌리기용 기록 개수
 SESSION_VALID_SECONDS = 86400
@@ -192,7 +191,7 @@ def _code(session: dict) -> str:
     """Changes with the account, entry, any value on the form, a file or the button: one yes covers exactly this"""
     content = [store.settings()["expected_account"], session["section"], session.get("entry_id"), session["shown"], session["picked"],
                [file["hash"] for file in session["files"]], session.get("save_button"), session["id"]]
-    return hashlib.sha256(json.dumps(content, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:CODE_LENGTH]
+    return confirm_code.code_of(content)
 
 
 def read_json_input(source: str | None):

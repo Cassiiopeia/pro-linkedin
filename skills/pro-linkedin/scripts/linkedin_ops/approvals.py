@@ -7,11 +7,10 @@ import hashlib
 import json
 from pathlib import Path
 
-from linkedin_ops import store
+from linkedin_ops import confirm_code, store
 
 FORMAT = 1
 FILE_NAME = "approved.json"
-CODE_LENGTH = 8
 OPERATIONS = ("add", "replace", "remove")
 ANSWERS = ("yes", "change")  # change = 고친 글을 다시 보고 그 글에 yes
 HASHED_FIELDS = ("section", "op", "before", "after")
@@ -28,7 +27,7 @@ def item_hash(account: str, item: dict) -> str:
 
 
 def plan_code(hashes: list[str]) -> str:
-    return _digest(hashes)[:CODE_LENGTH]
+    return confirm_code.code_of(hashes, is_compact=True)
 
 
 def path() -> Path:

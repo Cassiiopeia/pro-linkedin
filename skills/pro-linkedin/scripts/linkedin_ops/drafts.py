@@ -2,16 +2,15 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 import secrets
 import time
 from pathlib import Path
 
 from linkedin_ops import picture_file, post_edit, recipes, store
+from linkedin_ops.confirm_code import code_of
 
 KEEP_DAYS = 30
-ID_PATTERN_LENGTH = 8
 
 
 class DraftError(ValueError):
@@ -33,7 +32,7 @@ def confirm_code(draft: dict) -> str:
     content = {key: draft[key] for key in ("id", "action", "values", "url", "image_hash")}
     if draft.get("image_hashes"):
         content["image_hashes"] = draft["image_hashes"]  # 그림마다의 내용과 순서
-    return hashlib.sha256(json.dumps(content, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:ID_PATTERN_LENGTH]
+    return code_of(content)
 
 
 def _check_value(name: str, spec: dict, value):

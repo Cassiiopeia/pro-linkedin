@@ -4,15 +4,13 @@ code = hash over account and entries; `profile set` enters nothing that load() d
 from __future__ import annotations
 
 import hashlib
-import json
 import time
 from pathlib import Path
 
-from linkedin_ops import store
+from linkedin_ops import confirm_code, store
 
 FORMAT = 1
 FILE_NAME = "set-plan.json"
-CODE_LENGTH = 8
 VALID_SECONDS = 24 * 60 * 60
 
 
@@ -25,8 +23,7 @@ def file_hash(file: str) -> str:
 
 
 def code_of(account: str, entries: list[dict]) -> str:
-    text = json.dumps([account, entries], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:CODE_LENGTH]
+    return confirm_code.code_of([account, entries], is_compact=True)
 
 
 def write(account: str, entries: list[dict]) -> dict:
