@@ -127,8 +127,10 @@ def check_profile(profile: dict, language: str = "en", given_level: str | None =
     rules = load_rules()
     level = given_level or detect_level(profile, rules)
     weights = rules["levels"][level]["weights"]
+    # 못 읽은 칸은 빈칸이 아님: 점수와 할 일에서 뺌
+    read_weights = {section: weight for section, weight in weights.items() if section not in profile.get("not_read", [])}
     earned, gaps = 0.0, []
-    for section, weight in weights.items():
+    for section, weight in read_weights.items():
         fraction = SECTION_SCORERS[section](profile, level, rules)
         earned += weight * fraction
         if fraction < 1.0:
@@ -140,6 +142,7 @@ def check_profile(profile: dict, language: str = "en", given_level: str | None =
                         for image_id, entries in find_reused_pictures(profile).items()]
     award_problems = [{"title": title, "message": rules["award_rules"]["messages"]["participation_is_not_an_award"][language].format(title=title)}
                       for title in find_participation_awards(profile, rules)]
-    return {"level": level, "level_source": "given" if given_level else "detected", "score": round(earned),
+    score = earned * sum(weights.values()) / (sum(read_weights.values()) or 1)
+    return {"level": level, "level_source": "given" if given_level else "detected", "score": round(score),
             "gaps": gaps, "section_order": rules["levels"][level]["section_order"],
             "questions": rules["levels"][level]["questions"][language], "picture_problems": picture_problems, "award_problems": award_problems}

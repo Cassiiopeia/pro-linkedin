@@ -73,6 +73,11 @@ def entries_of(section: dict, name: str) -> tuple[list[str], bool]:
     return (["\n".join(lines)], False) if lines else ([], True)
 
 
+# page name > section name of `profile check` and `next`
+CHECK_SECTIONS = {"featured": "featured", "experience": "experience", "skills": "skills", "education": "education",
+                  "certifications": "certs", "honors": "awards", "projects": "projects"}
+
+
 def snapshot_of(profile: dict) -> dict:
     """Read pages > the snapshot `profile check`, `next` and `recommend` take"""
     def rows(name: str) -> list[str]:
@@ -85,7 +90,8 @@ def snapshot_of(profile: dict) -> dict:
     featured = [_card_title(row) for row in rows("featured")]
     # 못 읽은 추천 칸은 개수 0 으로 말하지 않음
     pinned = {} if profile.get("sections", {}).get("featured") == "not_read" else {"featured": featured, "featured_count": len(featured)}
-    return {**contact, **pinned, "education": titles("education"), "headline": profile["headline_guess"], "about": profile["about"], "has_custom_photo": profile["has_photo"],
+    unread = [CHECK_SECTIONS[name] for name, state in profile.get("sections", {}).items() if state == "not_read" and name in CHECK_SECTIONS]
+    return {**contact, **pinned, **({"not_read": unread} if unread else {}), "education": titles("education"), "headline": profile["headline_guess"], "about": profile["about"], "has_custom_photo": profile["has_photo"],
             "has_custom_banner": profile["has_banner"], "skills": titles("skills"),
             "experience": [{"lines": row.split("\n")} for row in rows("experience")],
             "projects": [{"name": t} for t in titles("projects")], "awards": [{"title": t} for t in titles("honors")],
