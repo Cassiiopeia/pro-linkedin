@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
-from linkedin_ops import approvals, history, store  # noqa: E402
+from linkedin_ops import approvals, history, load_guard, store  # noqa: E402
 
 
 class ApprovalsTest(unittest.TestCase):
@@ -31,12 +31,17 @@ class ApprovalsTest(unittest.TestCase):
             for number in range(settings["daily_limit"]):
                 history.record_submit(now - 7200 + number)
             self.assertTrue(history.pacing_refusal(settings, False)["ask_user"])
-            self.assertEqual("needs_yes", history.limit_command(SimpleNamespace(action="allow", said=" ", count=1))["code"])
-            history.limit_command(SimpleNamespace(action="allow", said="이번만 올려줘", count=1))
+            self.assertEqual("needs_yes", history.limit_command(SimpleNamespace(action="allow", said=" ", count=1, pages=None))["code"])
+            history.limit_command(SimpleNamespace(action="allow", said="이번만 올려줘", count=1, pages=None))
             self.assertIsNone(history.pacing_refusal(settings, False))
             self.assertIsNotNone(history.pacing_refusal(settings, False, now + 3700))  # 1시간 뒤 만료
             history.record_submit(now - 600)
             self.assertEqual("daily_limit_reached", history.pacing_refusal(settings, False)["code"])
+            load_guard.record_loads(load_guard.DAILY_PAGE_LOAD_CEILING, now - 60)
+            self.assertEqual("page_load_ceiling", load_guard.refusal()["code"])
+            history.limit_command(SimpleNamespace(action="allow", said="더 열어도 돼", count=1, pages=2))
+            self.assertEqual(2, load_guard.loads_left())
+            self.assertEqual("page_load_ceiling", load_guard.refusal(now + 3700)["code"])
 
 
 if __name__ == "__main__":

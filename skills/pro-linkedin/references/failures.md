@@ -30,7 +30,7 @@
 | `too_soon` | Wait `wait_seconds`; do not change the setting |
 | `daily_limit_reached` | This tool's own limit, not LinkedIn's. Ask `ask_user`. After their yes `limit allow --said "THEIR WORDS"` opens one more change (`--count` up to 5 when they named more) for an hour, then run the command again. Never without their yes, never by raising the setting |
 | `protection_check` · `paused_after_check` | LinkedIn showed a security check: stop, attach `browser shot`, the user answers it in the LinkedIn app or at the computer (never you); the tool stays off the site for a day, then `profile apply --resume` goes on |
-| `page_load_ceiling` | 150 page loads in 24 hours: stop for today, resume tomorrow. `history` shows `page_loads_left`; there is no way to lift it |
+| `page_load_ceiling` | 150 page loads in 24 hours: this tool's own limit. Ask `ask_user`; after their yes `limit allow --pages N --said "THEIR WORDS"` (one hour, at most 50), else resume tomorrow. `history` shows `page_loads_left` |
 | `result_unknown` | Do not press again. Look yourself what is there: `form open` the same section, `read`, or `read photo-current` after a photo |
 | `form_not_open_yet` · `button_not_found` · `button_not_unique` · `no_file_field` · `needs_yes` · `not_saved_yet` · `another_window` | `forms.md`: the answer holds the buttons and fields to go on with |
 | `memory_full` | `memory tidy`, show the user its `similar` and `stale` lessons, `memory forget --id` what they drop |

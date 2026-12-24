@@ -7,6 +7,8 @@ from linkedin_ops import store
 
 DAY_SECONDS = 86400
 DAILY_PAGE_LOAD_CEILING = 150  # page loads per 24 hours across all runs (a person opens far more)
+ALLOWANCE_SECONDS = 3600
+MAX_ALLOWED_PAGES = 50  # 허락 한 번에 더 여는 페이지 수
 PAUSE_AFTER_CHECK_SECONDS = DAY_SECONDS
 LOADS_PER_STEP_MARGIN = 4  # one engine step loads at most this many pages; a capped run stops before passing its cap
 WHAT_THE_USER_DOES = ("show the window with `browser shot`; the user answers LinkedIn's security check in the LinkedIn app "
@@ -32,8 +34,24 @@ def record_loads(count: int, now: float | None = None) -> None:
         store.write_json(_loads_path(), [*loads_last_day(now), *([now] * count)])
 
 
+def _allowance_path():
+    return store.work_folder() / "page-allowance.json"
+
+
+def allow_more(count: int, now: float | None = None) -> None:
+    """사용자가 허락한 만큼만, 1시간 동안 (보안 점검 뒤의 정지는 풀지 않음)"""
+    now = time.time() if now is None else now
+    store.write_json(_allowance_path(), {"ceiling": max(DAILY_PAGE_LOAD_CEILING, len(loads_last_day(now))) + count, "until": now + ALLOWANCE_SECONDS})
+
+
+def ceiling(now: float | None = None) -> int:
+    now = time.time() if now is None else now
+    allowance = store.read_json(_allowance_path(), {})
+    return allowance["ceiling"] if now < allowance.get("until", 0) else DAILY_PAGE_LOAD_CEILING
+
+
 def loads_left(now: float | None = None) -> int:
-    return max(0, DAILY_PAGE_LOAD_CEILING - len(loads_last_day(now)))
+    return max(0, ceiling(now) - len(loads_last_day(now)))
 
 
 def loads_back_at(count: int, now: float | None = None) -> str:
@@ -139,10 +157,11 @@ def refusal(now: float | None = None, loads_now: int = 0) -> dict | None:
                 "error": f"the run used {cleared_run_loads(now)} page loads (cap {run['cap']})",
                 "next": "stop; report what is left to clean up"}
     used = len(loads_last_day(now)) + loads_now
-    if used >= DAILY_PAGE_LOAD_CEILING:
+    if used >= ceiling(now):
         return {"ok": False, "code": "page_load_ceiling", "page_loads_24h": used, "pressed": False,
-                "error": f"{used} page loads in the last 24 hours (ceiling {DAILY_PAGE_LOAD_CEILING})",
-                "next": "stop for today; `profile apply --resume` goes on tomorrow"}
+                "error": f"{used} page loads in the last 24 hours (ceiling {ceiling(now)})",
+                "ask_user": f"오늘 링크드인 페이지를 {used}번 열어 이 도구가 정한 제한에 닿았습니다. 몇 번 더 열까요?",
+                "next": "after their yes: limit allow --pages N --said \"WHAT THEY SAID\"; else stop for today, `profile apply --resume` goes on tomorrow"}
     return None
 
 
