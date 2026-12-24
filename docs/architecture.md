@@ -18,7 +18,7 @@ agent (SKILL.md, references/)
 | Skill | `skills/pro-linkedin/SKILL.md`, `references/` | what to say and which command to run |
 | Command | `linkedin_cli.py`, `commands.py`, `*_commands.py` | parse arguments, return one payload |
 | Rules (no browser, no model) | `brag*`, `profile_check`, `profile_text`, `natural`, `story`, `recommend*`, `writing`, `memory`, `backlog` | checks and plans from data files (`*.json`) |
-| Consent | `drafts.py`, `approvals.py`, `set_plan.py`, `profile_apply_approved.py`, `history.py`, `load_guard.py` | confirm codes, approved list, pacing and page load limits |
+| Consent | `confirm_code.py`, `drafts.py`, `approvals.py`, `set_plan.py`, `profile_apply_approved.py`, `history.py`, `load_guard.py` | confirm codes, approved list, pacing and page load limits |
 | Page | `page_*.py`, `form_*.py`, `recipes.py` | find fields, fill, save, read back |
 | Outside | `chrome.py`, `github_api.py`, `creds.py`, `signin*.py` | browser, GitHub reads, OS keychain |
 

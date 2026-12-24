@@ -3,7 +3,6 @@ Plan: {"entries": [{"action", "values"}]} or a `brag plan` result with the writt
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import sys
@@ -11,9 +10,8 @@ import tempfile
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, commands, drafts, history, load_guard, paths, profile_apply_approved, recipes, store, start
+from linkedin_ops import confirm_code, browser, commands, drafts, history, load_guard, paths, profile_apply_approved, recipes, store, start
 
-CODE_LENGTH = 8
 PACE_WAIT_CAP_SECONDS = 600
 # action > (read kind, value that names the entry, undo action); the read-back finds the entry by that value
 ENTRY_KINDS = {
@@ -78,8 +76,8 @@ def load_plan(path: str) -> list[dict]:
 
 def plan_code(entries: list[dict], image_hashes: list[str | None]) -> str:
     """Changes with any action, value or expected old value: the one yes covers exactly this list"""
-    content = json.dumps([{"action": e["action"], "values": e["values"], "before": e.get("before")} for e in entries] + [image_hashes], sort_keys=True, ensure_ascii=False)
-    return hashlib.sha256(content.encode()).hexdigest()[:CODE_LENGTH]
+    content = [{"action": e["action"], "values": e["values"], "before": e.get("before")} for e in entries] + [image_hashes]
+    return confirm_code.code_of(content)
 
 
 def is_unlearned(entry: dict) -> bool:

@@ -1,12 +1,10 @@
 """form remove: one entry out of a section, named by its exact title, after its own yes"""
 from __future__ import annotations
 
-import hashlib
-import json
 import secrets
 import time
 
-from linkedin_ops import form_session, history, realtest, recipes, start, store
+from linkedin_ops import confirm_code, form_session, history, realtest, recipes, start, store
 
 
 def _pending_path():
@@ -25,7 +23,7 @@ def remove(name: str, title: str | None, confirm: str | None) -> dict:
     pending = store.read_json(_pending_path(), {})
     is_current = pending.get("target") == target and time.time() - pending.get("made_at", 0) <= form_session.SESSION_VALID_SECONDS
     if not confirm or not is_current or confirm != pending.get("code"):
-        code = hashlib.sha256(json.dumps([*target, secrets.token_hex(8)], ensure_ascii=False).encode()).hexdigest()[:form_session.CODE_LENGTH]
+        code = confirm_code.code_of([*target, secrets.token_hex(8)])
         _pending_path().parent.mkdir(parents=True, exist_ok=True)
         store.write_json(_pending_path(), {"target": target, "code": code, "made_at": time.time()})
         return {"code": "confirm_mismatch" if confirm else "ok", "ok": not confirm, "confirm_code": code, "summary": f"would delete {title!r}; nothing is opened",
