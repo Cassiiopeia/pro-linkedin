@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, realtest, recipes, signin_choice, store, photo_sheet, post_check, post_edit
+from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, proof, realtest, recipes, signin_choice, store, photo_sheet, post_check, post_edit
 
 
 def _mask_words() -> list[str] | None:
@@ -214,7 +214,8 @@ def actions_command(args) -> dict:
                      "last_filled_here": seen.get(name, {}).get("last_fill"),
                      "last_submitted_here": seen.get(name, {}).get("last_submit")})
     reads = json.loads(recipes.RECIPES_PATH.read_text(encoding="utf-8"))["reads"]
-    return {"actions": rows, "reads": [name for name in reads if name not in INTERNAL_READS], "next": "show <action>"}
+    table = [{"section": name, **row, "proven": row["proven"] or "not proven"} for name, row in proof.sections().items()]
+    return {"actions": rows, "reads": [name for name in reads if name not in INTERNAL_READS], "sections": table, "next": "show <action>"}
 
 
 def show_command(args) -> dict:

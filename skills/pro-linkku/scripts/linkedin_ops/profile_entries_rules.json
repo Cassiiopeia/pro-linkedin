@@ -7,7 +7,6 @@
     "experience": {"key": ["title", "company"], "fields": ["title", "company", "start_date", "end_date", "bullets"], "label": {"ko": "경력", "en": "Experience"}}
   },
   "senior_experience_max_bullets": 3,
-  "section_proof_status": {"featured": "unproven", "projects": "unproven", "skills": "unproven", "experience": "unproven"},
   "unproven_note": {"ko": "아직 실제 사이트에서 확인되지 않은 항목이라, 하나씩 확인하며 진행합니다.", "en": "Not yet proven on the real site; it is done step by step with a read-back."},
   "reasons": {
     "over_senior_limit": {"ko": "시니어는 가장 중요한 것만 보여 주기 위해 줄였습니다", "en": "senior shows only what matters most"},

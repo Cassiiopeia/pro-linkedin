@@ -1,0 +1,23 @@
+{
+ "_note": "One row per thing to enter: the command that does it and when it was last confirmed on the real site (null: not proven)",
+ "sections": {
+  "headline": {"how": "headline-edit", "proven": null},
+  "about": {"how": "about-edit", "proven": null},
+  "photo": {"how": "photo", "proven": null},
+  "banner": {"how": "form open banner", "proven": null},
+  "featured": {"how": "form open featured", "proven": null},
+  "experience": {"how": "form open experience", "proven": null},
+  "projects": {"how": "form open projects", "proven": null},
+  "skills": {"how": "form open skills", "proven": null},
+  "education": {"how": "education-add", "proven": "2026-12"},
+  "certifications": {"how": "cert-add", "proven": "2026-12"},
+  "awards": {"how": "award-add", "proven": "2026-12"},
+  "languages": {"how": null, "proven": null},
+  "custom_url": {"how": null, "proven": null},
+  "post": {"how": "post", "proven": "2026-12-24"},
+  "post_edit": {"how": "post-edit", "proven": "2026-12-24"},
+  "comment": {"how": "comment", "proven": "2026-12-24"},
+  "reply": {"how": "reply", "proven": "2026-12-24"},
+  "delete_own": {"how": "post-delete", "proven": "2026-12-24"}
+ }
+}
