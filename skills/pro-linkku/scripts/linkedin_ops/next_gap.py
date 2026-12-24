@@ -122,7 +122,7 @@ class Items:
         covered = {item["section"] for item in self.items}
         for section in missing - covered - {"headline"}:
             self.add(section, section, None, question=self.text("ask", section))
-        return self.items
+        return [item for item in self.items if item["section"] not in self.profile.get("not_read", [])]
 
 
 def _after(profile: dict, level: str, item: dict) -> int:

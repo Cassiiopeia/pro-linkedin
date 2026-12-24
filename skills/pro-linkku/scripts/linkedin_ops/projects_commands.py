@@ -42,9 +42,11 @@ def github_command(args) -> dict:
                 "token_to_ask_for": github_api.ASK_SCOPES}
     client = github_api.Client(token, True)
     login = (client.get("/user") or {}).get("login")
+    if not login:
+        return {"ok": False, "code": "token_refused", "summary": f"GitHub did not say who the sign-in from {source} belongs to",
+                "ask_user": projects_scan.NO_ACCOUNT_QUESTION, "next": "ask, then `projects scan --user NAME`"}
     organizations = [o["login"] for o in client.get_all("/user/orgs")]
-    if login:
-        local_projects.remember_owner(login)
+    local_projects.remember_owner(login)
     wide = [scope for scope in client.scopes.replace(" ", "").split(",") if scope in ("repo", "admin:org", "delete_repo", "workflow")]
     return {"ok": True, "is_connected": True, "user": login, "organizations": organizations, "source": source,
             "note": f"this sign-in can also write ({', '.join(wide)}); only reading is done" if wide else "read only",
