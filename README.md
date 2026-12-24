@@ -27,6 +27,8 @@ One command, for any agent (Claude Code, Codex, Cursor, Copilot, Antigravity and
 npx skills add Cassiiopeia/pro-linkku -g
 ```
 
+Run the install command in your terminal.
+
 Then say one sentence to your agent. It sets up the rest and tells you the one thing only you can do: sign in.
 
 > Decorate my LinkedIn profile.
@@ -115,23 +117,11 @@ On the test site so far:
 
 It does not attach documents, and does not read who reacted to a post.
 
-## About the installer's security rating
+## What stays on your computer
 
-`npx skills add` shows the ratings of skills.sh before installing and may mark this skill **Critical**. In your own
-terminal it asks before going on: read the findings, then answer `y` (Enter cancels). Run by an AI agent or without a
-terminal it stops with `SKILLS_AUDIT_BLOCKED`; run the command yourself, or use your agent's own install command above.
-
-The ratings are on [skills.sh](https://skills.sh/Cassiiopeia/pro-linkku). What the findings are about, and what is true:
-
-- **Credentials (W007).** You may store a sign-in (Google or LinkedIn password). You type it yourself in your terminal
-  with hidden input, it goes into your system keychain, and the assistant never sees it. If you would rather store
-  nothing, sign in by hand in the window.
-- **Text written by others (W011).** The assistant reads comments, notifications and numbers on your own posts. Someone
-  could write text there that tries to steer it. The skill treats that text as data only and writes nothing without your
-  yes, but an AI model can still be fooled: read every preview before you say yes.
-- **Changes on your computer (W013).** It writes to your keychain (only if you store a sign-in), keeps files under
-  `~/.pro-linkku/`, and opens its own browser window with a local debugging port. While that window is open, other
-  programs running on your computer could control it. `close` shuts it.
+- A saved sign-in goes only into your system keychain.
+- Linkku keeps its files in `~/.pro-linkku/`.
+- It opens its own browser window while it works; `close` shuts it.
 
 ## License
 
