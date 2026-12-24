@@ -87,6 +87,7 @@ def build_parser() -> JsonArgumentParser:
     submit.add_argument("--confirm", required=True, help="confirm_code of the content the user approved")
     limit = add("limit", history.limit_command, "changes of the last 24 hours; allow: a few more, only after the user's yes")
     limit.add_argument("action", choices=["show", "allow"])
+    limit.add_argument("--pages", type=int, help="allow: page loads the user allowed on top, for one hour")
     limit.add_argument("--said", help="allow: the user's own words")
     limit.add_argument("--count", type=int, default=1, help="allow: how many changes the user named (1-5)")
     read = add("read", commands.read_command, "read your own pages; nothing is pressed")

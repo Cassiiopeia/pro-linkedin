@@ -5,7 +5,7 @@ import json
 import statistics
 import time
 
-from linkedin_ops import paths, store
+from linkedin_ops import load_guard, paths, store
 
 DAY_SECONDS = 86400
 MAX_TIME_ROWS = 500
@@ -45,6 +45,12 @@ def limit_command(args) -> dict:
         if not said:
             return {"ok": False, "code": "needs_yes", "error": "the user's own words are missing",
                     "next": "ask `ask_user` of daily_limit_reached; only after their yes: limit allow --said \"WHAT THEY SAID\""}
+        if args.pages is not None:
+            if not 1 <= args.pages <= load_guard.MAX_ALLOWED_PAGES:
+                return {"ok": False, "code": "bad_args", "error": f"--pages is 1 to {load_guard.MAX_ALLOWED_PAGES}", "next": "allow only what the user named"}
+            load_guard.allow_more(args.pages)
+            log_run({"action": "limit-allow", "pages": args.pages, "said": said[:200]})
+            return {"page_loads_left": load_guard.loads_left(), "next": "run the refused command again"}
         if not 1 <= args.count <= MAX_ALLOWED_CHANGES:
             return {"ok": False, "code": "bad_args", "error": f"--count is 1 to {MAX_ALLOWED_CHANGES}", "next": "allow only what the user named"}
         store.write_json(_allowance_path(), {"left": args.count, "until": time.time() + ALLOWANCE_SECONDS})

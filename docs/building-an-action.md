@@ -46,7 +46,7 @@ Check limits in `prepare`, so the user hears it before saying yes and not after 
 
 ## Testing on an account
 
-At most 20 changes a day, 120 seconds apart. Needs more: ask the owner first. Only posts that `realtest` made are deleted.
+At most 20 changes a day, 120 seconds apart. 150 page loads a day. Needs more: name the number and ask the owner first (`limit allow`). Only posts that `realtest` made are deleted.
 
 ## Speed and tokens
 
