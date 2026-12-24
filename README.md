@@ -21,7 +21,20 @@ Renamed from `pro-linkedin` on 2026-12-24. Settings and sign-in on your computer
 
 ## Install
 
-Pick your agent. Every way installs the same `skills/pro-linkku`, and every release reaches it through the update command.
+One command, for any agent (Claude Code, Codex, Cursor, Copilot, Antigravity and more):
+
+```bash
+npx skills add Cassiiopeia/pro-linkku -g
+```
+
+Then say one sentence to your agent. It sets up the rest and tells you the one thing only you can do: sign in.
+
+> Decorate my LinkedIn profile.
+
+<details>
+<summary><b>Install with your agent's own command, and how to update</b></summary>
+
+Every way installs the same `skills/pro-linkku`. Installed with the command above? Update with `npx skills update -g`.
 
 | Agent | Install | Update |
 |---|---|---|
@@ -35,9 +48,10 @@ Pick your agent. Every way installs the same `skills/pro-linkku`, and every rele
 | Cursor, GitHub Copilot and others | `npx skills add Cassiiopeia/pro-linkku -g -a cursor` (or `-a github-copilot`, ...) | `npx skills update -g` |
 | Claude app (account plugins) | Customize > Plugins > Add > Add marketplace, enter `Cassiiopeia/pro-linkku`, add `pro-linkku` | Check for updates, or turn on Sync automatically |
 
-Then start with one sentence to your agent:
+</details>
 
-> Decorate my LinkedIn profile.
+<details>
+<summary><b>Set it up by hand, or install only the command</b></summary>
 
 Linkku drives Chrome on your computer, so it runs in an agent on your computer. In the Claude app it is added to your account and synced to Claude Code; chat alone cannot open LinkedIn.
 
@@ -45,14 +59,15 @@ Only the command, without a skill: `npm install -g pro-linkku` (needs Node 18+ a
 
 Your settings and sign-in live in `~/.pro-linkku/`, outside the skill folder, so an update keeps them.
 
-Then ask your agent to use pro-linkku; it runs the steps below and tells you the one thing only you can do.
-By hand (the skill folder is under your agent's skills directory; every command prints the exact `cli` command to paste):
+Your agent runs these steps for you. By hand (the skill folder is under your agent's skills directory; every command prints the exact `cli` command to paste):
 
 1. `setup` — creates `~/.pro-linkku/` with Playwright and the keychain library (once).
 2. `doctor` — says exactly what is missing (Chrome, a package, a stored credential) and the command to fix it.
 3. `login` — opens LinkedIn's sign-in window. Sign in the way you always do: Google, Microsoft, Apple or email. You stay signed in.
 
 Want later sign-ins to run by themselves? `login --ask` offers to keep a Google or LinkedIn password in your system keychain.
+
+</details>
 
 Requirements: Python 3.9+, Chrome (or Edge/Chromium), macOS, Windows or Linux.
 
@@ -66,6 +81,17 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 - Turn your projects and recent work into a backlog of posts, grouped into series, drafted in your voice
 - Learn from your edits and feedback on drafts, kept on your computer, so the next draft needs fewer changes
 
+## Measured
+
+| What | Result |
+|---|---|
+| The check for text that sounds like AI, on Korean posts written by people | flags 3 of 50 by mistake |
+| The same check on posts written by AI models | catches 40 of 48 by Claude, 27 of 32 by Gemini, 12 of 32 by GPT |
+| Publish an approved post and get its address | about 20 seconds (95 before) |
+| Save an approved edit and compare the whole public text | 6.3 seconds |
+
+Measured on 2026-12-24. How the texts were chosen and where the check is weak: [docs/voice-study.md](docs/voice-study.md).
+
 ## Principles
 
 1. Nothing is published, sent or changed without your confirmation.
@@ -74,15 +100,18 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 
 ## Where it has been run
 
-Where each action has been run (real account checks used LinkedIn in English, December 2026):
+On a real LinkedIn account, December 2026:
 
-| Item | Run on |
-|---|---|
-| Text posts, a post with one picture, commenting and replying on your own post, deleting your own posts and comments, reading views, reactions and notifications | Real LinkedIn |
-| Posts, awards, certificates and education in one go (`profile apply`), with resume and undo data | Test site |
-| Posts with several pictures | Test site |
-| Adding and editing awards and certifications, profile photo, LinkedIn in Korean | Test site |
-| Headline, About, banner, experience, skills, featured | Entered for you after one yes (`profile set`); saving checked on the test site |
+- Posts with text, one picture or several pictures, and changing the text of a post that is out
+- Comments and replies on your own post, deleting your own posts and comments
+- Views, reactions and notifications
+- Adding and deleting an award and a certification, adding education (LinkedIn in Korean)
+
+On the test site so far:
+
+- Headline, About, banner, experience, skills and featured in one go (`profile set`)
+- Posts, awards, certificates and education in one go (`profile apply`), with resume and undo
+- Editing awards and certifications, and the profile photo
 
 It does not attach videos or documents, and does not read who reacted to a post.
 

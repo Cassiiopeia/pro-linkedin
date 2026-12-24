@@ -19,7 +19,20 @@
 
 ## 설치
 
-쓰는 에이전트에 맞는 줄을 고르세요. 어느 방법이든 같은 `skills/pro-linkku`이 설치되고, 새 버전은 업데이트 명령으로 받습니다.
+어떤 에이전트든 이 한 줄이면 됩니다(Claude Code, Codex, Cursor, Copilot, Antigravity 등).
+
+```bash
+npx skills add Cassiiopeia/pro-linkku -g
+```
+
+설치했으면 에이전트에게 한 마디 하세요. 나머지 준비는 에이전트가 하고, 로그인만 해 주시면 됩니다.
+
+> 링꾸로 내 링크드인 프로필 꾸며줘.
+
+<details>
+<summary><b>에이전트별 설치 명령과 업데이트</b></summary>
+
+어느 방법이든 같은 `skills/pro-linkku`가 설치됩니다. 위 명령으로 설치했다면 업데이트는 `npx skills update -g`입니다.
 
 | 에이전트 | 설치 | 업데이트 |
 |---|---|---|
@@ -33,24 +46,26 @@
 | Cursor, GitHub Copilot 등 | `npx skills add Cassiiopeia/pro-linkku -g -a cursor` (또는 `-a github-copilot` 등) | `npx skills update -g` |
 | Claude 앱 (계정 플러그인) | Customize > Plugins > Add > Add marketplace에서 `Cassiiopeia/pro-linkku` 입력 후 `pro-linkku` 추가 | Check for updates, 또는 Sync automatically 켜기 |
 
-설치했으면 에이전트에게 한 마디면 됩니다.
+</details>
 
-> 링꾸로 내 링크드인 프로필 꾸며줘.
+<details>
+<summary><b>터미널에서 설정하기, 명령어만 설치하기</b></summary>
 
 링꾸는 내 컴퓨터의 Chrome을 움직이므로 내 컴퓨터에서 도는 에이전트에서 동작합니다. Claude 앱에서는 계정에 추가되어 Claude Code로 동기화되고, 채팅만으로는 LinkedIn을 열 수 없습니다.
 
-스킬 없이 명령어만 설치하려면 `npm install -g pro-linkku`을 실행하세요(Node.js 18 이상, Python 3.9 이상). 업데이트는 `npm install -g pro-linkku@latest`입니다.
+스킬 없이 명령어만 설치하려면 `npm install -g pro-linkku`를 실행하세요(Node.js 18 이상, Python 3.9 이상). 업데이트는 `npm install -g pro-linkku@latest`입니다.
 
 설정과 로그인은 스킬 폴더 밖의 `~/.pro-linkku/`에 저장되므로 업데이트해도 그대로 남습니다.
 
-설치가 끝나면 에이전트에게 “pro-linkku 설정해 줘”라고 하세요. 사용자가 해야 할 일이 생기면 알려 줍니다.
-터미널에서 진행할 때는 각 단계에 표시되는 다음 명령을 복사해 쓰세요.
+아래 단계는 에이전트가 대신 합니다. 터미널에서 진행할 때는 각 단계에 표시되는 다음 명령을 복사해 쓰세요.
 
 1. `setup`을 한 번 실행하면 `~/.pro-linkku/`에 Playwright와 키체인 라이브러리가 설치됩니다.
 2. `doctor`는 Chrome과 필요한 패키지, 저장한 로그인 정보를 점검하고 문제가 있으면 해결할 명령을 보여 줍니다.
 3. `login`을 실행하면 LinkedIn 로그인 창이 열립니다. Google, Microsoft, Apple, 이메일 중 평소 쓰던 방법으로 로그인하세요. 로그인은 계속 유지됩니다.
 
 다음 로그인부터 자동으로 하고 싶다면 `login --ask`를 실행하세요. Google이나 LinkedIn 비밀번호를 시스템 키체인에 저장해 둘 수 있습니다.
+
+</details>
 
 필요한 것: Python 3.9+, Chrome(또는 Edge/Chromium), macOS, Windows, Linux.
 
@@ -64,6 +79,17 @@
 - 프로젝트와 최근 작업에서 글감을 모아 연재 순서를 정하고 내 말투로 초안 쓰기
 - 내가 고친 부분과 의견을 내 컴퓨터에 저장해 다음 초안에 반영하기
 
+## 재 본 결과
+
+| 항목 | 결과 |
+|---|---|
+| AI 말투 검사: 사람이 쓴 한국어 글 | 50개 중 3개만 잘못 잡음 |
+| AI 말투 검사: AI가 쓴 글 | Claude 48개 중 40개, Gemini 32개 중 27개, GPT 32개 중 12개를 잡음 |
+| 승인한 글을 올리고 주소를 받기까지 | 약 20초 (전에는 95초) |
+| 승인한 수정을 저장하고 공개된 글 전체를 대조하기까지 | 6.3초 |
+
+2026년 12월 24일에 쟀습니다. 글을 고른 방법과 검사가 약한 부분은 [docs/voice-study.md](docs/voice-study.md)에 있습니다.
+
 ## 원칙
 
 1. 확인 없이 게시하거나 보내거나 바꾸지 않습니다.
@@ -72,17 +98,20 @@
 
 ## 확인한 환경
 
-| 항목 | 확인한 곳 |
-|---|---|
-| 글 게시, 사진 1장 글, 내 글에 댓글과 답글, 내 글과 댓글 삭제, 노출과 반응, 알림 확인 | 실제 LinkedIn |
-| 글, 수상, 자격증, 학력을 한 번에 반영(`profile apply`), 이어 하기와 되돌리기 정보 저장 | 테스트 페이지 |
-| 사진 여러 장 글 | 테스트 페이지 |
-| 수상과 자격증 추가와 수정, 프로필 사진, 한국어 LinkedIn 화면 | 테스트 페이지 |
-| 헤드라인, 소개, 배너, 경력, 스킬, 대표 작업 | 한 번 "네" 하면 링꾸가 넣기(`profile set`). 저장은 테스트 페이지에서 확인 |
+실제 LinkedIn 계정에서 확인한 기능 (2026년 12월):
+
+- 글 올리기(글만, 사진 1장, 사진 여러 장), 올린 글의 문장 고치기
+- 내 글에 댓글과 답글 달기, 내 글과 댓글 지우기
+- 노출, 반응, 알림 확인
+- 수상과 자격증 추가와 삭제, 학력 추가 (한국어 화면)
+
+테스트 페이지에서 확인한 기능:
+
+- 헤드라인, 소개, 배너, 경력, 스킬, 대표 작업을 한 번에 넣기(`profile set`)
+- 글, 수상, 자격증, 학력을 한 번에 반영하기(`profile apply`), 이어 하기와 되돌리기
+- 수상과 자격증 수정, 프로필 사진
 
 동영상과 문서는 첨부하지 않고, 게시글에 누가 반응했는지는 읽지 않습니다.
-
-실제 계정 확인은 2026년 12월 LinkedIn 영어 화면에서 했습니다.
 
 ## 설치 화면의 보안 평가 안내
 
