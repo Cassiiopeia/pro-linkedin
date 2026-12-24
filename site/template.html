@@ -5,11 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
+<link rel="canonical" href="{{page_url}}">
+{{language_links}}
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="{{brand}}">
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
-<link rel="alternate" hreflang="en" href="https://cassiiopeia.github.io/pro-linkedin/">
-<link rel="alternate" hreflang="ko" href="https://cassiiopeia.github.io/pro-linkedin/ko.html">
+<meta property="og:url" content="{{page_url}}">
+<meta property="og:locale" content="{{locale}}">
+<meta property="og:image" content="{{share_image}}">
+<meta property="og:image:width" content="1400">
+<meta property="og:image:height" content="765">
+<meta property="og:image:alt" content="{{share_image_alt}}">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{structured_data}}</script>
 <link rel="icon" href="img/mark.svg">
 <link rel="preload" as="font" type="font/woff2" href="img/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -73,7 +82,7 @@
         <li>
           <h3>{{start_1}}</h3>
           {{agent_installs}}
-          <p>{{start_1_other}} <a href="https://github.com/Cassiiopeia/pro-linkedin#install">{{start_1_other_link}}</a></p>
+          <p>{{start_1_other}} <a href="https://github.com/Cassiiopeia/pro-linkku#install">{{start_1_other_link}}</a></p>
         </li>
         <li><h3>{{start_2}}</h3>
           <div class="command say"><q>{{start_say}}</q><button type="button" hidden data-copy="{{start_say}}" aria-label="{{copy_request}}">{{copy}}</button></div></li>
@@ -150,9 +159,9 @@
 <footer>
   <div class="wrap">
     <a class="brand" href="#top"><img width="48" height="48" src="img/mark.svg" alt="">{{brand}}</a>
-    <a href="https://github.com/Cassiiopeia/pro-linkedin">{{source}}</a>
-    <a href="https://github.com/Cassiiopeia/pro-linkedin/issues">{{issues}}</a>
-    <a href="https://github.com/Cassiiopeia/pro-linkedin/milestones">{{milestones}}</a>
+    <a href="https://github.com/Cassiiopeia/pro-linkku">{{source}}</a>
+    <a href="https://github.com/Cassiiopeia/pro-linkku/issues">{{issues}}</a>
+    <a href="https://github.com/Cassiiopeia/pro-linkku/milestones">{{milestones}}</a>
     <a href="#top">{{back_top}} ↑</a>
     <small>{{disclaimer}}</small>
   </div>

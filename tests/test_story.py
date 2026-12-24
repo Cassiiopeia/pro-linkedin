@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkku" / "scripts"))
 from linkedin_ops import backlog, own_voice, store, story  # noqa: E402
 
 TITLE = "예시 해커톤 회고록"

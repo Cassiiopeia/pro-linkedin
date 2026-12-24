@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The whole real-account test in one run, after the owner cleared a check and said go.
 
-  <home>/venv/bin/python tools/real_run.py --home <home> --port N --identity-home ~/.pro-linkedin-<test account> \
+  <home>/venv/bin/python tools/real_run.py --home <home> --port N --identity-home ~/.pro-linkku-<test account> \
       --params run.json --go
 
 The account is proven first: the signed-in member must be the one saved in --identity-home (the TEST account), and every
@@ -10,7 +10,7 @@ write is guarded against that name, so nothing can land on another profile. No n
 Order: a) delete the leftover entry  b) baseline > one `profile apply` (forced stop + resume) > undo by id > compare
        c) share-with-network read as off before each save  d) look-only learning, only while loads are within the cap
 Every result is saved before the next step; page loads are capped; any security check stops everything.
-params: {"leftover": {"id", "school"} | null, "tag": "pro-linkedin test", "learn": true}
+params: {"leftover": {"id", "school"} | null, "tag": "pro-linkku test", "learn": true}
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "pro-linkku" / "scripts"))
 from linkedin_ops import (browser, chrome, commands, history, load_guard, profile_apply, realtest, recipes,  # noqa: E402
                           store)
 
@@ -49,15 +49,15 @@ class Stop(Exception):
 
 def identity_of(home: str) -> str:
     """The test account's saved name, read from its own home"""
-    previous = os.environ.get("PRO_LINKEDIN_HOME")
-    os.environ["PRO_LINKEDIN_HOME"] = str(Path(home).expanduser())
+    previous = os.environ.get("PRO_LINKKU_HOME")
+    os.environ["PRO_LINKKU_HOME"] = str(Path(home).expanduser())
     try:
         return store.settings()["expected_account"].strip().lower()
     finally:
         if previous is None:
-            del os.environ["PRO_LINKEDIN_HOME"]
+            del os.environ["PRO_LINKKU_HOME"]
         else:
-            os.environ["PRO_LINKEDIN_HOME"] = previous
+            os.environ["PRO_LINKKU_HOME"] = previous
 
 
 def guard_writes_with(identity: str) -> None:
@@ -69,21 +69,21 @@ def guard_writes_with(identity: str) -> None:
 def presses_last_day(identity_home: str) -> int:
     """Presses of this home and of the account's own home: switching homes does not reset the daily limit"""
     times = set(history.submit_times())
-    previous = os.environ.get("PRO_LINKEDIN_HOME")
-    os.environ["PRO_LINKEDIN_HOME"] = str(Path(identity_home).expanduser())
+    previous = os.environ.get("PRO_LINKKU_HOME")
+    os.environ["PRO_LINKKU_HOME"] = str(Path(identity_home).expanduser())
     try:
         times |= set(history.submit_times())
     finally:
         if previous is None:
-            del os.environ["PRO_LINKEDIN_HOME"]
+            del os.environ["PRO_LINKKU_HOME"]
         else:
-            os.environ["PRO_LINKEDIN_HOME"] = previous
+            os.environ["PRO_LINKKU_HOME"] = previous
     return len(times)
 
 
 class Run:
     def __init__(self, params: dict, identity: str):
-        self.params, self.tag, self.identity = params, params.get("tag", "pro-linkedin test"), identity
+        self.params, self.tag, self.identity = params, params.get("tag", "pro-linkku test"), identity
         self.folder = store.work_folder() / "real-run" / time.strftime("%Y%m%d-%H%M%S")
         self.folder.mkdir(parents=True)
         self.state: dict = {"rows": [], "result": "running"}
@@ -287,12 +287,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--params", required=True)
     parser.add_argument("--go", action="store_true")
-    parser.add_argument("--home", help="home folder of the browser to run in (else PRO_LINKEDIN_HOME)")
+    parser.add_argument("--home", help="home folder of the browser to run in (else PRO_LINKKU_HOME)")
     parser.add_argument("--port", type=int, help="the window's port; must match the home's window")
     parser.add_argument("--identity-home", required=True, help="home whose saved account is the TEST account")
     args = parser.parse_args()
     if args.home:
-        os.environ["PRO_LINKEDIN_HOME"] = str(Path(args.home).expanduser())
+        os.environ["PRO_LINKKU_HOME"] = str(Path(args.home).expanduser())
     identity = identity_of(args.identity_home)
     params = json.loads(Path(args.params).expanduser().read_text(encoding="utf-8"))
     blocked = preflight(args.go, identity, args.identity_home, args.port) or (load_guard.start_cleared_run(RUN_CAP) or {}).get("error")

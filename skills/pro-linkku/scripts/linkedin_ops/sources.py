@@ -36,7 +36,7 @@ def _day(stamp: float) -> str:
 
 def _github(path: str, token: str):
     request = urllib.request.Request("https://api.github.com" + path, headers={
-        "Accept": "application/vnd.github+json", "User-Agent": "pro-linkedin",
+        "Accept": "application/vnd.github+json", "User-Agent": "pro-linkku",
         **({"Authorization": f"Bearer {token}"} if token else {})})
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)

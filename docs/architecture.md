@@ -1,6 +1,6 @@
 # Architecture and data formats
 
-pro-linkedin is an agent skill plus a small npm launcher. The agent does the judgement; Python scripts do the
+pro-linkku is an agent skill plus a small npm launcher. The agent does the judgement; Python scripts do the
 deterministic work and answer in JSON.
 
 ```
@@ -15,7 +15,7 @@ agent (SKILL.md, references/)
 
 | Layer | Files | Does |
 |---|---|---|
-| Skill | `skills/pro-linkedin/SKILL.md`, `references/` | what to say and which command to run |
+| Skill | `skills/pro-linkku/SKILL.md`, `references/` | what to say and which command to run |
 | Command | `linkedin_cli.py`, `commands.py`, `*_commands.py` | parse arguments, return one payload |
 | Rules (no browser, no model) | `brag*`, `profile_check`, `profile_text`, `natural`, `story`, `recommend*`, `writing`, `memory`, `backlog` | checks and plans from data files (`*.json`) |
 | Consent | `confirm_code.py`, `drafts.py`, `approvals.py`, `set_plan.py`, `profile_apply_approved.py`, `history.py`, `load_guard.py` | confirm codes, approved list, pacing and page load limits |
@@ -29,7 +29,7 @@ with that code > read back. A changed text, picture or order needs a new code.
 
 ## Data on this computer
 
-Everything lives in `~/.pro-linkedin/` (`PRO_LINKEDIN_HOME` changes it). Nothing personal is in the repository or
+Everything lives in `~/.pro-linkku/` (`PRO_LINKKU_HOME` changes it). Nothing personal is in the repository or
 the package.
 
 | Path | Holds |
@@ -48,5 +48,5 @@ the package.
 
 ## Trying it without LinkedIn
 
-`PRO_LINKEDIN_BASE_URL` points the skill at a local test site (only `127.0.0.1` and `localhost` are accepted
+`PRO_LINKKU_BASE_URL` points the skill at a local test site (only `127.0.0.1` and `localhost` are accepted
 besides LinkedIn). Presses on a local site are not counted against the daily limit.

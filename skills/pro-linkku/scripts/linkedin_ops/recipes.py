@@ -11,7 +11,7 @@ from urllib.parse import urlsplit, unquote
 from linkedin_ops import store
 
 RECIPES_PATH = Path(__file__).with_name("recipes.json")
-BASE_URL_ENV = "PRO_LINKEDIN_BASE_URL"
+BASE_URL_ENV = "PRO_LINKKU_BASE_URL"
 SITE_HOSTS = ("www.linkedin.com", "linkedin.com")
 LOCAL_HOSTS = ("127.0.0.1", "localhost")
 

@@ -13,8 +13,8 @@ from linkedin_ops import browser, chrome, creds, drafts, history, install, load_
 
 
 def _mask_words() -> list[str] | None:
-    """PRO_LINKEDIN_MASK="word,word": captures hide pictures and these words (evidence for a public place)"""
-    raw = os.environ.get("PRO_LINKEDIN_MASK")
+    """PRO_LINKKU_MASK="word,word": captures hide pictures and these words (evidence for a public place)"""
+    raw = os.environ.get("PRO_LINKKU_MASK")
     return None if raw is None else [word.strip() for word in raw.split(",") if word.strip()]
 
 

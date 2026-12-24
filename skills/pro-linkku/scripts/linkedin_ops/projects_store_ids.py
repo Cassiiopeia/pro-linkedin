@@ -11,7 +11,7 @@ import urllib.request
 from urllib.parse import quote
 
 PLAY_DETAILS_URL = "https://play.google.com/store/apps/details?id="
-APPLE_LOOKUP_URL = os.environ.get("PRO_LINKEDIN_ITUNES_LOOKUP", "https://itunes.apple.com/lookup")
+APPLE_LOOKUP_URL = os.environ.get("PRO_LINKKU_ITUNES_LOOKUP", "https://itunes.apple.com/lookup")
 PROBE_TIMEOUT_SECONDS = 8
 MAXIMUM_PAGE_BYTES = 2_500_000  # Play 상세 페이지는 제목이 1MB 뒤에 있음
 BUILD_FILES_PER_PROJECT = 5
@@ -87,7 +87,7 @@ def display_names(client, full_name: str, paths: list[str]) -> list[str]:
 
 
 def fetch(url: str) -> tuple[int, bytes]:
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pro-linkedin store check"})
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pro-linkku store check"})
     try:
         with urllib.request.urlopen(request, timeout=PROBE_TIMEOUT_SECONDS) as response:
             return response.status, response.read(MAXIMUM_PAGE_BYTES)

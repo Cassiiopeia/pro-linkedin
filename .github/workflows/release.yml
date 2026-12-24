@@ -49,10 +49,10 @@ jobs:
       - name: Publish to npm
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          if ! npm view pro-linkedin name >/dev/null 2>&1; then
-            echo "::warning::pro-linkedin is not on npm yet. The owner publishes the first version once by hand."; exit 0
+          if ! npm view pro-linkku name >/dev/null 2>&1; then
+            echo "::warning::pro-linkku is not on npm yet. The owner publishes the first version once by hand."; exit 0
           fi
-          if npm view "pro-linkedin@$VERSION" version >/dev/null 2>&1; then
-            echo "pro-linkedin@$VERSION is already published"; exit 0
+          if npm view "pro-linkku@$VERSION" version >/dev/null 2>&1; then
+            echo "pro-linkku@$VERSION is already published"; exit 0
           fi
           npm publish --provenance --access public

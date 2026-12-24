@@ -25,8 +25,8 @@
   "issues": "문제 알리기",
   "milestones": "마일스톤",
   "brand": "링꾸",
-  "title": "링꾸: 아직도 링크드인 혼자 쓰세요?",
-  "description": "만든 걸 한마디만 하세요. 링꾸가 링크드인 배너, 소개, 경력을 싹 다듬고 내 말투로 게시글까지 써 줘요.",
+  "title": "링꾸: 말로 하는 링크드인 프로필 꾸미기",
+  "description": "만든 걸 한마디만 하세요. 링꾸가 링크드인 배너, 헤드라인, 소개, 경력을 다듬고 내 말투로 게시글까지 써 줘요. 무료 오픈소스 AI 스킬이에요.",
   "nav_use": "사용 예시",
   "nav_features": "지원 기능",
   "nav_q": "자주 묻는 질문",
@@ -96,5 +96,6 @@
   "feature_6_text": "릴리스와 프로젝트에서 올릴 만한 이야기를 골라 올릴 날짜까지 짜 줘요.",
   "verified_before": "기능마다 어디까지 확인했는지는 ",
   "verified_after": "에 적어 뒀어요.",
-  "verified_url": "https://github.com/Cassiiopeia/pro-linkedin/blob/main/README.ko.md#확인한-환경"
+  "verified_url": "https://github.com/Cassiiopeia/pro-linkku/blob/main/README.ko.md#확인한-환경",
+  "share_image_alt": "링꾸로 꾸미기 전과 후의 가상 링크드인 프로필"
 }

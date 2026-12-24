@@ -21,10 +21,10 @@ class BrowserError(RuntimeError):
 
 
 def executable() -> str:
-    explicit = os.environ.get("PRO_LINKEDIN_CHROME")
+    explicit = os.environ.get("PRO_LINKKU_CHROME")
     if explicit and not os.path.exists(explicit):  # a path the user set is never replaced by another browser
-        raise BrowserError("chrome_path_invalid", "PRO_LINKEDIN_CHROME points to a file that does not exist",
-                           "fix the path, or unset PRO_LINKEDIN_CHROME to use the browser found on this computer")
+        raise BrowserError("chrome_path_invalid", "PRO_LINKKU_CHROME points to a file that does not exist",
+                           "fix the path, or unset PRO_LINKKU_CHROME to use the browser found on this computer")
     names = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "chrome"]
     places = [explicit] if explicit else []
     for root in (os.environ.get("PROGRAMFILES"), os.environ.get("PROGRAMFILES(X86)"), os.environ.get("LOCALAPPDATA")):
@@ -37,7 +37,7 @@ def executable() -> str:
         if place and os.path.exists(place):
             return place
     raise BrowserError("chrome_not_found", "no Chrome, Edge or Chromium was found",
-                       "install Chrome, or set PRO_LINKEDIN_CHROME to the browser's path")
+                       "install Chrome, or set PRO_LINKKU_CHROME to the browser's path")
 
 
 ENDPOINT_TIMEOUT_SECONDS = 5  # 창 응답 대기
@@ -89,7 +89,7 @@ def start() -> str:
         arguments.append("--headless=new")
     if is_home_redirected():  # 임시 홈에서는 실제 키체인 대신 메모리 키체인 (창을 닫으면 저장한 로그인은 유지 안 됨)
         arguments.append("--use-mock-keychain")
-    if os.environ.get("PRO_LINKEDIN_NO_SANDBOX"):
+    if os.environ.get("PRO_LINKKU_NO_SANDBOX"):
         arguments.append("--no-sandbox")
     detached = ({"creationflags": 0x00000008 | 0x00000200} if sys.platform == "win32"
                 else {"start_new_session": True})
@@ -121,7 +121,7 @@ def playwright_session():
     try:
         from playwright.sync_api import sync_playwright
     except ImportError as error:
-        raise BrowserError("setup_needed", "Playwright is not installed for pro-linkedin", "setup") from error
+        raise BrowserError("setup_needed", "Playwright is not installed for pro-linkku", "setup") from error
     return sync_playwright()
 
 

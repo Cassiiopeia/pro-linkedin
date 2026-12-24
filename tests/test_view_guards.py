@@ -7,11 +7,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-CLI = Path(__file__).resolve().parents[1] / "skills" / "pro-linkedin" / "scripts" / "linkedin_cli.py"
+CLI = Path(__file__).resolve().parents[1] / "skills" / "pro-linkku" / "scripts" / "linkedin_cli.py"
 
 
 def view(*arguments: str) -> dict:
-    env = {**os.environ, "PRO_LINKEDIN_HOME": tempfile.mkdtemp(), "PYTHONIOENCODING": "utf-8"}
+    env = {**os.environ, "PRO_LINKKU_HOME": tempfile.mkdtemp(), "PYTHONIOENCODING": "utf-8"}
     done = subprocess.run([sys.executable, str(CLI), "view", *arguments], capture_output=True, text=True,
                           encoding="utf-8", env=env, timeout=60)
     return json.loads(done.stdout)

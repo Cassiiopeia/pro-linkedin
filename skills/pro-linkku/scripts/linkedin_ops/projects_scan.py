@@ -102,7 +102,7 @@ NO_ACCOUNT_QUESTION = {"ko": "GitHub 아이디가 있으면 알려 주세요. �
 
 def check_link(url: str) -> dict:
     """Is the page there; a site's share picture (og:image) comes along"""
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pro-linkedin link check"})
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 pro-linkku link check"})
     try:
         with urllib.request.urlopen(request, timeout=LINK_TIMEOUT_SECONDS) as response:
             head = response.read(60_000).decode("utf-8", "replace")

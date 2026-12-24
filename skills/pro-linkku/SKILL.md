@@ -1,12 +1,12 @@
 ---
-name: pro-linkedin
+name: pro-linkku
 version: "1.1"
-description: "링꾸 (Linkku) - decorate the user's own LinkedIn profile by conversation (banner, headline, About, featured, experience, 자랑하기 post), and manage their LinkedIn: post, comment, reply, awards, certifications, photo, delete own posts and comments, read viewers, post numbers and notifications, plan and draft posts in their voice, and look things up on LinkedIn read only: feed, a post in full, company pages and their notices, people profiles, search for people, companies, posts and jobs, invitations, connections, saved items, message list. Nothing is published without the user's confirmation. Use for anything about the user's own LinkedIn (링꾸, 링크드인 꾸며줘, 프로필 꾸며줘, decorate my LinkedIn, 링크드인 글, 댓글, 수상 등록, 게시글 추천, 링크드인 피드 보여줘, 게시글 보여줘, 공지 확인, 알림 확인, 회사 페이지, 사람 검색, 채용 검색, 메시지 목록)."
+description: "Linkku - decorate the user's own LinkedIn profile by conversation (banner, headline, About, featured, experience, 자랑하기 post), and manage their LinkedIn: post, comment, reply, awards, certifications, photo, delete own posts and comments, read viewers, post numbers and notifications, plan and draft posts in their voice, and look things up on LinkedIn read only: feed, a post in full, company pages and their notices, people profiles, search for people, companies, posts and jobs, invitations, connections, saved items, message list. Nothing is published without the user's confirmation. Use for anything about the user's own LinkedIn (링꾸, 링크드인 꾸며줘, 프로필 꾸며줘, decorate my LinkedIn, 링크드인 글, 댓글, 수상 등록, 게시글 추천, 링크드인 피드 보여줘, 게시글 보여줘, 공지 확인, 알림 확인, 회사 페이지, 사람 검색, 채용 검색, 메시지 목록)."
 ---
 
-# pro-linkedin
+# pro-linkku
 
-Run `python3 <this folder>/scripts/linkedin_cli.py <command>` (`setup` and `doctor` print the full ready-to-paste `cli` command; after `npx skills add` there is no `pro-linkedin` command on PATH). Every command prints JSON:
+Run `python3 <this folder>/scripts/linkedin_cli.py <command>` (`setup` and `doctor` print the full ready-to-paste `cli` command; after `npx skills add` there is no `pro-linkku` command on PATH). Every command prints JSON:
 `ok`, `code`, `summary`, `next`. Follow `next`. A `bad_input` answer says the right shape in `next`; do not read the source.
 
 ## When to use
@@ -112,5 +112,5 @@ run the printed `config set --key expected_account` command after a yes, then go
 
 ## Data
 
-Everything is under `~/.pro-linkedin/`: `config/config.json` (change it with `config` and `writing`, never by hand),
+Everything is under `~/.pro-linkku/`: `config/config.json` (change it with `config` and `writing`, never by hand),
 `work/` (browser profile, drafts, backlog, logs). All of it is personal; none of it belongs in a repository.

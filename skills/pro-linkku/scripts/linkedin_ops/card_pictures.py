@@ -131,7 +131,7 @@ h.style.overflowWrap = 'normal';
 for (let size = 104; size > 80 && (h.scrollWidth > h.clientWidth || h.clientHeight > size * 2.5); size -= 4) h.style.fontSize = (size - 4) + 'px';
 h.style.overflowWrap = 'anywhere';
 </script>"""
-    work = Path(tempfile.mkdtemp(prefix="pro-linkedin-featured-"))
+    work = Path(tempfile.mkdtemp(prefix="pro-linkku-featured-"))
     try:
         source = work / "card.html"
         source.write_text(page, encoding="utf-8")

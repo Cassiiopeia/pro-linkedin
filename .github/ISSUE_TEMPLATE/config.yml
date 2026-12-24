@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security vulnerability
-    url: https://github.com/Cassiiopeia/pro-linkedin/security/advisories/new
+    url: https://github.com/Cassiiopeia/pro-linkku/security/advisories/new
     about: Please do not open a public issue for vulnerabilities. Use private reporting (see SECURITY.md).

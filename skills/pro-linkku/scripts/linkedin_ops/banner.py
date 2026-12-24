@@ -157,7 +157,7 @@ def build(spec: dict, out_path: str | None) -> dict:
     if problems:
         return {"ok": False, "code": "bad_banner_spec", "summary": "; ".join(problems), "problems": problems,
                 "next": "fix the spec and run `banner check` again"}
-    work = Path(tempfile.mkdtemp(prefix="pro-linkedin-banner-"))
+    work = Path(tempfile.mkdtemp(prefix="pro-linkku-banner-"))
     try:
         html_path = work / "banner.html"
         html_path.write_text(_html(spec, rules), encoding="utf-8")

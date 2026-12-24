@@ -37,7 +37,7 @@ b{{position:absolute;left:0;top:0;min-width:120px;padding:4px 16px;font-size:88p
 
 def make_sheet(files: list[Path], target: Path) -> None:
     height = CELL_SIZE * ((len(files) + 1) // 2)
-    work = Path(tempfile.mkdtemp(prefix="pro-linkedin-sheet-"))
+    work = Path(tempfile.mkdtemp(prefix="pro-linkku-sheet-"))
     try:
         source = work / "sheet.html"
         source.write_text(page_html(files), encoding="utf-8")

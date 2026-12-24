@@ -125,7 +125,7 @@ document.getElementById('measure').textContent = JSON.stringify({{height: docume
 
 
 def render(entries: list[dict], target: Path) -> None:
-    work = Path(tempfile.mkdtemp(prefix="pro-linkedin-set-"))
+    work = Path(tempfile.mkdtemp(prefix="pro-linkku-set-"))
     try:
         source = work / "set.html"
         source.write_text(page_html(entries), encoding="utf-8")
@@ -167,7 +167,7 @@ def command(args) -> dict:
     try:
         from PIL import Image  # noqa: F401 — setup 이 설치
     except ImportError:
-        return {"ok": False, "code": "setup_needed", "error": "Pillow is not installed for pro-linkedin", "next": "setup"}
+        return {"ok": False, "code": "setup_needed", "error": "Pillow is not installed for pro-linkku", "next": "setup"}
     if args.change:
         spec = store.read_json(_folder() / DRAFT_FILE, None)
         if not spec or not 1 <= args.change <= len(spec.get("cards", [])):

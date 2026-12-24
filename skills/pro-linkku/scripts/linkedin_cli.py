@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""linkedin_cli: pro-linkedin — manage the user's own LinkedIn profile and posts in a browser they signed in to.
+"""linkedin_cli: pro-linkku — manage the user's own LinkedIn profile and posts in a browser they signed in to.
 Output is always JSON (ok, code, summary, next). Standard library only; extras installs only its own folder.
 """
 from __future__ import annotations
@@ -34,7 +34,7 @@ BRIEF_KEYS = ("ok", "code", "summary", "next", "error", "draft", "preview", "con
 
 
 def build_parser() -> JsonArgumentParser:
-    parser = JsonArgumentParser(prog=os.environ.get("PRO_LINKEDIN_COMMAND", "linkedin_cli.py"), description=__doc__)
+    parser = JsonArgumentParser(prog=os.environ.get("PRO_LINKKU_COMMAND", "linkedin_cli.py"), description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add(name: str, handler, help_text: str):
@@ -267,7 +267,7 @@ def run(argv: list) -> dict:
     except OSError as error:
         return {"ok": False, "code": "bad_input", "error": str(error)}
     except ModuleNotFoundError as error:  # 예전에 설치한 환경에 나중에 생긴 패키지가 없음
-        return {"ok": False, "code": "setup_needed", "error": f"{error.name} is not installed for pro-linkedin; nothing was done",
+        return {"ok": False, "code": "setup_needed", "error": f"{error.name} is not installed for pro-linkku; nothing was done",
                 "next": "setup, then the same command again"}
     except Exception as error:  # 화면 읽기 실패 등: traceback 대신 JSON (눌렸는지는 알 수 없음)
         return unexpected_failure(error)

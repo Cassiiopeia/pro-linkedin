@@ -1,11 +1,11 @@
 {
-  "name": "pro-linkedin-marketplace",
+  "name": "pro-linkku-marketplace",
   "interface": {
     "displayName": "Cassiiopeia"
   },
   "plugins": [
     {
-      "name": "pro-linkedin",
+      "name": "pro-linkku",
       "source": {
         "source": "local",
         "path": "."

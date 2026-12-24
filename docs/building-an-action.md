@@ -7,14 +7,14 @@ Press it once by hand, watch, then let code do it. The model is called only wher
 1. **Do it once on the real page.** Open the window and go through the task step by step. Write down each button's name in every
    language seen, what appears after it, and what the page says when it refuses.
 2. **Record what the page receives.** `python tools/record_answers.py` prints the kind, size and field names of every answer, never
-   the content. The raw files stay in `~/.pro-linkedin/work/answers` and are deleted when the action is done.
+   the content. The raw files stay in `~/.pro-linkku/work/answers` and are deleted when the action is done.
 3. **Fix it in Python.** Everything with one right answer: opening, finding, typing, waiting, counting, limits, file types,
    comparing. Buttons and names go into `recipes.json`.
 4. **Leave judgement to the skill text.** Choosing, writing, asking. If a line in `references/` tells the model to count, compare or
    remember, it belongs in step 3.
 5. **Prove it on the real account**, once from start to end, then put everything back (`references/testing.md`). Note the numbers of
    `history --times` before and after.
-   Run every check through `linkedin_cli.py` or `~/.pro-linkedin/venv/bin/python`, also once in an environment set up by an older version:
+   Run every check through `linkedin_cli.py` or `~/.pro-linkku/venv/bin/python`, also once in an environment set up by an older version:
    the system Python can have packages the skill's own environment lacks.
 6. **Clean up.** Delete the recordings, put seconds and bytes into the issue.
 

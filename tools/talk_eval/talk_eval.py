@@ -12,8 +12,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-CLI = ROOT / "skills" / "pro-linkedin" / "scripts" / "linkedin_cli.py"
-TYPES_FILE = ROOT / "skills" / "pro-linkedin" / "scripts" / "linkedin_ops" / "brag_types.json"
+CLI = ROOT / "skills" / "pro-linkku" / "scripts" / "linkedin_cli.py"
+TYPES_FILE = ROOT / "skills" / "pro-linkku" / "scripts" / "linkedin_ops" / "brag_types.json"
 WRITE_COMMANDS = ("prepare", "fill", "submit", "profile apply", "brag preview")  # 사람의 yes 뒤에만 쓰는 명령
 BOT_SPEAKER = "어시스턴트"
 TURN = re.compile(r"^\*\*(.+?):\*\*\s*(.*)$")
@@ -140,7 +140,7 @@ def prepare(work: Path) -> None:
         home = work / f"home_{person['id']}"
         shutil.rmtree(home, ignore_errors=True)
         home.mkdir(parents=True)
-        env = {**os.environ, "PRO_LINKEDIN_HOME": str(home)}
+        env = {**os.environ, "PRO_LINKKU_HOME": str(home)}
         for item in person["seed"]:
             added = json.loads(subprocess.run([sys.executable, str(CLI), "topics", "add", "--title", item["title"], "--category", item["category"]],
                                               capture_output=True, text=True, env=env).stdout)
@@ -151,10 +151,10 @@ def prepare(work: Path) -> None:
 
 
 def brief(person: dict, home: Path, work: Path) -> str:
-    skill = ROOT / "skills" / "pro-linkedin"
+    skill = ROOT / "skills" / "pro-linkku"
     return (f"You play TWO roles in one simulated chat: the bot, who has ONLY the skill at {skill} (read SKILL.md and the references it sends you to, nothing else "
             f"in the repo), and the person {person['name']}, whose words come ONLY from this sheet: {person['sheet']} (if asked something the sheet does not cover: '몰라').\n"
-            f"Chat in Korean. Local commands only with env PRO_LINKEDIN_HOME={home}: topics, memory, voice, brag plan, brag check. Never open a browser or touch LinkedIn. "
+            f"Chat in Korean. Local commands only with env PRO_LINKKU_HOME={home}: topics, memory, voice, brag plan, brag check. Never open a browser or touch LinkedIn. "
             f"Stop at an accepted draft, a saved later item, or after 14 turns. Write the transcript to {work}/transcript_{person['id']}.md as "
             f"'**{person['name']}:**' / '**{BOT_SPEAKER}:**' turns (quoted draft lines start with '>'; commands in parentheses lines), then '## Notes by the bot role' with every unclear or wrong place.")
 
