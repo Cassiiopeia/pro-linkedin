@@ -7,7 +7,7 @@ import re
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, paths, recipes, store
+from linkedin_ops import browser, load_guard, paths, recipes, store
 
 TEST_TEXT_PREFIX = "pro-linkedin test "  # every test post starts with this and holds no mention or tag
 POSTS_URL = "/in/me/recent-activity/all/"
@@ -18,6 +18,7 @@ CHOICE_PARAMS = ("visibility", "comments")
 SELF_CHANGING_SECTIONS = ("Dashboard", "대시보드")  # LinkedIn 이 스스로 바꾸는 숫자 칸, 비교에서 제외
 FIND_TRIES = 6  # a new post can take a moment to show up in the own list
 FIND_PAUSE_SECONDS = 10
+LOADS_FOR_ONE_TEST = 30  # 기준 저장, 게시, 삭제, 비교까지 여는 페이지 수 + 여유
 
 
 def _state_file():
@@ -82,6 +83,10 @@ def _owner_approved(args) -> dict:
 def start(args) -> dict:
     if load() and load()["status"] != "finished":
         return _fail("realtest_active", "a test is already running", next="realtest status")
+    left = load_guard.loads_left()
+    if left < LOADS_FOR_ONE_TEST and not recipes.is_local_site():  # 올린 뒤 못 지우는 일 방지
+        return _fail("not_enough_page_loads", f"{left} page loads left today; one test with its clean-up needs {LOADS_FOR_ONE_TEST}",
+                     next=f"start again after {load_guard.loads_back_at(LOADS_FOR_ONE_TEST)}")
     with store.single_action_lock():
         base = snapshot()
     if not base.get("ok"):
@@ -152,15 +157,17 @@ def forget_pending() -> None:
         _save(state)
 
 
-def record_created() -> dict | None:
-    """The new post's id is the one own post that is new and holds the test text; unknown means no delete by guess"""
+def record_created(post_url: str | None = None) -> dict | None:
+    """The new post's id is the one own post that is new and holds the test text; unknown means no delete by guess
+    post_url: address `submit` already read back with the same text"""
     state = load()
     wanted = state.get("pending") if state else None  # no test running: nothing to record
     if not wanted:
         return None
     known = set(state["baseline"]["posts"]) | {c["activity"] for c in state["created"]}
-    fresh = []
-    for attempt in range(FIND_TRIES):
+    number = (re.search(r"activity:(\d+)", post_url or "") or [None, None])[1]
+    fresh = [{"activity": number}] if number and number not in known else []
+    for attempt in range(0 if fresh else FIND_TRIES):
         if attempt:
             time.sleep(FIND_PAUSE_SECONDS if not recipes.is_local_site() else 1)
         posts = _read("posts", POSTS_URL, want_all=True)

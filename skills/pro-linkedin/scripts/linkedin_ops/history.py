@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import statistics
 import time
 
 from linkedin_ops import paths, store
 
 DAY_SECONDS = 86400
+MAX_TIME_ROWS = 500
 # 하루 한도를 넘는 허락: 사용자 말 필수, 한 번에 최대 5개, 1시간 뒤 만료
 ALLOWANCE_SECONDS = 3600
 MAX_ALLOWED_CHANGES = 5
@@ -87,6 +89,32 @@ def log_run(entry: dict) -> None:
     line = json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **entry}, ensure_ascii=False)
     with open(folder / f"runs-{time.strftime('%Y-%m')}.jsonl", "a", encoding="utf-8") as stream:
         stream.write(line + "\n")
+
+
+def _times_path():
+    return paths.work_dir("log") / "times.jsonl"
+
+
+def log_time(command: str, seconds: float, output_bytes: int, page_loads: int | None) -> None:
+    """명령 하나의 시간, 출력 크기, 페이지 수 (내용은 남기지 않음)"""
+    path = _times_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    row = {"command": command, "seconds": seconds, "output_bytes": output_bytes, "page_loads": page_loads or 0}
+    kept = path.read_text(encoding="utf-8").splitlines()[-MAX_TIME_ROWS + 1:] if path.is_file() else []
+    path.write_text("\n".join([*kept, json.dumps(row)]) + "\n", encoding="utf-8")
+
+
+def times() -> list[dict]:
+    """명령별 횟수, 중앙값과 최댓값 (느린 순)"""
+    groups: dict[str, list[dict]] = {}
+    path = _times_path()
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        row = json.loads(line)
+        groups.setdefault(row["command"], []).append(row)
+    rows = [{"command": name, "runs": len(items), "median_seconds": round(statistics.median(i["seconds"] for i in items), 1),
+             "max_seconds": max(i["seconds"] for i in items),
+             "median_output_bytes": round(statistics.median(i["output_bytes"] for i in items))} for name, items in groups.items()]
+    return sorted(rows, key=lambda row: -row["median_seconds"])
 
 
 def recent_runs(limit: int = 20) -> list[dict]:

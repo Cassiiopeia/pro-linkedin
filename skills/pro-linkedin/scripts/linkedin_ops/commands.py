@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, load_guard, paths, realtest, recipes, signin_choice, store, photo_sheet, post_check
+from linkedin_ops import browser, chrome, creds, drafts, history, load_guard, paths, realtest, recipes, signin_choice, store, photo_sheet, post_check, post_edit
 
 
 def _mask_words() -> list[str] | None:
@@ -32,6 +32,19 @@ def _engine_plan(draft: dict, mode: str) -> dict:
             "expected_account": store.settings()["expected_account"] if mode == "fill" else None}
 
 
+def loosened_safety(key: str, raw: str | None) -> str | None:
+    """계정 보호가 약해지는 설정 변경의 설명 (한도 올리기, 간격 줄이기, 쓰는 계정 바꾸기), 그 외는 None"""
+    now = store.settings()
+    after = store.NUMBER_SETTINGS[key][0] if raw is None and key in store.NUMBER_SETTINGS else store.parse_setting(key, raw) if raw is not None else ""
+    if key == "daily_limit" and after > now[key]:
+        return f"하루에 바꿀 수 있는 횟수 {now[key]}번 > {after}번"
+    if key == "min_gap_seconds" and after < now[key]:
+        return f"변경 사이 간격 {now[key]}초 > {after}초"
+    if key == "expected_account" and now[key] and after != now[key]:
+        return f"글을 쓰는 계정 {now[key]} > {after or '없음'}"
+    return None
+
+
 def config_command(args) -> dict:
     if args.action == "show":
         return {"settings": store.settings(), "file": str(paths.config_file()), "next": "config set --key K --value V"}
@@ -39,6 +52,13 @@ def config_command(args) -> dict:
         return {"ok": False, "code": "bad_args", "error": "config set and unset need --key"}
     if args.action == "set" and args.value is None:
         return {"ok": False, "code": "bad_args", "error": "config set needs --value"}
+    loosened, said = loosened_safety(args.key, args.value if args.action == "set" else None), (args.said or "").strip()
+    if loosened and not said:
+        return {"ok": False, "code": "needs_yes", "error": f"this setting protects the account: {loosened}",
+                "ask_user": f"계정을 보호하는 설정입니다. 이렇게 바꿀까요? {loosened}",
+                "next": "only after their yes: the same command with --said \"WHAT THEY SAID\""}
+    if loosened:
+        history.log_run({"action": "config", "change": loosened, "said": said[:200]})
     values = store.change_setting(args.key, args.value if args.action == "set" else None)
     return {"settings": values, "summary": f"{args.key} {'saved' if args.action == 'set' else 'removed'}"}
 
@@ -216,6 +236,10 @@ def prepare_command(args) -> dict:
         values, problem = photo_sheet.with_picked(values)
         if problem:
             return {"ok": False, "code": "bad_input", "error": problem, "next": "photos FILE..."}
+    if args.action == "post-edit":
+        values, problem = post_edit.with_current_text(values)
+        if problem:
+            return {"ok": False, "code": "bad_input", "error": problem, "next": "read posts"}
     drafts.prune()
     draft = drafts.build(args.action, values)
     if getattr(args, "known", None):  # 승인 때 알던 현재 글: 칸을 이름으로 못 찾을 때 씀
@@ -261,7 +285,8 @@ def fill_command(args) -> dict:
     with store.single_action_lock():
         result = browser.run_engine(_engine_plan(draft, "fill"))
     history.log_run({"action": draft["action"], "stage": "fill", "draft": draft["id"], "ok": result.get("ok"),
-                     "code": result.get("code"), "step": result.get("step"), "matched": result.get("matched")})
+                     "code": result.get("code"), "step": result.get("step"), "matched": result.get("matched"),
+                     "step_seconds": result.pop("step_seconds", None)})
     if not result.get("ok"):
         return {**result, "next": result.get("next") or FILL_NEXT_STEPS.get(
             result.get("code"), "answer the code with references/failures.md")}
@@ -274,7 +299,9 @@ def fill_command(args) -> dict:
                  f"submit {draft['id']} --confirm {code}; otherwise show it and ask")
     if args.pick or args.images:
         after_yes = f"the pictures changed: show this preview and ask; after a yes: submit {draft['id']} --confirm {code}"
-    return {**result, "draft": draft["id"], "preview": drafts.preview(draft), "confirm_code": code,
+    # 그림을 바꿔 새 초안이 된 때만 전문을 다시 보여 줌 (그 외는 prepare 의 미리보기와 같음)
+    shown = {"preview": drafts.preview(draft)} if args.pick or args.images else {"is_same_as_prepared": True}
+    return {**result, "draft": draft["id"], **shown, "confirm_code": code,
             "summary": "form filled; nothing saved or sent yet",
             "next": after_yes}
 
@@ -329,7 +356,7 @@ def submit_command(args) -> dict:
         return {**result, "next": f"fill {draft['id']} again"}
     # A real-account test saves the new post's id even when the page showed no proof: it may be there
     with store.single_action_lock():
-        unknown = realtest.record_created() if draft["action"] == "post" else None
+        unknown = realtest.record_created(result.get("post_url")) if draft["action"] == "post" else None
     if not result.get("confirmed"):
         return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"), "page_loads": result.get("page_loads", 0),
                 "error": "the button was pressed but the page shows no proof of the result",
@@ -394,8 +421,10 @@ def discard_command(args) -> dict:
 
 
 def history_command(args) -> dict:
+    if args.times:
+        return {"times": history.times()}
     return {"runs": history.recent_runs(), "worked": history.worked(), "submits_last_24h": len(history.submit_times()),
-            "notes": history.notes()}
+            "daily_limit": store.settings()["daily_limit"], "page_loads_left": load_guard.loads_left(), "notes": history.notes()}
 
 
 def note_command(args) -> dict:

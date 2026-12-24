@@ -22,11 +22,15 @@
 | `option_not_found` · `choice_not_set` | The audience control differs; fill again after checking the window |
 | `needs_premium` | LinkedIn shows that only to Premium members; say so. `premium_limited: true` means a partial list |
 | `comment_not_unique` · `comment_not_found` | Ask which comment; use the exact author name and words |
+| `text_changed` | The post is not what it was at `prepare`: prepare `post-edit` again and show the new preview |
+| `has_mentions` | The post tags someone; saving through here would drop the tag. The user edits this one by hand |
+| `image_not_shown` | LinkedIn did not take the picture; `LinkedIn says` is its own message: tell the user, try another file once |
+| `needs_yes` on `config` | The setting protects the account: ask `ask_user`, then the same command with `--said "THEIR WORDS"` |
 | `page_changed` · `values_differ` | Fill the draft again |
 | `too_soon` | Wait `wait_seconds`; do not change the setting |
 | `daily_limit_reached` | This tool's own limit, not LinkedIn's. Ask `ask_user`. After their yes `limit allow --said "THEIR WORDS"` opens one more change (`--count` up to 5 when they named more) for an hour, then run the command again. Never without their yes, never by raising the setting |
 | `protection_check` · `paused_after_check` | LinkedIn showed a security check: stop, attach `browser shot`, the user answers it in the LinkedIn app or at the computer (never you); the tool stays off the site for a day, then `profile apply --resume` goes on |
-| `page_load_ceiling` | 150 page loads in 24 hours: stop for today, resume tomorrow |
+| `page_load_ceiling` | 150 page loads in 24 hours: stop for today, resume tomorrow. `history` shows `page_loads_left`; there is no way to lift it |
 | `result_unknown` | Do not press again. Look yourself what is there: `form open` the same section, `read`, or `read photo-current` after a photo |
 | `form_not_open_yet` · `button_not_found` · `button_not_unique` · `no_file_field` · `needs_yes` · `not_saved_yet` · `another_window` | `forms.md`: the answer holds the buttons and fields to go on with |
 | `memory_full` | `memory tidy`, show the user its `similar` and `stale` lessons, `memory forget --id` what they drop |

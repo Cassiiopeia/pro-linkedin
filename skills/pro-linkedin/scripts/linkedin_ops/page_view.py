@@ -23,6 +23,32 @@ def view_page(page, plan: dict) -> dict:
         tab.close()
 
 
+FEED_TEXT_CHARACTERS = 500
+FEED_WHO_SCRIPT = """e => {
+  const link = [...e.querySelectorAll('a[href*="/in/"],a[href*="/company/"]')].find(a => a.innerText.trim());
+  const id = (e.innerHTML.match(/urn:li:activity:(\\d+)/) || [])[1];
+  return {who: link ? link.innerText.trim().split('\\n')[0].slice(0, 60) : '', activity: id || ''};
+}"""
+
+
+def collect_feed_posts(page, plan: dict, posts: dict) -> None:
+    """지금 화면의 글을 모음: 광고 제외, 글마다 앞부분과 반응 수 (피드는 지나간 글을 비움)"""
+    items = page.locator("[role=listitem]").filter(has=page.locator('[data-testid="expandable-text-box"]'))
+    for index in range(items.count()):
+        try:
+            raw = items.nth(index).evaluate(ITEM_SCRIPT, timeout=2000)
+            source = items.nth(index).evaluate(FEED_WHO_SCRIPT, timeout=2000)
+        except Exception:  # 스크롤 중 바뀐 글
+            continue
+        row = features(raw, {}, plan["feed_types"])
+        if row["is_promoted"] or row["key"] in posts:
+            continue
+        text = " ".join(raw["text"].split())
+        posts[row["key"]] = {"who": source["who"], "kind": row["feed_type"], "reactions": row["reactions"], "comments": row["comments"],
+                             "text": text[:FEED_TEXT_CHARACTERS] + ("…" if len(text) > FEED_TEXT_CHARACTERS else ""),
+                             **({"activity": source["activity"]} if source["activity"] else {})}
+
+
 def read_view(page, plan: dict) -> dict:
     """One page: open > scroll `rounds` screens > visible text (up to max_chars) and links"""
     open_read(page, plan, "main", settle=2500)
@@ -33,8 +59,11 @@ def read_view(page, plan: dict) -> dict:
         if not rows:
             raise StepFailed("selector_drift", "no top menu found on the page", step="badges")
         return {"ok": True, "menu": rows}
-    is_at_bottom = False
+    is_at_bottom, posts = False, {}
+    is_feed_list = plan["kind"] == "feed" and not plan.get("as_text")
     for _ in range(plan["rounds"]):
+        if is_feed_list:
+            collect_feed_posts(page, plan, posts)
         is_at_bottom = scroll_down(page)
         if is_at_bottom:
             for name in VIEW_MORE_BUTTONS:
@@ -46,6 +75,11 @@ def read_view(page, plan: dict) -> dict:
                     break
         if is_at_bottom:
             break
+    if is_feed_list:
+        collect_feed_posts(page, plan, posts)
+        # 글을 못 알아보면 아래 글자 읽기로 계속
+        if posts:
+            return {"ok": True, "posts": list(posts.values()), "is_end_reached": is_at_bottom}
     text = "\n".join(page_lines(page))
     if not text:
         raise StepFailed("selector_drift", "the page showed no text", step="view")

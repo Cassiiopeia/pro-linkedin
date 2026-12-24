@@ -4,20 +4,7 @@ Read before any Korean post of more than a few lines. Measured on 2026-12-24 (is
 next to 112 posts current Claude, GPT and Gemini models wrote. Still a small sample: a direction, not a law. Lists of "AI words" on the web are
 mostly about older models and are often wrong today.
 
-## 1. The person's own voice wins over this page
-
-- `voice show`: their habits and their own posts in full. Nothing learned yet: `voice learn` (reads their latest posts, nothing is pressed).
-- Ask once whether they wrote those posts themselves. A post an agent wrote is not their voice: `voice learn --skip NUMBER`.
-  All of them were: ask for something typed without AI, chat messages with their yes. Leave out what they only pasted there (scripts, news, notices).
-  Take their words and manner from it, not the chat's length, and never its content.
-- Read the posts, not only the numbers: how they open, joke, thank, close. What they type in this chat is their voice too.
-- No posts: ask for one text they wrote (`voice learn --input FILE`), else ~습니다 as the base, with section 3.
-- `story check` says `mark_not_theirs` for a :), .. or emoji they never use. Take it out.
-
-## 2. Ask for a lot, once
-
-`story add` answers with one open invitation the first time. Send it as it is and wait. The more they talk, the less you make up.
-They already said a lot: it asks nothing, use what they said. A detail nobody told you (a night, a remark, a number) stays out.
+Sections 1 (own voice) and 2 (ask for a lot, once) are in `one-post.md`.
 
 ## 3. What people do more than models
 
@@ -48,18 +35,14 @@ The numbers above find a machine text. They do not make a good one: never write 
 
 ## 5. Particles and joints
 
-- For each sentence: who does what? Choose 은/는, 이/가, 을/를, 에/에서 to fit that verb. The same subject goes on: leave it out. It changes: name it.
-- After an English name the particle follows the way it is said in Korean: PR을, GitHub에서, CI/CD를, README가.
-- Join by cause, result or order of time. The subject or the point changes: start a new sentence. Length is something to look at, never a target.
-- The person is the usual subject ("저는", "저희는", or nobody). The product may be one where it acts, not in every sentence.
-- English names stay as developers say them, without a gloss in brackets.
+The rules are in `one-post.md`, "Words". An example:
 
 Flat: "projectX는 배포를 자동화해 줘요. 버전도 관리해 줘요. 해커톤에서 유용했어요."
 Closer: "새 프로젝트를 시작할 때마다 배포 설정을 다시 하는 게 너무 번거로워서 만들기 시작했습니다. 이제는 해커톤에 나가도 이 도구부터 설치합니다!"
 
 ## 6. Make it worth reading
 
-Before writing, go through the material and pick one or two of these. Without one the post is a notice, so ask or look further.
+The pick-one-or-two rule is in `one-post.md`. Use this table when the draft is flat.
 
 | What | Made-up example |
 |---|---|
@@ -69,8 +52,6 @@ Before writing, go through the material and pick one or two of these. Without on
 | Something the writer could have hidden | 첫 버전은 저 말고 아무도 설치하지 못했습니다. |
 | Something the reader can use today | 명령어 한 줄이면 됩니다. |
 
-- It goes into the first two lines, which show before "더 보기". The rest answers the question it raises.
-- Every paragraph brings something new. A paragraph that only lists features is cut to one sentence.
 - True numbers and real remarks make a story. Invented ones, or numbers for effect, are what readers smell.
 - Not every post is a story of failure and growth: a small good thing may simply be told. Say what happened, without praising yourself.
 
@@ -95,13 +76,7 @@ One feed on 2026-12-24, 45 posts, median of reactions + 2 x comments. Small, and
 
 ## 8. Order of work
 
-1. One line: what should the reader feel or do?
-2. Write with the person's words, manner and view, and only their facts. Put the paragraphs in the order that reads best; people tell things as they come to mind.
-3. At most three features. Everything else goes behind the link.
-4. Read it aloud. Rewrite what they would not say.
-5. `story check` (or `brag check`). `reads_like_ai`: look at each sign in its place, then write the passage new. Never add a "!" or a long sentence only to pass.
-   Notes to read, not to obey: `particle` (a wrong one after an English name), `short_run` (short sentences that belong together), `machine_sign`.
-6. Another model reads it when one is at hand (the owner of this skill found Codex good at Korean): give it the facts, the person's older post and this page, and ask what is dull and what sounds wrong.
+In `one-post.md`. The owner of this skill found Codex good at Korean for the second reading.
 
 ## 9. Comments
 

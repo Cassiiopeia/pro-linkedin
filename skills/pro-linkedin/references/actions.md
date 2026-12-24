@@ -8,7 +8,9 @@
 | Look anything up (feed, profiles, companies, search, messages) | `view <target>`; see `viewing.md` |
 | Own account | `read posts` · `read post-stats [--url <post>]` (latest post without it) · `read viewers` · `read notifications [--limit 20]` |
 | Who sees a new post | `post` fields `visibility` (anyone, connections) and `comments` (anyone, connections, off); defaults from `config set --key post_visibility` / `post_comments` (both `connections`) |
+| Change the text of a post that is out | `post-edit` {activity, `replace`: [{old, new}]} or {activity, text}; the preview shows only the changed paragraphs; pictures stay (LinkedIn does not let them be changed) |
 | Delete your own | `post-delete` {activity, quote} (ids from `read posts`) · `comment-delete` {url, author, quote} |
+| How long things took | `history --times` (per command: median and longest seconds, output size) · `history` (changes in the last 24 hours against `daily_limit`) |
 | Did the site change | `doctor --site` (looks, presses nothing) |
 | How the network writes (off by default) | `config set --key audience --value on` → `audience run --limit 80` (kinds of post, topics, length; ads left out) |
 | Sources and backlog | `writing set --key sources --value github,sessions` → `topics refresh` → `topics list` |
@@ -33,7 +35,9 @@ the numbers in order; put `"pick": "3,1,5"` in the `post` input instead of `imag
 Attach the sheet to the chat, not only as a window on the computer. With it: one line per number on what is seen, a recommended
 order of at most 4, and which ones show other people's faces or names large (better left out; the user decides).
 
-Up to 20 pictures. Exchange or add one after filling: `fill <draft> --pick "..."` (or `--images FILE...`) refills the whole
+Up to 20 pictures, JPG, PNG, GIF, WEBP or HEIC. `prepare` makes the copy LinkedIn takes: HEIC becomes JPG, anything over 5 MB or
+36 megapixels is made smaller, a picture that fits is left byte for byte. `note:` lines in the preview say so, and say when the feed
+shows only the middle (outside 3:1 to 4:5) or a picture is small. Video cannot be posted yet: say so. Exchange or add one after filling: `fill <draft> --pick "..."` (or `--images FILE...`) refills the whole
 set as a new draft and drops the old one; show the new preview. The original file goes in: never crop or retouch unless the
 person asks. When they pick one you advised against, use it, without a second remark.
 
