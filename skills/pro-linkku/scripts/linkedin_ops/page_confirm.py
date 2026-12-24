@@ -74,6 +74,8 @@ def picture_state(page, plan: dict) -> str:
         widths = rows.first.locator("img").evaluate_all("(all) => all.map(i => i.getBoundingClientRect().width)") \
             if rows.count() else []
         count = sum(width >= PICTURE_MIN_WIDTH_PIXELS for width in widths) + (hidden_count(rows.first) if widths else 0)
+        if plan.get("video") and rows.count():
+            count = rows.first.locator("video").count()
         link = rows.first.locator("a[href*='urn:li:activity:']") if is_post and rows.count() else None
         found = re.search(r"urn:li:activity:(\d+)", link.first.get_attribute("href")) if link and link.count() else None
         if found:
@@ -105,6 +107,8 @@ def own_post_rows(page, plan: dict) -> list[dict]:
 
 
 ANSWER_MAX_BYTES = 400_000
+VIDEO_PROCESSING_SECONDS = 120
+SLOWEST_UPLOAD_BYTES_PER_SECOND = 250_000
 MAX_ANSWERED_IDS = 3
 
 
@@ -166,9 +170,16 @@ def read_post(page, url: str) -> dict:
         check_login(other)
         body = other.locator("main").first
         sizes = body.locator("img[src*='feedshare']").evaluate_all("(all) => all.map(i => [i.naturalWidth, i.naturalHeight])")
-        return {"text": body.inner_text(), "pictures": len(sizes) + (hidden_count(body) if sizes else 0), "sizes": sizes}
+        return {"text": body.inner_text(), "videos": body.locator("video").count(), "pictures": len(sizes) + (hidden_count(body) if sizes else 0), "sizes": sizes}
     finally:
         other.close()
+
+
+def confirmation_seconds(plan: dict) -> float:
+    """동영상은 게시를 누른 뒤에 올라감: 전송(PUT) > 처리 확인 반복 > 글 생성 (#324)"""
+    if not plan.get("video"):
+        return SUCCESS_WAIT_SECONDS
+    return VIDEO_PROCESSING_SECONDS + plan["video"]["bytes"] / SLOWEST_UPLOAD_BYTES_PER_SECOND
 
 
 def wait_for_confirmation(page, plan: dict, before: int) -> bool:
@@ -177,8 +188,8 @@ def wait_for_confirmation(page, plan: dict, before: int) -> bool:
     if kind == "manual":
         page.wait_for_timeout(3000)
         return False
-    started = time.time()
-    while time.time() - started < SUCCESS_WAIT_SECONDS:
+    started, wait_seconds = time.time(), confirmation_seconds(plan)
+    while time.time() - started < wait_seconds:
         page.wait_for_timeout(1500)
         check_login(page)
         is_form_open = bool(visible(page.locator(DIALOG_SELECTOR)))

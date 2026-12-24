@@ -102,7 +102,7 @@ Measured on 2026-12-24. How the texts were chosen and where the check is weak: [
 
 On a real LinkedIn account, December 2026:
 
-- Posts with text, one picture or several pictures, and changing the text of a post that is out
+- Posts with text, one picture, several pictures or a video, and changing the text of a post that is out
 - Comments and replies on your own post, deleting your own posts and comments
 - Views, reactions and notifications
 - Adding and deleting an award and a certification, adding education (LinkedIn in Korean)
@@ -113,7 +113,7 @@ On the test site so far:
 - Posts, awards, certificates and education in one go (`profile apply`), with resume and undo
 - Editing awards and certifications, and the profile photo
 
-It does not attach videos or documents, and does not read who reacted to a post.
+It does not attach documents, and does not read who reacted to a post.
 
 ## About the installer's security rating
 

@@ -4,10 +4,11 @@ from __future__ import annotations
 import hashlib
 import re
 import secrets
+import shutil
 import time
 from pathlib import Path
 
-from linkedin_ops import picture_file, post_edit, recipes, store
+from linkedin_ops import picture_file, post_edit, recipes, store, video_file
 from linkedin_ops.confirm_code import code_of
 
 KEEP_DAYS = 30
@@ -76,6 +77,17 @@ def _stored_picture(source: Path, name: str, action: str) -> tuple[Path, list[st
         raise DraftError(str(error)) from error
 
 
+def _stored_video(source: Path, draft: dict) -> None:
+    """동영상 사본, 길이와 크기, 첫 장면 > 초안 (image, image_hash: 첨부가 있는 글의 단계와 확인이 그대로 쓰는 값)"""
+    copy, frame = _folder() / f"{draft['id']}{source.suffix.lower()}", _folder() / f"{draft['id']}-first-frame.jpg"
+    try:
+        draft["video"] = video_file.read_facts(source, frame)
+    except video_file.VideoError as error:
+        raise DraftError(str(error)) from error
+    shutil.copyfile(source, copy)
+    draft.update(image=str(copy), image_hash=_file_hash(copy), image_name=source.name, first_frame=str(frame))
+
+
 def build(action: str, raw: dict) -> dict:
     recipe = recipes.load(action)
     params = recipe["params"]
@@ -92,14 +104,16 @@ def build(action: str, raw: dict) -> dict:
     draft = {"id": secrets.token_hex(4), "action": action, "values": {}, "image_hash": None, "image": None,
              "status": "prepared", "created": time.time()}
     url = recipe["url"]
-    image_source, several = None, []
-    if "image" in raw and "images" in raw:
-        raise DraftError("give image or images, not both")
+    image_source, video_source, several = None, None, []
+    if len({"image", "images", "video"} & set(raw)) > 1:
+        raise DraftError("give one of image, images or video")
     for name, value in raw.items():
         spec = params[name]
         kind = spec.get("type", "text")
         if kind == "file":
             image_source = _picture(name, value)
+        elif kind == "video":
+            video_source = _picture(name, value)
         elif kind == "files":
             if not isinstance(value, list) or not 1 <= len(value) <= spec["max_items"]:
                 raise DraftError(f"{name} must be a list of 1 to {spec['max_items']} pictures, in order")
@@ -122,6 +136,8 @@ def build(action: str, raw: dict) -> dict:
         draft["picture_notes"] = [notes]
         draft["image"], draft["image_hash"] = str(copy), _file_hash(copy)
         draft["image_name"] = image_source.name
+    if video_source:
+        _stored_video(video_source, draft)
     if several:
         stored = [_stored_picture(source, f"{draft['id']}-{number}", action) for number, source in enumerate(several, 1)]
         copies, draft["picture_notes"] = [copy for copy, _ in stored], [notes for _, notes in stored]
@@ -145,6 +161,8 @@ def preview(draft: dict) -> str:
     if draft.get("images"):
         lines += [f"picture {number}: {name} ({Path(file).stat().st_size // 1024} KB)"
                   for number, (name, file) in enumerate(zip(draft["image_names"], draft["images"]), 1)]
+    elif draft.get("video"):
+        lines.append(f"video: {video_file.describe(draft['image_name'], draft['video'])}")
     elif draft.get("image"):
         size = Path(draft["image"]).stat().st_size
         lines.append(f"image: {draft['image_name']} ({size // 1024} KB)")
@@ -174,6 +192,8 @@ def discard(draft_id: str) -> None:
     draft = load(draft_id)
     for file in draft.get("images") or ([draft["image"]] if draft.get("image") else []):
         Path(file).unlink(missing_ok=True)
+    if draft.get("first_frame"):
+        Path(draft["first_frame"]).unlink(missing_ok=True)
     (_folder() / f"{draft_id}.json").unlink(missing_ok=True)
 
 
