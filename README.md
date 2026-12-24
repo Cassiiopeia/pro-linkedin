@@ -117,6 +117,12 @@ On the test site so far:
 
 It does not attach documents, and does not read who reacted to a post.
 
+## What stays on your computer
+
+- A saved sign-in goes only into your system keychain.
+- Linkku keeps its files in `~/.pro-linkku/`.
+- It opens its own browser window while it works; `close` shuts it.
+
 ## License
 
 MIT
