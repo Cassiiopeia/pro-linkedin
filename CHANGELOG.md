@@ -1,7 +1,21 @@
 # Changelog
 
-**Current version:** 0.10.4  
-**Last updated:** 2026-12-24T01:21:54Z  
+**Current version:** 0.11.0  
+**Last updated:** 2026-12-24T01:31:35Z  
+
+---
+
+## [0.11.0] - 2026-12-24
+
+**PR:** #321  
+
+**New features**
+- At the daily limit you are asked, and can allow one more change without changing the setting
+- Your feed can be sorted into kinds of post, without ads, to see what gets reactions
+
+**Documentation**
+- The guide looks at what people write today, not only at older posts
+- The README shows the logo and no progress states
 
 ---
 
