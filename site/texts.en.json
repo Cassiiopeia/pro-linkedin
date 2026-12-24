@@ -69,6 +69,7 @@
   "approval_text": "Review the text, audience and confirmation code before publishing. Any edit needs a fresh approval.",
   "start_title": "Install it. Then just ask.",
   "start_1": "Pick your AI tool and paste the command in a terminal.",
+  "start_1_warning": "The npx skills commands (Antigravity, Cursor, GitHub Copilot) show a security rating from skills.sh, where this skill is rated High risk. If they ask before going on, read the findings, then answer y (Enter cancels). If they stop with SKILLS_AUDIT_BLOCKED, run the command yourself in a terminal.",
   "start_1_other": "New versions have a command too.",
   "start_1_other_link": "See the update commands",
   "agent": "Pick your agent",

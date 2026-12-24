@@ -117,9 +117,9 @@ It does not attach documents, and does not read who reacted to a post.
 
 ## About the installer's security rating
 
-`npx skills add` shows the ratings of skills.sh before installing and may mark this skill **Critical**. In your own
-terminal it asks before going on: read the findings, then answer `y` (Enter cancels). Run by an AI agent or without a
-terminal it stops with `SKILLS_AUDIT_BLOCKED`; run the command yourself, or use your agent's own install command above.
+`npx skills add` shows the ratings of skills.sh before installing; this skill is rated **High** risk there. If it asks
+before going on, read the findings, then answer `y` (Enter cancels). Run by an AI agent or without a terminal it may
+stop with `SKILLS_AUDIT_BLOCKED`; run the command yourself, or use your agent's own install command above.
 
 The ratings are on [skills.sh](https://skills.sh/Cassiiopeia/pro-linkku). What the findings are about, and what is true:
 

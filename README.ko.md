@@ -115,7 +115,7 @@ npx skills add Cassiiopeia/pro-linkku -g
 
 ## 설치 화면의 보안 평가 안내
 
-`npx skills add`는 설치 전에 [skills.sh](https://skills.sh/Cassiiopeia/pro-linkku)의 평가를 보여 주고, 이 스킬을 **Critical**로 표시할 수 있습니다. 터미널에서 실행했다면 내용을 읽고 `y`를 입력하세요(Enter는 취소). AI 에이전트가 실행하거나 터미널이 아니면 `SKILLS_AUDIT_BLOCKED`로 멈춥니다. 명령을 터미널에서 실행하거나 위의 에이전트별 설치 명령을 쓰세요.
+`npx skills add`는 설치 전에 [skills.sh](https://skills.sh/Cassiiopeia/pro-linkku)의 평가를 보여 줍니다. 그곳에서 이 스킬은 **High** 위험으로 표시됩니다. 계속할지 물으면 내용을 읽고 `y`를 입력하세요(Enter는 취소). AI 에이전트가 실행하거나 터미널이 아니면 `SKILLS_AUDIT_BLOCKED`로 멈출 수 있습니다. 명령을 터미널에서 실행하거나 위의 에이전트별 설치 명령을 쓰세요.
 
 평가 항목의 내용은 이렇습니다.
 
