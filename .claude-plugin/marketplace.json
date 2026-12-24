@@ -12,7 +12,7 @@
       "name": "pro-linkedin",
       "source": "./",
       "description": "Manage your own LinkedIn by talking to your AI agent: decorate your profile, post and reply in your voice, read your numbers. Drafts first; nothing is published until you confirm.",
-      "version": "0.12.0",
+      "version": "0.12.1",
       "category": "Productivity",
       "keywords": [
         "linkedin",
