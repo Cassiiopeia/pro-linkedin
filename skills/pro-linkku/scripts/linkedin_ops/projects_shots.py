@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from linkedin_ops import chrome
+from linkedin_ops import banner, chrome
 from linkedin_ops.projects_store_ids import APPLE_LOOKUP_URL
 
 APPLE_HOST = "apps.apple.com"
@@ -125,7 +125,7 @@ def capture_site(url: str, view: str, target: Path) -> tuple[int | None, int | N
         # 로그인 없는 일회용 프로필: OS 키체인을 쓰지 않음 (HOME 이 다르면 macOS 에서 키체인을 못 찾아 멈춤)
         command = [chrome.executable(), "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={profile}",
                    "--no-first-run", "--use-mock-keychain", f"--window-size={width},{height}", f"--force-device-scale-factor={scale}",
-                   "--virtual-time-budget=8000", f"--screenshot={target}", pinned_host_rule(url)]
+                   "--virtual-time-budget=8000", banner.absolute_screenshot(f"--screenshot={target}"), pinned_host_rule(url)]
         if is_phone:
             command.append(f"--user-agent={PHONE_USER_AGENT}")
         subprocess.run([*command, url], capture_output=True, timeout=CAPTURE_TIMEOUT_SECONDS, check=False)

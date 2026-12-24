@@ -103,10 +103,16 @@ toneOf((tone) => {{
 </script>"""
 
 
+def absolute_screenshot(argument: str) -> str:
+    """Chrome on Windows does not resolve a relative --screenshot path against the caller's folder"""
+    flag, separator, path = argument.partition("=")
+    return f"{flag}={Path(path).resolve()}" if flag == "--screenshot" and separator else argument
+
+
 def chrome_run(arguments: list[str], profile: Path, timeout: int = 60) -> subprocess.CompletedProcess:
     """Own headless Chrome with a throw-away profile (never the signed-in window)"""
     command = [chrome.executable(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-               f"--user-data-dir={profile}", *arguments]
+               f"--user-data-dir={profile}", *map(absolute_screenshot, arguments)]
     if sys.platform == "win32":  # an elevated caller: Chrome would relaunch itself and the picture or DOM is lost
         command.insert(1, "--do-not-de-elevate")
     # utf-8 explicit: Windows decodes with cp1252 otherwise and the Korean DOM dump breaks the read
