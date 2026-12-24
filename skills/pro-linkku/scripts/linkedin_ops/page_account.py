@@ -201,10 +201,14 @@ def read_photo_current(page, plan: dict) -> dict:
     image = page.locator(PHOTO_IMAGE_SELECTOR)
     if not image.count():
         return {"ok": True, "has_photo": False}
-    source = urljoin(page.url, image.first.get_attribute("src") or "")
-    answer = page.request.get(source)
+    source = image.first.get_attribute("src")
+    if not source:  # 로그아웃 화면(authwall)의 자리 표시 이미지는 src 없음 > 빈 결과로 두어 로그인 판정 (#273)
+        return {"ok": True, "has_photo": False}
+    answer = page.request.get(urljoin(page.url, source))
     if not answer.ok:
         return {"ok": False, "code": "photo_unreadable", "error": f"the photo address answered {answer.status}"}
+    if not answer.headers.get("content-type", "").startswith("image/"):  # 웹 페이지를 되돌리기 사본으로 저장하지 않음
+        return {"ok": False, "code": "photo_unreadable", "error": "the photo address did not answer with a picture"}
     content = answer.body()
     Path(plan["save_to"]).parent.mkdir(parents=True, exist_ok=True)
     Path(plan["save_to"]).write_bytes(content)
