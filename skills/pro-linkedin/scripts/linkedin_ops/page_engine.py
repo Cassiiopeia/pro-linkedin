@@ -20,6 +20,7 @@ FIELD_ATTRIBUTE = "data-pl-field"
 UPLOAD_ATTRIBUTE = "data-pl-upload"
 COUNT_ATTRIBUTE = "data-pl-count"  # fill 때 붙어 있던 그림 수
 STAMP_ATTRIBUTE = "data-pl-draft"
+MESSAGE_SELECTOR = "[role=alert], [role=status], [class*=error i]"
 PREVIEW_SELECTOR = "img[src^='blob:'], img[src^='data:'], video, canvas"
 EVIDENCE_CHARS = 80
 STEP_WAIT_SECONDS = 12
@@ -85,6 +86,11 @@ def mark(element, name: str) -> None:
     element.evaluate("(e, [a, v]) => e.setAttribute(a, v)", [FIELD_ATTRIBUTE, name])
 
 
+def page_messages(page) -> str:
+    """What LinkedIn itself says on screen about a refused file"""
+    return " / ".join(dict.fromkeys(" ".join(e.inner_text().split())[:200] for e in visible(page.locator(MESSAGE_SELECTOR)) if e.inner_text().strip()))
+
+
 def upload(page, step: dict, plan: dict) -> None:
     """Put the file in and wait for the page to show a preview of it"""
     inputs = page.locator("input[type=file]")
@@ -101,7 +107,9 @@ def upload(page, step: dict, plan: dict) -> None:
     deadline = time.time() + STEP_WAIT_SECONDS
     while len(visible(page.locator(PREVIEW_SELECTOR))) + (hidden_count(page) if len(files) > 1 else 0) < previews + len(files):
         if time.time() > deadline:
-            raise StepFailed("image_not_shown", "the page shows no preview of the image", step=step["id"])
+            said = page_messages(page)
+            raise StepFailed("image_not_shown", "the page shows no preview of the image"
+                             + (f"; LinkedIn says: {said}" if said else ""), step=step["id"])
         page.wait_for_timeout(300)
     if len(files) > 1:
         read_order(page, step, plan)
@@ -186,6 +194,8 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
         return
     if action == "fill_editor" and state.get("editor") is not None:
         element = state["editor"]
+    elif step.get("must_show"):
+        element = open_post_editor(page, step, values)
     else:
         element, state["matched"][step["id"]] = find_one(page, with_known(step, plan.get("known", {})))
     if action == "expect_value":  # the form must show the entry the user named (before anything is deleted)
@@ -346,8 +356,11 @@ def fill(page, plan: dict) -> dict:
     if page_key(page.url) != page_key(plan["url"]) and not is_other_form_address(page.url, plan):
         raise StepFailed("wrong_page", "the site opened a different page", url_path=urlsplit(page.url).path)
     state = {"matched": {}}
+    step_seconds = {}
     for step in plan["steps"]:
+        started = time.time()
         run_step(page, step, plan, state)
+        step_seconds[step["id"]] = round(time.time() - started, 1)
     check_login(page)
     button, state["matched"]["final"] = final_button(page, plan)
     wrong = mismatches(page, plan)
@@ -358,7 +371,7 @@ def fill(page, plan: dict) -> dict:
     page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [STAMP_ATTRIBUTE, plan["stamp"]])
     if plan.get("image"):
         page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [COUNT_ATTRIBUTE, str(attached_count(page))])
-    return {"ok": True, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}), "before": state.get("before", {}),
+    return {"ok": True, "step_seconds": step_seconds, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}), "before": state.get("before", {}),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
             **({"picture_order": plan["order_read"], "pictures": len(plan["images"])} if plan.get("images") else {}),
             "screenshot": screenshot(page, plan)}
@@ -380,7 +393,9 @@ def read_back(page, plan: dict, confirmed: bool, known_ids: set[str] | None = No
                 plan["post_url"] = url
             else:
                 found["is_post_url_pending"] = True
-        if "post_url" in plan:
+        if "post_page_read" in plan:
+            found["post_page"] = plan["post_page_read"]
+        elif "post_url" in plan:
             found["post_page"] = read_post(page, plan["post_url"])
     except Exception as error:
         found["read_back_failed"] = type(error).__name__
@@ -414,6 +429,8 @@ def submit(page, plan: dict) -> dict:
     if not button.is_enabled():
         raise StepFailed("button_disabled", "the send button is disabled; nothing was pressed")
     page.evaluate("(a) => document.body.removeAttribute(a)", STAMP_ATTRIBUTE)
+    if known_ids is not None:
+        plan["answered_ids"] = watch_new_ids(page, known_ids)
     try:
         button.click()
         confirmed = wait_for_confirmation(page, plan, before)

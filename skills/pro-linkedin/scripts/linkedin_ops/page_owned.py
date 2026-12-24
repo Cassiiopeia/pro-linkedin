@@ -128,6 +128,46 @@ def open_post_menu(page, step: dict, values: dict) -> None:
     page.wait_for_timeout(1000)
 
 
+LINK_IN_TEXT = re.compile(r"https?://\S+")
+MENTION_SELECTOR = "[contenteditable='false'], [data-type='mention'], a[href*='/in/'], a[href*='/company/']"
+
+
+def is_same_words(shown: str, wanted: str) -> bool:
+    """공백과 링크 주소를 뺀 글자 비교 (LinkedIn 이 링크를 짧은 주소로 바꿈)"""
+    bare = [re.sub(r"\s+", "", LINK_IN_TEXT.sub("", text)) for text in (shown, wanted)]
+    return bool(bare[1]) and bare[0] == bare[1]
+
+
+def open_post_editor(page, step: dict, values: dict):
+    """The box of the edit window, only when it holds the text that was read before"""
+    deadline = time.time() + STEP_WAIT_SECONDS
+    boxes: list = []
+    while time.time() < deadline:
+        boxes = visible(scope_of(page).locator(EDITOR_SELECTOR)) if top_dialog(page) else []
+        if len(boxes) == 1 and is_same_words(read_value(boxes[0]), values[step["must_show"]]):
+            break
+        page.wait_for_timeout(500)
+    if len(boxes) != 1:
+        raise StepFailed("not_found", "the edit window has no single text box", step=step["id"])
+    if not is_same_words(read_value(boxes[0]), values[step["must_show"]]):
+        raise StepFailed("text_changed", "the post does not hold the text that was read before; nothing was changed", step=step["id"])
+    # 통째로 다시 쓰면 사람·회사 태그가 풀림
+    if boxes[0].locator(MENTION_SELECTOR).count():
+        raise StepFailed("has_mentions", "the post tags a person or company; rewriting the text would remove the tag", step=step["id"])
+    return boxes[0]
+
+
+def post_shows_text(page, plan: dict) -> bool:
+    """Saved: the post's own page holds the new text"""
+    seen = read_post(page, f"{plan['base']}/feed/update/urn:li:activity:{plan['values']['activity']}/")
+    squeeze = lambda text: re.sub(r"\s+", "", text)
+    shown = squeeze(seen["text"])
+    if all(squeeze(part) in shown for part in LINK_IN_TEXT.split(plan["values"]["text"])):
+        plan["post_page_read"] = seen
+        return True
+    return False
+
+
 def open_comment_menu(page, step: dict, values: dict) -> None:
     page.wait_for_selector(", ".join(step["selectors"]), timeout=STEP_WAIT_SECONDS * 1000)
     comment = find_comment(page, step, values)
