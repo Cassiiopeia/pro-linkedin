@@ -130,7 +130,9 @@ def build(action: str, raw: dict) -> dict:
     for name, by_value in recipe.get("limits", {}).items():
         for other, allowed in by_value.get(draft["values"].get(name), {}).items():
             if draft["values"].get(other) not in allowed:
-                raise DraftError(f"with {name} = {draft['values'][name]}, {other} must be one of {', '.join(allowed)}")
+                note = recipe.get("limit_notes", {}).get(name)
+                raise DraftError(f"with {name} = {draft['values'][name]}, {other} must be one of {', '.join(allowed)}"
+                                 + (f" ({note})" if note else ""))
     if image_source:
         copy, notes = _stored_picture(image_source, draft["id"], action)
         draft["picture_notes"] = [notes]
