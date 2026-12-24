@@ -1,7 +1,16 @@
 # Changelog
 
-**Current version:** 0.15.1  
-**Last updated:** 2026-12-24T06:14:30Z  
+**Current version:** 0.15.2  
+**Last updated:** 2026-12-24T09:32:16Z  
+
+---
+
+## [0.15.2] - 2026-12-24
+
+**PR:** #351  
+
+**Bug fixes**
+- On a signed-out window, reading your current photo now asks you to sign in instead of saving the sign-in page as the undo copy
 
 ---
 
