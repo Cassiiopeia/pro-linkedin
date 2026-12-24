@@ -77,8 +77,12 @@ html,body{{margin:0;width:{rules['width']}px;height:{rules['height']}px;overflow
 <pre id="measure" hidden></pre><script>
 const config = {config};
 const ground = {json.dumps(ground)};
+// 밝기(0~1) > 글자색: 어두운 바탕이면 흰 글자
+const toneOfLuma = (luma) => luma < config.rules.tone_dark_ground_below ? "light" : "dark";
+const lumaOf = (r, g, b) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 function toneOf(done) {{
-  if (config.tone !== "auto" || !ground) return done(config.tone === "light" ? "light" : "dark");
+  if (config.tone !== "auto") return done(config.tone === "light" ? "light" : "dark");
+  if (!ground) return done(toneOfLuma(lumaOf(...getComputedStyle(document.getElementById("banner")).backgroundColor.match(/[0-9.]+/g))));
   const picture = new Image();
   picture.onload = () => {{
     const canvas = document.createElement("canvas"); canvas.width = config.rules.width; canvas.height = config.rules.height;
@@ -86,8 +90,8 @@ function toneOf(done) {{
     const scale = Math.max(canvas.width / picture.width, canvas.height / picture.height);
     context.drawImage(picture, (canvas.width - picture.width * scale) / 2, (canvas.height - picture.height * scale) / 2, picture.width * scale, picture.height * scale);
     const r = config.rules.text_region, pixels = context.getImageData(r.x, r.y, r.width, r.height).data; let sum = 0;
-    for (let i = 0; i < pixels.length; i += 4) sum += (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]) / 255;
-    done(sum / (pixels.length / 4) < config.rules.tone_dark_ground_below ? "light" : "dark");
+    for (let i = 0; i < pixels.length; i += 4) sum += lumaOf(pixels[i], pixels[i + 1], pixels[i + 2]);
+    done(toneOfLuma(sum / (pixels.length / 4)));
   }};
   picture.onerror = () => done("dark"); picture.src = ground;
 }}
