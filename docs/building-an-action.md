@@ -14,6 +14,8 @@ Press it once by hand, watch, then let code do it. The model is called only wher
    remember, it belongs in step 3.
 5. **Prove it on the real account**, once from start to end, then put everything back (`references/testing.md`). Note the numbers of
    `history --times` before and after.
+   Run every check through `linkedin_cli.py` or `~/.pro-linkedin/venv/bin/python`, also once in an environment set up by an older version:
+   the system Python can have packages the skill's own environment lacks.
 6. **Clean up.** Delete the recordings, put seconds and bytes into the issue.
 
 ## Recorded answers: where they help

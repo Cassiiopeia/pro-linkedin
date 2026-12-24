@@ -132,10 +132,23 @@ LINK_IN_TEXT = re.compile(r"https?://\S+")
 MENTION_SELECTOR = "[contenteditable='false'], [data-type='mention'], a[href*='/in/'], a[href*='/company/']"
 
 
+def post_page_url(plan: dict, activity: str) -> str:
+    return f"{plan['base']}/feed/update/urn:li:activity:{activity}/"
+
+
+def bare_words(text: str) -> str:
+    """공백과 링크 주소를 뺀 글자 (LinkedIn 은 링크를 짧은 주소로 보여 줌)"""
+    return re.sub(r"\s+", "", LINK_IN_TEXT.sub("", text))
+
+
+def holds_words(shown: str, text: str) -> bool:
+    """링크 앞뒤로 나눈 글이 모두 보이는지 (화면의 링크 표시는 원래 글과 다름)"""
+    squeezed = re.sub(r"\s+", "", shown)
+    return all(re.sub(r"\s+", "", part) in squeezed for part in LINK_IN_TEXT.split(text))
+
+
 def is_same_words(shown: str, wanted: str) -> bool:
-    """공백과 링크 주소를 뺀 글자 비교 (LinkedIn 이 링크를 짧은 주소로 바꿈)"""
-    bare = [re.sub(r"\s+", "", LINK_IN_TEXT.sub("", text)) for text in (shown, wanted)]
-    return bool(bare[1]) and bare[0] == bare[1]
+    return bool(bare_words(wanted)) and bare_words(shown) == bare_words(wanted)
 
 
 def open_post_editor(page, step: dict, values: dict):
@@ -159,10 +172,10 @@ def open_post_editor(page, step: dict, values: dict):
 
 def post_shows_text(page, plan: dict) -> bool:
     """Saved: the post's own page holds the new text"""
-    seen = read_post(page, f"{plan['base']}/feed/update/urn:li:activity:{plan['values']['activity']}/")
-    squeeze = lambda text: re.sub(r"\s+", "", text)
-    shown = squeeze(seen["text"])
-    if all(squeeze(part) in shown for part in LINK_IN_TEXT.split(plan["values"]["text"])):
+    seen = read_post(page, post_page_url(plan, plan["values"]["activity"]))
+    text, before = plan["values"]["text"], plan["values"]["before"]
+    # 줄이기만 한 글은 저장 전 글에도 들어 있음: 옛 글이 사라진 것까지 확인
+    if holds_words(seen["text"], text) and not (holds_words(before, text) and holds_words(seen["text"], before)):
         plan["post_page_read"] = seen
         return True
     return False
@@ -209,7 +222,7 @@ def post_is_gone(page, plan: dict) -> bool:
         other.wait_for_timeout(1500)
         if other.locator(ACTIVITY_LINK.format(plan["values"]["activity"])).count():
             return False
-        other.goto(f"{plan['base']}/feed/update/urn:li:activity:{plan['values']['activity']}/", wait_until="domcontentloaded")
+        other.goto(post_page_url(plan, plan["values"]["activity"]), wait_until="domcontentloaded")
         other.wait_for_timeout(2500)
         return bool(POST_NOT_FOUND.search(" ".join(other.inner_text("body").split())))
     finally:

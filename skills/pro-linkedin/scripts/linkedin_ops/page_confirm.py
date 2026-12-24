@@ -77,7 +77,7 @@ def picture_state(page, plan: dict) -> str:
         link = rows.first.locator("a[href*='urn:li:activity:']") if is_post and rows.count() else None
         found = re.search(r"urn:li:activity:(\d+)", link.first.get_attribute("href")) if link and link.count() else None
         if found:
-            plan["post_url"] = f"https://www.linkedin.com/feed/update/urn:li:activity:{found.group(1)}/"
+            plan["post_url"] = post_page_url(plan, found.group(1))
         return "seen" if count >= len(plan.get("images") or [1]) else "not_seen"
     finally:
         other.close()
@@ -130,11 +130,13 @@ def watch_new_ids(page, known_ids: set[str]) -> list[str]:
 
 def answered_post_url(page, plan: dict) -> str | None:
     """응답에서 들은 번호 중 본문이 승인한 글과 같은 글의 주소"""
-    squeeze = lambda text: re.sub(r"\s+", "", LINK_IN_TEXT.sub("", text))
     for number in plan.get("answered_ids", [])[:MAX_ANSWERED_IDS]:
-        url = f"https://www.linkedin.com/feed/update/urn:li:activity:{number}/"
-        seen = read_post(page, url)
-        if squeeze(plan["values"][plan["editor_param"]])[:200] in squeeze(seen["text"]):
+        url = post_page_url(plan, number)
+        try:
+            seen = read_post(page, url)
+        except Exception:  # 번호 하나가 안 열려도 글 목록에서 찾기는 계속
+            continue
+        if bare_words(plan["values"][plan["editor_param"]])[:200] in bare_words(seen["text"]):
             plan["post_page_read"] = seen
             return url
     return None
@@ -151,7 +153,7 @@ def new_post_url(page, plan: dict, known_ids: set[str]) -> str | None:
             page.wait_for_timeout(POST_LIST_WAIT_MILLISECONDS)
         found = [row for row in own_post_rows(page, plan) if row["activity"] not in known_ids and row["text"].startswith(wanted)]
         if found:
-            return f"https://www.linkedin.com/feed/update/urn:li:activity:{found[0]['activity']}/"
+            return post_page_url(plan, found[0]["activity"])
     return None
 
 

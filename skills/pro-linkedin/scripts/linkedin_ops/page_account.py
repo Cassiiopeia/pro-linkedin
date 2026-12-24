@@ -102,7 +102,7 @@ def read_posts(page, plan: dict) -> dict:
         if scroll_down(page) and press_show_more(page):
             stable = 0
     for row in rows:
-        row["url"] = f"https://www.linkedin.com/feed/update/urn:li:activity:{row['activity']}/"
+        row["url"] = post_page_url(plan, row["activity"])
     is_complete = stable >= POSTS_STABLE_ROUNDS
     return {"ok": True, "posts": rows[:plan.get("limit", 20)], "is_complete": is_complete}
 

@@ -18,7 +18,10 @@ def with_current_text(values: dict) -> tuple[dict, str | None]:
         return values, "activity must be the post's number or address (see `read posts`)"
     if (replacements is None) == ("text" not in values):
         return values, "give either text (the whole new text) or replace: [{old, new}]"
-    before = values.get("before") or own_voice._full_text(found.group(1))
+    if replacements is not None and not (isinstance(replacements, list) and replacements
+                                         and all(isinstance(item, dict) and set(item) == {"old", "new"} for item in replacements)):
+        return values, "replace must be a list of {old, new}"
+    before = values.get("before") or own_voice.full_text(found.group(1))
     if not before:
         return values, "the post is not public: read it with `view post --url NUMBER` and give its whole text as before"
     text = values.get("text") or before

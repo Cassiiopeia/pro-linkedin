@@ -265,6 +265,9 @@ def run(argv: list) -> dict:
                 "next": "pipe one JSON object to stdin (`--input -`); shapes: references/profile.md and posts.md"}
     except OSError as error:
         return {"ok": False, "code": "bad_input", "error": str(error)}
+    except ModuleNotFoundError as error:  # 예전에 설치한 환경에 나중에 생긴 패키지가 없음
+        return {"ok": False, "code": "setup_needed", "error": f"{error.name} is not installed for pro-linkedin; nothing was done",
+                "next": "setup, then the same command again"}
     except Exception as error:  # 화면 읽기 실패 등: traceback 대신 JSON (눌렸는지는 알 수 없음)
         return unexpected_failure(error)
 
@@ -294,6 +297,7 @@ def main(argv: list | None = None) -> int:
     payload["summary"] = payload.get("summary") or payload.get("error") or "done"
     payload.setdefault("next", None)
     payload.setdefault("seconds", round(time.monotonic() - started, 1))
+    seconds, page_loads = payload["seconds"], payload.get("page_loads")
     if output_fields is not None and payload["ok"]:
         text, is_found = render_fields(payload, output_fields)
     else:
@@ -303,7 +307,7 @@ def main(argv: list | None = None) -> int:
     # 기록 실패가 명령 결과를 가리지 않게
     try:
         words = [token for token in argv[:2] if not token.startswith("-") and token.replace("-", "").isalpha()]
-        history.log_time(" ".join(words), payload.get("seconds", 0), len(text.encode("utf-8")), payload.get("page_loads"))
+        history.log_time(" ".join(words), seconds, len(text.encode("utf-8")), page_loads)
     except OSError:
         pass
     sys.stdout.write(text + "\n")
