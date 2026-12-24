@@ -53,10 +53,24 @@ def innermost(elements: list) -> list:
             if not any(outer is not inner and outer.evaluate("(a, b) => a.contains(b)", inner.element_handle()) for inner in elements)]
 
 
+# 글의 댓글 상자는 늦게 그려짐 (실제 사이트): 답글 상자와 함께 새 상자로 세지 않도록 먼저 기다림 (#305)
+POST_BOX_WAIT_MILLISECONDS = 8000
+POST_BOX_SETTLE_MILLISECONDS = 1500
+
+
+def wait_for_post_box(page) -> None:
+    try:
+        page.locator(EDITOR_SELECTOR).first.wait_for(timeout=POST_BOX_WAIT_MILLISECONDS)
+    except Exception:  # 댓글 상자가 없는 화면: 그대로 진행
+        return
+    page.wait_for_timeout(POST_BOX_SETTLE_MILLISECONDS)
+
+
 def open_reply(page, step: dict, values: dict):
     """Press Reply under that comment and return the text box that appears"""
     page.wait_for_selector(", ".join(step["selectors"]), timeout=STEP_WAIT_SECONDS * 1000)
     comment = find_comment(page, step, values)
+    wait_for_post_box(page)
     before = [element.element_handle() for element in visible(page.locator(EDITOR_SELECTOR))]
     buttons = []
     for name in step["names"]:
