@@ -6,6 +6,7 @@ import py_compile
 import re
 import subprocess
 import sys
+from urllib.parse import unquote
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SECRET = re.compile(r"(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|"
@@ -37,6 +38,16 @@ for path in sorted((ROOT / "skills/pro-linkku/scripts/linkedin_ops").glob("page_
         if name in page_names:
             problems.append(f"name defined twice in the joined page engine: {name} ({page_names[name]}, {path.name})")
         page_names[name] = path.name
+# 문서의 상대 링크가 실제 파일을 가리키는지 (웹 주소, 문서 안 위치, 코드 블록은 제외)
+CODE_SPAN = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+LINK = re.compile(r"\]\((?![a-z]+:|#)([^)\s#]+)|(?:src|href)=\"(?![a-z]+:|#)([^\"#]+)\"")
+for path in ROOT.rglob("*.md"):
+    if ".git" in path.parts or "node_modules" in path.parts:
+        continue
+    for groups in LINK.findall(CODE_SPAN.sub("", path.read_text(encoding="utf-8", errors="replace"))):
+        target = unquote(groups[0] or groups[1])
+        if not (path.parent / target).exists():
+            problems.append(f"broken link: {path.relative_to(ROOT).as_posix()} > {target}")
 print("\n".join(problems) or "checks passed")
 
 if not problems and "--quick" not in sys.argv:
