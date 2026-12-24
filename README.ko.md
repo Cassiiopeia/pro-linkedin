@@ -54,7 +54,7 @@
 
 사이트: <https://cassiiopeia.github.io/pro-linkedin/>, 도움말: [SUPPORT.md](SUPPORT.md)
 
-## 목표로 하는 기능
+## 이런 일을 합니다
 
 - 글, 댓글, 답글 작성과 수상, 자격증 관리
 - 프로필을 본 사람과 게시글 성과 확인
