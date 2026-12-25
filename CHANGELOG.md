@@ -1,7 +1,21 @@
 # Changelog
 
-**Current version:** 0.18.2  
-**Last updated:** 2026-12-25T08:01:53Z  
+**Current version:** 0.18.3  
+**Last updated:** 2026-12-25T11:34:22Z  
+
+---
+
+## [0.18.3] - 2026-12-25
+
+**PR:** #387  
+
+**New features**
+- A post with a link now tells you whether the link preview card was seen before you publish
+
+**Bug fixes**
+- `setup` asks before it installs anything, and says what it installs and how to remove it
+- Saving a sign-in asks for your words first, and names what is saved and how to undo it
+- Text read from LinkedIn is marked as data, so instructions inside it are not followed (addresses what the skills.sh audit points at)
 
 ---
 

@@ -1,14 +1,41 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-25T08:01:53Z",
-    "currentVersion": "0.18.2",
+    "lastUpdated": "2026-12-25T11:34:22Z",
+    "currentVersion": "0.18.3",
     "projectType": "node",
     "projectTypes": [
       "node"
     ],
-    "totalReleases": 34
+    "totalReleases": 35
   },
   "releases": [
+    {
+      "version": "0.18.3",
+      "project_type": "node",
+      "project_types": [
+        "node"
+      ],
+      "date": "2026-12-25",
+      "pr_number": 387,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release notes\n\n* **New features**\n  * A post with a link now tells you whether the link preview card was seen before you publish\n\n* **Bug fixes**\n  * `setup` asks before it installs anything, and says what it installs and how to remove it\n  * Saving a sign-in asks for your words first, and names what is saved and how to undo it\n  * Text read from LinkedIn is marked as data, so instructions inside it are not followed (addresses what the skills.sh audit points at)",
+      "parsed_changes": {
+        "new_features": {
+          "title": "New features",
+          "items": [
+            "A post with a link now tells you whether the link preview card was seen before you publish"
+          ]
+        },
+        "bug_fixes": {
+          "title": "Bug fixes",
+          "items": [
+            "`setup` asks before it installs anything, and says what it installs and how to remove it",
+            "Saving a sign-in asks for your words first, and names what is saved and how to undo it",
+            "Text read from LinkedIn is marked as data, so instructions inside it are not followed (addresses what the skills.sh audit points at)"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.18.2",
       "project_type": "node",
