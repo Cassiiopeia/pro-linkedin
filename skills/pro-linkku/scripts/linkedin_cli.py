@@ -188,7 +188,7 @@ def build_parser() -> JsonArgumentParser:
     form = add("form", form_session.command, "enter any profile section through LinkedIn's own form: open, fill, show, save after a yes")
     form.add_argument("action", choices=["open", "fill", "press", "look", "save", "undo", "remove"])
     form.add_argument("name", nargs="?", help=f"open: {', '.join(form_session.sections()['sections'])}; press: the button's name")
-    form.add_argument("--entry", help="open: id or words of one existing entry to change; without it a new entry")
+    form.add_argument("--entry", help="open: id or exact name of one existing entry to change; without it a new entry")
     form.add_argument("--values", help='fill: JSON file or - for stdin: {"field id or label": "text" | true | {"text", "pick"} | "file path"}')
     form.add_argument("--button", help="fill: the button that saves, when save_button is empty or wrong")
     form.add_argument("--nth", type=int, help="press: which one, when several buttons have the same name")

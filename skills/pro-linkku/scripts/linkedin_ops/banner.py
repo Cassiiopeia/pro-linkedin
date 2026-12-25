@@ -10,6 +10,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 from linkedin_ops import banner_lines, chrome, natural
 
@@ -113,8 +115,32 @@ def absolute_screenshot(argument: str) -> str:
     return f"{flag}={Path(path).resolve()}" if flag == "--screenshot" and separator else argument
 
 
+HANGUL = re.compile("[\uac00-\ud7a3]")
+# 서로 다른 두 글자가 똑같이 그려지면 글꼴이 없어 빈 네모가 나온 것
+FONT_PROBE_PAGE = """<!doctype html><meta charset="utf-8"><canvas id="c" width="80" height="80"></canvas><pre id="measure"></pre><script>
+const draw = letter => { const pen = document.getElementById('c').getContext('2d'); pen.clearRect(0, 0, 80, 80);
+  pen.font = "48px 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"; pen.fillText(letter, 8, 60); return pen.canvas.toDataURL(); };
+document.getElementById('measure').textContent = JSON.stringify({is_drawn: draw('LETTER_ONE') !== draw('LETTER_TWO')});
+</script>"""
+FONT_PROBE_LETTERS = ("\uac00", "\ud7a3")
+
+
+def require_korean_font(profile: Path) -> None:
+    """A picture with Korean text on a computer without a Korean font shows empty boxes: stop before it is made"""
+    probe = profile.parent / "font-probe.html"
+    probe.parent.mkdir(parents=True, exist_ok=True)
+    probe.write_text(FONT_PROBE_PAGE.replace("LETTER_ONE", FONT_PROBE_LETTERS[0]).replace("LETTER_TWO", FONT_PROBE_LETTERS[1]), encoding="utf-8")
+    if not measure(probe, profile)["is_drawn"]:
+        raise chrome.BrowserError("korean_font_missing", "this computer has no font with Korean; the picture was not made",
+                                  "install a Korean font (for example Noto Sans CJK), then the same command again")
+
+
 def chrome_run(arguments: list[str], profile: Path, timeout: int = 60) -> subprocess.CompletedProcess:
     """Own headless Chrome with a throw-away profile (never the signed-in window)"""
+    if any(argument.startswith("--screenshot") for argument in arguments):
+        source = Path(url2pathname(urlsplit(arguments[-1]).path))
+        if source.is_file() and HANGUL.search(source.read_text(encoding="utf-8")):
+            require_korean_font(profile)
     command = [chrome.executable(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
                f"--user-data-dir={profile}", *map(absolute_screenshot, arguments)]
     if sys.platform == "win32":  # an elevated caller: Chrome would relaunch itself and the picture or DOM is lost

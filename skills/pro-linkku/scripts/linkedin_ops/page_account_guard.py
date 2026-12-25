@@ -40,6 +40,7 @@ def member_refusal(page, plan: dict) -> dict | None:
         return {"ok": False, "code": "account_unreadable", "pressed": False,
                 "error": "the signed-in member could not be read; nothing was done",
                 "next": "look at the window; run `status`; do not write until the account is clear"}
+    check_language(page)
     if not expected:
         return {"ok": False, "code": "account_not_saved", "pressed": False, "signed_in_as": member,
                 "error": "no account is saved for writing yet; nothing was done",

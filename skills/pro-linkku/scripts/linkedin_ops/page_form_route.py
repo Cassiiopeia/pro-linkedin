@@ -46,6 +46,7 @@ def form_address(plan: dict, path: str) -> str:
 def form_go(page, plan: dict, path: str) -> None:
     page.goto(form_address(plan, path), wait_until="domcontentloaded")
     check_login(page)
+    check_language(page)
 
 
 def form_rows(page) -> list[dict]:
@@ -226,17 +227,16 @@ def form_add_section(page, section: dict) -> bool:
 
 
 def form_reach_entry(page, plan: dict, rows: list[dict]) -> str | None:
-    """The form of one existing entry, named by its id or by words of its row"""
+    """The form of one existing entry, named by its id or by exactly one whole line of its row"""
     word = normalize(plan["entry"]).casefold()
     found = [row for row in rows if row["id"] == plan["entry"]] or [
-        row for row in rows if word in [line.strip().casefold() for line in row["text"].split("|")]] or [
-        row for row in rows if word in row["text"].casefold()]
+        row for row in rows if word in [part.strip().casefold() for line in row["text"].split("|") for part in [line, *line.split(" · ")]]]
     if len(found) != 1:
         raise StepFailed("entry_not_unique" if found else "entry_not_found", f"{len(found)} entries match {plan['entry']!r}",
                          entries=[{"id": r["id"], "text": r["text"]} for r in found or rows],
                          next="form open the section again with --entry and the id of the meant entry")
     plan["entry_id"] = found[0]["id"]
-    page.locator(f"[data-pl-form-row='{found[0]['id']}']")
+    form_press_control(page.locator(f"[data-pl-form-row='{found[0]['id']}']").first)
     if form_wait_open(page):
         return found[0]["href"] or "button"
     if found[0]["href"]:
@@ -273,4 +273,4 @@ def form_open(page, plan: dict) -> dict:
     form_stamp(page, plan)
     return {"ok": True, "is_form_open": is_open, "opened_by": opened, "list_way": plan.get("list_way"), "entry_id": plan.get("entry_id"), "entries": [{"id": row["id"], "text": row["text"][:FORM_ROW_CHARS]} for row in rows],
             "switched_off": turned_off, **kept, **form_state(page, plan),
-            **({} if is_open and not kept.get("file_problem") else {"screenshot": form_picture(page, plan)})}
+            **({} if is_open and not kept.get("file_problem") else {"screenshot": screenshot(page, plan)})}

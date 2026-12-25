@@ -40,6 +40,10 @@ def shot(args) -> dict:
         page = chrome.connect(playwright).contexts[0].pages[-1]
         hidden = [page.locator(HIDDEN_ELEMENTS), page.get_by_text(PRIVATE_TEXT)]
         hidden += [page.get_by_text(word) for word in words]
+        # 메시지 창은 늘, 피드 화면은 본문까지 가림 (다른 사람의 이름과 글)
+        hidden.append(page.locator(".msg-overlay-container, [class*=msg-overlay], #msg-overlay, aside"))
+        if "/feed" in page.url:
+            hidden.append(page.locator("main"))
         masked_count = sum(locator.count() for locator in hidden)
         page.screenshot(path=str(target), mask=hidden, mask_color="#9aa0a6")
     covered = "private parts covered" if masked_count else "nothing was covered; do not say anything was hidden"

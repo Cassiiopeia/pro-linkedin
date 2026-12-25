@@ -315,7 +315,12 @@ def read_profile_page(page, plan: dict) -> dict:
                 files[name] = base64.b64encode(reply.body()).decode("ascii")
     if plan.get("screenshot"):
         page.evaluate("() => { const main = document.querySelector('main'); if (main) main.scrollTop = 0; window.scrollTo(0, 0); }")
-        page.screenshot(path=plan["screenshot"])
+        page.evaluate(HIDE_OTHERS_SCRIPT)
+        try:
+            main = page.locator("main")
+            (main.first if main.count() else page).screenshot(path=plan["screenshot"])
+        finally:
+            page.evaluate(SHOW_OTHERS_SCRIPT)
     return {"ok": True, "url_path": urlsplit(page.url).path, "dump": dump, "files": files, "is_complete": stable >= POSTS_STABLE_ROUNDS}
 
 
