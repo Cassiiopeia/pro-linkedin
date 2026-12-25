@@ -52,6 +52,11 @@ and leave the window open (it stays while a command runs). Without a command the
 After `submit`, `post_check` is the post's own page against the draft: tell the user `post_url` and what was checked
 (text, number of pictures, order, audience; for a video whether it is there). `differs` or `not_checked`: say which, do not ask them to check what is `same`.
 
+## A post with a link
+
+A link card (the picture and title under the text) is made by LinkedIn, not by this tool. `fill` answers `link_card` for a post
+with a link (also a domain without `http`) and no picture or video: `attached`, `not_seen`, or `not_checked`. Say a card is there only on `attached`, and nothing about the card of a published post: it is not read back.
+
 ## Audience and deletion
 
 The preview lists `visibility` and `comments`; both are set on every post and read back before the button. LinkedIn

@@ -24,7 +24,7 @@ def _engine_plan(draft: dict, mode: str) -> dict:
     shot = paths.shots_dir() / f"{draft['id']}-{mode}.png"
     shot.parent.mkdir(parents=True, exist_ok=True)
     return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": recipe["final"],
-            "success": recipe["success"], "not_kept": recipe.get("not_kept", []), "editor_param": editor,
+            "success": recipe["success"], "link_card": recipe.get("link_card"), "approved_card": draft.get("link_card"), "not_kept": recipe.get("not_kept", []), "editor_param": editor,
             "values": draft["values"], "image": draft.get("image"), "image_hash": draft.get("image_hash"),
             "images": draft.get("images"), "image_hashes": draft.get("image_hashes"), "video": draft.get("video"),
             "screenshot": str(shot), "mask_words": _mask_words(), "stamp": f"{draft['id']}:{drafts.confirm_code(draft)}",
@@ -184,6 +184,10 @@ PICTURE_SUMMARIES = {None: "done and confirmed on the page",
                      "not_seen": "done, but no picture could be seen on the entry: tell the user to look at it"}
 
 
+LINK_CARD_NOTES = {"not_seen": "no link card was seen in the preview: tell the user before asking",
+                   "not_checked": "whether a link card is attached was not checked: do not say it is"}
+
+
 def status_command(args) -> dict:
     result = browser.run_engine({"mode": "status"})
     if not result.get("ok"):
@@ -331,6 +335,7 @@ def fill_command(args) -> dict:
         return {**result, "next": result.get("next") or FILL_NEXT_STEPS.get(
             result.get("code"), "answer the code with references/failures.md")}
     draft["status"], draft["filled_path"] = "filled", result["url_path"]
+    draft["link_card"] = result.get("link_card")
     drafts.save(draft)
     if not recipes.is_local_site():
         history.record_worked(draft["action"], "fill", result["url_path"], result["matched"])
@@ -339,6 +344,8 @@ def fill_command(args) -> dict:
                  f"submit {draft['id']} --confirm {code}; otherwise show it and ask")
     if args.pick or args.images:
         after_yes = f"the pictures changed: show this preview and ask; after a yes: submit {draft['id']} --confirm {code}"
+    if result.get("link_card") in LINK_CARD_NOTES:
+        after_yes = f"{LINK_CARD_NOTES[result['link_card']]}; {after_yes}"
     # 그림을 바꿔 새 초안이 된 때만 전문을 다시 보여 줌 (그 외는 prepare 의 미리보기와 같음)
     shown = {"preview": drafts.preview(draft)} if args.pick or args.images else {"is_same_as_prepared": True}
     return {**result, "draft": draft["id"], **shown, "confirm_code": code,
@@ -413,7 +420,8 @@ def submit_command(args) -> dict:
     pending = {"next": "the new post is not in your list yet: run `read posts` in a few minutes for its address; "
                        "do not publish it again"} if result.get("is_post_url_pending") else {}
     return {**pending, "summary": PICTURE_SUMMARIES[result.get("picture")].replace("picture", "video" if draft.get("video") else "picture"), "screenshot": result.get("screenshot"), "draft": draft["id"],
-            **{key: result[key] for key in ("picture", "post_url", "post_check") if key in result}, "page_loads": result.get("page_loads", 0)}
+            **{key: result[key] for key in ("picture", "post_url", "post_check") if key in result},
+            **({"link_card_note": "the link card on the published post was not read: do not say it is there"} if draft.get("link_card") else {}), "page_loads": result.get("page_loads", 0)}
 
 
 def _run_read(kind: str, data: dict, url: str, limit: int) -> dict:
