@@ -61,7 +61,7 @@ Your settings and sign-in live in `~/.pro-linkku/`, outside the skill folder, so
 
 Your agent runs these steps for you. By hand (the skill folder is under your agent's skills directory; every command prints the exact `cli` command to paste):
 
-1. `setup` — creates `~/.pro-linkku/` with Playwright and the keychain library (once).
+1. `setup` — after your yes, creates `~/.pro-linkku/` with Playwright, keyring and Pillow from the Python package index (once).
 2. `doctor` — says exactly what is missing (Chrome, a package, a stored credential) and the command to fix it.
 3. `login` — opens LinkedIn's sign-in window. Sign in the way you always do: Google, Microsoft, Apple or email. You stay signed in.
 

@@ -60,7 +60,7 @@ npx skills add Cassiiopeia/pro-linkku -g
 
 아래 단계는 에이전트가 대신 합니다. 터미널에서 진행할 때는 각 단계에 표시되는 다음 명령을 복사해 쓰세요.
 
-1. `setup`을 한 번 실행하면 `~/.pro-linkku/`에 Playwright와 키체인 라이브러리가 설치됩니다.
+1. `setup`은 허락을 받은 뒤 `~/.pro-linkku/`에 Playwright, keyring, Pillow를 Python 패키지 저장소에서 한 번 설치합니다.
 2. `doctor`는 Chrome과 필요한 패키지, 저장한 로그인 정보를 점검하고 문제가 있으면 해결할 명령을 보여 줍니다.
 3. `login`을 실행하면 LinkedIn 로그인 창이 열립니다. Google, Microsoft, Apple, 이메일 중 평소 쓰던 방법으로 로그인하세요. 로그인은 계속 유지됩니다.
 

@@ -94,7 +94,7 @@ Stop asking. Show one whole draft made only from what was found, then ask what t
 - A correction to one item ("제목이 길어") counts for all items of the set: fix them all at once, show the new list once.
 - Pictures: the project's own share image first, in the profile's language when there is one; then a card made from a real screen.
 - **What goes in is what was shown last.** After feedback the earlier version is gone: make the set again, show it again, and enter from that newest plan. Before entering, compare each picture and text with the last one shown.
-- After the yes: one sentence ("네, 두 장 올릴게요."), one command for the whole set, then the result. No account of buttons, scripts or retries.
+- After the yes: one sentence ("네, 두 장 올릴게요."), one command for the whole set, then the result: what went in, what did not, and what had to be tried again. Button and command names stay out unless asked.
 - "한 번에 다 해 줘": collect everything into one set and ask once for all of it.
 
 ## The end: list, then one permission
