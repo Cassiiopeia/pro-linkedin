@@ -127,8 +127,15 @@ img{{position:absolute;object-fit:cover;object-position:left top;box-shadow:0 24
 </style>{art}<div id="text"><h1>{html.escape(name)}</h1><p>{html.escape(line)}</p></div><script>
 // 이름은 2줄 안, 낱말이 중간에서 끊기지 않는 크기까지 줄임 (최소: 높이의 1/8)
 const h = document.querySelector('h1');
+// 붙임표가 든 이름(gbrain-dock)도 한 덩어리
+h.replaceChildren(...h.textContent.split(' ').flatMap((word, at) => {{
+  const part = document.createElement('span'); part.style.whiteSpace = 'nowrap'; part.textContent = word;
+  return at ? [' ', part] : [part];
+}}));
 h.style.overflowWrap = 'normal';
 for (let size = 104; size > 80 && (h.scrollWidth > h.clientWidth || h.clientHeight > size * 2.5); size -= 4) h.style.fontSize = (size - 4) + 'px';
+// 최소 크기에서도 넘치면 그때만 끊기 허용
+if (h.scrollWidth > h.clientWidth) h.querySelectorAll('span').forEach((part) => part.style.whiteSpace = 'normal');
 h.style.overflowWrap = 'anywhere';
 </script>"""
     work = Path(tempfile.mkdtemp(prefix="pro-linkku-featured-"))
