@@ -4,7 +4,7 @@
 
 1. `featured preview --input set.json` makes one picture of the set (`profile.md`), or `profile set --plan FILE` takes
    `{"entries": [{"section": "banner", "values": {"image"}}, {"section": "featured", "values": {"title", "description", "url", "image"}}]}`
-   (first card = leftmost), plus skills (`name`), experience (`title, company, start_date "2024-03", end_date, location, employment_type,
+   (first card = leftmost), plus skills (`name`), languages (`name, proficiency`), experience (`title, company, start_date "2024-03", end_date, location, employment_type,
    description`), projects (`name, description, start_date, end_date`), education (`school, degree, field_of_study, start_year, end_year,
    grade, activities, description`), certificates (`name, organization, month, year, expiry_month, expiry_year, credential_id, url`),
    awards (`title, issuer, month, year, description`), headline and About (`{"section": "headline", "values": {"headline"}}`, the same
