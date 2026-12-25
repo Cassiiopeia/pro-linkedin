@@ -364,7 +364,8 @@ def capture_target(page, plan: dict):
     if "/edit/" in path or "/details/" in path:
         places = [page.locator("main"), page.locator("form")]
     elif re.match(r"^/in/[^/]+/?$", path):
-        places = [page.locator("main section")]
+        cards = visible(page.locator("main section"))
+        return cards[0] if cards else None  # 아래 칸은 추천 인물 등 남이 나옴
     else:
         typed = page.locator(f"[{FIELD_ATTRIBUTE}]")
         places = [typed.locator("xpath=ancestor::form[1]")]
