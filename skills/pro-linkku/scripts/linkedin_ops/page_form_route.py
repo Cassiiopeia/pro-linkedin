@@ -76,7 +76,7 @@ def form_count_title(page, title: str) -> int:
 
 def form_row_fields(text: str) -> set[str]:
     """The whole fields of one row: its lines, and the parts LinkedIn joins with a dot or a comma"""
-    parts = [part for line in text.split(" | ") for part in [line, *re.split(r" · |, ", line)]]
+    parts = [part for line in text.split(" | ") for part in [line, *line.split(" · "), *re.split(r" · |, ", line)]]
     return {normalize(FORM_FIELD_PREFIXES.sub("", part.strip())).casefold() for part in parts}
 
 
