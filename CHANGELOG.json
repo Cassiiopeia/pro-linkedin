@@ -1,14 +1,48 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-25T02:18:42Z",
-    "currentVersion": "0.18.1",
+    "lastUpdated": "2026-12-25T08:01:53Z",
+    "currentVersion": "0.18.2",
     "projectType": "node",
     "projectTypes": [
       "node"
     ],
-    "totalReleases": 33
+    "totalReleases": 34
   },
   "releases": [
+    {
+      "version": "0.18.2",
+      "project_type": "node",
+      "project_types": [
+        "node"
+      ],
+      "date": "2026-12-25",
+      "pr_number": 383,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release notes\n\n* **New features**\n  * Set headline and About in one go\n  * Add languages to your profile\n  * Link checks also answer the share picture\n  * See the command for each profile task\n  * The window closes itself when unused\n  * Window pictures stay in your folder for a day\n\n* **Bug fixes**\n  * Success only after it is read back\n  * Window pictures show your own parts only\n  * Stops on languages other than English or Korean\n  * Opens an entry by its exact name\n  * Stops when the Korean font is missing",
+      "parsed_changes": {
+        "new_features": {
+          "title": "New features",
+          "items": [
+            "Set headline and About in one go",
+            "Add languages to your profile",
+            "Link checks also answer the share picture",
+            "See the command for each profile task",
+            "The window closes itself when unused",
+            "Window pictures stay in your folder for a day"
+          ]
+        },
+        "bug_fixes": {
+          "title": "Bug fixes",
+          "items": [
+            "Success only after it is read back",
+            "Window pictures show your own parts only",
+            "Stops on languages other than English or Korean",
+            "Opens an entry by its exact name",
+            "Stops when the Korean font is missing"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.18.1",
       "project_type": "node",

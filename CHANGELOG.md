@@ -1,7 +1,28 @@
 # Changelog
 
-**Current version:** 0.18.1  
-**Last updated:** 2026-12-25T02:18:42Z  
+**Current version:** 0.18.2  
+**Last updated:** 2026-12-25T08:01:53Z  
+
+---
+
+## [0.18.2] - 2026-12-25
+
+**PR:** #383  
+
+**New features**
+- Set headline and About in one go
+- Add languages to your profile
+- Link checks also answer the share picture
+- See the command for each profile task
+- The window closes itself when unused
+- Window pictures stay in your folder for a day
+
+**Bug fixes**
+- Success only after it is read back
+- Window pictures show your own parts only
+- Stops on languages other than English or Korean
+- Opens an entry by its exact name
+- Stops when the Korean font is missing
 
 ---
 
