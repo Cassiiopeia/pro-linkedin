@@ -23,7 +23,7 @@ Read when building or changing the profile. Flow and wording: `conversation.md`.
 **What `profile apply` does now (proven only on the local test site):** post, award, certificate, education and featured
 entries in one run, with a read-back and undo data per entry. Headline and About only from the approved list:
 `profile apply --approved` (preview, one yes) > `profile apply --confirm CODE`; `profile apply --undo` puts the old texts back (its own yes).
-**Headline and About run on the real site** after the yes. A box whose label is not recognised is taken only when exactly one holds the text read before. If it stops, nothing is saved: go on as `forms.md` says. Banner and Featured go in with `profile set` (`forms.md`).
+**Headline and About run on the real site** after the yes. A box whose label is not recognised is taken only when exactly one holds the text read before. If it stops, nothing is saved: go on as `forms.md` says. Banner, Featured and a whole set that includes the headline and About (the `featured preview` picture) go in with `profile set` (`forms.md`).
 
 Users mix up 소개 and 한 줄 소개. In questions and cards name the place: 헤드라인 is the one line under the name, 소개 is the longer text in the middle of the profile.
 

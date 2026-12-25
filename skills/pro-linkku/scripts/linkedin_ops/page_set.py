@@ -212,6 +212,38 @@ def set_banner_section(page, plan: dict, items: list[dict]) -> dict:
     return {}
 
 
+def set_text(page, plan: dict, item: dict) -> dict:
+    """Headline or About: fill, compare with the text shown before the yes, save once, read back"""
+    name = item["section"]
+    result = enter_profile_text(page, {**item["text_plan"], "base": plan["base"], "before_press": plan["before_press"]})
+    if result["code"] == "already_there":
+        return {"status": "already_there"}
+    if result["ok"]:
+        return {"status": "saved", "was": {name: result["before"]}}
+    if result["pressed"]:
+        return {"status": "unknown", "code": "result_unknown", "error": "the save button was pressed but the new text is not proven"}
+    raise StepFailed(result["code"], result.get("error") or {
+        "changed_since_preview": f"the {name} changed after it was shown; nothing was saved"}.get(result["code"], "nothing was saved"))
+
+
+def set_text_look(page, plan: dict, item: dict) -> dict:
+    """After an unproven save: only look. The new text is given as the known one, so anything else stops before Save"""
+    name = item["section"]
+    result = enter_profile_text(page, {**item["text_plan"], "base": plan["base"], "known": {name: item["values"][name]}})
+    if result["code"] == "already_there":
+        return {"status": "saved"}
+    return {"status": "unknown", "code": "entry_unknown", "error": "the last save of this text was not proven and the form does not show it"}
+
+
+def set_text_section(page, plan: dict, items: list[dict]) -> dict:
+    for item in items:
+        if item["status"] == "unknown":
+            plan["tell"](item["n"], seconds=0, **set_text_look(page, plan, item))
+        else:
+            set_item(page, plan, set_text, item, lambda: None)
+    return {}
+
+
 def form_set_all(page, plan: dict) -> dict:
     """The whole set. Stops only for a sign-in, a security check or the page-load ceiling; what is done stays stored"""
     refusal = member_refusal(page, plan)
@@ -228,7 +260,8 @@ def form_set_all(page, plan: dict) -> dict:
                 "list_way": plan["ways"].get(name, {}).get("list_way"), "order": plan["ways"].get(name, {}).get("order") or plan["sections"][name].get("order")}
         try:
             check_login(page)
-            sections[name] = (set_banner_section if name == "banner" else set_list_section)(page, part, items)
+            run_section = set_text_section if "text_plan" in items[0] else set_banner_section if name == "banner" else set_list_section
+            sections[name] = run_section(page, part, items)
         except StepFailed as failure:
             if failure.code in SET_STOP_CODES:
                 stop = {"code": failure.code, "error": str(failure), **({"next": failure.details["next"]} if failure.details.get("next") else {})}
