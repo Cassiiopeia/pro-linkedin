@@ -1,5 +1,5 @@
 {
- "_note": "One row per thing to enter: the command that does it and when it was last confirmed on the real site (null: not proven)",
+ "_note": "sections: per thing to enter, the command and when it was last confirmed on the real site (null: not proven). tasks: the command for each way of changing it (null: no command yet); tools/check.py verifies the names",
  "sections": {
   "headline": {"how": "headline-edit", "proven": null},
   "about": {"how": "about-edit", "proven": null},
@@ -19,5 +19,30 @@
   "comment": {"how": "comment", "proven": "2026-12-24"},
   "reply": {"how": "reply", "proven": "2026-12-24"},
   "delete_own": {"how": "post-delete", "proven": "2026-12-24"}
- }
+ },
+  "tasks": {
+    "headline": {"add": null, "change": "profile apply", "remove": null, "reorder": null},
+    "about": {"add": "profile apply", "change": "profile apply", "remove": "profile apply", "reorder": null},
+    "photo": {"add": "prepare photo", "change": "prepare photo", "remove": null, "reorder": null},
+    "banner": {"add": "profile set", "change": "profile set", "remove": null, "reorder": null},
+    "featured": {"add": "profile set", "change": "profile set", "remove": "form remove", "reorder": null},
+    "experience": {"add": "profile set", "change": "profile set", "remove": "form remove", "reorder": null},
+    "projects": {"add": "profile set", "change": "profile set", "remove": "form remove", "reorder": null},
+    "skills": {"add": "profile set", "change": "profile set", "remove": "form remove", "reorder": null},
+    "education": {"add": "profile set", "change": "profile set", "remove": "prepare education-delete", "reorder": null},
+    "certifications": {"add": "profile set", "change": "profile set", "remove": "prepare cert-delete", "reorder": null},
+    "awards": {"add": "profile set", "change": "profile set", "remove": "prepare award-delete", "reorder": null},
+    "languages": {"add": null, "change": null, "remove": null, "reorder": null},
+    "custom_url": {"add": null, "change": null, "remove": null, "reorder": null},
+    "post": {"add": "prepare post", "change": null, "remove": null, "reorder": null},
+    "post_edit": {"add": null, "change": "prepare post-edit", "remove": null, "reorder": null},
+    "comment": {"add": "prepare comment", "change": null, "remove": "prepare comment-delete", "reorder": null},
+    "reply": {"add": "prepare reply", "change": null, "remove": "prepare comment-delete", "reorder": null},
+    "delete_own": {"add": null, "change": null, "remove": "prepare post-delete", "reorder": null}
+  },
+  "reading": {
+    "own entries": "read",
+    "any page": "view",
+    "whole profile": "profile read"
+  }
 }

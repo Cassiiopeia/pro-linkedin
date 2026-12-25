@@ -179,8 +179,14 @@ def probe(page, plan: dict) -> dict:
     """Open each page and look for its first control without pressing anything"""
     rows = []
     for check in plan["checks"]:
-        page.goto(plan["base"] + check["url"], wait_until="domcontentloaded")
+        page.goto(form_address(plan, check["url"]), wait_until="domcontentloaded")
         check_login(page)
+        if check.get("is_form"):  # 양식: 주소가 열리고 칸이 보이는지만 (아무것도 누르지 않음)
+            is_open = form_wait_open(page)
+            rows.append({"action": check["action"], "ok": is_open,
+                         **({} if is_open else {"code": "form_not_open_yet", "candidates": [b["name"] for b in form_buttons(page)][:20]
+                                                if form_window(page) is not None else []})})
+            continue
         try:
             find_one(page, check["step"], wait=plan.get("wait", STEP_WAIT_SECONDS))
             rows.append({"action": check["action"], "ok": True})

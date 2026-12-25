@@ -13,7 +13,7 @@
 | What was confirmed on the real site, section by section | `actions` (`sections`: command and date, or `not proven`; the source is `linkedin_ops/proof.json`) |
 | See or change a limit | `limit show` (value, until when, what comes back, range, used) · `config set --key daily_limit --value 30 --until today --said "THEIR WORDS"` (`--until today`, `YYYY-MM-DD` or `"YYYY-MM-DD HH:MM"`; without it the value stays). Stored in `config.json` under `limits`; editing the file by hand works too |
 | How long things took | `history --times` (per command: median and longest seconds, output size) · `history` (changes in the last 24 hours against `daily_limit`, `page_loads_left`) |
-| Did the site change | `doctor --site` (looks, presses nothing) |
+| Did the site change | `doctor --site` (looks for the first control and opens each form that has an address; presses nothing; `not_checked` names the sections that open only by a button) |
 | How the network writes (off by default) | `config set --key audience --value on` → `audience run --limit 80` (kinds of post, topics, length; ads left out) |
 | Sources and backlog | `writing set --key sources --value github,sessions` → `topics refresh` → `topics list` |
 | Tell a fact | `topics add --title "..." --category milestone` |
