@@ -8,6 +8,7 @@ FORM_EMPTY_LIST_SECONDS = 6
 FORM_EMPTY_WINDOW_LOOKS = 15
 FORM_EMPTY_WORDS = re.compile(r"nothing to see for now|items you add will appear here", re.IGNORECASE)
 FORM_ROW_CHARS = 160
+FORM_FIELD_PREFIXES = re.compile(r"^(issued by|발행처|발행 기관|발행|발급 기관|수여 기관)\s*:?\s+", re.IGNORECASE)
 FORM_ROWS_SCRIPT = """() => {
   const controls = [...(document.querySelector('main') || document.body).querySelectorAll('a, button')].filter(e => {
     const form = (e.getAttribute('href') || '').match(/\\/edit\\/forms\\/([^/?]+)/);
@@ -73,12 +74,18 @@ def form_count_title(page, title: str) -> int:
     return form_titles(page).count(title) or form_page_lines(page).count(title)
 
 
+def form_row_fields(text: str) -> set[str]:
+    """The whole fields of one row: its lines, and the parts LinkedIn joins with a dot or a comma"""
+    parts = [part for line in text.split(" | ") for part in [line, *re.split(r" · |, ", line)]]
+    return {normalize(FORM_FIELD_PREFIXES.sub("", part.strip())).casefold() for part in parts}
+
+
 def form_count_entry(page, section: dict, values: dict) -> int:
     """How many entries are this one: the same title, or the values of same_as in one entry (one title at two companies is two entries)"""
     wanted = [normalize(str(values[role])).casefold() for role in section.get("same_as", []) if values.get(role)]
     if len(wanted) < 2:
         return form_count_title(page, normalize(str(values[section["main_role"]])))
-    return len([row for row in page.evaluate(FORM_ROWS_SCRIPT) if all(text in normalize(row["text"]).casefold() for text in wanted)])
+    return len([row for row in page.evaluate(FORM_ROWS_SCRIPT) if set(wanted) <= form_row_fields(row["text"])])
 
 
 def form_count_before(plan: dict, title: str) -> int:

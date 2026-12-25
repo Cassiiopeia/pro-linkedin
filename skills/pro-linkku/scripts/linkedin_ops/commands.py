@@ -32,15 +32,25 @@ def _engine_plan(draft: dict, mode: str) -> dict:
             "expected_account": store.settings()["expected_account"] if mode == "fill" else None}
 
 
-def loosened_safety(key: str, raw: str | None) -> str | None:
+def loosened_safety(key: str, raw: str | None, until: str | None = None) -> str | None:
     """계정 보호가 약해지는 설정 변경의 설명 (limits 표의 값을 느슨하게, 쓰는 계정 바꾸기), 그 외는 None"""
     now = store.settings()
     if key in limits.TABLE:
         limit = limits.TABLE[key]
         states, _ = store.limit_states()
         after = limit.default if raw is None else store.parse_setting(key, raw)
-        if limit.is_yes_needed and limits.is_looser(key, states[key]["value"], after):
-            return f"{limit.label_ko} {limits.number(limit, states[key]['value'])} > {limits.number(limit, after)}"
+        value, ends, then = states[key]["value"], states[key]["until"], states[key]["before"]
+        change = f"{limit.label_ko} {limits.number(limit, value)} > {limits.number(limit, after)}"
+        if limit.is_yes_needed and limits.is_looser(key, value, after):
+            return change
+        # 기한부로 풀어 둔 값: 기한을 늘리거나 없애면 더 오래 풀림
+        if limit.is_yes_needed and ends and limits.is_looser(key, limit.default if then is None else then, after):
+            try:
+                new_end = limits.parse_until(until) if until else None
+            except ValueError:
+                return None  # (잘못된 날짜는 저장 단계에서 거절)
+            if new_end is None or new_end > ends.replace(" ", "T"):
+                return f"{change}, 기한 {ends} > {new_end or '없음'}"
         return None
     after = store.parse_setting(key, raw) if raw is not None else ""
     if key == "expected_account" and now[key] and after != now[key]:
@@ -58,7 +68,7 @@ def config_command(args) -> dict:
     if args.action == "set" and args.value is None:
         return {"ok": False, "code": "bad_args", "error": "config set needs --value"}
     until = args.until if args.action == "set" else None
-    loosened, said = loosened_safety(args.key, args.value if args.action == "set" else None), (args.said or "").strip()
+    loosened, said = loosened_safety(args.key, args.value if args.action == "set" else None, until), (args.said or "").strip()
     if loosened and until:
         loosened += f" ({until}까지)"
     if loosened and not said:
@@ -378,6 +388,11 @@ def submit_command(args) -> dict:
         realtest.record_deleted(draft)
     if unknown:
         return unknown
+    if (result.get("post_check") or {}).get("text") == "differs":  # 올라갔지만 승인한 글과 다름: 됐다고 하지 않음
+        return {"ok": False, "code": "published_differs", "error": "it was published, but the text read back is not the approved one",
+                "screenshot": result.get("screenshot"), "draft": draft["id"], "page_loads": result.get("page_loads", 0),
+                **{key: result[key] for key in ("post_url", "post_check") if key in result},
+                "next": "do not publish again; tell the user to look at the post; post-edit changes it after a new yes"}
     pending = {"next": "the new post is not in your list yet: run `read posts` in a few minutes for its address; "
                        "do not publish it again"} if result.get("is_post_url_pending") else {}
     return {**pending, "summary": PICTURE_SUMMARIES[result.get("picture")].replace("picture", "video" if draft.get("video") else "picture"), "screenshot": result.get("screenshot"), "draft": draft["id"],

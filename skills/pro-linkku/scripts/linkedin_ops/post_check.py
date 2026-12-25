@@ -13,7 +13,7 @@ def _squeeze(text: str) -> str:
 
 def _is_text_there(wanted: str, shown: str) -> bool:
     """Every part between links, in order (LinkedIn rewrites the links themselves)"""
-    shown, start = _squeeze(shown), 0
+    shown, start = _squeeze(shown).replace("hashtag#", "#"), 0  # (글 화면은 해시태그 앞에 "hashtag" 를 읽어 줌)
     for part in filter(None, (_squeeze(part) for part in URL_PATTERN.split(wanted))):
         found = shown.find(part, start)
         if found < 0:
