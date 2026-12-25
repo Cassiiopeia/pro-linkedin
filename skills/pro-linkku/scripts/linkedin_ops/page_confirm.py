@@ -95,13 +95,15 @@ POST_LIST_WAIT_MILLISECONDS = 20_000
 
 
 LINK_CARD_SECONDS = 10
+# LinkedIn 은 http 없는 주소(example.org)에도 카드를 붙임
+BARE_DOMAIN = re.compile(r"(?<![@\w.-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?![\w-])", re.IGNORECASE)
 
 
 def link_card_state(page, plan: dict, wanted: str | None = None) -> str | None:
     """A post with a link and no media: "attached" only when a known card area is seen in the composer, "not_seen"
     after waiting, "not_checked" while recipes.json names no card area. None when no link card is expected"""
     text = plan["values"].get(plan.get("editor_param") or "", "")
-    if plan.get("link_card") is None or plan.get("image") or plan.get("images") or plan.get("video") or not LINK_IN_TEXT.search(text):
+    if plan.get("link_card") is None or plan.get("image") or plan.get("images") or plan.get("video") or not (LINK_IN_TEXT.search(text) or BARE_DOMAIN.search(text)):
         return None
     selectors = plan["link_card"].get("selectors") or []
     if not selectors:

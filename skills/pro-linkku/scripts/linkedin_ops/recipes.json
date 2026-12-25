@@ -41,7 +41,7 @@
       ],
       "final": {"id": "final", "role": "button", "names": ["Post", "게시", "게시물"]},
       "success": {"kind": "new_text", "param": "text"},
-      "link_card": {"selectors": []}
+      "link_card": {"selectors": ["[role=listitem][componentkey^='update-card-focus']"]}
     },
     "comment": {
       "summary": "Comment on a post",
