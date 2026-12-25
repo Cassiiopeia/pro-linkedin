@@ -17,6 +17,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 from linkedin_ops import security_check
 
 FIELD_ATTRIBUTE = "data-pl-field"
+SEEN_ATTRIBUTE = "data-pl-seen"
 UPLOAD_ATTRIBUTE = "data-pl-upload"
 VIDEO_WAIT_SECONDS = 180  # 큰 파일의 미리보기까지
 COUNT_ATTRIBUTE = "data-pl-count"  # fill 때 붙어 있던 그림 수
@@ -251,6 +252,17 @@ def check_protection(page) -> None:
                          url_path=address.path)
 
 
+KNOWN_LANGUAGES = ("en", "ko")
+
+
+def check_language(page) -> None:
+    """The words that guard a change (the network switch, delete and send buttons) exist in English and Korean only"""
+    language = page.evaluate("() => document.documentElement.lang || ''").split("-")[0].lower()
+    if language and language not in KNOWN_LANGUAGES:
+        raise StepFailed("unsupported_language", f"LinkedIn is shown in {language!r}, not English or Korean; nothing was entered or pressed",
+                         next="ask the user to set LinkedIn's display language to English or Korean, then the same command again")
+
+
 def check_login(page) -> None:
     check_protection(page)
     path = urlsplit(page.url).path
@@ -335,17 +347,60 @@ UNMASK_SCRIPT = """() => document.querySelectorAll('[data-pl-mask]').forEach(el 
   el.style.visibility = el.getAttribute('data-pl-mask'); el.removeAttribute('data-pl-mask'); })"""
 
 
+# 캡처에 다른 사람이 들어가지 않게: 메시지 창과 옆 칸은 찍는 동안 가림
+HIDE_OTHERS_SCRIPT = """() => { const style = document.createElement('style'); style.setAttribute('data-pl-hide', '1');
+  style.textContent = '.msg-overlay-container, [class*=msg-overlay], #msg-overlay, aside { visibility: hidden !important }';
+  document.head.appendChild(style); }"""
+SHOW_OTHERS_SCRIPT = """() => document.querySelectorAll('style[data-pl-hide]').forEach(e => e.remove())"""
+
+
+def capture_target(page, plan: dict):
+    """What a picture may show: the open dialog, an own form or list page, the own top card, or the own box or comment
+    just typed. Anything else (the feed, a post page with other people) gives no picture"""
+    shown = visible(page.locator(DIALOG_SELECTOR))
+    if shown:
+        return shown[-1]
+    path = urlsplit(page.url).path
+    if "/edit/" in path or "/details/" in path:
+        places = [page.locator("main"), page.locator("form")]
+    elif re.match(r"^/in/[^/]+/?$", path):
+        places = [page.locator("main section")]
+    else:
+        typed = page.locator(f"[{FIELD_ATTRIBUTE}]")
+        places = [typed.locator("xpath=ancestor::form[1]")]
+        success = plan.get("success") or {}
+        # 글자가 아직 칸에 있으면 그 칸만 (같은 말을 한 남의 댓글이 잡히지 않게), 비었으면 새로 생긴 댓글
+        if success.get("kind") == "new_text" and success.get("selectors") and not any(normalize(read_value(box)) for box in visible(typed)):
+            words = normalize(plan["values"][success["param"]])[:EVIDENCE_CHARS]
+            new = ", ".join(f"{selector}:not([{SEEN_ATTRIBUTE}])" for selector in success["selectors"])
+            places.insert(0, page.locator(new).filter(has_text=words))
+    for place in places:
+        found = visible(place)
+        if found:  # (답글은 바깥 칸에도 그 말이 있음: 마지막이 가장 안쪽)
+            return found[-1]
+    return None
+
+
+def mark_seen(page, plan: dict) -> None:
+    """Comments already on the page before the press are never the one just written"""
+    for selector in (plan.get("success") or {}).get("selectors") or []:
+        page.locator(selector).evaluate_all("(all, a) => all.forEach(e => e.setAttribute(a, '1'))", SEEN_ATTRIBUTE)
+
+
 def screenshot(page, plan: dict) -> str | None:
     if not plan.get("screenshot"):
         return None
-    if plan.get("mask_words") is None:
-        page.screenshot(path=plan["screenshot"])
-    else:
-        page.evaluate(MASK_SCRIPT, plan["mask_words"])
-        try:
-            page.screenshot(path=plan["screenshot"])
-        finally:
-            page.evaluate(UNMASK_SCRIPT)
+    target = capture_target(page, plan)
+    if target is None:
+        return None
+    page.evaluate(HIDE_OTHERS_SCRIPT)
+    try:
+        if plan.get("mask_words") is not None:
+            page.evaluate(MASK_SCRIPT, plan["mask_words"])
+        target.screenshot(path=plan["screenshot"])
+    finally:
+        page.evaluate(UNMASK_SCRIPT)
+        page.evaluate(SHOW_OTHERS_SCRIPT)
     return plan["screenshot"]
 
 
@@ -354,6 +409,7 @@ def fill(page, plan: dict) -> dict:
     page.on("filechooser", lambda chooser: None)
     page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
     check_login(page)
+    check_language(page)
     if page_key(page.url) != page_key(plan["url"]) and not is_other_form_address(page.url, plan):
         raise StepFailed("wrong_page", "the site opened a different page", url_path=urlsplit(page.url).path)
     state = {"matched": {}}
@@ -406,6 +462,7 @@ def read_back(page, plan: dict, confirmed: bool, known_ids: set[str] | None = No
 def submit(page, plan: dict) -> dict:
     """One press of the final button. `pressed` tells the caller whether anything may have been sent"""
     check_login(page)
+    check_language(page)
     stamp = page.evaluate("(a) => document.body.getAttribute(a)", STAMP_ATTRIBUTE)
     if stamp != plan["stamp"] or page_key(page.url) != page_key(plan["filled_path"]):
         raise StepFailed("page_changed", "the window no longer holds this draft; nothing was pressed")
@@ -430,6 +487,7 @@ def submit(page, plan: dict) -> dict:
     if not button.is_enabled():
         raise StepFailed("button_disabled", "the send button is disabled; nothing was pressed")
     page.evaluate("(a) => document.body.removeAttribute(a)", STAMP_ATTRIBUTE)
+    mark_seen(page, plan)
     if known_ids is not None:
         plan["answered_ids"] = watch_new_ids(page, known_ids)
     try:

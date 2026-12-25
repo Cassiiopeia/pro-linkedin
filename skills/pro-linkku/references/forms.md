@@ -29,7 +29,8 @@ The old banner back: `form undo`; after a new yes, `form save --confirm CODE`.
 
 The open window keeps LinkedIn's form between calls; the answers hold its fields and buttons as text, so judge from that.
 `form open SECTION [--file PICTURE]` > `form fill --values -` > show `preview`, one yes > `form save --confirm CODE`. `proof` says what was seen.
-A picture comes only when a step needs a look; it is for the user's chat.
+A picture comes only when a step needs a look; it is for the user's chat. It holds only the form, dialog or own entry,
+so an answer may have none. `--entry` takes the id or the exact name of one entry, never part of a name.
 
 ## When a step stops
 

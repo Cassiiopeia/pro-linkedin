@@ -128,15 +128,6 @@ def form_save_button(page, plan: dict) -> dict | None:
     return submits[0] if len(submits) == 1 and not plan.get("button") else None
 
 
-def form_picture(page, plan: dict) -> str | None:
-    """Picture of the form window; with words to hide the masked whole view"""
-    window = form_window(page)
-    if window is None or plan.get("mask_words") is not None:
-        return screenshot(page, plan)
-    window.screenshot(path=plan["screenshot"])
-    return plan["screenshot"]
-
-
 def form_title(page) -> str:
     headings = visible(scope_of(page).locator("h1, h2, h3"))
     return " ".join(headings[0].inner_text().split())[:80] if headings else ""

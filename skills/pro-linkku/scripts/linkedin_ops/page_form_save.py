@@ -58,7 +58,7 @@ def form_fill(page, plan: dict) -> dict:
     empty = [f["label"] for f in state["fields"] if f.get("required") and f["value"] in ("", False) and f["kind"] not in ("file", "radio")]
     return {"ok": True, **state, "shown": values, "picked": picked, "problems": problems, "notes": notes,
             "required_empty": empty, "switched_off": turned_off, "notices_on": still_on, "notices_allowed": plan["notices_allowed"],
-            **({"screenshot": form_picture(page, plan)} if problems or state["complaints"] else {})}
+            **({"screenshot": screenshot(page, plan)} if problems or state["complaints"] else {})}
 
 
 def form_press(page, plan: dict) -> dict:
@@ -104,7 +104,7 @@ def form_press(page, plan: dict) -> dict:
     is_open = form_is_open(page)
     if is_open:
         form_quiet_notices(page, plan["notices_allowed"])
-    return {"ok": True, "is_form_open": is_open, **form_state(page, plan), **({} if plan.get("press") else {"screenshot": form_picture(page, plan)})}
+    return {"ok": True, "is_form_open": is_open, **form_state(page, plan), **({} if plan.get("press") else {"screenshot": screenshot(page, plan)})}
 
 
 def form_mark_window(page) -> list[str]:
@@ -228,7 +228,7 @@ def form_save(page, plan: dict) -> dict:
         if outcome == "complained":
             page.locator(f"[{FORM_WINDOW_ATTRIBUTE}]").evaluate_all("(all, a) => all.forEach(e => e.removeAttribute(a))", FORM_WINDOW_ATTRIBUTE)
             return {"ok": True, "pressed": True, "outcome": "complained", **form_state(page, plan), "complaints": new_complaints,
-                    "screenshot": form_picture(page, plan)}
+                    "screenshot": screenshot(page, plan)}
         form_wait_saving(page)
         if plan.get("is_read_back_later") and outcome == "closed":
             return {"ok": True, "pressed": True, "outcome": "closed"}
@@ -236,7 +236,7 @@ def form_save(page, plan: dict) -> dict:
         next_window = outcome == "closed" and not proof["is_read_back"] and form_window(page) is not None
         return {"ok": True, "pressed": True, "outcome": "another_window" if next_window else outcome, **proof,
                 **(form_state(page, plan) if next_window else {}),
-                **({} if proof["is_read_back"] else {"screenshot": form_picture(page, plan)})}
+                **({} if proof["is_read_back"] else {"screenshot": screenshot(page, plan)})}
     except Exception as error:  # (누른 뒤의 어떤 오류도 다시 누르는 이유가 되지 않음)
         code = getattr(error, "code", type(error).__name__)
         return {"ok": True, "pressed": True, "outcome": "unknown", "is_read_back": False, "reason": code,
@@ -248,6 +248,7 @@ FORM_STEPS = {"form-open": form_open, "form-fill": form_fill, "form-press": form
 
 def run_form(page, plan: dict) -> dict:
     try:
+        check_language(page)  # (열려 있는 화면에서 이어 채우고 누르는 단계)
         return FORM_STEPS[plan["mode"]](page, plan)
     except StepFailed as failure:
         return {"ok": False, "code": failure.code, "error": str(failure), "pressed": False, **failure.details}

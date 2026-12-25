@@ -11,7 +11,7 @@ def set_failure(page, plan: dict, code: str, error: str, details: dict) -> dict:
     state = form_state(page, plan)
     return {"status": "failed", "code": code, "error": error, "labels": [field["label"] for field in state["fields"]][:20], "buttons": state["buttons"][:20],
             **{name: details[name] for name in ("missing", "complaints", "role", "shown_value", "offered", "suggestions") if details.get(name)},
-            "screenshot": form_picture(page, {**plan, "screenshot": plan["screenshot"].replace(".png", f"-{plan['n']}.png")})}
+            "screenshot": screenshot(page, {**plan, "screenshot": plan["screenshot"].replace(".png", f"-{plan['n']}.png")})}
 
 
 def set_try(page, plan: dict, work, item: dict) -> dict:
