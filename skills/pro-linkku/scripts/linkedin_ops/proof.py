@@ -11,5 +11,9 @@ def sections() -> dict:
     return json.loads(PROOF_PATH.read_text(encoding="utf-8"))["sections"]
 
 
+def tasks() -> dict:
+    return json.loads(PROOF_PATH.read_text(encoding="utf-8"))["tasks"]
+
+
 def is_proven(name: str) -> bool:
     return bool(sections().get(name, {}).get("proven"))

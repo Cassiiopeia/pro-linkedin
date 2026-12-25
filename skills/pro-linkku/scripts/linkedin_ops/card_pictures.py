@@ -27,11 +27,21 @@ def _tags(text: str) -> list[dict]:
 
 def _page(url: str) -> tuple[list[dict], str]:
     body, final = projects_shots.open_url(url, PAGE_BYTES)
-    return _tags(body.decode("utf-8", "replace")), final
+    return read_tags(body), final
 
 
 def _meta(tags: list[dict], name: str) -> str:
     return next((t.get("content", "") for t in tags if name in (t.get("property"), t.get("name"))), "")
+
+
+def page_picture(tags: list[dict], address: str) -> str:
+    """The page's share image (og:image) as a full address; empty when it names none"""
+    picture = _meta(tags, "og:image")
+    return urljoin(address, picture) if picture else ""
+
+
+def read_tags(body: bytes) -> list[dict]:
+    return _tags(body.decode("utf-8", "replace"))
 
 
 def share_picture(link: str, language: str) -> tuple[str | None, str]:
@@ -45,8 +55,7 @@ def share_picture(link: str, language: str) -> tuple[str | None, str]:
                 tags, final = localized, address
         except OSError:
             pass
-    picture = _meta(tags, "og:image")
-    return (urljoin(final, picture) if picture else None), (_meta(tags, "og:site_name") or _meta(tags, "og:title"))
+    return page_picture(tags, final) or None, (_meta(tags, "og:site_name") or _meta(tags, "og:title"))
 
 
 def _download(url: str, folder: Path) -> Path:

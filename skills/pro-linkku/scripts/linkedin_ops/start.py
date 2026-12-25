@@ -58,6 +58,9 @@ def update_entries(entries: list[dict], is_removed: bool = False) -> None:
         if section == "banner":
             snapshot["has_custom_banner"] = True
             continue
+        if section in ("headline", "about"):
+            snapshot[section] = values.get(section, "")
+            continue
         if section == "certificates":  # 사본에는 개수만 있음
             step = -1 if is_removed else 0 if entry.get("change") else 1
             snapshot["certification_count"] = max(0, snapshot.get("certification_count", 0) + step)

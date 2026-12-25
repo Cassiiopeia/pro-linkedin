@@ -85,6 +85,18 @@
         "associated_with": "associated with|(관련|연관|연결)"
       }
     },
+    "languages": {
+      "title": "Languages",
+      "list": "/in/me/details/languages/",
+      "forms": ["/in/me/details/languages/edit/forms/new/"],
+      "opener": ["add (an? )?(new )?language|(?<!프로필 )언어.{0,4}추가"],
+      "add_line": "^languages?$|^언어$",
+      "main_role": "name",
+      "roles": {
+        "name": "^language$|^(언어|언어 이름)$",
+        "proficiency": "proficiency|숙련|구사 ?(수준|능력)"
+      }
+    },
     "education": {
       "title": "Education",
       "list": "/in/me/details/education/",

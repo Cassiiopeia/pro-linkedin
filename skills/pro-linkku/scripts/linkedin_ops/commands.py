@@ -129,22 +129,32 @@ def missing_credential() -> dict | None:
 
 
 def site_check() -> dict:
-    """Look for the first control of each page on the live site; nothing is pressed"""
+    """Look for the first control of each page, and open each form that has its own address; nothing is pressed"""
+    from linkedin_ops import form_session  # (form_session 이 이 모듈을 가져옴)
+    account = store.settings()["expected_account"]
     checks = []
     for name in ("post", "photo", "award-add", "cert-add"):
         recipe = recipes.load(name)
         step = dict(next(s for s in recipe["steps"] if s["do"] in ("click", "fill")))
         checks.append({"action": name, "url": recipe["url"], "step": step})
+    forms = {name: section.get("forms") or [] for name, section in form_session.sections()["sections"].items()}
+    # 양식 주소는 본인 주소 이름이 있어야 열림
+    if account:
+        checks += [{"action": name, "url": recipes.load(name)["url"], "is_form": True} for name in ("headline-edit", "about-edit")]
+        checks += [{"action": f"form {name}", "url": paths_of[0], "is_form": True} for name, paths_of in forms.items() if paths_of]
+    not_checked = [f"form {name}" for name, paths_of in forms.items() if not paths_of or not account]
     with store.single_action_lock():
-        result = browser.run_engine({"mode": "probe", "checks": checks}, timeout=300)
+        result = browser.run_engine({"mode": "probe", "checks": checks, "expected_account": account}, timeout=300)
     if not result.get("ok"):
         return result
     broken = [row["action"] for row in result["checks"] if not row["ok"]]
     if broken:
-        return {"ok": False, "code": "selector_drift", "checks": result["checks"],
+        return {"ok": False, "code": "selector_drift", "checks": result["checks"], "not_checked": not_checked,
                 "error": f"the site changed for: {', '.join(broken)}",
-                "next": "pick the new label from candidates and save it with `override <action> --step S --names L`"}
-    return {"checks": result["checks"], "summary": "every checked control was found"}
+                "next": "a control: pick the new label from candidates and save it with `override <action> --step S --names L`; "
+                        "a form that did not open: `form open SECTION` and choose from its buttons"}
+    return {"checks": result["checks"], "not_checked": not_checked, "summary": "every checked control and form was found",
+            **({} if account else {"next": "no account is saved, so no form address was opened: profile read, then the same command"})}
 
 
 def login_command(args) -> dict:
@@ -224,7 +234,8 @@ def actions_command(args) -> dict:
                      "last_filled_here": seen.get(name, {}).get("last_fill"),
                      "last_submitted_here": seen.get(name, {}).get("last_submit")})
     reads = json.loads(recipes.RECIPES_PATH.read_text(encoding="utf-8"))["reads"]
-    table = [{"section": name, **row, "proven": row["proven"] or "not proven"} for name, row in proof.sections().items()]
+    table = [{"section": name, **row, "proven": row["proven"] or "not proven", "tasks": proof.tasks().get(name, {})}
+             for name, row in proof.sections().items()]
     return {"actions": rows, "reads": [name for name in reads if name not in INTERNAL_READS], "sections": table, "next": "show <action>"}
 
 

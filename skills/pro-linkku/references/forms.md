@@ -4,10 +4,11 @@
 
 1. `featured preview --input set.json` makes one picture of the set (`profile.md`), or `profile set --plan FILE` takes
    `{"entries": [{"section": "banner", "values": {"image"}}, {"section": "featured", "values": {"title", "description", "url", "image"}}]}`
-   (first card = leftmost), plus skills (`name`), experience (`title, company, start_date "2024-03", end_date, location, employment_type,
+   (first card = leftmost), plus skills (`name`), languages (`name, proficiency`), experience (`title, company, start_date "2024-03", end_date, location, employment_type,
    description`), projects (`name, description, start_date, end_date`), education (`school, degree, field_of_study, start_year, end_year,
    grade, activities, description`), certificates (`name, organization, month, year, expiry_month, expiry_year, credential_id, url`),
-   awards (`title, issuer, month, year, description`). Without an end date the entry stands as current. Both answer the code of the whole set. Show everything, one yes.
+   awards (`title, issuer, month, year, description`), headline and About (`{"section": "headline", "values": {"headline"}}`, the same
+   with `about`, or the `headline` and `about` keys of the `featured preview` input). Without an end date the entry stands as current. Both answer the code of the whole set. Show everything, one yes.
 2. `profile set --confirm CODE`, in the background, once. It enters every item in one window, tries a failed one again by itself,
    goes on with the rest and reads each section back. No command between the items.
 3. The answer: `done`, `not_done` with the reason, `is_in_order`. Tell the user that, in one message. Fields in `not_read_back` were typed

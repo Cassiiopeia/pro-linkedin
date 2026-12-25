@@ -29,7 +29,7 @@ The person often does not know what a profile can hold. You find out and propose
 | Headline, About | the direction and TWO versions that leave a different thing in mind (one when the facts support only one), which one you would pick and why in one sentence |
 | Tech stack | skills proven by real projects, top ones first, each with where you saw it; what you would take off, as its own question |
 | Awards, certificates | the ones found in READMEs, files or photos, with where |
-| Links | GitHub, live site, store page, blog, slides. Open each before proposing it (leave out one that does not open); say in one sentence what a visitor sees there |
+| Links | GitHub, live site, store page, blog, slides. Open each before proposing it with `links check --url` (leave out one that does not open; it answers the title and the share picture); say in one sentence what a visitor sees there |
 | Experience, projects | what was made, for whom, what changed; ask for what only they know |
 | Banner | from a real screen of theirs; send the picture |
 | One post | only if something worth telling happened |

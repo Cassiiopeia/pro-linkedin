@@ -7,11 +7,14 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, form_session, history, paths, realtest, recipes, set_plan, start, store
+from linkedin_ops import browser, form_session, history, paths, realtest, recipes, set_plan, start, store, text_entry
+from linkedin_ops.profile_apply_approved import TEXT_SECTIONS
 
 VALUE_NAMES = {"link": "url", "picture": "image", "issuing_organization": "organization"}  # 다른 명령의 이름 > 계획의 이름
 DONE = ("saved", "already_there")
 WAIT_STEP_SECONDS = 5
+# 양식 도구가 아니라 글 한 칸을 바꾸는 섹션 (값 이름 = 섹션 이름)
+TEXTS = {name: {"title": name.capitalize(), "main_role": name, "roles": {name: ""}} for name in TEXT_SECTIONS}
 
 
 def _state_path() -> Path:
@@ -20,7 +23,17 @@ def _state_path() -> Path:
 
 def _sections() -> dict:
     """Sections this command enters"""
-    return {name: recipe for name, recipe in form_session.sections()["sections"].items() if "roles" in recipe or name == "banner"}
+    forms = {name: recipe for name, recipe in form_session.sections()["sections"].items() if "roles" in recipe or name == "banner"}
+    return {**TEXTS, **forms}
+
+
+def _text_problem(section: str, values: dict, before) -> str | None:
+    """Headline or About: the same length and field rules as `prepare`, before anything is shown"""
+    try:
+        text_entry.plan(TEXT_SECTIONS[section][0], values.get(section, ""), (before or {}).get(section))
+    except ValueError as error:
+        return str(error)
+    return None
 
 
 def _rows(raw) -> list[dict]:
@@ -28,6 +41,7 @@ def _rows(raw) -> list[dict]:
     if isinstance(raw, list):
         return raw
     rows = [{"section": "banner", "values": {"image": raw["banner"]["image"]}}] if raw.get("banner") else []
+    rows += [{"section": name, "values": {name: raw[name]}} for name in TEXT_SECTIONS if raw.get(name)]
     rows += [{"section": "featured", "values": {name: value for name, value in card.items() if name in ("title", "description", "link", "url", "image", "picture")}}
              for card in raw.get("cards", [])]
     return rows + raw.get("entries", [])
@@ -56,6 +70,14 @@ def _checked(rows: list[dict]) -> tuple[list[dict], list[str]]:
         recipe = _sections().get(row.get("section"))
         if recipe is None:
             problems.append(f"{n}: section {row.get('section')!r} is not entered here; known: {', '.join(_sections())}")
+            continue
+        if row["section"] in TEXTS:
+            name, values = row["section"], row.get("values", {})
+            problem = _text_problem(name, values, row.get("before"))
+            problems += [f"{n}: {problem}"] if problem else []
+            problems += [f"{n}: {name} is in the set twice"] if (name,) in seen else []
+            seen.add((name,))
+            entries.append({**{key: row[key] for key in ("action", "before") if key in row}, "section": name, "values": values})
             continue
         roles, main_role = recipe.get("roles", {}), recipe.get("main_role", "image")
         values = _plain_values(row["values"], roles)
@@ -135,8 +157,8 @@ def _is_counted(state: dict) -> bool:
 
 
 def _name(entry: dict, recipe: dict) -> str:
-    if entry["section"] == "banner":
-        return "Banner"
+    if entry["section"] in TEXTS or entry["section"] == "banner":
+        return recipe.get("title", "Banner")
     title = " ".join(str(entry["values"].get(recipe["main_role"], entry.get("change"))).split())
     return f"{recipe['title']}: " + (f"{entry['change']} > {title}" if entry.get("change") not in (None, title) else title)
 
@@ -196,6 +218,10 @@ def run(confirm: str | None, is_resume: bool, names: dict, retry: int | None) ->
         if entry["n"] == retry and entry["status"] == "unknown":
             entry["status"] = "pending"
     todo = [{**entry, "names": names.get(entry["section"]), "known_banner_key": _known_banner(entry)} for entry in state["entries"] if entry["status"] not in DONE]
+    for entry in todo:
+        if entry["section"] in TEXTS:
+            entry["text_plan"] = text_entry.plan(TEXT_SECTIONS[entry["section"]][0], entry["values"][entry["section"]],
+                                                 entry.get("before", {}).get(entry["section"]))
     if not todo:
         return _already_run(state, recipes_of)
     refused = None if _is_counted(state) else _wait_for_pace()
@@ -203,7 +229,8 @@ def run(confirm: str | None, is_resume: bool, names: dict, retry: int | None) ->
         return refused
     started, tell = time.time(), _teller(state, recipes_of)
     store.write_json(_state_path(), state)
-    session = {"id": f"set-{state['code']}", "section": todo[0]["section"]}
+    # (글 섹션은 양식 정의가 없음: 창을 여는 계획은 양식이 있는 섹션으로)
+    session = {"id": f"set-{state['code']}", "section": next((e["section"] for e in todo if e["section"] not in TEXTS), "banner")}
     kept = paths.work_dir("form", f"banner-{state['code']}")
     by_number = {entry["n"]: entry for entry in state["entries"]}
     result = form_session.run_plan(form_session.engine_plan(
@@ -285,6 +312,12 @@ def undo() -> dict:
     state, rows = store.read_json(_state_path(), {}), []
     for entry in state.get("entries", []):
         was = entry.get("was") or {}
+        if entry["section"] in TEXTS:
+            # (전에 비어 있던 headline 은 되돌릴 수 없음: LinkedIn 이 빈 헤드라인을 받지 않음)
+            old = was.get(entry["section"])
+            if entry["status"] == "saved" and old is not None and not _text_problem(entry["section"], {entry["section"]: old}, None):
+                rows.append({"section": entry["section"], "values": {entry["section"]: old}, "before": entry["values"]})
+            continue
         values = {name: value for name, value in was.items() if value not in (None, "")}  # (False 는 값)
         empty = [name for name, value in was.items() if value == ""]
         if entry["status"] == "saved" and was:

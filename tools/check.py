@@ -38,6 +38,21 @@ for path in sorted((ROOT / "skills/pro-linkku/scripts/linkedin_ops").glob("page_
         if name in page_names:
             problems.append(f"name defined twice in the joined page engine: {name} ({page_names[name]}, {path.name})")
         page_names[name] = path.name
+# 작업표(proof.json): 양식 섹션과 동작이 빠지지 않았고, 적힌 명령이 실제로 있는지
+OPS = ROOT / "skills/pro-linkku/scripts/linkedin_ops"
+proof, forms, actions = (json.loads((OPS / name).read_text(encoding="utf-8")) for name in ("proof.json", "form_sections.json", "recipes.json"))
+commands = set(re.findall(r'add\("([a-z-]+)", ', (OPS.parent / "linkedin_cli.py").read_text(encoding="utf-8")))
+listed = [command for row in proof["tasks"].values() for command in row.values() if command] + list(proof["reading"].values())
+for command in listed:
+    name, _, argument = command.partition(" ")
+    if name not in commands or (name == "prepare" and argument not in actions["actions"]):
+        problems.append(f"task table names an unknown command: {command}")
+FORM_ROWS = {"certificates": "certifications"}
+for name in forms["sections"]:
+    if FORM_ROWS.get(name, name) not in proof["tasks"]:
+        problems.append(f"task table has no row for the form section: {name}")
+if set(proof["sections"]) != set(proof["tasks"]):
+    problems.append(f"task table and proof rows differ: {sorted(set(proof['sections']) ^ set(proof['tasks']))}")
 # 문서의 상대 링크가 실제 파일을 가리키는지 (웹 주소, 문서 안 위치, 코드 블록은 제외)
 CODE_SPAN = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 LINK = re.compile(r"\]\((?![a-z]+:|#)([^)\s#]+)|(?:src|href)=\"(?![a-z]+:|#)([^\"#]+)\"")
