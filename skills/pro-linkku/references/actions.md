@@ -46,7 +46,8 @@ person asks. When they pick one you advised against, use it, without a second re
 One video: `"video": "FILE"` instead of `image`/`images` (MP4, MOV, WEBM or MKV, up to 100 MB; not together with pictures).
 `prepare` reads length and size and returns `first_frame`: attach that picture with the preview, plus file name, length and size.
 LinkedIn uploads it only after the press, so `submit` can take minutes for a large file: say so before it, run it in the background
-and leave the window open. LinkedIn does not state a length limit; when it refuses the file, `fill` returns its own words.
+and leave the window open (it stays while a command runs). Without a command the window closes by itself after 10 minutes
+(30 while a sign-in or check is showing); a filled form that was not submitted is then gone: `fill` again. LinkedIn does not state a length limit; when it refuses the file, `fill` returns its own words.
 
 After `submit`, `post_check` is the post's own page against the draft: tell the user `post_url` and what was checked
 (text, number of pictures, order, audience; for a video whether it is there). `differs` or `not_checked`: say which, do not ask them to check what is `same`.
