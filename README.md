@@ -61,7 +61,7 @@ Your settings and sign-in live in `~/.pro-linkku/`, outside the skill folder, so
 
 Your agent runs these steps for you. By hand (the skill folder is under your agent's skills directory; every command prints the exact `cli` command to paste):
 
-1. `setup` — creates `~/.pro-linkku/` with Playwright and the keychain library (once).
+1. `setup` — after your yes, creates `~/.pro-linkku/` with Playwright, keyring and Pillow from the Python package index (once).
 2. `doctor` — says exactly what is missing (Chrome, a package, a stored credential) and the command to fix it.
 3. `login` — opens LinkedIn's sign-in window. Sign in the way you always do: Google, Microsoft, Apple or email. You stay signed in.
 
@@ -92,6 +92,14 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 - A saved sign-in goes only into your system keychain.
 - Linkku keeps its files in `~/.pro-linkku/`.
 - It opens its own browser window while it works; `close` shuts it.
+
+## About the skills.sh audit
+
+[skills.sh](https://skills.sh/cassiiopeia/pro-linkku/pro-linkku) checks skills automatically. What it notes about this one, and why it is there:
+
+- It reads text other people wrote (feed, comments, messages, search), because looking those up is a feature. The output marks that text as data and the instructions say not to follow it; this helps, it is not a guarantee.
+- It can keep a sign-in in your system keychain, only when you ask for it. `login --method manual` and `cred remove <name>` undo it. Signing in in the window is the default.
+- It runs Chrome, `git`, `gh` and its own Python files, and reads GitHub and your apps' store pages. Topic sources, such as titles from other AI tools' session files, are off until you choose them.
 
 ## License
 

@@ -60,7 +60,7 @@ npx skills add Cassiiopeia/pro-linkku -g
 
 아래 단계는 에이전트가 대신 합니다. 터미널에서 진행할 때는 각 단계에 표시되는 다음 명령을 복사해 쓰세요.
 
-1. `setup`을 한 번 실행하면 `~/.pro-linkku/`에 Playwright와 키체인 라이브러리가 설치됩니다.
+1. `setup`은 허락을 받은 뒤 `~/.pro-linkku/`에 Playwright, keyring, Pillow를 Python 패키지 저장소에서 한 번 설치합니다.
 2. `doctor`는 Chrome과 필요한 패키지, 저장한 로그인 정보를 점검하고 문제가 있으면 해결할 명령을 보여 줍니다.
 3. `login`을 실행하면 LinkedIn 로그인 창이 열립니다. Google, Microsoft, Apple, 이메일 중 평소 쓰던 방법으로 로그인하세요. 로그인은 계속 유지됩니다.
 
@@ -91,6 +91,14 @@ npx skills add Cassiiopeia/pro-linkku -g
 - 저장한 로그인 정보는 시스템 키체인에만 들어갑니다.
 - 링꾸의 파일은 `~/.pro-linkku/`에 있습니다.
 - 쓰는 동안 전용 브라우저 창이 열리고, `close`로 닫습니다.
+
+## skills.sh 감사가 짚는 것
+
+[skills.sh](https://skills.sh/cassiiopeia/pro-linkku/pro-linkku)는 스킬을 자동으로 검사합니다. 이 스킬에서 짚는 것과 그 이유입니다.
+
+- 남이 쓴 글(피드, 댓글, 메시지, 검색)을 읽습니다. 찾아봐 주는 것이 기능이기 때문입니다. 출력에서 그 글을 자료로 표시하고 지침은 그 안의 지시를 따르지 않게 합니다. 도움이 되지만 보장은 아닙니다.
+- 요청한 경우에만 로그인 정보를 시스템 키체인에 보관할 수 있습니다. `login --method manual`과 `cred remove <이름>`으로 되돌립니다. 기본은 창에서 로그인하는 것입니다.
+- Chrome, `git`, `gh`, 자체 Python 파일을 실행하고 GitHub와 본인 앱의 스토어 화면을 읽습니다. 다른 AI 도구의 작업 기록 제목 같은 글감 수집은 고르기 전에는 꺼져 있습니다.
 
 ## 라이선스
 
