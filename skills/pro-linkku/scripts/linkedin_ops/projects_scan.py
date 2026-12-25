@@ -33,7 +33,7 @@ def excluded_patterns() -> list[str]:
     return store.read_json(store.work_folder() / "projects-exclude.json", [])
 
 
-def why_left_out(repo: dict, rules: dict, patterns: list[str]) -> str | None:
+def why_left_out(repo: dict, rules: dict, patterns: list[str], is_named: bool = False) -> str | None:
     """Reason a repository is not looked at; None when it is"""
     if any(fnmatch.fnmatch(repo["full_name"].lower(), pattern.lower()) or fnmatch.fnmatch(repo["name"].lower(), pattern.lower())
            for pattern in patterns):
@@ -44,6 +44,9 @@ def why_left_out(repo: dict, rules: dict, patterns: list[str]) -> str | None:
         return "empty"
     if repo["name"].lower() in (repo["full_name"].split("/")[0].lower(), ".github"):
         return "profile or organization page, not a project"
+    # 사용자가 직접 짚은 저장소는 과제처럼 보여도 봄
+    if is_named:
+        return None
     words = " ".join([repo["name"], repo.get("description") or "", *repo.get("topics", [])])
     return "looks like course work or practice" if re.search(rules["coursework"], words) else None
 
@@ -196,8 +199,10 @@ def scan(out: str, user: str | None = None, clones: str | None = None, is_fresh:
                 "next": "`github connect`, or `projects scan --user NAME` for public data only"}
     repos, organizations, not_found = list_repos(client, login, named)
     patterns = excluded_patterns()
-    left_out = [{"full_name": r["full_name"], "reason": why_left_out(r, rules, patterns)} for r in repos if why_left_out(r, rules, patterns)]
-    wanted = [r for r in repos if not why_left_out(r, rules, patterns)]
+    named_repos = {_repo_name(name).lower() for name in named or []}
+    reasons = {r["full_name"]: why_left_out(r, rules, patterns, r["full_name"].lower() in named_repos) for r in repos}
+    left_out = [{"full_name": name, "reason": reason} for name, reason in reasons.items() if reason]
+    wanted = [r for r in repos if not reasons[r["full_name"]]]
     store_cache_file = store.work_folder() / "store-probe-cache.json"
     store_cache = {} if is_fresh else store.read_json(store_cache_file, {})  # --fresh: 스토어도 다시 물어봄
     with ThreadPoolExecutor(WORKERS) as pool:
