@@ -4,11 +4,13 @@ from __future__ import annotations
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 
 FOLDER_NAME = ".pro-linkku"
 FORMER_FOLDER_NAME = ".pro-linkedin"
+SHOT_KEEP_SECONDS = 24 * 3600
 
 
 def home() -> Path:
@@ -32,9 +34,19 @@ def venv_python() -> Path:
     return home() / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
-def temp_dir(*parts: str) -> Path:
-    folder = Path(tempfile.gettempdir()).joinpath("pro-linkku", *parts)
+def shots_dir() -> Path:
+    """Pictures of the window: under the user's own home, for the owner only (Windows: the profile folder's
+    permissions), removed after a day. The former place in the temporary folder is emptied by the same rule"""
+    folder = work_dir("shots")
     folder.mkdir(parents=True, exist_ok=True)
+    folder.chmod(0o700)
+    for place in (folder, Path(tempfile.gettempdir()) / "pro-linkku" / "shots"):
+        for old in place.glob("*.png"):
+            try:
+                if time.time() - old.stat().st_mtime > SHOT_KEEP_SECONDS:
+                    old.unlink()
+            except OSError:  # 다른 사용자의 파일, 열려 있는 파일
+                pass
     return folder
 
 

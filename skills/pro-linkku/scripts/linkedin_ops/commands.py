@@ -21,7 +21,7 @@ def _mask_words() -> list[str] | None:
 def _engine_plan(draft: dict, mode: str) -> dict:
     recipe = recipes.load(draft["action"])
     editor = next((s["param"] for s in recipe["steps"] if s["do"] == "fill_editor"), None)
-    shot = paths.temp_dir("shots") / f"{draft['id']}-{mode}.png"
+    shot = paths.shots_dir() / f"{draft['id']}-{mode}.png"
     shot.parent.mkdir(parents=True, exist_ok=True)
     return {"mode": mode, "url": draft["url"], "steps": recipe["steps"], "final": recipe["final"],
             "success": recipe["success"], "not_kept": recipe.get("not_kept", []), "editor_param": editor,

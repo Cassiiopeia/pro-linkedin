@@ -54,7 +54,7 @@ def learn(section: str, **found) -> None:
 
 
 def engine_plan(session: dict, mode: str, **more) -> dict:
-    shot = paths.temp_dir("shots") / f"form-{session['id']}-{mode}.png"
+    shot = paths.shots_dir() / f"form-{session['id']}-{mode}.png"
     data = sections()
     return {"mode": mode, "section": {"read_back": "list", **data["sections"][session["section"]]}, "save_words": data["save_words"],
             "stamp": session["id"], "entry": session.get("entry"), "entry_id": session.get("entry_id"), "button": session.get("button"),
