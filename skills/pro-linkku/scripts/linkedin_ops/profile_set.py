@@ -120,7 +120,8 @@ def plan_rows(rows: list[dict]) -> dict:
 
 
 def _load(confirm: str | None, is_resume: bool) -> tuple[dict | None, dict | None]:
-    """(state of the newest plan, None) or (None, refusal)"""
+    """(state of the newest plan, None) or (None, refusal). A state belongs to one preview: the same content shown again
+    has the same code, so the time it was shown tells the two apart"""
     data, why = set_plan.load()
     state = store.read_json(_state_path(), None)
     if data is None:
@@ -131,13 +132,28 @@ def _load(confirm: str | None, is_resume: bool) -> tuple[dict | None, dict | Non
                       "next": "show the newest set (profile set --plan FILE or featured preview) and ask"}
     if data["account"] != store.settings()["expected_account"]:
         return None, {"ok": False, "code": "confirm_mismatch", "error": "the set was shown for another account", "next": "show the set again and ask"}
-    if state and state["code"] == data["code"]:
+    if state and state["code"] == data["code"] and state.get("made_at") == data.get("made_at"):
         return state, None
+    if not confirm:
+        return None, {"ok": False, "code": "confirm_mismatch", "error": "this set has no yes yet; --resume goes on with an approved set only",
+                      "next": "show the set and ask; then profile set --confirm CODE"}
     entries, problems = _checked(data["entries"])
     if problems:
         return None, {"ok": False, "code": "bad_plan", "problems": problems, "error": "the set cannot be entered as it is", "next": "fix it, show it again"}
-    return {"code": data["code"], "is_counted": False, "entries": [{"n": n, **e, "picture_hash": row.get("picture_hash"), "status": "pending"}
-                                                                  for n, (e, row) in enumerate(zip(entries, data["entries"]), 1)]}, None
+    # 이전 승인에서는 "결과를 모름" 만 넘겨받음: 먼저 보고, 다시 누르지 않음. 끝난 것은 프로필에서 다시 확인
+    unproven = [_content(e) for e in (state or {}).get("entries", []) if e["status"] == "unknown"]
+    return {"code": data["code"], "made_at": data.get("made_at"), "entries": [
+        {"n": n, **e, "picture_hash": row.get("picture_hash"), "status": "unknown" if _content(e) in unproven else "pending"}
+        for n, (e, row) in enumerate(zip(entries, data["entries"]), 1)]}, None
+
+
+def _content(entry: dict) -> tuple:
+    return entry["section"], entry.get("change"), entry["values"]
+
+
+def _is_counted(state: dict) -> bool:
+    """The set counts as one action for the 24 hours it stays in the ledger"""
+    return time.time() - state.get("counted_at", 0) < history.DAY_SECONDS
 
 
 def _name(entry: dict, recipe: dict) -> str:
@@ -177,8 +193,8 @@ def _teller(state: dict, recipes_of: dict):
         for name in ("code", "error", "labels", "buttons", "missing", "complaints", "screenshot"):
             entry.pop(name, None)
         entry.update(facts)
-        if facts["status"] == "unknown" and not state["is_counted"]:  # (첫 저장 직전: 세트 전체가 한 번으로 셈)
-            state["is_counted"] = True
+        if facts["status"] == "unknown" and not _is_counted(state):  # (첫 저장 직전: 세트 전체가 한 번으로 셈)
+            state["counted_at"] = time.time()
             if not recipes.is_local_site():
                 history.record_submit()
         store.write_json(_state_path(), state)
@@ -207,8 +223,8 @@ def run(confirm: str | None, is_resume: bool, names: dict, retry: int | None) ->
             entry["text_plan"] = text_entry.plan(TEXT_SECTIONS[entry["section"]][0], entry["values"][entry["section"]],
                                                  entry.get("before", {}).get(entry["section"]))
     if not todo:
-        return _answer(state, recipes_of, {"ok": True}, 0)
-    refused = None if state["is_counted"] else _wait_for_pace()
+        return _already_run(state, recipes_of)
+    refused = None if _is_counted(state) else _wait_for_pace()
     if refused:
         return refused
     started, tell = time.time(), _teller(state, recipes_of)
@@ -250,15 +266,37 @@ def _order(state: dict, recipes_of: dict, result: dict) -> dict:
     return {"is_in_order": not wrong, **({"order_shown": wrong} if wrong else {})}
 
 
+def _already_run(state: dict, recipes_of: dict) -> dict:
+    """Nothing is left of this approval. The profile may have changed since, so this run claims nothing about it"""
+    return {"ok": False, "code": "already_run", "error": "this approval was already carried out; nothing was entered or looked at now",
+            "done_earlier": [{"n": e["n"], "item": _name(e, recipes_of[e["section"]])} for e in state["entries"]],
+            "next": "to check the profile or enter them again: profile set --plan FILE, show it, one yes; what is there is not entered twice"}
+
+
+def _fields_read(entry: dict, recipe: dict) -> tuple[list[str], list[str]]:
+    """(values of this item that are read back from the site, values that are not looked at again)"""
+    given = [name for name in entry["values"] if name != "is_current"]
+    if entry["section"] == "banner":
+        return ["another picture is shown"], []
+    wanted = [recipe["main_role"], "description"] if entry.get("change") else recipe.get("same_as") or [recipe["main_role"]]
+    return [name for name in given if name in wanted], [name for name in given if name not in wanted]
+
+
 def _answer(state: dict, recipes_of: dict, result: dict, seconds: float) -> dict:
     """What is on the profile, what is not and why; details only for what needs a repair"""
-    done = [{"n": e["n"], "item": _name(e, recipes_of[e["section"]]), "status": e["status"], "seconds": e.get("seconds", 0)} for e in state["entries"] if e["status"] in DONE]
+    done = []
+    for e in (e for e in state["entries"] if e["status"] in DONE):
+        read, not_read = _fields_read(e, recipes_of[e["section"]])
+        done.append({"n": e["n"], "item": _name(e, recipes_of[e["section"]]), "status": e["status"], "seconds": e.get("seconds", 0),
+                     "read_back": read, **({"not_read_back": not_read} if not_read else {})})
+    partly = "; only the fields in read_back were read from the profile" if any(row.get("not_read_back") for row in done) else ""
     left = [{"n": e["n"], "item": _name(e, recipes_of[e["section"]]), **{name: e[name] for name in
              ("status", "code", "error", "missing", "complaints", "labels", "buttons", "tries") if e.get(name)}} for e in state["entries"] if e["status"] not in DONE]
     pictures = [e["screenshot"] for e in state["entries"] if e["status"] not in DONE and e.get("screenshot")]
     base = {"done": done, "not_done": left, "seconds": seconds, "page_loads": result.get("page_loads", 0), **_order(state, recipes_of, result)}
     if not left:
-        return {**base, "summary": f"all {len(done)} items are on the profile", "next": "tell the user what was read back"
+        return {**base, "summary": f"all {len(done)} items are on the profile{partly}",
+                "next": "tell the user what was read back" + (" and that the fields in not_read_back were not looked at again" if partly else "")
                 + ("" if base["is_in_order"] else "; the order differs: after a yes take them out with form remove and run a new set, the right side is remembered now")}
     unknown = [row["n"] for row in left if row["status"] == "unknown"]
     steps = [result["next"]] if result.get("next") else []

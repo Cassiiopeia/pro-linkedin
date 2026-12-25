@@ -3,7 +3,6 @@ and the section is read once more from the site at the end. browser.py appends t
 plan["tell"](n, **facts) stores and shows each step; a failed item never stops the others"""
 
 SET_STOP_CODES = ("protection_check", "paused_after_check", "not_logged_in", "page_load_ceiling", "run_cap_reached", "window_closed")  # 다음 항목도 안 될 이유만
-SET_PROOF_CHARS = 60  # 목록은 긴 설명을 잘라 보여 줌
 SET_SEEN_WAIT_SECONDS = 10  # 저장 뒤 목록이 스스로 바뀌기를 기다리는 상한 (안 바뀌면 다시 엶)
 
 
@@ -98,6 +97,9 @@ def set_change_entry(page, plan: dict, item: dict) -> dict:
     if "image" not in item["values"] and all(form_plain(was[role]) == form_plain(place["value"]) for role, place in plan["placed"].items()):
         form_reach_list(page, plan)  # (이미 그 값: 저장하지 않고 닫음)
         return {"status": "already_there"}
+    if item["status"] == "unknown":  # (누른 뒤 결과를 모르던 변경: 보기만 하고 다시 저장하지 않음)
+        form_reach_list(page, plan)
+        return {"status": "unknown", "code": "entry_unknown", "error": "the last save of this entry was not proven and the form does not show it"}
     saved = form_save_checked(page, plan)
     if saved["outcome"] == "complained":
         return set_failure(page, plan, "not_saved_yet", "LinkedIn did not accept this entry; nothing was saved", saved)
@@ -108,6 +110,9 @@ def set_change_entry(page, plan: dict, item: dict) -> dict:
         plan["set"]["is_list_still"] = form_count_title(page, wanted) > 0
     if not form_count_title(page, wanted):
         return {"status": "unknown", "code": "result_unknown", "error": "the save button was pressed but the list does not show the new title", "was": was}
+    if set(item["values"]) == {"image"}:  # (제목은 전부터 있던 것: 그림만 바꾼 것은 목록으로 증명되지 않음)
+        return {"status": "unknown", "code": "picture_not_proven", "was": was,
+                "error": "Save was pressed but the new picture cannot be read back: look at the card"}
     return {"status": "saved", "was": was}
 
 
@@ -118,7 +123,7 @@ def set_is_changed(page, plan: dict, item: dict) -> bool:
     if not form_count_title(page, title):
         return False
     text = normalize(str(values.get("description", "")))
-    if text and text[:SET_PROOF_CHARS] in normalize(page.inner_text("body")):
+    if not text or text in normalize(page.inner_text("body")):  # (목록이 잘라 보여 주면 폼을 열어 전체를 비교)
         return True
     pencil = form_entry_button(page, title, r"^edit\b|수정|편집")
     if pencil is None:
@@ -134,6 +139,9 @@ def set_change_status(page, plan: dict, item: dict) -> dict | None:
     old, new = normalize(item["change"]), normalize(str(item["values"].get(plan["section"]["main_role"], item["change"])))
     there = form_count_title(page, old)
     if old != new and not there and form_count_title(page, new):
+        is_same = set_is_changed(page, plan, item)  # (제목만 맞고 설명이 다를 수 있음)
+        if not is_same:
+            return {"status": "failed", "code": "entry_not_same", "error": f"an entry is named {new!r} but its description is not the approved one"}
         return {"status": "saved" if item["status"] == "unknown" else "already_there"}
     if there != 1:
         return {"status": "failed", "code": "entry_not_unique" if there else "entry_not_found", "error": f"{there} entries show exactly {old!r}",
@@ -150,7 +158,8 @@ def set_changes(page, plan: dict, items: list[dict], start_again) -> None:
             plan["tell"](item["n"], seconds=0, **known)
         else:
             todo.append(item)
-    done = [item for item in todo if set_item(page, plan, set_change_entry, item, start_again) == "saved"]
+    done = [item for item in todo if set_item(page, plan, set_change_entry, item, start_again) == "saved"
+            and set(item["values"]) != {"image"}]
     if done:
         start_again()
     for item in done:

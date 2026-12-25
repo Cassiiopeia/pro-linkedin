@@ -11,7 +11,9 @@
    with `about`, or the `headline` and `about` keys of the `featured preview` input). Without an end date the entry stands as current. Both answer the code of the whole set. Show everything, one yes.
 2. `profile set --confirm CODE`, in the background, once. It enters every item in one window, tries a failed one again by itself,
    goes on with the rest and reads each section back. No command between the items.
-3. The answer: `done`, `not_done` with the reason, `is_in_order`. Tell the user that, in one message.
+3. The answer: `done`, `not_done` with the reason, `is_in_order`. Tell the user that, in one message. Fields in `not_read_back` were typed
+   and saved but not read from the profile again: do not call them checked. `already_run`: this yes was used; nothing was looked at, so
+   claim nothing and show the set again (`profile set --plan FILE`) to check or enter it.
 4. `not_done`: follow `next`. `profile set --resume` enters only what is left; nothing goes in twice. A field was not recognised:
    `--names '{"featured": {"title": "LABEL FROM labels"}}'`. `status` `unknown`: look first, then `--retry N` only when it is not there.
 

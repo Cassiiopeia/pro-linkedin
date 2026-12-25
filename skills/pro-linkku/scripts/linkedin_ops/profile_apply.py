@@ -261,6 +261,8 @@ def _read_back(state: dict) -> None:
             # id 는 섹션마다 따로 매겨짐: 같은 칸(읽기 종류)에서 이미 잡은 것만 제외
             used = {e.get("created_id") for e in state["entries"] if ENTRY_KINDS[e["action"]][0] == kind}
             new = [r for r in matches if before is not None and _listed_id(r) not in before and _listed_id(r) not in used]
+            if before is not None and not new:  # (같은 글자를 가진 예전 항목만 보임: 새 것은 확인 안 됨)
+                entry["is_read_back"] = False
             if len(new) != 1:
                 entry["undo_note"] = "the new entry could not be told apart from older ones: remove it by hand on the site"
                 continue
@@ -297,8 +299,16 @@ def _summary(state: dict, stop: dict | None) -> dict:
     base = {"done": done, "skipped": skipped, "not_yet": state.get("not_yet", []),
             "take_back": "profile apply --undo" if done and not state.get("is_undo") else None, "entries": rows, "page_loads": state["page_loads"], "seconds": round(state["seconds"], 1), "left": left,
             "page_loads_24h": len(load_guard.loads_last_day())}
+    unread = [e["n"] for e in state["entries"] if e["status"] == "done" and e.get("is_read_back") is False and not e.get("is_user_confirmed")]
+    if not stop and not left and unread:
+        return {"ok": False, "code": "not_read_back", **base, "unread": unread,
+                "error": f"entries {unread} were pressed but not found when read back",
+                "summary": f"{len(done) - len(unread)} of {len(rows)} entries read back; not proven: {unread}",
+                "next": "do not enter them again; look at the profile and tell the user which ones are missing"}
+    by_user = [e["n"] for e in state["entries"] if e.get("is_user_confirmed") and e.get("is_read_back") is False]
     if not stop and not left:
-        return {"ok": True, "code": "ok", **base, "summary": f"{len(done)} of {len(rows)} entries done and read back (saved field reopened, the profile page was not read), "
+        return {"ok": True, "code": "ok", **base, "summary": (f"confirmed by the user, not read back: {by_user}; " if by_user else "") +
+                f"{len(done) - len(by_user)} of {len(rows)} entries done and read back (saved field reopened, the profile page was not read), "
                 f"{len(skipped)} left as they are, "
                 f"{state['page_loads']} page loads, {round(state['seconds'])} s"}
     why = (stop or {}).get("code", "stopped")
@@ -333,6 +343,7 @@ def apply(confirm: str | None, is_resume: bool, resolved: str | None, stop_after
         for entry in state["entries"]:
             if str(entry["n"]) == number and entry["status"] == "unknown" and outcome in ("done", "retry"):
                 entry["status"] = "done" if outcome == "done" else "pending"
+                entry["is_user_confirmed"] = outcome == "done"
             elif str(entry["n"]) == number and outcome == "done":
                 entry.pop("is_undo_missing", None)  # 되돌리기 없이 남은 것을 본인이 확인함
     stop = None

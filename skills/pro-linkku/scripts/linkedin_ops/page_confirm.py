@@ -24,7 +24,7 @@ def evidence_count(page, plan: dict) -> int:
     return page.evaluate(EVIDENCE_SCRIPT, [selectors, wanted])
 
 
-def listed_count(page, plan: dict) -> int:
+def listed_count(page, plan: dict, is_list_needed: bool = False) -> int | None:
     """Lines equal to the entry's name on the list page, read in a separate tab so the form stays as it is"""
     other = page.context.new_page()
     try:
@@ -32,6 +32,10 @@ def listed_count(page, plan: dict) -> int:
         other.wait_for_timeout(1500)
         check_login(other)
         wanted = normalize(plan["values"][plan["success"]["param"]])
+        # 삭제 확인: 아직 안 그려진 목록을 "없어졌다" 로 읽지 않음
+        if is_list_needed and not other.locator("a[href*='/edit/forms/']:not([href*='/forms/new'])").count() \
+                and not FORM_EMPTY_WORDS.search(other.inner_text("body")):
+            return None
         return [line.strip() for line in other.inner_text("body").splitlines()].count(wanted)
     finally:
         other.close()
@@ -210,8 +214,10 @@ def wait_for_confirmation(page, plan: dict, before: int) -> bool:
         elif not is_form_open or time.time() - started > 8:
             if kind == "listed" and listed_count(page, plan) > before:
                 return True
-            if kind == "unlisted" and listed_count(page, plan) < before:
-                return True
+            if kind == "unlisted":
+                now = listed_count(page, plan, is_list_needed=True)
+                if now is not None and now < before:
+                    return True
             if kind == "form_shows" and not is_form_open and form_shows_values(page, plan):
                 return True
     return False
