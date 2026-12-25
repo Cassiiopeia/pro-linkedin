@@ -2,7 +2,7 @@
 
 | `code` | Next step |
 |---|---|
-| `setup_needed` · `chrome_not_found` | `setup`, or install Chrome |
+| `setup_needed` · `chrome_not_found` | `setup` (it names what it downloads; `setup --yes` after the user's yes), or ask the user to install Chrome |
 | `sign_in_yourself` | Say `ask_user`, then `login --wait 100` until they are in; if they are not at the computer, send `browser shot` |
 | `needs_phone_approval` · `needs_linkedin_app_approval` · `needs_verification` | Say `ask_user` at once, then `login --wait 100` (repeat): it waits on the open step, notices an approval the window missed, and has the prompt sent again after a minute. Also when the user says they approved. No `status`, no captures, no new login meanwhile |
 | `account_not_chosen` | Ask the user with `ask_user`; run the chosen command from `choices` |

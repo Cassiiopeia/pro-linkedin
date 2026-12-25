@@ -53,6 +53,10 @@ def loosened_safety(key: str, raw: str | None, until: str | None = None) -> str 
                 return f"{change}, 기한 {ends} > {new_end or '없음'}"
         return None
     after = store.parse_setting(key, raw) if raw is not None else ""
+    if key == "signin_method" and after not in ("", "manual", now[key]):
+        return f"로그인 방식 {now[key]} > {after}: 이후 로그인은 저장해 둔 비밀번호를 자동 입력 (되돌리기: signin_method manual)"
+    if key == "credential" and now["signin_method"] != "manual" and after not in ("", now[key]):
+        return f"자동 로그인에 쓰는 저장 계정 {now[key] or '없음'} > {after}"
     if key == "expected_account" and now[key] and after != now[key]:
         return f"글을 쓰는 계정 {now[key]} > {after or '없음'}"
     return None
@@ -161,6 +165,8 @@ def login_command(args) -> dict:
     """Open the window and sign in with the chosen method; asks first when nothing was chosen"""
     if args.ask:
         return signin_choice.question()
+    if args.method in ("google", "password") and not (args.said or "").strip():
+        return signin_choice.needs_yes(args.method, args.account)
     if args.method:
         refused = signin_choice.apply(args.method, args.account) or missing_credential()
         if refused:
