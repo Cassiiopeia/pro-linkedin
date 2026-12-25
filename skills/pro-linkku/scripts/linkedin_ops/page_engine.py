@@ -424,6 +424,7 @@ def fill(page, plan: dict) -> dict:
     wrong = mismatches(page, plan)
     if wrong:
         raise StepFailed("values_differ", "the page does not show the approved values", fields=wrong)
+    card = link_card_state(page, plan)
     if plan["final"].get("needs_dialog"):
         confirm_dialog(page).evaluate("(e, [a, v]) => e.setAttribute(a, v)", [DIALOG_STAMP_ATTRIBUTE, plan["stamp"]])
     page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [STAMP_ATTRIBUTE, plan["stamp"]])
@@ -431,6 +432,7 @@ def fill(page, plan: dict) -> dict:
         page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [COUNT_ATTRIBUTE, str(attached_count(page))])
     return {"ok": True, "step_seconds": step_seconds, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}), "before": state.get("before", {}),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
+            **({"link_card": card} if card else {}),
             **({"picture_order": plan["order_read"], "pictures": len(plan["images"])} if plan.get("images") else {}),
             "screenshot": screenshot(page, plan)}
 
@@ -476,6 +478,9 @@ def submit(page, plan: dict) -> dict:
         dialog = top_dialog(page)
         if dialog is None or dialog.get_attribute(DIALOG_STAMP_ATTRIBUTE) != plan["stamp"]:
             raise StepFailed("page_changed", "the confirmation window of this draft is gone; nothing was pressed")
+    approved = plan.get("approved_card")
+    if approved in ("attached", "not_seen") and link_card_state(page, plan, approved) != approved:
+        raise StepFailed("page_changed", "the link card is not as it was in the preview; nothing was pressed")
     kind = plan["success"]["kind"]
     before = listed_count(page, plan) if kind in ("listed", "unlisted") else evidence_count(page, plan) if kind == "new_text" else 0
     known_ids = None

@@ -40,7 +40,8 @@
         {"id": "text", "do": "fill_editor", "role": "textbox", "names": ["Share your thoughts", "Text editor for creating content", "What do you want to talk about?", "콘텐츠를 만들기 위한 텍스트 편집기", "나누고 싶은 생각이 있으세요?", "생각 나누기"], "param": "text", "must_be_empty": true}
       ],
       "final": {"id": "final", "role": "button", "names": ["Post", "게시", "게시물"]},
-      "success": {"kind": "new_text", "param": "text"}
+      "success": {"kind": "new_text", "param": "text"},
+      "link_card": {"selectors": []}
     },
     "comment": {
       "summary": "Comment on a post",
