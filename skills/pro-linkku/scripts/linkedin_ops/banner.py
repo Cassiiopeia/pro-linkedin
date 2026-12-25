@@ -119,7 +119,7 @@ HANGUL = re.compile("[\uac00-\ud7a3]")
 # 서로 다른 두 글자가 똑같이 그려지면 글꼴이 없어 빈 네모가 나온 것
 FONT_PROBE_PAGE = """<!doctype html><meta charset="utf-8"><canvas id="c" width="80" height="80"></canvas><pre id="measure"></pre><script>
 const draw = letter => { const pen = document.getElementById('c').getContext('2d'); pen.clearRect(0, 0, 80, 80);
-  pen.font = "48px 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"; pen.fillText(letter, 8, 60); return g.canvas.toDataURL(); };
+  pen.font = "48px 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"; pen.fillText(letter, 8, 60); return pen.canvas.toDataURL(); };
 document.getElementById('measure').textContent = JSON.stringify({is_drawn: draw('LETTER_ONE') !== draw('LETTER_TWO')});
 </script>"""
 FONT_PROBE_LETTERS = ("\uac00", "\ud7a3")
