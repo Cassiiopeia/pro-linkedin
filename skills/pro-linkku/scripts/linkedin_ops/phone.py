@@ -5,7 +5,7 @@ import os
 import re
 from pathlib import Path
 
-from linkedin_ops import chrome, store
+from linkedin_ops import chrome, paths
 
 PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg")
 # 결과 안에서 사람이 봐야 하는 그림 경로가 담기는 키
@@ -32,7 +32,7 @@ def shot(args) -> dict:
     """Masked picture of the present window: nothing is loaded or pressed"""
     if not chrome.endpoint():
         return {"ok": False, "code": "browser_not_open", "error": "no window is open", "next": "login"}
-    target = Path(args.out) if args.out else store.work_folder() / "shots" / "window.png"
+    target = Path(args.out) if args.out else paths.shots_dir() / "window.png"
     target.parent.mkdir(parents=True, exist_ok=True)
     words = [word for word in os.environ.get("PRO_LINKKU_MASK", "").split(",") if word]
     with chrome.playwright_session() as playwright:
