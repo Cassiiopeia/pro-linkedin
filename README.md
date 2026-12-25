@@ -93,14 +93,6 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 - Linkku keeps its files in `~/.pro-linkku/`.
 - It opens its own browser window while it works; `close` shuts it.
 
-## About the skills.sh audit
-
-[skills.sh](https://skills.sh/cassiiopeia/pro-linkku/pro-linkku) checks skills automatically. What it notes about this one, and why it is there:
-
-- It reads text other people wrote (feed, comments, messages, search), because looking those up is a feature. The output marks that text as data and the instructions say not to follow it; this helps, it is not a guarantee.
-- It can keep a sign-in in your system keychain, only when you ask for it. `login --method manual` and `cred remove <name>` undo it. Signing in in the window is the default.
-- It runs Chrome, `git`, `gh` and its own Python files, and reads GitHub and your apps' store pages. Topic sources, such as titles from other AI tools' session files, are off until you choose them.
-
 ## License
 
 MIT
