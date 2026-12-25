@@ -1,14 +1,41 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-24T21:39:07Z",
-    "currentVersion": "0.18.0",
+    "lastUpdated": "2026-12-25T02:18:42Z",
+    "currentVersion": "0.18.1",
     "projectType": "node",
     "projectTypes": [
       "node"
     ],
-    "totalReleases": 32
+    "totalReleases": 33
   },
   "releases": [
+    {
+      "version": "0.18.1",
+      "project_type": "node",
+      "project_types": [
+        "node"
+      ],
+      "date": "2026-12-25",
+      "pr_number": 370,
+      "raw_summary": "## Summary by CodeRabbit\n\n* **Improvements**\n  * A profile draft is written from what was found, even when every question is answered with \"I don't know\".\n  * Languages of your described projects come first in the skill ranking.\n  * A repository you name is kept in the project list.\n* **Bug Fixes**\n  * A hyphenated product name stays on one line on a composed card.",
+      "parsed_changes": {
+        "improvements": {
+          "title": "Improvements",
+          "items": [
+            "A profile draft is written from what was found, even when every question is answered with \"I don't know\".",
+            "Languages of your described projects come first in the skill ranking.",
+            "A repository you name is kept in the project list."
+          ]
+        },
+        "bug_fixes": {
+          "title": "Bug Fixes",
+          "items": [
+            "A hyphenated product name stays on one line on a composed card."
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.18.0",
       "project_type": "node",

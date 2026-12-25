@@ -1,7 +1,21 @@
 # Changelog
 
-**Current version:** 0.18.0  
-**Last updated:** 2026-12-24T21:39:07Z  
+**Current version:** 0.18.1  
+**Last updated:** 2026-12-25T02:18:42Z  
+
+---
+
+## [0.18.1] - 2026-12-25
+
+**PR:** #370  
+
+**Improvements**
+- A profile draft is written from what was found, even when every question is answered with "I don't know".
+- Languages of your described projects come first in the skill ranking.
+- A repository you name is kept in the project list.
+
+**Bug Fixes**
+- A hyphenated product name stays on one line on a composed card.
 
 ---
 
