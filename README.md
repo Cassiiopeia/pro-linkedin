@@ -27,8 +27,6 @@ One command, for any agent (Claude Code, Codex, Cursor, Copilot, Antigravity and
 npx skills add Cassiiopeia/pro-linkku -g
 ```
 
-Run the install command in your terminal.
-
 Then say one sentence to your agent. It sets up the rest and tells you the one thing only you can do: sign in.
 
 > Decorate my LinkedIn profile.
@@ -86,7 +84,7 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 ## Principles
 
 1. Nothing is published, sent or changed without your confirmation.
-2. Personal data stays on your computer (`~/.pro-linkku/`). Nothing personal is in this repository or the package.
+2. Personal data stays on your computer (`~/.pro-linkku/`). What your agent reads goes to the AI model you use. Nothing personal is in this repository or the package.
 3. Scripts do the deterministic work and return JSON; your agent does the judgement.
 
 ## What stays on your computer
