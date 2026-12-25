@@ -54,8 +54,18 @@ GitHub에 학과 식단을 알려 주는 봇과 빈 강의실을 찾아 주는 �
 | 고쳐 / what they dislike | change that only, show it again |
 | 아니 / 다른 거 | note it lightly and show something else; it is not a refusal for good, the idea may come back when there is a new reason |
 | 나중에 | keep it for later (`next --answer later`) |
-| 몰라 | do not ask the same question again: show a draft if the confirmed facts are enough; if something essential is missing, offer to go on later |
+| 몰라 | do not ask the same question again. Write the draft from what was found (profile, repository descriptions and READMEs, awards), say it is a draft from that, and ask only yes or change. Never leave a card or About empty while a found description exists; offer to go on later only when nothing was found |
 | 그만 | stop, say what is agreed and that you can go on next time |
+
+## When every question gets "몰라"
+
+Stop asking. Show one whole draft made only from what was found, then ask what to change:
+
+1. **Headline**: what they build, in the words of the best project's own description, then the main language. Not the employer and prize names alone.
+2. **About**: three or four sentences: what the main project does and for whom, what else was built, the job and school as read, the awards as read.
+3. **Projects and Featured**: a card for every described project, title from the app or README name (else the repository name), line from its description.
+4. **Skills**: the order `projects rank` gives (languages of described projects first).
+5. **Left out**, said in one line: what nothing was found for (photo, banner, what they did at work).
 
 ## Answers that work (made-up people and products)
 
