@@ -1,7 +1,27 @@
 # Changelog
 
-**Current version:** 0.18.3  
-**Last updated:** 2026-12-25T11:34:22Z  
+**Current version:** 0.19.0  
+**Last updated:** 2026-12-26T02:02:51Z  
+
+---
+
+## [0.19.0] - 2026-12-26
+
+**PR:** #397  
+
+**New features**
+- The site and README list every feature and setting, with the words to say for each
+- HEIC photos work on Windows; it asks before installing what is needed
+
+**Bug fixes**
+- Windows checks secure connections against the Windows certificate store
+- Korean text files saved on Windows are read correctly, or refused instead of garbled
+- A converted HEIC photo keeps its direction and drops its location data
+- The command instructions work as written on Windows
+- On Windows, run setup once after updating
+
+**Improvements**
+- Tidier internals, so new settings and LinkedIn screen changes are quicker to support
 
 ---
 
