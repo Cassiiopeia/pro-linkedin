@@ -323,8 +323,11 @@ def build(spec: dict, out_path: str | None, rules: dict | None = None) -> dict:
 
 
 def banner_command(args) -> dict:
-    """banner check|render|directions: the spec JSON (template, text, ground, proof_image) in; checks and 1584x396 PNGs out"""
+    """banner check|render|directions|tiles: the spec JSON in; checks and PNGs out (banner 1584x396, Featured tiles 1200x627)"""
     raw = read_input(args.input)
+    if args.action == "tiles":
+        from linkedin_ops import banner_tiles
+        return banner_tiles.command(raw, args.out)
     if args.action == "directions":
         from linkedin_ops import banner_directions
         if not args.out:
