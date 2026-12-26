@@ -84,7 +84,7 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 ## All features
 
 <!-- features:start -->
-✅ links to the record of a real-account run on that system. An empty cell has no such record yet.
+✅ links to a recorded run on that system. An empty cell has no such record yet.
 
 | Feature | Say this | macOS | Windows |
 |---|---|---|---|
