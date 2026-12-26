@@ -52,14 +52,16 @@ metadata:
   default_branch: "main"
   development_branch: "main"
   deploy_branch: "main"   # old name of development_branch, kept equal for older skills
+  release_branch: "deploy"   # branch that deploys; equal to default_branch = development branch flow
   integrated_from: "projectops"
   integration_date: "2026-12-17"
   template:
     source: "projectops"
-    version: "4.151.0"
+    version: "4.209.6"
+    full_version: "4.151.0"
     mode: "full"   # install scope (full/version/workflows), used when re-running update mode
     integrated_date: "2026-12-17"
-    last_update_date: "2026-12-17"
+    last_update_date: "2026-12-26"
     options:
       # merge-pr does not merge a code PR without a code-consult record
       merge_gate:
