@@ -13,30 +13,33 @@ SUGGESTED_BECAUSE = {"C": "because it shows what they made (their own screenshot
                      "B": "because it is the one the words fit in"}
 PHONE_SCALE_WIDTH = 375
 DESKTOP_SHOWN_WIDTH = 1184
-SHEET_WIDTH, SHEET_HEIGHT, FRAME_HEIGHT = 1224, 660, 520
-PHOTO_CENTRES = {"desktop": (150, 350), "phone": (388, 346)}  # 사진 구역(banner_rules.json)에 맞춘 원의 중심
-PHOTO_SIZE = 300
+SHEET_WIDTH, SHEET_HEIGHT = 1224, 690
+# 배너 좌표의 원 (중심 x, 중심 y, 지름)과 그 화면에서 보여 줄 높이: banner_rules.json의 사진 구역과 같은 자리
+PHOTOS = {"desktop": ((208, 364, 320), 540), "narrow": ((439, 342, 676), 696), "phone": ((388, 346, 300), 520)}
 # 본인 사진이 아닌 자리 표시 그림
 SILHOUETTE = ('<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#c9d1dc"/>'
               '<circle cx="50" cy="40" r="19" fill="#8793a6"/><path d="M14 100C18 70 36 64 50 64S82 70 86 100Z" fill="#8793a6"/></svg>')
 
 
 def _sheet(picture: Path, rules: dict) -> str:
-    """The banner as a profile shows it, on a desktop and on a 375 px phone"""
+    """The banner as a profile shows it: desktop window, narrow browser window, phone app"""
     crop = rules["phone_crop"]
     image = banner.image_data_uri(str(picture))
 
-    def framed(left: int, width: int, shown: int, centre: tuple[int, int]) -> str:
+    def framed(view: str, label: str, left: int, width: int, shown: int) -> str:
+        (x, y, size), height = PHOTOS[view]
         scale = shown / width
-        photo = (f'<div style="position:absolute;left:{centre[0] - PHOTO_SIZE // 2}px;top:{centre[1] - PHOTO_SIZE // 2}px;width:{PHOTO_SIZE}px;'
-                 f'height:{PHOTO_SIZE}px;border-radius:50%;border:8px solid #fff;box-sizing:border-box;overflow:hidden">{SILHOUETTE}</div>')
-        return (f'<div style="width:{shown}px;height:{int(FRAME_HEIGHT * scale)}px;overflow:hidden;background:#fff;margin-bottom:16px">'
-                f'<div style="position:relative;width:{rules["width"]}px;height:{FRAME_HEIGHT}px;transform-origin:0 0;transform:scale({scale}) translateX({-left}px)">'
-                f'<img src="{image}" width="{rules["width"]}" height="{rules["height"]}" style="display:block">{photo}</div></div>')
+        photo = (f'<div style="position:absolute;left:{x - size // 2}px;top:{y - size // 2}px;width:{size}px;'
+                 f'height:{size}px;border-radius:50%;border:8px solid #fff;box-sizing:border-box;overflow:hidden">{SILHOUETTE}</div>')
+        return (f'<div style="display:inline-block;vertical-align:top;margin:0 16px 12px 0;font:13px sans-serif;color:#555">{label}'
+                f'<div style="width:{shown}px;height:{int(height * scale)}px;overflow:hidden;background:#fff">'
+                f'<div style="position:relative;width:{rules["width"]}px;height:{height}px;transform-origin:0 0;transform:scale({scale}) translateX({-left}px)">'
+                f'<img src="{image}" width="{rules["width"]}" height="{rules["height"]}" style="display:block">{photo}</div></div></div>')
 
     return ('<!doctype html><meta charset="utf-8"><body style="margin:0;padding:20px;background:#f4f2ee">'
-            + framed(0, rules["width"], DESKTOP_SHOWN_WIDTH, PHOTO_CENTRES["desktop"])
-            + framed(crop["x"], crop["width"], PHONE_SCALE_WIDTH, PHOTO_CENTRES["phone"]))
+            + '<div>' + framed("desktop", "desktop", 0, rules["width"], DESKTOP_SHOWN_WIDTH) + '</div>'
+            + framed("narrow", "narrow browser window", 0, rules["width"], PHONE_SCALE_WIDTH)
+            + framed("phone", "phone app", crop["x"], crop["width"], PHONE_SCALE_WIDTH))
 
 
 def _reason(result: dict, smallest: int | None) -> str:

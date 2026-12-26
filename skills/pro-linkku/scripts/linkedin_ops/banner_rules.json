@@ -16,8 +16,14 @@
   "desktop_photo_zone": {
     "x": 0,
     "y": 200,
-    "width": 300,
+    "width": 368,
     "height": 196
+  },
+  "narrow_photo_zone": {
+    "x": 101,
+    "y": 4,
+    "width": 676,
+    "height": 392
   },
   "phone_crop": {
     "x": 238,
@@ -31,7 +37,7 @@
   },
   "min_line_contrast": 4.5,
   "line_gap": 16,
-  "photo_zones_source": {"banner_size": "https://www.linkedin.com/help/linkedin/answer/a568217 (1584x396)", "checked": "2026-12-26", "photo_position": "ESTIMATE: the public help pages give no position or size of the photo over the banner and no phone crop. Values: phone shows the middle 70 % (15 % cut per side), photo circle about 300 px lower left (desktop x 0-300, phone x 238-538), top at y 196-200. The three directions keep 24 px more around it."},
+  "photo_zones_source": {"banner_size": "https://www.linkedin.com/help/linkedin/answer/a568217 (1584x396)", "checked": "2026-12-26", "photo_position": "desktop_photo_zone and narrow_photo_zone MEASURED 2026-12-26 on an own profile page in desktop Chrome, in banner pixels: a 1280 px window puts the photo ring at x 48-368 from y 204; a 390 px window shows the whole banner with the ring at about x 101-777 from y 4. phone_crop and phone_photo_zone (the phone app) are an ESTIMATE: phone shows the middle 70 % (15 % cut per side), photo circle about 300 px lower left (x 238-538) from y 196. The three directions keep 24 px more around every zone."},
   "phone_width_px": 375,
   "min_phone_font_px": 11,
   "proof_box": {
@@ -41,9 +47,9 @@
     "height": 316
   },
   "directions": {
-    "A": {"template": "topic", "ground_color": "#143529", "has_line": true, "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 720, "y": 24, "width": 600, "height": 348}, "center": true, "photo_margin": 24}},
-    "B": {"template": "person", "ground_color": "#eef1f4", "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 684, "y": 24, "width": 600, "height": 348}, "center": true, "photo_margin": 24}},
-    "C": {"template": "proof", "ground_color": "#1f2a44", "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 600, "y": 24, "width": 720, "height": 236}, "photo_margin": 24, "proof_rows": true, "rows_gap": 16}}
+    "A": {"template": "topic", "ground_color": "#143529", "has_line": true, "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 808, "y": 24, "width": 532, "height": 348}, "center": true, "photo_margin": 24, "check_narrow": true}},
+    "B": {"template": "person", "ground_color": "#eef1f4", "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 808, "y": 24, "width": 532, "height": 348}, "center": true, "photo_margin": 24, "check_narrow": true}},
+    "C": {"template": "proof", "ground_color": "#1f2a44", "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 808, "y": 24, "width": 532, "height": 236}, "photo_margin": 24, "check_narrow": true, "proof_rows": true, "rows_gap": 16}}
   },
   "tone_dark_ground_below": 0.5,
   "templates": {
