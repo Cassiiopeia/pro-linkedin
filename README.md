@@ -9,7 +9,7 @@
 Tell your AI agent what you made or won. Linkku reads your profile, suggests a banner, headline, About, featured work and
 experience, and shows before and after side by side. You say yes, and it goes up.
 
-- **Decorate your profile**: banner (three to choose from), headline ideas for your kind of work, About, featured, experience, and a post to announce what you are proud of
+- **Decorate your profile**: banner (three to choose from), headline ideas for your kind of work, About, featured with card pictures from your own app screens, experience, and a post to announce what you are proud of
 - **Write in your voice**: posts, comments and replies drafted from your own projects and the way you talk
 - **See what landed**: views, reactions, comments, and who visited your profile
 - **Just ask**: your feed, a company's notices, someone's profile, a search for people, posts or jobs, read one page at a time
@@ -124,7 +124,7 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 | Headline ideas and About | Suggest a headline for me |  |  |
 | Banner, three to choose from | Make me a banner |  |  |
 | Profile photo | Change my photo |  |  |
-| Featured | Feature this project |  |  |
+| Featured with card pictures | Feature this project |  |  |
 | Experience, projects, skills, languages | Add Spring to my skills |  |  |
 | Find your projects | What of mine is worth posting? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/112) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
 | Ideas and schedule | Plan my next posts | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
