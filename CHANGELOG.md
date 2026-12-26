@@ -1,7 +1,18 @@
 # Changelog
 
-**Current version:** 0.21.0  
-**Last updated:** 2026-12-26T13:18:27Z  
+**Current version:** 0.21.1  
+**Last updated:** 2026-12-26T15:32:44Z  
+
+---
+
+## [0.21.1] - 2026-12-26
+
+**PR:** #436  
+
+**Bug fixes**
+- Text in your headline or About box that you have not seen is no longer written over: it is shown to you first, next to the new text
+- A picture that changed after your yes, or cannot be compared, is not saved: you are asked again
+- Both were tried on test pages only
 
 ---
 
