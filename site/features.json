@@ -364,7 +364,7 @@
         "action:comment-delete"
       ],
       "evidence": {
-        "macos": null,
+        "macos": 388,
         "windows": null
       },
       "ko": {
@@ -429,6 +429,30 @@
         "title": "Education",
         "line": "Adds and edits your schools.",
         "say": "Add my school"
+      }
+    },
+    {
+      "key": "advice",
+      "group": "profile",
+      "covers": [
+        "command:recommend",
+        "command:next",
+        "command:start",
+        "command:check"
+      ],
+      "evidence": {
+        "macos": 388,
+        "windows": null
+      },
+      "ko": {
+        "title": "무엇을 고칠지 알려 주기",
+        "line": "프로필을 보고 다음에 넣을 것을 골라 줘요.",
+        "say": "내 프로필 뭐부터 고칠까?"
+      },
+      "en": {
+        "title": "What to fix next",
+        "line": "Looks at your profile and picks what to add.",
+        "say": "What should I fix first?"
       }
     },
     {
@@ -545,30 +569,6 @@
       }
     },
     {
-      "key": "advice",
-      "group": "profile",
-      "covers": [
-        "command:recommend",
-        "command:next",
-        "command:start",
-        "command:check"
-      ],
-      "evidence": {
-        "macos": null,
-        "windows": null
-      },
-      "ko": {
-        "title": "무엇을 고칠지 알려 주기",
-        "line": "프로필을 보고 다음에 넣을 것을 골라 줘요.",
-        "say": "내 프로필 뭐부터 고칠까?"
-      },
-      "en": {
-        "title": "What to fix next",
-        "line": "Looks at your profile and picks what to add.",
-        "say": "What should I fix first?"
-      }
-    },
-    {
       "key": "projects",
       "group": "ideas",
       "covers": [
@@ -600,7 +600,7 @@
         "command:series"
       ],
       "evidence": {
-        "macos": null,
+        "macos": 388,
         "windows": null
       },
       "ko": {
@@ -646,7 +646,7 @@
         "command:brag"
       ],
       "evidence": {
-        "macos": null,
+        "macos": 388,
         "windows": 343
       },
       "ko": {
@@ -689,6 +689,66 @@
   ],
   "settings": [
     {
+      "key": "voice.tone",
+      "is_on_site": true,
+      "ko": {
+        "title": "말투",
+        "say": "말투는 존댓말로 짧게 해"
+      },
+      "en": {
+        "title": "Tone",
+        "say": "Keep it short and polite"
+      }
+    },
+    {
+      "key": "voice.language",
+      "is_on_site": true,
+      "ko": {
+        "title": "글 쓰는 언어",
+        "say": "글은 영어로 써"
+      },
+      "en": {
+        "title": "Language",
+        "say": "Write in English"
+      }
+    },
+    {
+      "key": "voice.rules",
+      "is_on_site": true,
+      "ko": {
+        "title": "지킬 규칙",
+        "say": "이모지는 쓰지 마"
+      },
+      "en": {
+        "title": "Writing rules",
+        "say": "No emoji"
+      }
+    },
+    {
+      "key": "voice.banned",
+      "is_on_site": true,
+      "ko": {
+        "title": "빼고 싶은 말",
+        "say": "‘혁신’ 같은 말은 빼 줘"
+      },
+      "en": {
+        "title": "Words to leave out",
+        "say": "Never say 'game changer'"
+      }
+    },
+    {
+      "key": "min_gap_seconds",
+      "is_on_site": true,
+      "ko": {
+        "title": "작업 사이 간격",
+        "say": "더 천천히 해"
+      },
+      "en": {
+        "title": "Time between changes",
+        "say": "Take it slower"
+      }
+    },
+    {
       "key": "post_visibility",
       "ko": {
         "title": "글을 1촌만 볼지 모두 볼지",
@@ -697,7 +757,8 @@
       "en": {
         "title": "Who sees your posts",
         "say": "Make my posts public from now on"
-      }
+      },
+      "is_on_site": true
     },
     {
       "key": "post_comments",
@@ -708,7 +769,8 @@
       "en": {
         "title": "Who can comment",
         "say": "Only connections can comment"
-      }
+      },
+      "is_on_site": true
     },
     {
       "key": "signin_method",
@@ -719,7 +781,8 @@
       "en": {
         "title": "How to sign in",
         "say": "Sign in with Google"
-      }
+      },
+      "is_on_site": true
     },
     {
       "key": "browser_profile",
@@ -730,7 +793,8 @@
       "en": {
         "title": "Browser profile",
         "say": "Use my work profile"
-      }
+      },
+      "is_on_site": true
     },
     {
       "key": "headed",
@@ -741,7 +805,8 @@
       "en": {
         "title": "Show the window",
         "say": "Hide the window"
-      }
+      },
+      "is_on_site": true
     },
     {
       "key": "expected_account",
@@ -752,7 +817,8 @@
       "en": {
         "title": "Which account",
         "say": "Work only on this account"
-      }
+      },
+      "is_on_site": true
     },
     {
       "key": "audience",
@@ -763,6 +829,87 @@
       "en": {
         "title": "Learn from your network",
         "say": "Look at what my network reacts to"
+      },
+      "is_on_site": true
+    },
+    {
+      "key": "daily_limit",
+      "is_on_site": false,
+      "ko": {
+        "say": "하루에 다섯 번만 바꿔"
+      },
+      "en": {
+        "say": "Change things five times a day"
+      }
+    },
+    {
+      "key": "daily_page_loads",
+      "is_on_site": false,
+      "ko": {
+        "say": "오늘은 페이지를 100번만 열어"
+      },
+      "en": {
+        "say": "Open at most 100 pages a day"
+      }
+    },
+    {
+      "key": "changes_per_yes",
+      "is_on_site": false,
+      "ko": {
+        "say": "허락하면 두 번만 더 해"
+      },
+      "en": {
+        "say": "Two more changes when I say yes"
+      }
+    },
+    {
+      "key": "pages_per_yes",
+      "is_on_site": false,
+      "ko": {
+        "say": "허락하면 20페이지만 더 봐"
+      },
+      "en": {
+        "say": "Twenty more pages when I say yes"
+      }
+    },
+    {
+      "key": "yes_valid_minutes",
+      "is_on_site": false,
+      "ko": {
+        "say": "허락은 30분만 유지해"
+      },
+      "en": {
+        "say": "My yes lasts 30 minutes"
+      }
+    },
+    {
+      "key": "read_rows_per_run",
+      "is_on_site": false,
+      "ko": {
+        "say": "한 번에 50줄만 읽어"
+      },
+      "en": {
+        "say": "Read 50 rows at a time"
+      }
+    },
+    {
+      "key": "view_rounds_per_run",
+      "is_on_site": false,
+      "ko": {
+        "say": "화면은 다섯 번만 내려"
+      },
+      "en": {
+        "say": "Scroll five times at most"
+      }
+    },
+    {
+      "key": "profile_read_loads",
+      "is_on_site": false,
+      "ko": {
+        "say": "프로필은 8페이지 안에서 읽어"
+      },
+      "en": {
+        "say": "Read my profile within 8 pages"
       }
     }
   ],
@@ -785,15 +932,6 @@
     "command:note",
     "command:override",
     "command:form",
-    "config:min_gap_seconds",
-    "config:daily_limit",
-    "config:daily_page_loads",
-    "config:changes_per_yes",
-    "config:pages_per_yes",
-    "config:yes_valid_minutes",
-    "config:read_rows_per_run",
-    "config:view_rounds_per_run",
-    "config:profile_read_loads",
     "config:gap_range",
     "config:credential",
     "config:github_credential"

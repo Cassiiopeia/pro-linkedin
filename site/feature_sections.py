@@ -28,8 +28,20 @@ def load_catalog() -> dict:
 
 
 def setting_entries() -> list[dict]:
-    """설정 문구를 읽는 한 곳 (설정 등록부가 생기면 여기만 교체)"""
-    return load_catalog()["settings"]
+    """설정 문구를 읽는 한 곳 (설정 등록부가 생기면 여기만 교체)
+
+    이름이 비어 있으면 한도 표(limits.py)의 이름을 그대로 씀
+    """
+    sys.path.insert(0, str(SCRIPTS))
+    from linkedin_ops import limits
+
+    entries = load_catalog()["settings"]
+    for entry in entries:
+        limit = limits.TABLE.get(entry["key"])
+        if limit:
+            entry["ko"].setdefault("title", limit.label_ko)
+            entry["en"].setdefault("title", limit.description[:1].upper() + limit.description[1:])
+    return entries
 
 
 def code_ids() -> set[str]:
@@ -52,7 +64,8 @@ def code_ids() -> set[str]:
 def check_catalog(catalog: dict) -> list[str]:
     """빠진 항목, 없어진 항목, 잘못된 묶음"""
     listed = [name for feature in catalog["features"] for name in feature["covers"]]
-    listed += [f"config:{setting['key']}" for setting in setting_entries()] + catalog["internal"]
+    # voice.* 는 config 가 아닌 voice 명령의 값
+    listed += [f"config:{setting['key']}" for setting in setting_entries() if "." not in setting["key"]] + catalog["internal"]
     available = code_ids()
     problems = [f"site/features.json does not list {name}" for name in sorted(available - set(listed))]
     problems += [f"site/features.json lists what the code does not have: {name}" for name in sorted(set(listed) - available)]
@@ -81,7 +94,7 @@ def features_html(language: str) -> str:
 
 def settings_html(language: str) -> str:
     items = "".join(f'<li><b>{escape(setting[language]["title"])}</b><q class="say">{escape(setting[language]["say"])}</q></li>'
-                    for setting in setting_entries())
+                    for setting in setting_entries() if setting["is_on_site"])
     return f'<ul class="settings">{items}</ul>'
 
 

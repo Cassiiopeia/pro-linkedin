@@ -103,19 +103,19 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 | Post a video | Post it with this video | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/324) |  |
 | Edit a post | Fix the second line of that post | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/323) |  |
 | Delete a post | Delete that post | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/324) |  |
-| Comments and replies | Reply thanks to that comment |  |  |
+| Comments and replies | Reply thanks to that comment | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
 | Awards and certifications | Add this award | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
 | Education | Add my school | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
+| What to fix next | What should I fix first? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
 | Headline and About | Rewrite my About |  |  |
 | Banner | Make me a banner |  |  |
 | Profile photo | Change my photo |  |  |
 | Featured | Feature this project |  |  |
 | Experience, projects, skills, languages | Add Spring to my skills |  |  |
-| What to fix next | What should I fix first? |  |  |
 | Find your projects | What of mine is worth posting? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/112) |  |
-| Ideas and schedule | Plan my next posts |  |  |
+| Ideas and schedule | Plan my next posts | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
 | Learns your voice | Write it the way I do | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/291) |  |
-| Brag posts and cards | Write a post about my award |  | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/343) |
+| Brag posts and cards | Write a post about my award | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/343) |
 | Connect and check | Connect my LinkedIn | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
 <!-- features:end -->
 
@@ -124,6 +124,11 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 <!-- settings:start -->
 | Setting | Say this |
 |---|---|
+| Tone | Keep it short and polite |
+| Language | Write in English |
+| Writing rules | No emoji |
+| Words to leave out | Never say 'game changer' |
+| Time between changes | Take it slower |
 | Who sees your posts | Make my posts public from now on |
 | Who can comment | Only connections can comment |
 | How to sign in | Sign in with Google |
@@ -131,6 +136,14 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 | Show the window | Hide the window |
 | Which account | Work only on this account |
 | Learn from your network | Look at what my network reacts to |
+| Changes in 24 hours | Change things five times a day |
+| Page loads in 24 hours | Open at most 100 pages a day |
+| Extra changes one yes can open | Two more changes when I say yes |
+| Extra page loads one yes can open | Twenty more pages when I say yes |
+| Minutes an extra allowance lasts | My yes lasts 30 minutes |
+| Rows one read returns at most | Read 50 rows at a time |
+| Scroll rounds of one view at most | Scroll five times at most |
+| Page load budget of one profile read | Read my profile within 8 pages |
 <!-- settings:end -->
 
 ## Principles

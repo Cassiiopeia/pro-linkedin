@@ -102,19 +102,19 @@ npx skills add Cassiiopeia/pro-linkku -g
 | 동영상 올리기 | 이 영상이랑 같이 올려 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/324) |  |
 | 올린 글 고치기 | 방금 글 둘째 줄 고쳐 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/323) |  |
 | 글 지우기 | 그 글 지워 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/324) |  |
-| 댓글과 답글 | 그 댓글에 고맙다고 답해 줘 |  |  |
+| 댓글과 답글 | 그 댓글에 고맙다고 답해 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
 | 수상과 자격증 | 이 상장 올려 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
 | 학력 | 학력에 우리 학교 넣어 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
+| 무엇을 고칠지 알려 주기 | 내 프로필 뭐부터 고칠까? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
 | 헤드라인과 소개 | 소개글 새로 써 줘 |  |  |
 | 배너 | 배너 만들어 줘 |  |  |
 | 프로필 사진 | 프로필 사진 바꿔 줘 |  |  |
 | 대표 작업 | 이 프로젝트 대표 작업에 넣어 줘 |  |  |
 | 경력, 프로젝트, 기술, 언어 | 기술에 Spring 넣어 줘 |  |  |
-| 무엇을 고칠지 알려 주기 | 내 프로필 뭐부터 고칠까? |  |  |
 | 내 프로젝트 찾기 | 내 프로젝트 중에 올릴 만한 거 골라 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/112) |  |
-| 글감과 일정 | 다음에 뭐 올릴지 짜 줘 |  |  |
+| 글감과 일정 | 다음에 뭐 올릴지 짜 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
 | 내 말투 익히기 | 내 말투로 써 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/291) |  |
-| 자랑 글과 카드 | 이번에 상 받은 거 자랑글 써 줘 |  | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/343) |
+| 자랑 글과 카드 | 이번에 상 받은 거 자랑글 써 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/343) |
 | 연결과 점검 | 링크드인 연결해 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
 <!-- features:end -->
 
@@ -123,6 +123,11 @@ npx skills add Cassiiopeia/pro-linkku -g
 <!-- settings:start -->
 | 설정 | 이렇게 말하면 |
 |---|---|
+| 말투 | 말투는 존댓말로 짧게 해 |
+| 글 쓰는 언어 | 글은 영어로 써 |
+| 지킬 규칙 | 이모지는 쓰지 마 |
+| 빼고 싶은 말 | ‘혁신’ 같은 말은 빼 줘 |
+| 작업 사이 간격 | 더 천천히 해 |
 | 글을 1촌만 볼지 모두 볼지 | 앞으로 글은 모두에게 보이게 해 |
 | 댓글을 누가 달 수 있는지 | 댓글은 1촌만 달게 해 |
 | 로그인하는 방법 | 구글 계정으로 로그인해 |
@@ -130,6 +135,14 @@ npx skills add Cassiiopeia/pro-linkku -g
 | 작업 창 보이기 | 창 숨기고 해 |
 | 쓰는 계정 | 이 계정에서만 작업해 |
 | 내 네트워크 분석 | 내 인맥이 반응하는 글을 살펴봐 |
+| 하루에 바꿀 수 있는 횟수 | 하루에 다섯 번만 바꿔 |
+| 하루에 여는 페이지 수 | 오늘은 페이지를 100번만 열어 |
+| 한 번 허락에 더 바꾸는 횟수 | 허락하면 두 번만 더 해 |
+| 한 번 허락에 더 여는 페이지 수 | 허락하면 20페이지만 더 봐 |
+| 허락이 유지되는 시간(분) | 허락은 30분만 유지해 |
+| 한 번에 읽는 줄 수 | 한 번에 50줄만 읽어 |
+| 한 번에 화면을 내리는 횟수 | 화면은 다섯 번만 내려 |
+| 프로필 읽기 한 번의 페이지 수 | 프로필은 8페이지 안에서 읽어 |
 <!-- settings:end -->
 
 ## 원칙
