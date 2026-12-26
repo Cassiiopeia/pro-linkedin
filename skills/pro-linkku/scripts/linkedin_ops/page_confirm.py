@@ -39,10 +39,13 @@ def listed_count(page, plan: dict, is_list_needed: bool = False) -> int | None:
         check_login(other)
         wanted = normalize(plan["values"][plan["success"]["param"]])
         # 삭제 확인: 아직 안 그려진 목록을 "없어졌다" 로 읽지 않음
-        if is_list_needed and not other.locator("a[href*='/edit/forms/']:not([href*='/forms/new'])").count() \
-                and not FORM_EMPTY_WORDS.search(other.inner_text("body")):
-            return None
-        return [line.strip() for line in other.inner_text("body").splitlines()].count(wanted)
+        is_unread = is_list_needed and not other.locator("a[href*='/edit/forms/']:not([href*='/forms/new'])").count() \
+            and not FORM_EMPTY_WORDS.search(other.inner_text("body"))
+        count = [line.strip() for line in other.inner_text("body").splitlines()].count(wanted)
+        if is_list_needed:
+            # 지웠다고 말하지 못할 때 까닭을 알림: 이름이 아직 보임 / 항목이 하나도 안 보임
+            plan["list_state"] = "still_shown" if count else "nothing_seen" if is_unread else None
+        return None if is_unread else count
     finally:
         other.close()
 
@@ -255,8 +258,6 @@ def wait_for_confirmation(page, plan: dict, before: int) -> bool:
                 return True
             if kind == "unlisted":
                 now = listed_count(page, plan, is_list_needed=True)
-                # 빈 목록인지 덜 그려진 목록인지 모름: 지웠다고 하지 않고 그 사실을 알림
-                plan["is_list_unsaid"] = now is None
                 if now is not None and now < before:
                     return True
             if kind == "form_shows" and not is_form_open and form_shows_values(page, plan):

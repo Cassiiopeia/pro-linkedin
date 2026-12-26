@@ -406,11 +406,14 @@ def submit_command(args) -> dict:
     # A real-account test saves the new post's id even when the page showed no proof: it may be there
     with store.single_action_lock():
         unknown = realtest.record_created(result.get("post_url")) if draft["action"] == "post" else None
-    if not result.get("confirmed") and result.get("is_list_unsaid"):
-        return {"ok": False, "code": "result_unknown", "page_loads": result.get("page_loads", 0),
-                "error": "delete was pressed and the list now shows no entries, but it does not say it is empty in words this tool knows; "
-                         "if this was the only entry of the section, it is probably removed",
-                "next": "do not delete again on your own; look at the section once (or ask the user to) before trying anything"}
+    unproven_list = {
+        "still_shown": "delete was pressed and the list page still shows the entry; the deletion is not proven",
+        "nothing_seen": "delete was pressed, no entry could be seen on the list and it did not say it is empty; "
+                        "the entry may be removed, or the page had not finished loading",
+    }.get(result.get("list_state"))
+    if not result.get("confirmed") and unproven_list:
+        return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"), "page_loads": result.get("page_loads", 0),
+                "error": unproven_list, "next": "do not delete again on your own; look at the section once (or ask the user to) before trying anything"}
     if not result.get("confirmed"):
         return {"ok": False, "code": "result_unknown", "screenshot": result.get("screenshot"), "page_loads": result.get("page_loads", 0),
                 "error": "the button was pressed but the page shows no proof of the result",
