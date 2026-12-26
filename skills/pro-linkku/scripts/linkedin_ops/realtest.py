@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from linkedin_ops import browser, load_guard, paths, recipes, store
+from linkedin_ops.screen_words import SELF_CHANGING_SECTIONS
 
 TEST_TEXT_PREFIX = "pro-linkku test "  # every test post starts with this and holds no mention or tag
 POSTS_URL = "/in/me/recent-activity/all/"
@@ -15,7 +16,6 @@ PROFILE_URL = "/in/me/"
 COMPOSER_URL = "/feed/"
 READ_LIMIT = 500
 CHOICE_PARAMS = ("visibility", "comments")
-SELF_CHANGING_SECTIONS = ("Dashboard", "대시보드")  # LinkedIn 이 스스로 바꾸는 숫자 칸, 비교에서 제외
 FIND_TRIES = 6  # a new post can take a moment to show up in the own list
 FIND_PAUSE_SECONDS = 10
 LOADS_FOR_ONE_TEST = 30  # 기준 저장, 게시, 삭제, 비교까지 여는 페이지 수 + 여유

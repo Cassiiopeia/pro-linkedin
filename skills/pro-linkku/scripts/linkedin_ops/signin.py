@@ -4,22 +4,19 @@ A rejected password is never typed twice. A step only the person can do is answe
 """
 from __future__ import annotations
 
-import re
 from urllib.parse import urlsplit
 
 from linkedin_ops import creds, load_guard, paths, security_check, signin_google, store
 from linkedin_ops.timings import PAGE_CONTENT_SETTLE_MILLISECONDS
+from linkedin_ops.screen_words import LOGIN_PATHS, PRESS_RESEND, PROTECTION_PATHS
 
 SECOND_TAB_SETTLE_MILLISECONDS = 1000  # 확인용 둘째 탭을 연 뒤
 APPROVAL_POLL_MILLISECONDS = 1000  # 승인 여부를 다시 보는 간격
 GOOGLE_POPUP_TIMEOUT_MILLISECONDS = 10_000  # Google 창이 뜨는 상한
-LOGIN_PATHS = ("/login", "/authwall", "/checkpoint", "/uas/", "/signup")
-VERIFICATION_PATH = "/checkpoint/challenge"
 SETTLE_SECONDS = 30  # LinkedIn finishing after Google's window closed
 STALE_CHECK_SECONDS = 5  # approved in the app, but the page did not move on: look with a second tab
 RESEND_SECONDS = 60  # no approval for this long: press LinkedIn's own "send again"
 MAXIMUM_RESENDS = 2  # per sign-in
-PRESS_RESEND = re.compile(r"다시 받기|재전송|다시 보내기|resend|send again", re.IGNORECASE)
 READ_SETTLE_SECONDS = 10  # the same inside a read, which must not hang
 
 ASK_USER = {
@@ -158,7 +155,7 @@ def _stop_from(stopped: dict | None) -> dict | None:
 def _person_step(page) -> str | None:
     """What LinkedIn asks of the person right now; the app confirmation keeps the address at /login/"""
     path = urlsplit(page.url).path
-    if path.startswith(VERIFICATION_PATH):
+    if path.startswith(PROTECTION_PATHS):
         return "needs_verification"
     is_sign_in = any(path.startswith(p) for p in LOGIN_PATHS)
     return "needs_linkedin_app_approval" if is_sign_in and signin_google.has_linkedin_app_prompt(page) else None

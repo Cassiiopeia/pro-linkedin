@@ -3,14 +3,12 @@ browser.py appends this file to page_engine.py"""
 
 FORM_VIEW_PAGE_WAIT_SECONDS = 2  # 편집 주소가 아닌 화면에서 양식을 기다리는 상한
 FORM_OPENER_CHANGE_WAIT_SECONDS = 3  # 여는 단추를 누른 뒤 변화 상한
-FORM_ADD_SECTION_WORDS = r"^add (profile )?section|^add to profile|프로필 섹션 추가|섹션 추가|프로필 항목 추가"
 FORM_OPENER_TRIES = 3
 FORM_FIRST_PRESS_SECONDS = 3
 FORM_EMPTY_LIST_SECONDS = 6
 FORM_EMPTY_WINDOW_LOOKS = 15
 FORM_EMPTY_WORDS = re.compile(r"nothing to see for now|items you add will appear here", re.IGNORECASE)
 FORM_ROW_CHARS = 160
-FORM_FIELD_PREFIXES = re.compile(r"^(issued by|발행처|발행 기관|발행|발급 기관|수여 기관)\s*:?\s+", re.IGNORECASE)
 FORM_ROWS_SCRIPT = """() => {
   const controls = [...(document.querySelector('main') || document.body).querySelectorAll('a, button')].filter(e => {
     const form = (e.getAttribute('href') || '').match(/\\/edit\\/forms\\/([^/?]+)/);
@@ -156,7 +154,7 @@ def form_opener_rows(page, section: dict) -> list[dict]:
         ways.append(lambda r: re.search(section["opener_href"], r["href"], re.IGNORECASE))
     is_profile = page_key(page.url) == page_key(OWN_PROFILE_PATH) and form_window(page) is None
     rows = [r for r in rows if not FORM_FORBIDDEN_WORDS.search(r["name"]) and not (is_profile and FORM_SENDING_WORDS.match(r["name"]))]
-    rows.sort(key=lambda r: re.search(r"^view\b|보기$", r["name"], re.IGNORECASE) is not None)  # (수정 버튼이 보기보다 먼저)
+    rows.sort(key=lambda r: re.search(FORM_VIEW_BUTTON_PATTERN, r["name"], re.IGNORECASE) is not None)  # (수정 버튼이 보기보다 먼저)
     found = [row for way in ways for row in rows if way(row)]
     return list({row["index"]: row for row in found}.values())
 

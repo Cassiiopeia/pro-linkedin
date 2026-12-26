@@ -53,7 +53,7 @@ def shipped_texts():
         if path.name not in RULE_FILES:
             yield from ((path.name, text) for text in json_strings(json.loads(path.read_text(encoding="utf-8"))))
     for path in sorted(OPS.glob("*.py")):
-        if not path.name.startswith("page_"):
+        if not path.name.startswith("page_") and path.name != "screen_words.py":  # 화면 글자를 맞춰 보는 말, 보여 주는 글이 아님
             yield from ((path.name, text) for text in python_strings(path))
     yield from (("texts.ko.json", text) for text in json_strings(json.loads((ROOT / "site" / "texts.ko.json").read_text(encoding="utf-8"))))
     yield from (("README.ko.md", line) for line in (ROOT / "README.ko.md").read_text(encoding="utf-8").splitlines())

@@ -7,7 +7,6 @@ FORM_READBACK_ATTEMPTS = 2  # 저장 결과 다시 읽기 횟수
 FORM_READBACK_RETRY_MILLISECONDS = 2000  # 다시 읽기 전 대기
 BANNER_READBACK_WAIT_SECONDS = 5  # 배너 바뀜 확인 상한
 FORM_FILL_ORDER = {"checkbox": 0, "switch": 0, "radio": 0, "file": 2}  # (스위치 먼저: 켜고 끄면 다른 칸이 생기거나 사라짐)
-FORM_SAVING_WORDS = re.compile(r"^\s*(saving|저장 중|저장하는 중)\b.{0,20}$", re.IGNORECASE)
 FORM_SAVING_WAIT_SECONDS = 120
 
 

@@ -9,16 +9,12 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 from linkedin_ops import store
+from linkedin_ops.screen_words import DESTRUCTIVE_WORDS, SEND_WORDS
 
 RECIPES_PATH = Path(__file__).with_name("recipes.json")
 BASE_URL_ENV = "PRO_LINKKU_BASE_URL"
 SITE_HOSTS = ("www.linkedin.com", "linkedin.com")
 LOCAL_HOSTS = ("127.0.0.1", "localhost")
-
-
-# A label kept by `override` can never point a step at a destructive button, or a step before the final one at a send button
-DESTRUCTIVE_WORDS = ("delete", "remove", "deactivate", "close account", "삭제", "제거", "탈퇴")
-SEND_WORDS = ("post", "send", "comment", "reply", "save", "submit", "게시", "보내기", "댓글", "답글", "저장")
 
 
 class RecipeError(ValueError):

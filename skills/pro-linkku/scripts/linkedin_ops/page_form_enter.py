@@ -4,7 +4,6 @@ browser.py appends this file to page_engine.py. Only values with a yes are typed
 FORM_BUTTON_ENABLE_WAIT_SECONDS = 10  # 단추가 켜지기를 기다리는 상한
 FORM_PRESS_CHANGE_WAIT_SECONDS = 3  # 누른 뒤 화면 변화 상한
 FORM_STEPS_MAX = 5  # 링크 추가 > 주소 > 추가 > 제목·설명처럼 이어지는 창의 상한
-FORM_TRY_AGAIN_WORDS = re.compile(r"^(try again|retry|다시 시도.{0,6}|재시도)$", re.IGNORECASE)
 FORM_TRY_AGAIN_SECONDS = (1, 4)  # 다시 누르기 전의 쉼, 횟수만큼 시도
 FORM_STEP_WAIT_SECONDS = 20  # 주소의 미리보기를 LinkedIn 이 가져오는 시간
 
@@ -162,7 +161,6 @@ def form_type_entry(page, plan: dict) -> None:
         raise form_unclear(page, plan, "fields_unclear", "the form has more windows than expected", missing=list(waiting))
 
 
-FORM_DELETE_WORDS = re.compile(r"^(delete|remove|삭제|제거)( .*)?$|(삭제|제거)$", re.IGNORECASE)
 # 그 글이 든 항목 하나만 감싸는 상자 안의 버튼 (다른 항목의 버튼은 절대 고르지 않음)
 FORM_ENTRY_BUTTON_SCRIPT = """(all, [title, words]) => {
   const clean = t => (t || '').replace(/\\s+/g, ' ').trim();
@@ -180,7 +178,7 @@ FORM_ENTRY_BUTTON_SCRIPT = """(all, [title, words]) => {
 
 def form_names_entry(name: str, title: str) -> bool:
     """The button's name is a verb and this title, nothing else. Long names arrive cut off"""
-    rest = re.sub(r"^(edit|delete|remove)\s+|\s*(수정|편집|삭제|제거)$", "", normalize(name), flags=re.IGNORECASE)
+    rest = re.sub(FORM_ENTRY_VERB_PATTERN, "", normalize(name), flags=re.IGNORECASE)
     return rest == title or len(name) >= FORM_NAME_CHARS and title.startswith(rest)
 
 
@@ -205,9 +203,9 @@ def form_remove(page, plan: dict) -> dict:
     if count != 1:
         raise StepFailed("entry_not_unique" if count else "entry_not_found", f"{count} entries show exactly {title!r}; nothing was pressed",
                          titles=[line for line in form_titles(page) if len(line) > 3][:40])
-    button = form_entry_button(page, title, r"^(delete|remove)\b|삭제|제거")
+    button = form_entry_button(page, title, FORM_ENTRY_DELETE_BUTTON_PATTERN)
     if button is None:
-        pencil = form_entry_button(page, title, r"^edit\b|수정|편집")
+        pencil = form_entry_button(page, title, FORM_EDIT_BUTTON_PATTERN)
         if pencil is None:
             raise StepFailed("button_not_found", "no delete or edit button belongs to this entry", buttons=form_buttons(page))
         form_press_control(pencil)

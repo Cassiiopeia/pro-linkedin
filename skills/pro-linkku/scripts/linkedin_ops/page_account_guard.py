@@ -1,7 +1,6 @@
 """Member check before any write: the signed-in member must be the one saved with `config set --key expected_account`"""
 
 REDIRECT_POLL_MILLISECONDS = 1000  # 주소가 옮겨 가는지 보는 간격
-OWN_PROFILE_PATH = "/in/me/"  # the site answers with the member's own address /in/<name>/
 REDIRECT_WAIT_SECONDS = 8
 
 

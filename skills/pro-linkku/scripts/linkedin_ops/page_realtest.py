@@ -11,16 +11,6 @@ SECTIONS_SCRIPT = """() => [...document.querySelectorAll('main section')].map(s 
   for (const inner of s.querySelectorAll('section')) if (inner.innerText) text = text.split(inner.innerText).join('');
   return {name: ((s.querySelector('h1,h2,h3') || s).innerText || '').split('\\n')[0].trim().slice(0, 60), text};
 })"""
-# Sections whose content moves by itself (counts, suggestions, ads) and says nothing about what the owner wrote
-VOLATILE_SECTION = re.compile(r"analytics|resources|suggested|people (also|you may)|viewers also|also viewed|more profiles|"
-                              r"you might|promoted|activity|분석|리소스|추천|광고|활동|좋아하실 만한|회원님을 위한 제안|아는 사람 찾기", re.IGNORECASE)
-# Follower and connection counts grow on their own
-AUDIENCE_COUNT = re.compile(r"[\d,.]+\s*[KMk만천]?\+?\s*(followers|connections)|(팔로워|1촌)\s*[\d,.]+\s*[만천]?명?\+?",
-                            re.IGNORECASE)
-# Whole lines of a post card that move by themselves: counts, age, reaction summaries, lazily added controls
-MOVING_LINE = re.compile(r"^([\d,.]+\s*[KMk만천]?(\s*(impressions|reactions?|comments?|reposts?|노출|회))?|"
-                         r"\d+\s*(s|m|h|d|w|mo|yr|초|분|시간|일|주|개월|년)\s*•.*|.*\band [\d,]+ others|"
-                         r"…\s*more|show translation|번역 보기|view analytics|분석 보기|\u200b)$", re.IGNORECASE)
 
 
 def authored_words(text: str) -> str:
@@ -29,7 +19,6 @@ def authored_words(text: str) -> str:
     return normalize("\n".join(line for line in kept if line and not MOVING_LINE.match(line)))
 
 
-COMPOSER_CLOSE_BUTTONS = ["Dismiss", "Close", "닫기"]
 SECTION_STABLE_ROUNDS = 3
 
 

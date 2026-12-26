@@ -78,7 +78,7 @@ def set_change_entry(page, plan: dict, item: dict) -> dict:
     plan.update(values=item["values"], change=title, is_read_back_later=True, entries_before=[], placed={}, complaints_seen=[])
     if form_window(page) is not None or not form_is_on_list(page, plan["section"]):
         form_reach_list(page, plan)
-    pencil = form_entry_button(page, title, r"^edit\b|수정|편집")
+    pencil = form_entry_button(page, title, FORM_EDIT_BUTTON_PATTERN)
     if pencil is None:
         raise StepFailed("button_not_found", "no edit button belongs to this entry")
     form_press_control(pencil)
@@ -126,7 +126,7 @@ def set_is_changed(page, plan: dict, item: dict) -> bool:
     text = normalize(str(values.get("description", "")))
     if not text or text in normalize(page.inner_text("body")):  # (목록이 잘라 보여 주면 폼을 열어 전체를 비교)
         return True
-    pencil = form_entry_button(page, title, r"^edit\b|수정|편집")
+    pencil = form_entry_button(page, title, FORM_EDIT_BUTTON_PATTERN)
     if pencil is None:
         return False
     form_press_control(pencil)

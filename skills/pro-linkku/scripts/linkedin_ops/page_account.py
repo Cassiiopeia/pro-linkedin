@@ -33,8 +33,6 @@ SCROLL_DOWN_SCRIPT = """() => {
   box.scrollTop += box.clientHeight;
   return box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
 }"""
-MORE_BUTTONS = ["Show more results", "Show more", "결과 더보기", "더보기", "더 보기"]
-PREMIUM_MARKS = ("unlock all", "try premium", "browse up to", "premium으로", "premium 무료", "프리미엄")
 
 
 def open_read(page, plan: dict, ready: str, settle: int = PAGE_CONTENT_SETTLE_MILLISECONDS) -> None:
@@ -157,8 +155,8 @@ def read_viewers(page, plan: dict) -> dict:
     open_read(page, plan, "main")
     lines = page_lines(page)
     total = next((as_number(lines[i - 1]) for i, line in enumerate(lines)
-                  if i and re.search(r"profile viewers in|프로필 조회", line, re.IGNORECASE)), None)
-    window = next((line for line in lines if re.match(r"(past|지난)\s*\d+", line, re.IGNORECASE)), None)
+                  if i and re.search(VIEWER_TOTAL_PATTERN, line, re.IGNORECASE)), None)
+    window = next((line for line in lines if re.match(VIEWER_WINDOW_PATTERN, line, re.IGNORECASE)), None)
     anonymous = [line for line in lines if re.match(r"someone (at|in|from)\b", line, re.IGNORECASE)]
     viewers = page.locator("main a[href*='/in/']").evaluate_all(PEOPLE_SCRIPT)
     if total is None and not anonymous and not viewers:
@@ -192,10 +190,6 @@ def probe(page, plan: dict) -> dict:
             rows.append({"action": check["action"], "ok": False, "code": failure.code, "step": check["step"]["id"],
                          "expected": check["step"]["names"], "candidates": failure.details.get("candidates", [])[:20]})
     return {"ok": True, "checks": rows}
-
-
-PHOTO_IMAGE_SELECTOR = ("a[aria-label*='Profile photo'] img, a[aria-label*='프로필 사진'] img, "
-                        "img[alt*='Profile photo'], img[alt*='프로필 사진']")
 
 
 def read_photo_current(page, plan: dict) -> dict:
@@ -249,7 +243,6 @@ PROFILE_PAUSE_MILLISECONDS = 350  # 바닥에서 글이 3번 연속 그대로면
 CAROUSEL = "section[data-testid=carousel]"
 CAROUSEL_ROUNDS = 30
 CARD_WAIT_SECONDS = 8
-NEXT_CARD_BUTTONS = "button[aria-label='Next'], button[aria-label='다음']"
 
 
 def walk_carousels(page) -> dict:
@@ -261,7 +254,7 @@ def walk_carousels(page) -> dict:
         if not holder.count():
             continue
         name = (holder.locator("h2").first.inner_text() or "").split("\n")[0].strip()
-        if name.lower() not in ("featured", "추천"):  # 맨 위 카드의 안내 줄은 걷지 않음
+        if name.lower() not in FEATURED_HEADINGS:  # 맨 위 카드의 안내 줄은 걷지 않음
             continue
         carousel.scroll_into_view_if_needed()
         try:
