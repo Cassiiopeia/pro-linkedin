@@ -67,6 +67,9 @@ The user may not know what to add, what to post or what LinkedIn calls things. Y
 
 ## Pictures (rule)
 Real screens and plain type come first. Painted or generated art only when the person asks for it. The sample pictures shipped in this repo are placeholders and are replaced later by the person's own real screens.
+Before you show a picture you made (banner, Featured tile or card), open the rendered file and ask: does it look AI-made
+or like a template (a slogan on a plain ground, generic shapes, nothing only this person has)? If so, change it first
+(a real screen of theirs, fewer parts), or say so when you show it.
 
 ## Gates (never skipped)
 

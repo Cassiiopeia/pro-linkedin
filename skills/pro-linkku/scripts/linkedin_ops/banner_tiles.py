@@ -9,7 +9,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from linkedin_ops import banner, natural
+from linkedin_ops import banner, natural, paths
 
 COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
 
@@ -75,13 +75,22 @@ def _sheet(pictures: list[Path], rules: dict) -> str:
     return f'<!doctype html><meta charset="utf-8"><body style="margin:0;padding:20px;background:#f4f2ee">{rows}'
 
 
-def _shot(page: Path, target: Path, width: int, height: int, profile: Path) -> None:
+def _draw(page: Path, target: Path, width: int, height: int, work: Path) -> bool:
+    """Drawn beside the page first: the file in --out changes only when there is a new picture for it"""
+    shot = work / "shot.png"
+    shot.unlink(missing_ok=True)
     banner.chrome_run([f"--window-size={width},{height}", f"--virtual-time-budget={banner.MEASURE_BUDGET_MILLISECONDS}",
-                       f"--screenshot={target}", page.as_uri()], profile)
+                       f"--screenshot={shot}", page.as_uri()], work / "profile")
+    if not shot.is_file():
+        return False
+    paths.keep_former(target)
+    shutil.copyfile(shot, target)
+    return True
 
 
 def build(spec: dict, folder: str) -> dict:
-    """All tiles are checked before any is kept: one that does not work names its reason, the others are still drawn"""
+    """One that does not work names its reason, the others are still drawn. A file already in the folder is
+    written over only by a picture really drawn now, after a dated copy of it is kept"""
     all_rules = banner.load_rules()
     rules = all_rules["tiles"]
     found = problems(spec, rules)
@@ -89,12 +98,10 @@ def build(spec: dict, folder: str) -> dict:
         return {"ok": False, "code": "bad_tile_spec", "summary": "; ".join(found), "problems": found, "next": "fix the spec, then run it again"}
     out = Path(folder).expanduser()
     out.mkdir(parents=True, exist_ok=True)
-    stale = [out / f"tile-{n}.png" for n in range(1, rules["max_tiles"] + 1)] + [out / "tiles-sheet.png"]
+    names = [out / f"tile-{n}.png" for n in range(1, len(spec["tiles"]) + 1)] + [out / "tiles-sheet.png"]
     screens = {Path(screen).expanduser().resolve() for tile in spec["tiles"] for screen in tile["screens"]}
-    if screens & {path.resolve() for path in stale}:
+    if screens & {path.resolve() for path in names}:
         return {"ok": False, "code": "bad_tile_spec", "summary": "a screen file is named like a tile in --out", "next": "give another --out folder"}
-    for path in stale:
-        path.unlink(missing_ok=True)
     drawn, left_out = [], []
     work = Path(tempfile.mkdtemp(prefix="pro-linkku-tiles-"))
     try:
@@ -109,15 +116,17 @@ def build(spec: dict, folder: str) -> dict:
             elif any(min(size) < rules["min_screen_side"] for size in measured["sizes"]):
                 left_out.append(f"tile {number}: a screen would be under {rules['min_screen_side']} px (too long, too wide or too small); "
                                 "give a shorter capture, one screen, or no title")
+            elif not _draw(page, png, rules["width"], rules["height"], work):
+                left_out.append(f"tile {number}: the browser did not draw it")
             else:
-                _shot(page, png, rules["width"], rules["height"], work / "profile")
                 drawn.append({"tile": number, "png": str(png), "title": str(tile.get("title", "")).strip(), "screens": tile["screens"]})
         sheet = None
         if drawn:
             page, sheet = work / "sheet.html", out / "tiles-sheet.png"
             page.write_text(_sheet([Path(t["png"]) for t in drawn], rules), encoding="utf-8")
             row = rules["sheet_large_width"] * rules["height"] // rules["width"] + 16
-            _shot(page, sheet, rules["sheet_large_width"] + rules["card_width"] + 60, row * len(drawn) + 40, work / "profile")
+            if not _draw(page, sheet, rules["sheet_large_width"] + rules["card_width"] + 60, row * len(drawn) + 40, work):
+                sheet = None
     finally:
         shutil.rmtree(work, ignore_errors=True)
     not_drawn = "".join(f"; not drawn, tell the person: {reason}" for reason in left_out)
