@@ -1,6 +1,6 @@
-"""전체 기능·설정 구역과 README 표: features.json 하나에서 생성
+"""전체 기능·설정 구역과 README 표: 기능은 features.json, 설정은 파이썬 표에서 생성
 
-features.json > 사이트 구역, README 표. 명령·화면·설정이 빠지면 검사 실패
+features.json (기능) 과 설정 표 (limits.py, settings_table.py) > 사이트 구역, README 표. 명령·화면·설정이 빠지면 검사 실패
 """
 import argparse
 import json
@@ -28,20 +28,21 @@ def load_catalog() -> dict:
 
 
 def setting_entries() -> list[dict]:
-    """설정 문구를 읽는 한 곳 (설정 등록부가 생기면 여기만 교체)
+    """설정 문구를 읽는 한 곳: limits.py 와 settings_table.py 의 행 (words 순서)
 
-    이름이 비어 있으면 한도 표(limits.py)의 이름을 그대로 씀
+    제목이 비어 있으면 한도 표의 이름을 그대로 씀
     """
     sys.path.insert(0, str(SCRIPTS))
-    from linkedin_ops import limits
+    from linkedin_ops import limits, settings_table
 
-    entries = load_catalog()["settings"]
-    for entry in entries:
-        limit = limits.TABLE.get(entry["key"])
-        if limit:
-            entry["ko"].setdefault("title", limit.label_ko)
-            entry["en"].setdefault("title", limit.description[:1].upper() + limit.description[1:])
-    return entries
+    rows = [(f"voice.{name}", setting.words, "", "") for name, setting in settings_table.VOICE.items()]
+    rows += [(name, limit.words, limit.label_ko, limit.description[:1].upper() + limit.description[1:])
+             for name, limit in limits.TABLE.items()]
+    rows += [(name, setting.words, "", "") for name, setting in settings_table.TABLE.items() if setting.words]
+    return [{"key": key, "is_on_site": words.is_on_site,
+             "ko": {"title": words.ko_title or ko_label, "say": words.ko_say},
+             "en": {"title": words.en_title or en_label, "say": words.en_say}}
+            for key, words, ko_label, en_label in sorted(rows, key=lambda row: row[1].order)]
 
 
 def code_ids() -> set[str]:
@@ -64,9 +65,11 @@ def code_ids() -> set[str]:
 def check_catalog(catalog: dict) -> list[str]:
     """빠진 항목, 없어진 항목, 잘못된 묶음"""
     listed = [name for feature in catalog["features"] for name in feature["covers"]]
-    # voice.* 는 config 가 아닌 voice 명령의 값
-    listed += [f"config:{setting['key']}" for setting in setting_entries() if "." not in setting["key"]] + catalog["internal"]
-    available = code_ids()
+    available = code_ids()  # (스크립트 경로를 먼저 잡음)
+    # 설정은 표의 행이 곧 목록 (words 가 없는 행은 일부러 뺀 것)
+    from linkedin_ops import limits, settings_table
+
+    listed += [f"config:{name}" for name in (*limits.TABLE, *settings_table.TABLE)] + catalog["internal"]
     problems = [f"site/features.json does not list {name}" for name in sorted(available - set(listed))]
     problems += [f"site/features.json lists what the code does not have: {name}" for name in sorted(set(listed) - available)]
     problems += [f"site/features.json: {feature['key']} names an unknown group" for feature in catalog["features"]

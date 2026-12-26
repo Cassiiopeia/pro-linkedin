@@ -6,6 +6,8 @@ import datetime
 import time
 from dataclasses import dataclass
 
+from linkedin_ops.settings_table import Words
+
 SECTION = "limits"
 # a single number N for a range limit means N to N+5 seconds
 RANGE_SPREAD = 5
@@ -21,6 +23,7 @@ class Limit:
     looser: str  # "higher" or "lower": the direction that loosens the protection
     description: str
     label_ko: str
+    words: Words
     is_range: bool = False
     is_yes_needed: bool = True
     applies_to: str = "all"  # posts, comments, profile, reads: one shared value for now
@@ -28,15 +31,24 @@ class Limit:
 
 TABLE = {limit.name: limit for limit in (
     Limit("min_gap_seconds", 120, 25, 3600, "lower", "seconds between two changes (25, or a range such as 25-40)",
-          "변경 사이 간격(초)", is_range=True),
-    Limit("daily_limit", 10, 1, 100, "higher", "changes in 24 hours", "하루에 바꿀 수 있는 횟수"),
-    Limit("daily_page_loads", 150, 20, 600, "higher", "page loads in 24 hours", "하루에 여는 페이지 수"),
-    Limit("changes_per_yes", 5, 1, 5, "higher", "extra changes one yes can open", "한 번 허락에 더 바꾸는 횟수"),
-    Limit("pages_per_yes", 50, 1, 50, "higher", "extra page loads one yes can open", "한 번 허락에 더 여는 페이지 수"),
-    Limit("yes_valid_minutes", 60, 1, 60, "higher", "minutes an extra allowance lasts", "허락이 유지되는 시간(분)"),
-    Limit("read_rows_per_run", 100, 1, 100, "higher", "rows one read returns at most", "한 번에 읽는 줄 수"),
-    Limit("view_rounds_per_run", 20, 1, 20, "higher", "scroll rounds of one view at most", "한 번에 화면을 내리는 횟수"),
-    Limit("profile_read_loads", 12, 4, 12, "higher", "page load budget of one profile read", "프로필 읽기 한 번의 페이지 수"),
+          "변경 사이 간격(초)",
+          Words(50, "더 천천히 해", "Take it slower", ko_title="작업 사이 간격", en_title="Time between changes"), is_range=True),
+    Limit("daily_limit", 10, 1, 100, "higher", "changes in 24 hours", "하루에 바꿀 수 있는 횟수",
+          Words(130, "하루에 다섯 번만 바꿔", "Change things five times a day", is_on_site=False)),
+    Limit("daily_page_loads", 150, 20, 600, "higher", "page loads in 24 hours", "하루에 여는 페이지 수",
+          Words(140, "오늘은 페이지를 100번만 열어", "Open at most 100 pages a day", is_on_site=False)),
+    Limit("changes_per_yes", 5, 1, 5, "higher", "extra changes one yes can open", "한 번 허락에 더 바꾸는 횟수",
+          Words(150, "허락하면 두 번만 더 해", "Two more changes when I say yes", is_on_site=False)),
+    Limit("pages_per_yes", 50, 1, 50, "higher", "extra page loads one yes can open", "한 번 허락에 더 여는 페이지 수",
+          Words(160, "허락하면 20페이지만 더 봐", "Twenty more pages when I say yes", is_on_site=False)),
+    Limit("yes_valid_minutes", 60, 1, 60, "higher", "minutes an extra allowance lasts", "허락이 유지되는 시간(분)",
+          Words(170, "허락은 30분만 유지해", "My yes lasts 30 minutes", is_on_site=False)),
+    Limit("read_rows_per_run", 100, 1, 100, "higher", "rows one read returns at most", "한 번에 읽는 줄 수",
+          Words(180, "한 번에 50줄만 읽어", "Read 50 rows at a time", is_on_site=False)),
+    Limit("view_rounds_per_run", 20, 1, 20, "higher", "scroll rounds of one view at most", "한 번에 화면을 내리는 횟수",
+          Words(190, "화면은 다섯 번만 내려", "Scroll five times at most", is_on_site=False)),
+    Limit("profile_read_loads", 12, 4, 12, "higher", "page load budget of one profile read", "프로필 읽기 한 번의 페이지 수",
+          Words(200, "프로필은 8페이지 안에서 읽어", "Read my profile within 8 pages", is_on_site=False)),
 )}
 
 
