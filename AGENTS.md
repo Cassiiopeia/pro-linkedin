@@ -31,7 +31,7 @@ It needs only the standard library. Paste its last lines into the pull request.
 - A command answers one JSON object: `ok`, `code`, `summary`, `next`. `next` is something that can be run.
 - What has one right answer (finding, counting, limits, waiting) is code. What needs judgement (choosing, writing, asking) is text in `skills/pro-linkku/references/`.
 - Button names and labels live in `recipes.json`, in English and Korean, not in the code. Words the code only matches on a screen, and addresses two files use, live in `screen_words.py`.
-- A new setting is one row: a number limit in `limits.py`, anything else in `settings_table.py`. A new readable profile section is one row in `profile_sections.py`.
+- A new setting is one row: a number limit in `limits.py`, anything else in `settings_table.py` (voice too), with the words the site and README show for it. A new readable profile section is one row in `profile_sections.py`.
 - `page_*.py` files are joined into one script: a top-level name may exist only once across them.
 - Few tests, only for what cannot be undone. Prove everything else by running it.
 - In English text the name is Linkku; in Korean text it is 링꾸.
