@@ -4,6 +4,16 @@ from __future__ import annotations
 BY_VALUE = "(value)"
 TEXT_BOXES = "textarea, input[type=text], input:not([type]), [contenteditable=true]"
 MULTILINE_BOXES = "textarea, [contenteditable=true]"
+# Only what --names can find again: aria-label, aria-labelledby, or the words of its <label> without what the boxes inside hold
+BOX_LABEL_SCRIPT = """(e) => {
+  const words = [...(e.labels || [])].map(label => {
+    const copy = label.cloneNode(true);
+    copy.querySelectorAll('textarea,input,select,[contenteditable=true]').forEach(n => n.remove());
+    return copy.textContent.trim();
+  });
+  const by = (e.getAttribute('aria-labelledby') || '').split(' ').map(id => document.getElementById(id)?.textContent.trim()).filter(Boolean).join(' ');
+  return [by, e.getAttribute('aria-label'), ...words].find(Boolean) || '';
+}"""
 
 
 def with_known(step: dict, known: dict) -> dict:
@@ -14,18 +24,32 @@ def with_known(step: dict, known: dict) -> dict:
 
 def find_by_value(page, step: dict):
     """Exactly one visible box of the form holding the known text; an empty one only as the only multi-line box"""
+    if "named" in step:  # (--names: 목록에 보여 준 이름 그대로 찾음, 글로 대신 고르지 않음)
+        boxes = [box for box in form_boxes(page, TEXT_BOXES) if box.evaluate(BOX_LABEL_SCRIPT).casefold() == step["named"].casefold()]
+        return boxes[0] if len(boxes) == 1 else None
     if "known" not in step:
         return None
-    place = scope_of(page)
-    if place is page:  # (대화상자가 없으면) 폼 안의 칸만
-        place = page.locator("form")
     wanted = normalize(step["known"])
+    if not wanted and step.get("needs_text"):  # (빈 칸은 알아볼 것이 없음: 추측하지 않음)
+        return None
     if wanted:
-        boxes = [box for box in visible(place.locator(TEXT_BOXES)) if normalize(read_value(box)) == wanted]
+        boxes = [box for box in form_boxes(page, TEXT_BOXES) if normalize(read_value(box)) == wanted]
     else:
-        boxes = visible(place.locator(MULTILINE_BOXES))
+        boxes = form_boxes(page, MULTILINE_BOXES)
         boxes = [box for box in boxes if not normalize(read_value(box))] if len(boxes) == 1 else []
     return boxes[0] if len(boxes) == 1 else None
+
+
+def form_boxes(page, selector: str) -> list:
+    """The visible boxes of the open form: of the dialog, else of the page's forms"""
+    place = scope_of(page)
+    return visible((page.locator("form") if place is page else place).locator(selector))
+
+
+def listed_boxes(page) -> list[dict]:
+    """What the agent needs to name the right box: the label it has, its kind, the text it holds now"""
+    return [{"label": box.evaluate(BOX_LABEL_SCRIPT), "kind": box.evaluate("e => e.isContentEditable ? 'editor' : e.tagName.toLowerCase()"),
+             "text": read_value(box)} for box in form_boxes(page, TEXT_BOXES)]
 
 
 def is_other_form_address(url: str, plan: dict) -> bool:

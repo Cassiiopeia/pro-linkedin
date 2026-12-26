@@ -11,7 +11,7 @@ def set_failure(page, plan: dict, code: str, error: str, details: dict) -> dict:
     """What the agent needs to repair one item: the open form's labels and buttons, and one picture"""
     state = form_state(page, plan)
     return {"status": "failed", "code": code, "error": error, "labels": [field["label"] for field in state["fields"]][:20], "buttons": state["buttons"][:20],
-            **{name: details[name] for name in ("missing", "complaints", "role", "shown_value", "offered", "suggestions") if details.get(name)},
+            **{name: details[name] for name in ("boxes", "missing", "complaints", "role", "shown_value", "offered", "suggestions") if details.get(name)},
             "screenshot": screenshot(page, {**plan, "screenshot": plan["screenshot"].replace(".png", f"-{plan['n']}.png")})}
 
 
@@ -222,24 +222,33 @@ def set_banner_section(page, plan: dict, items: list[dict]) -> dict:
     return {}
 
 
+def set_text_plan(plan: dict, item: dict) -> dict:
+    """The box is found by its label, else by the text shown before the yes; an empty one tells nothing.
+    A label named with --names goes in place of the recipe's: the changed-since-preview check stays"""
+    named = (item.get("names") or {}).get(item["section"])
+    steps = [{**step, "needs_text": True, **({"names": [named], "named": named} if named else {})} for step in item["text_plan"]["steps"]]
+    return {**item["text_plan"], "steps": steps, "base": plan["base"]}
+
+
 def set_text(page, plan: dict, item: dict) -> dict:
     """Headline or About: fill, compare with the text shown before the yes, save once, read back"""
     name = item["section"]
-    result = enter_profile_text(page, {**item["text_plan"], "base": plan["base"], "before_press": plan["before_press"]})
+    result = enter_profile_text(page, {**set_text_plan(plan, item), "before_press": plan["before_press"]})
     if result["code"] == "already_there":
         return {"status": "already_there"}
     if result["ok"]:
         return {"status": "saved", "was": {name: result["before"]}}
     if result["pressed"]:
         return {"status": "unknown", "code": "result_unknown", "error": "the save button was pressed but the new text is not proven"}
+    boxes = listed_boxes(page) if result["code"] in ("selector_drift", "ambiguous") else []
     raise StepFailed(result["code"], result.get("error") or {
-        "changed_since_preview": f"the {name} changed after it was shown; nothing was saved"}.get(result["code"], "nothing was saved"))
+        "changed_since_preview": f"the {name} changed after it was shown; nothing was saved"}.get(result["code"], "nothing was saved"), boxes=boxes)
 
 
 def set_text_look(page, plan: dict, item: dict) -> dict:
     """After an unproven save: only look. The new text is given as the known one, so anything else stops before Save"""
     name = item["section"]
-    result = enter_profile_text(page, {**item["text_plan"], "base": plan["base"], "known": {name: item["values"][name]}})
+    result = enter_profile_text(page, {**set_text_plan(plan, item), "known": {name: item["values"][name]}})
     if result["code"] == "already_there":
         return {"status": "saved"}
     return {"status": "unknown", "code": "entry_unknown", "error": "the last save of this text was not proven and the form does not show it"}

@@ -16,6 +16,7 @@
    claim nothing and show the set again (`profile set --plan FILE`) to check or enter it.
 4. `not_done`: follow `next`. `profile set --resume` enters only what is left; nothing goes in twice. A field was not recognised:
    `--names '{"featured": {"title": "LABEL FROM labels"}}'`. `status` `unknown`: look first, then `--retry N` only when it is not there.
+   Headline or About: the box is found by its label, else by the old text in the plan (`before`). When neither tells, `not_done` has `boxes` (label, kind, text): pick the one holding the headline or About, `--names '{"headline": {"headline": "its label"}}'`.
 
 An entry that is there already, new values only: `{"section": "featured", "change": "EXACT PRESENT TITLE", "values": {"title", "description", "image"}}`,
 any number of them in the same file, also next to new cards, through `profile set --plan FILE`. What is not named stays; a card whose link
