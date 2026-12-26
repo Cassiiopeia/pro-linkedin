@@ -1,7 +1,25 @@
 # Changelog
 
-**Current version:** 0.19.0  
-**Last updated:** 2026-12-26T02:02:51Z  
+**Current version:** 0.20.0  
+**Last updated:** 2026-12-26T09:12:28Z  
+
+---
+
+## [0.20.0] - 2026-12-26
+
+**PR:** #413  
+
+**New features**
+- Banner: three directions to choose from, each shown with your photo on it, on a computer and on a phone
+- Banner words shrink to the largest size that fits, and you are told why when one cannot be drawn
+- Headline ideas for your kind of work, offered as suggestions: nothing is saved without your yes
+- The words on a link card are shown in the preview and checked before a post goes out
+
+**Bug fixes**
+- When a deletion cannot be confirmed, you are told why, and it is not deleted again on its own
+- Pictures of your profile keep only your own sections
+- Text read from pages is marked as information, so it is not followed as an instruction
+- A wrong brag post type or a missing card is answered by name
 
 ---
 
