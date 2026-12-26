@@ -224,10 +224,11 @@ def set_banner_section(page, plan: dict, items: list[dict]) -> dict:
 
 def set_text_plan(plan: dict, item: dict) -> dict:
     """The box is found by its label, else by the text shown before the yes; an empty one tells nothing.
-    A label named with --names goes in place of the recipe's: the changed-since-preview check stays"""
+    A label named with --names goes in place of the recipe's: the changed-since-preview check stays,
+    and without an old text to compare with, only an empty named box is filled"""
     named = (item.get("names") or {}).get(item["section"])
     steps = [{**step, "needs_text": True, **({"names": [named], "named": named} if named else {})} for step in item["text_plan"]["steps"]]
-    return {**item["text_plan"], "steps": steps, "base": plan["base"]}
+    return {**item["text_plan"], "steps": steps, "base": plan["base"], "is_box_named": bool(named)}
 
 
 def set_text(page, plan: dict, item: dict) -> dict:
@@ -242,7 +243,7 @@ def set_text(page, plan: dict, item: dict) -> dict:
         return {"status": "unknown", "code": "result_unknown", "error": "the save button was pressed but the new text is not proven"}
     boxes = listed_boxes(page) if result["code"] in ("selector_drift", "ambiguous") else []
     raise StepFailed(result["code"], result.get("error") or {
-        "changed_since_preview": f"the {name} changed after it was shown; nothing was saved"}.get(result["code"], "nothing was saved"), boxes=boxes)
+        "changed_since_preview": f"the {name} changed after it was shown; nothing was saved"}.get(result["code"], "nothing was saved"), boxes=boxes, shown_value=result.get("shown_value"))
 
 
 def set_text_look(page, plan: dict, item: dict) -> dict:

@@ -190,7 +190,7 @@ def _teller(state: dict, recipes_of: dict):
 
     def tell(number: int, **facts) -> None:
         entry = by_number[number]
-        for name in ("code", "error", "labels", "boxes", "buttons", "missing", "complaints", "screenshot"):
+        for name in ("code", "error", "labels", "boxes", "shown_value", "buttons", "missing", "complaints", "screenshot"):
             entry.pop(name, None)
         entry.update(facts)
         if facts["status"] == "unknown" and not _is_counted(state):  # (첫 저장 직전: 세트 전체가 한 번으로 셈)
@@ -291,7 +291,7 @@ def _answer(state: dict, recipes_of: dict, result: dict, seconds: float) -> dict
                      "read_back": read, **({"not_read_back": not_read} if not_read else {})})
     partly = "; only the fields in read_back were read from the profile" if any(row.get("not_read_back") for row in done) else ""
     left = [{"n": e["n"], "item": _name(e, recipes_of[e["section"]]), **{name: e[name] for name in
-             ("status", "code", "error", "missing", "complaints", "labels", "boxes", "buttons", "tries") if e.get(name)}} for e in state["entries"] if e["status"] not in DONE]
+             ("status", "code", "error", "missing", "complaints", "labels", "boxes", "shown_value", "buttons", "tries") if e.get(name)}} for e in state["entries"] if e["status"] not in DONE]
     pictures = [e["screenshot"] for e in state["entries"] if e["status"] not in DONE and e.get("screenshot")]
     base = {"done": done, "not_done": left, "seconds": seconds, "page_loads": result.get("page_loads", 0), **_order(state, recipes_of, result)}
     if not left:
@@ -302,8 +302,15 @@ def _answer(state: dict, recipes_of: dict, result: dict, seconds: float) -> dict
     steps = [result["next"]] if result.get("next") else []
     steps += [f"look whether {unknown} are on the profile; only an item that is not there: add --retry N"] if unknown else []
     steps += ["a field was not recognised: add --names '{\"SECTION\": {\"role in missing\": \"label from labels\"}}'"] if any(row.get("missing") for row in left) else []
-    steps += [f"the box of the {row['item']} was not recognised: see boxes (label, kind, text), then add --names '{{\"{name}\": {{\"{name}\": \"its label\"}}}}'"
-              for row in left if row.get("boxes") for name in [row["item"].lower()]]
+    for row in left:
+        name = row["item"].lower()
+        if boxes := row.get("boxes"):
+            alike = len({box["text"] for box in boxes}) < len(boxes)
+            steps.append(f"the box of the {row['item']} was not recognised: see boxes (label, kind, text)"
+                         + ("; some hold the same text, only the label tells them apart: look at screenshot first" if alike else "")
+                         + f", then add --names '{{\"{name}\": {{\"{name}\": \"its label\"}}}}'")
+        if row.get("code") == "old_text_needed":
+            steps.append(f"put shown_value into the plan as `before` of the {name} and show the set again (profile set --plan FILE), one yes")
     return {"ok": False, "code": result.get("code") or ("not_all_done" if done else left[0].get("code") or "not_done"), **base,
             **({"error": result["error"]} if result.get("error") else {}), **({"screenshot": pictures[0], "picture_text": "the form of the item that did not go in"} if pictures else {}),
             "summary": f"{len(done)} of {len(state['entries'])} items are on the profile", "next": "; ".join([*steps, "profile set --resume enters only what is left"])}

@@ -18,6 +18,9 @@ def enter_profile_text(page, plan: dict) -> dict:
             return {"ok": True, "code": "already_there", "pressed": False, "before": current}
         if name in plan["known"] and _lines(current) != _lines(plan["known"][name]):  # (저장 전) 미리보기 뒤에 바뀜
             return {"ok": False, "code": "changed_since_preview", "pressed": False, "before": current}
+        if plan.get("is_box_named") and name not in plan["known"] and _lines(current):  # (사람이 못 본 글은 덮어쓰지 않음)
+            return {"ok": False, "code": "old_text_needed", "pressed": False, "before": current, "shown_value": current,
+                    "error": f"the named box holds text the person has not seen; nothing was saved as the {name}"}
         if plan.get("before_press"):  # (누르기 직전에 진행 상태를 남김)
             plan["before_press"]()
         done = submit(page, {**plan, "filled_path": filled["url_path"]})
