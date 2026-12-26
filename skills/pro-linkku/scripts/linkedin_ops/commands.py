@@ -9,6 +9,7 @@ import sys
 import time
 from pathlib import Path
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, photo_sheet, post_check, post_edit, proof, realtest, recipes, settings_table, signin_choice, store
 
 PROBE_RUN_TIMEOUT_SECONDS = 300  # 화면 점검 한 번의 상한
@@ -264,7 +265,7 @@ def has_recent_photo_backup() -> bool:
 
 
 def prepare_command(args) -> dict:
-    text = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8-sig")
+    text = read_input(args.input)
     values = json.loads(text)
     if not isinstance(values, dict):
         return {"ok": False, "code": "bad_input", "error": "the input must be a JSON object of fields"}

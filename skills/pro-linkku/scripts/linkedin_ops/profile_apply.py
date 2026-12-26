@@ -10,6 +10,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import confirm_code, browser, commands, drafts, history, load_guard, paths, profile_apply_approved, recipes, store, start
 
 PACE_WAIT_CAP_SECONDS = 600
@@ -67,7 +68,7 @@ def entry_from_profile_entries(item: dict) -> dict:
 
 def load_plan(path: str) -> list[dict]:
     """One plan format in, three ways to write it: native entries, a `brag plan` result, or a `profile entries` plan"""
-    raw = json.loads(sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8-sig"))
+    raw = json.loads(read_input(path))
     entries = [entry_from_profile_entries(item) if "section" in item and "values" not in item else item for item in raw.get("entries", [])]
     if "brag_plan" in raw:
         return entries_from_brag(raw["brag_plan"], raw["post_text"], raw.get("post_image")) + entries

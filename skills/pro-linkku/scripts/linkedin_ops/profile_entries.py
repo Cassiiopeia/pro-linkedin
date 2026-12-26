@@ -3,6 +3,7 @@ Level rules shorten (senior) or ask for material (beginner); a number must be in
 import json
 from pathlib import Path
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import brag, natural, profile_check, proof
 
 RULES_PATH = Path(__file__).with_name("profile_entries_rules.json")
@@ -120,7 +121,7 @@ def build_plan(plan_input: dict) -> dict:
 def entries_command(args) -> dict:
     """profile entries: JSON in (level, wanted, current, remove), plan out"""
     import sys
-    raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
+    raw = read_input(args.input)
     plan_input = json.loads(raw)
     # 섹션별 객체여야 하는 입력 (list 로 주면 트레이스백 대신 안내)
     wrong_shape = [key for key in ("wanted", "current", "remove") if not isinstance(plan_input.get(key, {}), dict)]

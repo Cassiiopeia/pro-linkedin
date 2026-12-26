@@ -10,6 +10,7 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import banner, card_pictures, set_plan, store
 
 PAGE_WIDTH = 900
@@ -175,5 +176,5 @@ def command(args) -> dict:
         if args.picture:
             spec["cards"][args.change - 1]["chosen"] = str(Path(args.picture).expanduser().resolve())
     else:
-        spec = json.loads(sys.stdin.read() if args.input == "-" else Path(args.input).expanduser().read_text(encoding="utf-8-sig"))
+        spec = json.loads(read_input(args.input))
     return preview(spec, args.lang, args.change)

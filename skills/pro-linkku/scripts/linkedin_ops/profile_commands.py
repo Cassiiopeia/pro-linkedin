@@ -3,6 +3,7 @@ import json
 import sys
 import time
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import paths, profile_apply, profile_check, profile_entries, profile_read, profile_set, profile_text, store
 
 
@@ -12,7 +13,7 @@ def check_command(args) -> dict:
         return profile_entries.entries_command(args)
     if args.action in ("text-plan", "text-check"):
         return text_command(args, args.action)
-    raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
+    raw = read_input(args.input)
     data = json.loads(raw)
     result = profile_check.check_profile(data.get("snapshot", data), args.lang, args.level)
     top_gap = result["gaps"][0]["section"] if result["gaps"] else "none"
@@ -36,6 +37,6 @@ def profile_command(args) -> dict:
 
 def text_command(args, action: str) -> dict:
     """profile text-plan | text-check: facts and level in; limits and structure, or the verdict on the two variants out"""
-    raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
+    raw = read_input(args.input)
     data = json.loads(raw)
     return profile_text.build_plan(data) if action == "text-plan" else profile_text.check_variants(data)

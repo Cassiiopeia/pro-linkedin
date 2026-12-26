@@ -7,6 +7,7 @@ import re
 import sys
 from pathlib import Path
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import backlog, brag, own_voice, store
 
 STORE_NAME = "stories"
@@ -179,7 +180,7 @@ def command(args) -> dict:
         if args.title in stories:
             return _answer(args.title, stories[args.title], load_rules())
         return {"stories": list(stories), "summary": f"{len(stories)} kept", "next": "story show --title TITLE, or story add"}
-    raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
+    raw = read_input(args.input)
     try:
         data = json.loads(raw)
     except ValueError as error:

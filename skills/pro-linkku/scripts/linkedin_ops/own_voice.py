@@ -11,6 +11,7 @@ import urllib.request
 from pathlib import Path
 from types import SimpleNamespace
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import backlog, natural, store
 
 STORE_NAME = "own_voice"
@@ -97,7 +98,7 @@ def learn(limit: int = 5, skip: str = "", input_path: str = "") -> dict:
     if skip:
         _drop(skipped)
     if input_path:
-        blocks = Path(input_path).read_text(encoding="utf-8").split(TEXT_SEPARATOR)
+        blocks = read_input(input_path).split(TEXT_SEPARATOR)
         posts = [{"activity": "", "text": block.strip()} for block in blocks if block.strip()]
     else:
         from linkedin_ops import commands  # 순환 import 방지

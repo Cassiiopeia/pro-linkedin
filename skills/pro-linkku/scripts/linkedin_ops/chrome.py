@@ -51,6 +51,10 @@ def executable() -> str:
 
 
 ENDPOINT_TIMEOUT_SECONDS = 5  # 창 응답 대기
+START_WAIT_SECONDS = 30  # 새 창의 조종 포트가 열리기를 기다리는 상한
+START_POLL_SECONDS = 0.3
+CLOSE_WAIT_SECONDS = 10  # 닫은 창이 사라지기를 기다리는 상한
+CLOSE_POLL_SECONDS = 0.2
 ENDPOINT_TRIES = 3  # 응답이 없을 때만 다시 묻는 횟수
 
 
@@ -189,13 +193,13 @@ def start() -> str:
     process = subprocess.Popen([*arguments, "about:blank"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                stderr=subprocess.DEVNULL, **detached)
     store.write_json(_state_file(), {"port": port, "pid": process.pid})
-    deadline = time.time() + 30
+    deadline = time.time() + START_WAIT_SECONDS
     while time.time() < deadline:
         address = endpoint()
         if address:
             _mark_used()
             return address
-        time.sleep(0.3)
+        time.sleep(START_POLL_SECONDS)
     raise BrowserError("browser_start_failed", "the browser did not open its control port", "doctor")
 
 
@@ -244,9 +248,9 @@ def close() -> bool:
             session.send("Browser.close")
         except Exception:  # the connection drops as the browser exits
             pass
-    deadline = time.time() + 10
+    deadline = time.time() + CLOSE_WAIT_SECONDS
     while endpoint() and time.time() < deadline:
-        time.sleep(0.2)
+        time.sleep(CLOSE_POLL_SECONDS)
     if endpoint():  # Browser.close did not end it: stop the process we started
         _stop_started_process()
     _state_file().unlink(missing_ok=True)

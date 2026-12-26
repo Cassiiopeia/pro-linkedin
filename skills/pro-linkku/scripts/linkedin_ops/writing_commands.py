@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import sys
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import adcheck, audience, backlog, memory, nudge, own_voice, post_kinds, sources, store, writing
 
 LIST_OPTIONS = ("sources", "note_folders", "blocked_words", "company_folders", "disclosure")
@@ -99,7 +100,7 @@ def voice(args) -> dict:
 
 
 def draft_check(args) -> dict:
-    text = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
+    text = read_input(args.input)
     flags = writing.check(text, said=args.said or "")
     ad_check = adcheck.check_text(text)
     if ad_check["is_ad_like"]:

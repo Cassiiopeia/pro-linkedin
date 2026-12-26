@@ -13,10 +13,12 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import banner_lines, chrome, natural
 
 RULES_FILE = Path(__file__).with_name("banner_rules.json")
 MEASURE_BUDGET_MILLISECONDS = 4000
+CHROME_RUN_TIMEOUT_SECONDS = 60  # 배너 창 한 번 실행 상한
 
 
 def load_rules() -> dict:
@@ -135,7 +137,7 @@ def require_korean_font(profile: Path) -> None:
                                   "install a Korean font (for example Noto Sans CJK), then the same command again")
 
 
-def chrome_run(arguments: list[str], profile: Path, timeout: int = 60) -> subprocess.CompletedProcess:
+def chrome_run(arguments: list[str], profile: Path, timeout: int = CHROME_RUN_TIMEOUT_SECONDS) -> subprocess.CompletedProcess:
     """Own headless Chrome with a throw-away profile (never the signed-in window)"""
     if any(argument.startswith("--screenshot") for argument in arguments):
         source = Path(url2pathname(urlsplit(arguments[-1]).path))
@@ -219,5 +221,5 @@ def build(spec: dict, out_path: str | None) -> dict:
 
 def banner_command(args) -> dict:
     """banner check|render: the spec JSON (template, text, ground, proof_image) in; checks and a 1584x396 PNG out"""
-    raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
+    raw = read_input(args.input)
     return build(json.loads(raw), args.out if args.action == "render" else None)

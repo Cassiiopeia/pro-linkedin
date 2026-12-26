@@ -24,7 +24,10 @@ def use_own_python() -> None:
 
 if __name__ == "__main__":  # 아래 import 전에 넘김: 뒤에서 넘기면 모듈을 두 번 읽음
     use_own_python()
+    from linkedin_ops.system import use_system_certificates
+    use_system_certificates()
 
+from linkedin_ops import input_text, system  # noqa: E402
 from linkedin_ops import audience, browser, commands, drafts, history, limits, recipes, store  # noqa: E402
 from linkedin_ops import banner, photo_sheet, set_preview, start, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, story, view_commands, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
@@ -226,6 +229,7 @@ def build_parser() -> JsonArgumentParser:
     checker.add_argument("--input", default="-")
     checker.add_argument("--said", help="the person's own words; what they wrote is never flagged")
     setup = add("setup", install.command, "create the environment with Playwright and the keychain library (once); asks first")
+    setup.add_argument("--heic", action="store_true", help="Windows: add what converts iPhone HEIC photos")
     setup.add_argument("--yes", action="store_true", help="the user said yes to what setup names")
     secret = add("cred", creds.command, "store a sign-in in the system keychain; the password is never an argument")
     secret.add_argument("action", choices=["set", "check", "remove"])
@@ -263,6 +267,10 @@ def run(argv: list) -> dict:
         return {"ok": False, "code": "busy", "error": str(error), "next": "wait for the other action to finish"}
     except browser.BrowserError as error:
         return {"ok": False, "code": error.code, "error": str(error), "next": error.next_step}
+    except input_text.InputError as error:
+        return {"ok": False, "code": "bad_input", "error": str(error)}
+    except system.HeicSupportMissing as error:
+        return install.heic_question(str(error))
     except json.JSONDecodeError as error:
         is_empty = not error.doc.strip()
         return {"ok": False, "code": "bad_input", "error": "no input was given" if is_empty else f"not a JSON object: {error}",
