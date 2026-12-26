@@ -37,6 +37,11 @@
     "width": 450,
     "height": 316
   },
+  "directions": {
+    "A": {"template": "topic", "ground_color": "#143529", "has_line": true, "rules": {"font_size": 92, "text_region": {"x": 720, "y": 80, "width": 600, "height": 236}}},
+    "B": {"template": "person", "ground_color": "#eef1f4", "rules": {"font_size": 92, "text_region": {"x": 684, "y": 80, "width": 600, "height": 236}}},
+    "C": {"template": "proof", "ground_color": "#1f2a44", "rules": {}}
+  },
   "tone_dark_ground_below": 0.5,
   "templates": {
     "proof": "the user's own screenshot sits on the right as proof; text on the left",

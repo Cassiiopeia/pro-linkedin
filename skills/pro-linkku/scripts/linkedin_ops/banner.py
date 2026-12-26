@@ -46,6 +46,8 @@ def validate_spec(spec: dict, rules: dict) -> list[str]:
     elif count_words(text) > rules["max_words"]:
         problems.append(f"text has {count_words(text)} words; at most {rules['max_words']}")
     problems += [f"{p['check']} {p['detail']}" for p in natural.check(text, str(spec.get("said", "")), "banner")]
+    if spec.get("line"):
+        problems += [f"{p['check']} {p['detail']}" for p in natural.check(str(spec["line"]), str(spec.get("said", "")), "banner")]
     if spec.get("template") == "proof" and not spec.get("proof_image"):
         problems.append("template proof needs proof_image (the user's own screenshot)")
     if spec.get("lines"):
@@ -71,13 +73,17 @@ def _html(spec: dict, rules: dict) -> str:
     lines = _lines_of(spec, rules)
     text_html = "<br>".join(line.replace("&", "&amp;").replace("<", "&lt;") for line in lines)
     config = json.dumps({"rules": rules, "tone": spec.get("tone", "auto")})
+    line = str(spec.get("line", "")).replace("&", "&amp;").replace("<", "&lt;")
+    line_html = f'<div id="line">{line}</div>' if line else ""
     return f"""<!doctype html><meta charset="utf-8"><style>
 html,body{{margin:0;width:{rules['width']}px;height:{rules['height']}px;overflow:hidden;background:{fallback_color}}}
 #banner{{position:relative;width:{rules['width']}px;height:{rules['height']}px;background:{fallback_color} url({ground!r}) center/cover no-repeat;overflow:hidden}}
 #text{{position:absolute;left:{region['x']}px;top:{region['y']}px;width:{region['width']}px;font:800 {rules['font_size']}px/{rules['line_height']} {rules['font_family']};white-space:nowrap;color:#111}}
 #text.light{{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}}
+#line{{position:absolute;left:{region['x']}px;top:{region['y'] + region['height']}px;width:{region['width']}px;font:500 {rules['min_font_size']}px/1.2 {rules['font_family']};white-space:nowrap;overflow:hidden;color:#444}}
+#text.light + #line{{color:#dfe6e2}}
 #proof{{position:absolute;left:{proof['x']}px;top:{proof['y']}px;width:{proof['width']}px;height:{proof['height']}px;object-fit:cover;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}}
-</style><div id="banner"><div id="text">{text_html}</div>{f'<img id="proof" src="{proof_image}">' if proof_image else ''}</div>
+</style><div id="banner"><div id="text">{text_html}</div>{line_html}{f'<img id="proof" src="{proof_image}">' if proof_image else ''}</div>
 <pre id="measure" hidden></pre><script>
 const config = {config};
 const ground = {json.dumps(ground)};
@@ -188,9 +194,9 @@ def png_size(path: Path) -> tuple[int, int]:
     return struct.unpack(">II", header[16:24])
 
 
-def build(spec: dict, out_path: str | None) -> dict:
+def build(spec: dict, out_path: str | None, rules: dict | None = None) -> dict:
     """spec > checks (> PNG when out_path is given and every check passed)"""
-    rules = load_rules()
+    rules = rules or load_rules()
     problems = validate_spec(spec, rules)
     if problems:
         return {"ok": False, "code": "bad_banner_spec", "summary": "; ".join(problems), "problems": problems,
@@ -220,6 +226,11 @@ def build(spec: dict, out_path: str | None) -> dict:
 
 
 def banner_command(args) -> dict:
-    """banner check|render: the spec JSON (template, text, ground, proof_image) in; checks and a 1584x396 PNG out"""
+    """banner check|render|directions: the spec JSON (template, text, ground, proof_image) in; checks and 1584x396 PNGs out"""
     raw = read_input(args.input)
+    if args.action == "directions":
+        from linkedin_ops import banner_directions
+        if not args.out:
+            return {"ok": False, "code": "bad_args", "error": "directions needs --out FOLDER", "next": "banner directions --input - --out banners"}
+        return banner_directions.build(json.loads(raw), args.out)
     return build(json.loads(raw), args.out if args.action == "render" else None)
