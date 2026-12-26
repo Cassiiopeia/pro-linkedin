@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from linkedin_ops.input_text import read_input
-from linkedin_ops import approvals, natural, profile_check, recommend_items, store
+from linkedin_ops import approvals, natural, paths, profile_check, recommend_items, store
 from linkedin_ops import recommend_talk as talk
 
 LIST_FILE = "recommend.json"
@@ -95,6 +95,7 @@ def propose(data: dict, facts: dict | None, language: str, level: str | None, so
     level = level or profile_check.detect_level(profile, profile_check.load_rules())
     proposals = recommend_items.Proposals(profile, facts, language, data.get("not_read", []), level)
     items = proposals.build()
+    paths.keep_former(store.work_folder() / LIST_FILE)  # a read never loses the earlier list
     store.write_json(store.work_folder() / LIST_FILE, {"account": data.get("account", ""), "profile_read": source, "language": language,
                                                        "left_out": proposals.left_out, "items": items})
     opening = talk.opening(data.get("sections", {}), _open_items(_saved(), _decisions(), proposals.rules)[0], proposals.rules, language)

@@ -28,13 +28,13 @@ if __name__ == "__main__":  # 아래 import 전에 넘김: 뒤에서 넘기면 �
     use_system_certificates()
 
 from linkedin_ops import input_text, system  # noqa: E402
-from linkedin_ops import audience, browser, commands, drafts, history, limits, recipes, store  # noqa: E402
+from linkedin_ops import audience, browser, commands, drafts, history, limits, paths, recipes, store  # noqa: E402
 from linkedin_ops.input_text import unmarked  # noqa: E402
 from linkedin_ops import banner, photo_sheet, set_preview, start, brag, certificate_photo, creds, form_session, install, local_projects, memory, next_gap, phone, profile_commands, projects_commands, realtest, recommend, links_check, signin_choice, story, view_commands, writing_commands  # noqa: E402
 from linkedin_ops.json_arguments import (BadArgumentsExit, JsonArgumentParser, bad_args_response,  # noqa: E402
                                          render_fields, split_output_options)
 
-BRIEF_KEYS = ("ok", "code", "summary", "next", "error", "draft", "preview", "confirm_code", "ask_user", "attach", "attach_note")
+BRIEF_KEYS = ("ok", "code", "summary", "next", "error", "draft", "preview", "confirm_code", "ask_user", "attach", "attach_note", "home_note")
 
 
 def build_parser() -> JsonArgumentParser:
@@ -309,6 +309,8 @@ def main(argv: list | None = None) -> int:
     payload.setdefault("code", "ok" if payload["ok"] else "error")
     payload["summary"] = payload.get("summary") or payload.get("error") or "done"
     payload.setdefault("next", None)
+    if paths.home_note():
+        payload["home_note"] = paths.home_note()
     payload.setdefault("seconds", round(time.monotonic() - started, 1))
     seconds, page_loads = payload["seconds"], payload.get("page_loads")
     if output_fields is not None and payload["ok"]:
