@@ -534,13 +534,13 @@
         "windows": null
       },
       "ko": {
-        "title": "대표 작업",
-        "line": "대표 작업 칸을 먼저 그림으로 보여 주고 올려요.",
+        "title": "대표 작업과 카드 그림",
+        "line": "내 앱 화면으로 카드 그림을 만들고, 대표 작업 칸을 먼저 보여 준 뒤 올려요.",
         "say": "이 프로젝트 대표 작업에 넣어 줘"
       },
       "en": {
-        "title": "Featured",
-        "line": "Shows the row as a picture, then adds to it.",
+        "title": "Featured with card pictures",
+        "line": "Makes card pictures from your own app screens, shows the row, then adds to it.",
         "say": "Feature this project"
       }
     },
