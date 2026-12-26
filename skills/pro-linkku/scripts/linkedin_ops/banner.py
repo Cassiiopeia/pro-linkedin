@@ -225,6 +225,8 @@ def check_safe_zones(measured: dict, rules: dict) -> list[dict]:
         return (box["left"] < zone["x"] + zone["width"] + margin and box["right"] > zone["x"] - margin
                 and box["top"] < zone["y"] + zone["height"] + margin and box["bottom"] > zone["y"] - margin)
 
+    # 좁은 브라우저 창에서는 사진이 훨씬 크게 올라옴: 세 가지 시안만 확인
+    narrow = rules["narrow_photo_zone"] if rules.get("check_narrow") else None
     phone_scale = rules["phone_width_px"] / crop["width"]
     phone_font = measured["fontSize"] * phone_scale
     checks = [
@@ -238,11 +240,13 @@ def check_safe_zones(measured: dict, rules: dict) -> list[dict]:
          "detail": f"font {measured['fontSize']:.0f} px at 1584 = {phone_font:.1f} px on a 375 px phone"},
         {"name": "at_most_two_lines", "passed": measured["lines"] <= rules["max_lines"], "detail": f"{measured['lines']} line(s)"},
     ]
+    if narrow:
+        checks.append({"name": "clear_of_narrow_window_photo", "passed": not overlaps(narrow), "detail": "profile photo zone in a narrow browser window"})
     second = measured.get("line")
     if second:
         advice = "; put it on two lines or ask the person to shorten it"
         checks += [
-            {"name": "line_clear_of_photo", "passed": not overlaps(photo, second) and not overlaps(phone_photo, second),
+            {"name": "line_clear_of_photo", "passed": not any(overlaps(zone, second) for zone in (photo, phone_photo, narrow) if zone),
              "detail": "the second line is under the profile photo" + advice},
             {"name": "line_inside_phone_crop", "passed": second["left"] >= crop["x"] and second["right"] <= crop["x"] + crop["width"],
              "detail": "the second line is cut off on the phone" + advice},
