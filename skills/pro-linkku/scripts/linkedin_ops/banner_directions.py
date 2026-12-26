@@ -5,7 +5,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from linkedin_ops import banner
+from linkedin_ops import banner, banner_tiles
 
 WHAT = {"A": "words on one calm colour, large, centre right", "B": "calm light ground, the photo carries the person",
         "C": "one or two rows of their own app screen under the words"}
@@ -53,15 +53,12 @@ def _reason(result: dict, smallest: int | None) -> str:
 
 
 def build(spec: dict, folder: str) -> dict:
-    """Nothing is saved to LinkedIn: the person picks one of the answered files first"""
+    """Nothing is saved to LinkedIn: the person picks one of the answered files first.
+    A file already in the folder is written over only by a picture drawn now, after a dated copy of it is kept"""
     rules = banner.load_rules()
     out = Path(folder).expanduser()
     out.mkdir(parents=True, exist_ok=True)
     options, left_out = [], []
-    # 지난 실행의 그림이 이번 선택지처럼 남지 않게: 이 명령이 만드는 이름만 지움
-    for name in rules["directions"]:
-        for stale in (out / f"banner-{name}.png", out / f"banner-{name}-preview.png"):
-            stale.unlink(missing_ok=True)
     for name, direction in rules["directions"].items():
         if direction["template"] == "proof" and not spec.get("proof_image"):
             left_out.append(f"{name}: needs proof_image (the user's own screenshot)")
@@ -70,19 +67,19 @@ def build(spec: dict, folder: str) -> dict:
         if not direction.get("has_line"):
             made.pop("line", None)
         png = out / f"banner-{name}.png"
-        result = banner.build(made, str(png), {**rules, **direction.get("rules", {})})
-        if not result["ok"]:
-            left_out.append(f"{name}: {_reason(result, direction.get('rules', {}).get('fit_min_font_size'))}")
-            continue
         work = Path(tempfile.mkdtemp(prefix="pro-linkku-banner-"))
         try:
+            result = banner.build(made, str(work / "banner.png"), {**rules, **direction.get("rules", {})})
+            if not result["ok"]:
+                left_out.append(f"{name}: {_reason(result, direction.get('rules', {}).get('fit_min_font_size'))}")
+                continue
+            banner_tiles.put_over(work / "banner.png", png)
             page, preview = work / "sheet.html", out / f"banner-{name}-preview.png"
             page.write_text(_sheet(png, rules), encoding="utf-8")
-            banner.chrome_run([f"--window-size={SHEET_WIDTH},{SHEET_HEIGHT}", f"--virtual-time-budget={banner.MEASURE_BUDGET_MILLISECONDS}",
-                               f"--screenshot={preview}", page.as_uri()], work / "profile")
+            is_previewed = banner_tiles.draw(page, preview, SHEET_WIDTH, SHEET_HEIGHT, work)
         finally:
             shutil.rmtree(work, ignore_errors=True)
-        options.append({"name": name, "what": WHAT[name], "png": str(png), "preview": str(preview)})
+        options.append({"name": name, "what": WHAT[name], "png": str(png), "preview": str(preview) if is_previewed else None})
     drawn = [option["name"] for option in options]
     suggested = next((name for name in ("C", "A") if name in drawn), drawn[0] if drawn else None)
     why = f"suggested: {suggested}, {SUGGESTED_BECAUSE[suggested]}" if suggested else ""
