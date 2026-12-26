@@ -5,24 +5,19 @@ from urllib.parse import unquote
 import base64
 import json
 import os
-import re
 import random
 import time
 from pathlib import Path
 
 from linkedin_ops import browser, profile_sections, recipes, store
+from linkedin_ops.screen_words import ABOUT_NAMES, CARD_KINDS, COUNT_LINE, CUT_OFF_WORDS
 
 PROFILE_RUN_TIMEOUT_SECONDS = 300  # 프로필 읽기 실행 상한
 LOCAL_SITE_GAP_SECONDS = 0.2  # 로컬 시험 사이트의 화면 간격
-COUNT_LINE = re.compile(r"^(팔로워\s*)?[\d,.]+\+?\s*(followers?|connections?|명|$)|^1촌\s*[\d,.]+", re.I)
 LOADS_PER_PAGE_MARGIN = 2  # one page is one load, two when the site answers with a redirect
 # 읽는 순서 = 상한에 걸려도 중요한 칸이 먼저
 DETAIL_PAGES = tuple(profile_sections.TABLE)
 SECTION_NAMES = {page: section.headings for page, section in profile_sections.TABLE.items()}
-CUT_OFF_WORDS = ("show all", "see all", "모두 보기", "전체 보기")
-ABOUT_NAMES = ("about", "정보", "소개")
-# 카드 첫 줄이 종류 이름이면 제목은 다음 줄
-CARD_KINDS = ("link", "post", "article", "newsletter", "media", "document", "image", "링크", "게시물", "글", "뉴스레터", "미디어", "문서", "이미지")
 GAP_SECONDS = (0.8, 1.6)  # 화면 사이 간격: 화면이 다 뜬 뒤의 짧은 쉼
 
 

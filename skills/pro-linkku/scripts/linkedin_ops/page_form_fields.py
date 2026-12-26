@@ -13,8 +13,6 @@ FORM_CONTROLS = ("input:not([type=hidden]):not([type=submit]):not([type=button])
 FORM_OPTIONS_SHOWN = 40  # 선택지가 더 많으면 앞부분과 개수만 (연도 목록)
 FORM_SUGGESTIONS_SHOWN = 10
 FORM_SUGGESTION_WAIT_SECONDS = 5
-# 인맥 알림 스위치: 사람이 켜 달라고 하지 않으면 항상 끔
-FORM_NOTIFY_WORDS = re.compile(r"notify|share (this|these|it|with|your|profile)|your network|인맥|네트워크에|알리", re.IGNORECASE)
 FORM_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 
 # Locators reach into open shadow roots, so every lookup starts from the element's own root

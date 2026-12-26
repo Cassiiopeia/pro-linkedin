@@ -67,7 +67,6 @@ def form_shows_values(page, plan: dict) -> bool:
 
 # 글 목록의 작성자 사진(48px)보다 큰 그림만 첨부로 판단
 PICTURE_MIN_WIDTH_PIXELS = 100
-ACTIVITY_PATH = "/in/me/recent-activity/all/"
 
 
 def picture_state(page, plan: dict) -> str:

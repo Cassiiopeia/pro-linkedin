@@ -216,9 +216,6 @@ def matching_comments(page, plan: dict) -> int:
                for element in visible(comment_containers(page, success["selectors"])))
 
 
-POST_NOT_FOUND = re.compile(r"post (was )?not found|this post (cannot|can.t) be displayed|게시물을 찾을 수 없습니다", re.IGNORECASE)
-
-
 def post_is_gone(page, plan: dict) -> bool:
     """Gone only when the reloaded list lacks it and the post's own page says so (an older post is below the first screen)"""
     other = page.context.new_page()

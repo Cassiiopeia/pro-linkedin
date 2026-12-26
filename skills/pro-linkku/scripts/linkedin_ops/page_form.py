@@ -18,9 +18,6 @@ FORM_NAME_CHARS = 80  # 버튼 이름은 여기서 잘림 (FORM_BUTTON_SCRIPT)
 FORM_BUTTONS = "button, [role=button], [role=menuitem], a[href]"
 FORM_COMPLAINTS = ("[role=alert], [class*=error i], [class*=invalid-feedback i], "
                    "[id*=error i]")
-# 저장·보내기 버튼은 `form save` 만 누름, 삭제·유료·다른 사람에게 가는 버튼은 누르지 않음
-FORM_SENDING_WORDS = re.compile(r"^(save( changes)?|apply|done|add|submit|post|publish|send|confirm|저장|변경 ?사항 저장|적용|완료|추가|제출|게시|보내기|확인)$", re.IGNORECASE)
-FORM_FORBIDDEN_WORDS = re.compile(r"delete|remove|deactivate|discard|^(connect|follow|message|invite)\b|premium|slideshow|삭제|제거|탈퇴|팔로우|1촌 ?(맺기|신청)|^메시지|프리미엄|슬라이드 ?쇼", re.IGNORECASE)
 
 FORM_BUTTON_SCRIPT = """buttons => buttons.map((e, index) => {
   const isShown = e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';

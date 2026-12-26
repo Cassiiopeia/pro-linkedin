@@ -8,8 +8,6 @@ BADGES_SCRIPT = """() => [...document.querySelectorAll('header a[href], nav a[hr
   .map(a => ({path: new URL(a.href, location.href).pathname,
               label: (a.getAttribute('aria-label') || a.innerText).replace(/\\s+/g, ' ').trim()}))
   .filter(row => row.label)"""
-# 목록을 더 불러오는 버튼만 (다른 동작 버튼은 누르지 않음)
-VIEW_MORE_BUTTONS = ["Show more results", "결과 더보기"]
 VIEW_LINK_LIMIT = 60
 VIEW_UNAVAILABLE_PATHS = ("/404", "/in/unavailable", "/company/unavailable")
 

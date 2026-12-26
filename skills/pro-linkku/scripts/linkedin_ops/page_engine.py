@@ -30,9 +30,6 @@ STAMP_ATTRIBUTE = "data-pl-draft"
 MESSAGE_SELECTOR = "[role=alert], [role=status], [class*=error i]"
 PREVIEW_SELECTOR = "img[src^='blob:'], img[src^='data:'], video, canvas"
 EVIDENCE_CHARS = 80
-LOGIN_PATHS = ("/login", "/authwall", "/checkpoint", "/uas/", "/signup")
-# LinkedIn's own security check of the browser: a challenge path, or what security_check sees on the page
-PROTECTION_PATHS = ("/checkpoint/challenge",)
 # The messaging pop-up at the bottom is a dialog too and never belongs to an action
 DIALOG_SELECTOR = ("[role=dialog]:not(.msg-overlay-container *):visible, "
                    "dialog[open]:not(.msg-overlay-container *):visible")

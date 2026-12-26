@@ -43,7 +43,7 @@ def features(raw: dict, categories: dict, feed_types: list) -> dict:
             "has_bullets": bool(re.search(r"(?m)^\s*([-•·▶✅✔️➡️]|\d+\.)\s", text)),
             "has_question": "?" in text, "feed_type": feed_type_of(text, bool(raw["links"]), feed_types), "category": best if best and scores[best] else "other",
             "reactions": counts[0] if counts else 0, "comments": counts[1] if len(counts) > 1 else 0,
-            "is_promoted": any(line.startswith(("Promoted", "광고")) for line in lines[:8])}
+            "is_promoted": any(line.startswith(PROMOTED_PREFIXES) for line in lines[:8])}
 
 
 FEED_WAIT_MILLISECONDS = 8000

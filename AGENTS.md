@@ -30,7 +30,7 @@ It needs only the standard library. Paste its last lines into the pull request.
 - Python 3.9+, standard library plus Playwright. No new dependency without an issue that agrees to it.
 - A command answers one JSON object: `ok`, `code`, `summary`, `next`. `next` is something that can be run.
 - What has one right answer (finding, counting, limits, waiting) is code. What needs judgement (choosing, writing, asking) is text in `skills/pro-linkku/references/`.
-- Button names and labels live in `recipes.json`, in English and Korean, not in the code.
+- Button names and labels live in `recipes.json`, in English and Korean, not in the code. Words the code only matches on a screen, and addresses two files use, live in `screen_words.py`.
 - A new setting is one row: a number limit in `limits.py`, anything else in `settings_table.py`. A new readable profile section is one row in `profile_sections.py`.
 - `page_*.py` files are joined into one script: a top-level name may exist only once across them.
 - Few tests, only for what cannot be undone. Prove everything else by running it.
