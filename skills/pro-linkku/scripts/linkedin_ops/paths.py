@@ -6,6 +6,7 @@ import functools
 import itertools
 import os
 import sqlite3
+import stat
 import sys
 import tempfile
 import time
@@ -27,12 +28,12 @@ def home() -> Path:
 
 @functools.lru_cache(maxsize=None)  # 한 명령 안에서는 같은 폴더
 def _choose(folder: Path, former: Path) -> Path:
-    if not former.is_dir():
+    if not _is_there(former):
         return folder
-    if not folder.is_dir():
+    if not _is_there(folder):
         return former
     # 새 폴더에 사람의 것이 하나도 없다고 분명할 때만 예전 폴더. 애매하면 0.20.0 처럼 새 폴더
-    return former if not _holds_data(folder) and _holds_data(former) else folder
+    return former if _holds_data(folder) is False and _holds_data(former) is True else folder
 
 
 # 도구가 스스로 남기는 것 (보안 점검의 멈춤 기록은 여기에 넣지 않음: 있으면 폴더를 바꾸지 않음)
@@ -40,26 +41,48 @@ OWN_FOLDERS = ("venv", "work/log", "work/shots", "work/github-cache")
 OWN_FILES = ("work/page-loads.json", "work/action.lock", "work/signin_resends", "work/store-probe-cache.json")
 
 
-def _holds_data(folder: Path) -> bool:
-    """Anything of the person's, or a sign-in that cannot be ruled out without opening Chrome"""
-    for place, folders, files in os.walk(folder):
-        inside = Path(place).relative_to(folder).as_posix()
-        if inside == "work/browser":
-            if any(_may_be_signed_in(Path(place) / name) for name in folders):
-                return True
-            folders.clear()  # 창의 상태 파일 (<profile>.json, .used, .watch)
-            continue
-        folders[:] = [name for name in folders if (Path(inside) / name).as_posix() not in OWN_FOLDERS]
-        if any((Path(inside) / name).as_posix() not in OWN_FILES for name in files):
-            return True
-    return False
+def _is_there(folder: Path) -> bool:
+    try:
+        return stat.S_ISDIR(os.stat(folder).st_mode)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError:  # 볼 수 없는 것은 있는 것으로
+        return True
+
+
+def _walk(folder: Path):
+    """os.walk that raises instead of passing over a folder it cannot list"""
+    def stop(error: OSError):
+        if not isinstance(error, FileNotFoundError):  # 창이 쓰는 동안 사라지는 임시 폴더는 지나감
+            raise error
+    return os.walk(folder, onerror=stop)
+
+
+def _holds_data(folder: Path) -> bool | None:
+    """Anything of the person's, or a sign-in that cannot be ruled out without opening Chrome.
+    None: a part could not be read, so nothing is known (the whole folder is walked for that reason)"""
+    found = False
+    try:
+        for place, folders, files in _walk(folder):
+            inside = Path(place).relative_to(folder).as_posix()
+            if inside == "work/browser":
+                signed = [_may_be_signed_in(Path(place) / name) for name in folders]
+                found = found or any(signed)
+                folders.clear()  # 창의 상태 파일 (<profile>.json, .used, .watch)
+                continue
+            folders[:] = [name for name in folders if (Path(inside) / name).as_posix() not in OWN_FOLDERS]
+            found = found or any((Path(inside) / name).as_posix() not in OWN_FILES for name in files)
+    except OSError:
+        return None
+    return found
 
 
 def _may_be_signed_in(profile: Path) -> bool:
     """False only when the window holds nothing, or its cookie list reads and has no LinkedIn sign-in"""
-    if not any(path.is_file() for path in profile.rglob("*")):
+    files = [Path(place) / name for place, _, names in _walk(profile) for name in names]
+    if not files:
         return False
-    lists = [path for pattern in ("*/Network/Cookies", "*/Cookies") for path in profile.glob(pattern)]
+    lists = [path for path in files if path.name == "Cookies"]
     if not lists:
         return True
     for path in lists:
@@ -76,12 +99,12 @@ def home_note() -> str | None:
     """One line when both folders are there and something of the person's is in the one not used
     (or the older one is used); nothing is ever moved or deleted"""
     folder, former = Path.home() / FOLDER_NAME, Path.home() / FORMER_FOLDER_NAME
-    if os.environ.get("PRO_LINKKU_HOME") or not (folder.is_dir() and former.is_dir() and _holds_data(former)):
+    if os.environ.get("PRO_LINKKU_HOME") or not (_is_there(folder) and _is_there(former)) or _holds_data(former) is False:
         return None
     if home() == former:
         return (f"using the older folder {former}: {folder} holds nothing of yours yet; "
                 f"to use it instead, set PRO_LINKKU_HOME={folder}")
-    return (f"two folders hold data: {folder} is used, {former} is not; to use the older one, set PRO_LINKKU_HOME={former}; "
+    return (f"two folders hold data or cannot be read: {folder} is used, {former} is not; to use the older one, set PRO_LINKKU_HOME={former}; "
             "tell the person, nothing was moved or deleted")
 
 
