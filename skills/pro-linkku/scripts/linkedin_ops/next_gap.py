@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import local_projects, profile_check, projects_scan, store
 
 RULES_PATH = Path(__file__).with_name("next_rules.json")
@@ -185,7 +186,7 @@ def next_command(args) -> dict:
         if not args.id:
             return {"ok": False, "code": "bad_args", "error": "next --answer needs --id"}
         return remember(args.id, args.answer, args.words or "")
-    raw = sys.stdin.read() if args.input == "-" else Path(args.input).expanduser().read_text(encoding="utf-8")
+    raw = read_input(args.input)
     facts = json.loads(Path(args.facts).expanduser().read_text(encoding="utf-8")) if args.facts else None
     data = json.loads(raw)
     return next_gap(data.get("snapshot", data), facts, args.lang, args.level)

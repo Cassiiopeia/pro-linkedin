@@ -5,6 +5,7 @@ import getpass
 import json
 from pathlib import Path
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import paths, store
 
 SERVICE = "pro-linkku"
@@ -58,7 +59,7 @@ def command(args) -> dict:
         return {"summary": f"{args.name} is stored"}
     if args.from_file:
         path = Path(args.from_file)
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        data = json.loads(read_input(args.from_file))
         save(args.name, data.get("user", ""), data.get("password", ""))
         store.remember_account(args.name)
         path.unlink()

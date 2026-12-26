@@ -5,6 +5,7 @@ import re
 import sys
 from pathlib import Path
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import adcheck, natural
 
 TYPES_FILE = Path(__file__).with_name("brag_types.json")
@@ -170,7 +171,7 @@ def check_text(text: str, facts: dict, language: str = "ko", said: str = "", is_
 
 def brag_command(args) -> dict:
     """brag plan|check|card|preview: facts in; plan, check result, card PNG or one Korean preview page out"""
-    raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
+    raw = read_input(args.input)
     try:
         data = json.loads(raw)
     except ValueError as error:

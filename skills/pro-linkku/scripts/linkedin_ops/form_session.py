@@ -9,6 +9,7 @@ import sys
 import time
 from pathlib import Path
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import confirm_code, browser, commands, history, paths, realtest, recipes, store
 
 SECTIONS_PATH = Path(__file__).with_name("form_sections.json")
@@ -195,7 +196,7 @@ def _code(session: dict) -> str:
 
 
 def read_json_input(source: str | None):
-    return json.loads(sys.stdin.read() if source in (None, "-") else Path(source).read_text(encoding="utf-8-sig"))
+    return json.loads(read_input(source))
 
 
 def _read_values(source: str | None) -> dict:

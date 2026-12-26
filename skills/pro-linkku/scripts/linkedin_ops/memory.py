@@ -8,6 +8,7 @@ import json
 import re
 import sys
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import store
 
 KINDS = ("feedback", "edit", "preference")
@@ -110,7 +111,7 @@ def tidy() -> dict:
 
 def command(args) -> dict:
     if args.action == "learn":
-        fields = json.loads(sys.stdin.read()) if args.input == "-" else {
+        fields = json.loads(read_input(args.input)) if args.input == "-" else {
             "text": args.text, "kind": args.kind, "tags": args.tags, "before": args.before, "after": args.after}
         if not isinstance(fields, dict):
             raise store.SettingError('--input - takes a JSON object {"text", "kind", "tags", "before", "after"}')

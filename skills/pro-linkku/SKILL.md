@@ -6,7 +6,8 @@ description: "Linkku - decorate the user's own LinkedIn profile by conversation 
 
 # pro-linkku
 
-Run `python3 <this folder>/scripts/linkedin_cli.py <command>` (`setup` and `doctor` print the full ready-to-paste `cli` command; after `npx skills add` there is no `pro-linkku` command on PATH). Every command prints JSON:
+Run `<this folder>/scripts/linkedin_cli.py <command>` with this computer's Python 3.9 or newer (`setup` and `doctor` print
+the full ready-to-paste `cli` command: use it from then on; after `npx skills add` there is no `pro-linkku` command on PATH). Every command prints JSON:
 `ok`, `code`, `summary`, `next`. Follow `next`. A `bad_input` answer says the right shape in `next`; do not read the source.
 
 ## When to use

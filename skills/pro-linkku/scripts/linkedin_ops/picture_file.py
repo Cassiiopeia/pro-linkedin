@@ -2,10 +2,9 @@
 from __future__ import annotations
 
 import shutil
-import subprocess
 from pathlib import Path
 
-CONVERT_TIMEOUT_SECONDS = 60  # 그림 형식 바꾸기 상한
+from linkedin_ops import system
 
 
 # 링크드인 도움말 a527229, a564109 (2026-12-24 확인)
@@ -27,16 +26,24 @@ class PictureError(ValueError):
 
 
 def _readable(source: Path, folder: Path) -> Path:
-    """HEIC > JPEG with the converter macOS ships; every other type is read as it is"""
+    """HEIC > JPEG without location or other camera data, upright; every other type is read as it is"""
     if source.suffix.lower() not in HEIC_SUFFIXES:
         return source
-    if not shutil.which("sips"):
-        raise PictureError(f"{source.name}: LinkedIn on a computer does not take HEIC photos and this computer cannot convert them; "
-                           "send the photo as JPG")
-    converted = folder / f"{source.stem}-from-heic.jpg"
-    done = subprocess.run(["sips", "-s", "format", "jpeg", str(source), "--out", str(converted)], capture_output=True, timeout=CONVERT_TIMEOUT_SECONDS)
-    if done.returncode or not converted.is_file():
-        raise PictureError(f"{source.name}: the HEIC photo could not be converted; send it as JPG")
+    from PIL import Image, ImageOps
+    decoded, converted = folder / f"{source.stem}-decoded.jpg", folder / f"{source.stem}-from-heic.jpg"
+    try:
+        if not system.heic_to_jpeg(source, decoded):
+            raise PictureError(f"{source.name}: LinkedIn on a computer does not take HEIC photos and this computer cannot "
+                               "convert them; send the photo as JPG")
+        with Image.open(decoded) as image:
+            # 변환기가 무엇이든 같은 결과: 방향을 픽셀에 반영하고 촬영 정보(위치 포함)는 버림 (색 정보만 남김)
+            upright = ImageOps.exif_transpose(image).convert("RGB")
+            upright.info.clear()
+            upright.save(converted, "JPEG", quality=95, icc_profile=image.info.get("icc_profile"))
+    except OSError as error:
+        raise PictureError(f"{source.name}: the HEIC photo could not be converted; send it as JPG") from error
+    finally:
+        decoded.unlink(missing_ok=True)
     return converted
 
 

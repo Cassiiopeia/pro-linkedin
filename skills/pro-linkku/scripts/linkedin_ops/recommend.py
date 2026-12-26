@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from linkedin_ops.input_text import read_input
 from linkedin_ops import approvals, natural, profile_check, recommend_items, store
 from linkedin_ops import recommend_talk as talk
 
@@ -212,6 +213,6 @@ def recommend_command(args) -> dict:
         return final()
     if args.action == "more":
         return show(recommend_items.load_rules())
-    raw = sys.stdin.read() if args.input == "-" else Path(args.input).expanduser().read_text(encoding="utf-8")
+    raw = read_input(args.input)
     facts = json.loads(Path(args.facts).expanduser().read_text(encoding="utf-8")) if args.facts else None
     return propose(json.loads(raw), facts, args.lang, args.level, args.input)
