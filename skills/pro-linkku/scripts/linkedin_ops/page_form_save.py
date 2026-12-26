@@ -63,7 +63,8 @@ def form_fill(page, plan: dict) -> dict:
     empty = [f["label"] for f in state["fields"] if f.get("required") and f["value"] in ("", False) and f["kind"] not in ("file", "radio")]
     return {"ok": True, **state, "shown": values, "picked": picked, "problems": problems, "notes": notes,
             "required_empty": empty, "switched_off": turned_off, "notices_on": still_on, "notices_allowed": plan["notices_allowed"],
-            **({"screenshot": screenshot(page, plan)} if problems or state["complaints"] else {})}
+            **({"picture_marks": form_picture_marks(page, plan.get("had_preview"))} if plan.get("has_picture") else {}),
+            **({"screenshot": screenshot(page, plan)} if problems or state["complaints"] or plan.get("has_picture") else {})}
 
 
 def form_press(page, plan: dict) -> dict:
@@ -109,7 +110,9 @@ def form_press(page, plan: dict) -> dict:
     is_open = form_is_open(page)
     if is_open:
         form_quiet_notices(page, plan["notices_allowed"])
-    return {"ok": True, "is_form_open": is_open, **form_state(page, plan), **({} if plan.get("press") else {"screenshot": screenshot(page, plan)})}
+    return {"ok": True, "is_form_open": is_open, **form_state(page, plan),
+            **({"picture_marks": form_picture_marks(page, plan.get("had_preview"))} if plan.get("has_picture") else {}),
+            **({} if plan.get("press") else {"screenshot": screenshot(page, plan)})}
 
 
 def form_mark_window(page) -> list[str]:
@@ -205,11 +208,16 @@ def form_save(page, plan: dict) -> dict:
     words = "" if not plan["picked"] else form_plain(scope_of(page).locator("body").inner_text() if form_window(page) is None else form_window(page).inner_text())
     inputs = " ".join(str(value) for value in form_shown(form_fields(page)).values())
     changed += [row["field"] for row in plan["picked"] if row["text"].split(" | ")[0].strip() not in words + inputs]
-    if plan.get("picture_marks") and plan["picture_marks"] != form_picture_marks(page):
-        changed.append("picture")
-    if changed:
-        raise StepFailed("values_differ", "the form no longer shows what the user said yes to; nothing was pressed", fields=changed,
-                         next="form fill --values - with {} shows it again and gives a new code")
+    show_again = "run form fill --values - with {}, look at the new screenshot, show it to the person and ask again"
+    if plan.get("has_picture") and not plan.get("picture_marks"):
+        raise StepFailed("picture_not_compared", "the picture could not be compared with the one that was shown; nothing was pressed",
+                         next=f"{show_again}; if this comes back, the person saves it in the window themselves")
+    is_picture_same = not plan.get("has_picture") or plan["picture_marks"] == form_picture_marks(page, True)
+    if changed or not is_picture_same:
+        said = "the form no longer shows what the user said yes to" if changed else \
+            "the address or placement of the picture is not what it was when shown; it may still be the same picture"
+        raise StepFailed("values_differ", f"{said}; nothing was pressed", fields=changed + ([] if is_picture_same else ["picture"]),
+                         next="form fill --values - with {} shows it again and gives a new code" if is_picture_same else show_again)
     _, still_on = form_quiet_notices(page, plan["notices_allowed"])
     if still_on:
         raise StepFailed("switch_not_off", "the switch that tells the network could not be turned off; nothing was pressed", fields=still_on)
