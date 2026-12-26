@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+from linkedin_ops import profile_sections
+
 RULES_PATH = Path(__file__).with_name("level_rules.json")
 HEADLINE_SEPARATORS = ("|", "·", "—", "•")
 PROOF_PATTERN = re.compile(r"\d|→|->")
@@ -123,7 +125,7 @@ def find_participation_awards(profile: dict, rules: dict) -> list[str]:
 
 
 # sections `profile read` takes from their own pages; the others come from the first screen
-READABLE_SECTIONS = ("featured", "experience", "skills", "education", "certs")
+READABLE_SECTIONS = tuple(section.check_name for section in profile_sections.TABLE.values() if section.is_scored_when_read)
 
 
 def check_profile(profile: dict, language: str = "en", given_level: str | None = None) -> dict:

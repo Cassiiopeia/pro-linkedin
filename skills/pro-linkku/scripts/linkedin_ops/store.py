@@ -8,15 +8,9 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from linkedin_ops import limits, paths
+from linkedin_ops import limits, paths, settings_table
 
 LOCK_POLL_SECONDS = 0.2  # 잠금 다시 확인 간격
-TEXT_SETTINGS = {"browser_profile": "default", "signin_method": "manual", "credential": "", "github_credential": "",
-                 "post_visibility": "connections", "post_comments": "connections",
-                 "expected_account": ""}  # address name of the member that writes go to (/in/<name>/)
-CHOICES = {"signin_method": ("manual", "google", "password"), "post_visibility": ("anyone", "connections"),
-           "post_comments": ("anyone", "connections", "off")}
-BOOL_SETTINGS = {"headed": True, "audience": False}
 LOCK_STALE_SECONDS = 600
 LOCK_WAIT_SECONDS = 5
 
@@ -61,10 +55,10 @@ def settings() -> dict:
     states, _ = limits.read(section)
     values = {name: limits.number(limits.TABLE[name], state["value"]) for name, state in states.items()}
     values["gap_range"] = list(limits.bounds(limits.TABLE["min_gap_seconds"], states["min_gap_seconds"]["value"]))
-    for key, default in TEXT_SETTINGS.items():
-        values[key] = section.get(key) if isinstance(section.get(key), str) and section.get(key) else default
-    for key, default in BOOL_SETTINGS.items():
-        values[key] = section.get(key) if isinstance(section.get(key), bool) else default
+    for name, setting in settings_table.TABLE.items():
+        stored = section.get(name)
+        is_usable = isinstance(stored, bool) if setting.is_switch else isinstance(stored, str) and bool(stored)
+        values[name] = stored if is_usable else setting.default
     return values
 
 
@@ -103,19 +97,20 @@ def parse_setting(key: str, raw: str):
             return limits.normalize(limits.TABLE[key], raw)
         except ValueError as error:
             raise SettingError(f"{key} {error}") from error
-    if key in BOOL_SETTINGS:
+    setting = settings_table.TABLE.get(key)
+    if setting and setting.is_switch:
         words = {"true": True, "on": True, "false": False, "off": False}
         if raw.lower() not in words:
             raise SettingError(f"{key} must be on or off")
         return words[raw.lower()]
-    if key in CHOICES and raw not in CHOICES[key]:
-        raise SettingError(f"{key} must be one of {', '.join(CHOICES[key])}")
-    if key in TEXT_SETTINGS:
+    if setting and setting.choices and raw not in setting.choices:
+        raise SettingError(f"{key} must be one of {', '.join(setting.choices)}")
+    if setting:
         raw = unquote(raw)
         if not raw.replace("-", "").replace("_", "").isalnum():
             raise SettingError(f"{key} takes letters, digits, - and _")
         return raw
-    known = sorted([*limits.TABLE, *TEXT_SETTINGS, *BOOL_SETTINGS])
+    known = sorted([*limits.TABLE, *settings_table.TABLE])
     raise SettingError(f"unknown setting {key!r}; known: {', '.join(known)}")
 
 

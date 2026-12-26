@@ -10,18 +10,15 @@ import random
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, recipes, store
+from linkedin_ops import browser, profile_sections, recipes, store
 
 PROFILE_RUN_TIMEOUT_SECONDS = 300  # 프로필 읽기 실행 상한
 LOCAL_SITE_GAP_SECONDS = 0.2  # 로컬 시험 사이트의 화면 간격
 COUNT_LINE = re.compile(r"^(팔로워\s*)?[\d,.]+\+?\s*(followers?|connections?|명|$)|^1촌\s*[\d,.]+", re.I)
 LOADS_PER_PAGE_MARGIN = 2  # one page is one load, two when the site answers with a redirect
 # 읽는 순서 = 상한에 걸려도 중요한 칸이 먼저
-DETAIL_PAGES = ("experience", "skills", "honors", "projects", "featured", "education", "certifications")
-# 첫 화면의 칸 제목 (en, ko)
-SECTION_NAMES = {"experience": ("experience", "경력"), "skills": ("skills", "보유 기술", "기술"), "honors": ("honors & awards", "수상 경력", "수상"),
-                 "projects": ("projects", "프로젝트"), "featured": ("featured", "추천"), "education": ("education", "학력"),
-                 "certifications": ("licenses & certifications", "자격증 및 수료증", "자격증")}
+DETAIL_PAGES = tuple(profile_sections.TABLE)
+SECTION_NAMES = {page: section.headings for page, section in profile_sections.TABLE.items()}
 CUT_OFF_WORDS = ("show all", "see all", "모두 보기", "전체 보기")
 ABOUT_NAMES = ("about", "정보", "소개")
 # 카드 첫 줄이 종류 이름이면 제목은 다음 줄
@@ -76,8 +73,7 @@ def entries_of(section: dict, name: str) -> tuple[list[str], bool]:
 
 
 # page name > section name of `profile check` and `next`
-CHECK_SECTIONS = {"featured": "featured", "experience": "experience", "skills": "skills", "education": "education",
-                  "certifications": "certs", "honors": "awards", "projects": "projects"}
+CHECK_SECTIONS = {page: section.check_name for page, section in profile_sections.TABLE.items()}
 
 
 def snapshot_of(profile: dict) -> dict:

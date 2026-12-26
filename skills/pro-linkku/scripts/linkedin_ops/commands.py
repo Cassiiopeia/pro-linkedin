@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, proof, realtest, recipes, signin_choice, store, photo_sheet, post_check, post_edit
+from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, photo_sheet, post_check, post_edit, proof, realtest, recipes, settings_table, signin_choice, store
 
 PROBE_RUN_TIMEOUT_SECONDS = 300  # 화면 점검 한 번의 상한
 
@@ -35,7 +35,7 @@ def _engine_plan(draft: dict, mode: str) -> dict:
 
 
 def loosened_safety(key: str, raw: str | None, until: str | None = None) -> str | None:
-    """계정 보호가 약해지는 설정 변경의 설명 (limits 표의 값을 느슨하게, 쓰는 계정 바꾸기), 그 외는 None"""
+    """계정 보호가 약해지는 설정 변경의 설명 (limits 표의 값을 느슨하게, settings_table 의 loosening), 그 외는 None"""
     now = store.settings()
     if key in limits.TABLE:
         limit = limits.TABLE[key]
@@ -55,13 +55,8 @@ def loosened_safety(key: str, raw: str | None, until: str | None = None) -> str 
                 return f"{change}, 기한 {ends} > {new_end or '없음'}"
         return None
     after = store.parse_setting(key, raw) if raw is not None else ""
-    if key == "signin_method" and after not in ("", "manual", now[key]):
-        return f"로그인 방식 {now[key]} > {after}: 이후 로그인은 저장해 둔 비밀번호를 자동 입력 (되돌리기: signin_method manual)"
-    if key == "credential" and now["signin_method"] != "manual" and after not in ("", now[key]):
-        return f"자동 로그인에 쓰는 저장 계정 {now[key] or '없음'} > {after}"
-    if key == "expected_account" and now[key] and after != now[key]:
-        return f"글을 쓰는 계정 {now[key]} > {after or '없음'}"
-    return None
+    setting = settings_table.TABLE.get(key)
+    return setting.loosening(after, now) if setting and setting.loosening else None
 
 
 def config_command(args) -> dict:
