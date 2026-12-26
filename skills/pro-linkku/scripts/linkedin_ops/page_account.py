@@ -217,8 +217,8 @@ def read_photo_current(page, plan: dict) -> dict:
 PROFILE_DUMP_SCRIPT = """() => {
   const entry = "li, [role=listitem], [componentkey*='entity-collection-item']";
   const root = document.querySelector('main') || document.body;
-  // 사이트 바닥글도 main 안의 목록이라, 그 링크는 항목이 아님
-  const isEntry = i => !i.parentElement.closest(entry) && !i.closest('footer, [role=contentinfo]');
+  // 사이트 바닥글도 main 안의 목록이라, 그 링크는 항목이 아님. 목록 위의 거르기 탭(nav, tablist)도 화면 언어와 상관없이 항목이 아님
+  const isEntry = i => !i.parentElement.closest(entry) && !i.closest('footer, [role=contentinfo], nav, [role=tablist], [role=tab]');
   // 카드 줄(carousel)은 따로 감싼 section 이어도 제목 있는 바깥 section 의 것
   const whole = 'section:not([data-testid=carousel])';
   const own = section => {
