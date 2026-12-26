@@ -279,6 +279,26 @@ def walk_carousels(page) -> dict:
     return found
 
 
+# 전체 프로필 사진에는 본인 칸만: 목록에 없는 칸(새로 생겼거나 모르는 칸)은 빼고 이름만 알림
+OWN_SECTIONS_SCRIPT = """([names, keepFirst]) => {
+  const main = document.querySelector('main');
+  if (!main) return {kept: 0, left_out: []};
+  const titleOf = s => ((s.querySelector('h1,h2,h3') || {}).innerText || '').split('\\n')[0].trim();
+  const sections = [...main.querySelectorAll('section:not([data-testid=carousel])')];
+  const first = keepFirst ? sections.find(s => s.getClientRects().length) : null;
+  const kept = sections.filter(s => s === first || names.includes(titleOf(s).toLowerCase()));
+  const out = sections.filter(s => !kept.includes(s) && !kept.some(k => s.contains(k)) && (titleOf(s) || !kept.some(k => k.contains(s))));
+  const leftOut = [...new Set(out.map(titleOf).filter(Boolean).map(t => t.slice(0, 60)))];
+  kept.forEach(s => s.setAttribute('data-pl-own', '1'));
+  out.forEach(s => s.setAttribute('data-pl-out', '1'));
+  const style = document.createElement('style');
+  style.setAttribute('data-pl-hide', '1');
+  style.textContent = 'main { visibility: hidden !important } main [data-pl-own] { visibility: visible !important } main [data-pl-out] { display: none !important }';
+  document.head.appendChild(style);
+  return {kept: kept.length, left_out: leftOut};
+}"""
+
+
 def read_profile_page(page, plan: dict) -> dict:
     """One profile or detail page, scrolled until it stops growing; photo and banner files come along when present"""
     open_read(page, plan, "main section, main li, main", PROFILE_SETTLE_MILLISECONDS)
@@ -304,15 +324,19 @@ def read_profile_page(page, plan: dict) -> dict:
             reply = page.context.request.get(found[-1]["src"])
             if reply.ok:
                 files[name] = base64.b64encode(reply.body()).decode("ascii")
+    left_out = []
     if plan.get("screenshot"):
         page.evaluate("() => { const main = document.querySelector('main'); if (main) main.scrollTop = 0; window.scrollTo(0, 0); }")
         page.evaluate(HIDE_OTHERS_SCRIPT)
         try:
-            main = page.locator("main")
-            (main.first if main.count() else page).screenshot(path=plan["screenshot"])
+            own = page.evaluate(OWN_SECTIONS_SCRIPT, [plan["own_sections"], plan["has_top_card"]])
+            left_out = own["left_out"]
+            if own["kept"]:  # 본인 칸을 하나도 못 찾으면 사진 없음
+                box = page.locator("main").first.bounding_box()  # main 은 가려 둔 상태라 요소 캡처는 기다리다 멈춤
+                page.screenshot(path=plan["screenshot"], clip=box, full_page=True)
         finally:
             page.evaluate(SHOW_OTHERS_SCRIPT)
-    return {"ok": True, "url_path": urlsplit(page.url).path, "dump": dump, "files": files, "is_complete": stable >= POSTS_STABLE_ROUNDS}
+    return {"ok": True, "url_path": urlsplit(page.url).path, "dump": dump, "files": files, "left_out": left_out, "is_complete": stable >= POSTS_STABLE_ROUNDS}
 
 
 def read_contact_links(page, plan: dict) -> dict:
