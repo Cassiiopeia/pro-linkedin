@@ -48,7 +48,7 @@ def _folder() -> Path:
 def _before() -> dict:
     """프로필에서 읽어 둔 현재 헤드라인과 소개"""
     saved = store.read_json(store.work_folder() / "recommend.json", {})
-    return {i["section"]: i["before"] for i in saved.get("items", []) if i["section"] in ("headline", "about")}
+    return {**saved.get("texts", {}), **{i["section"]: i["before"] for i in saved.get("items", []) if i["section"] in ("headline", "about") and i["before"]}}
 
 
 def problems(spec: dict) -> list[str]:

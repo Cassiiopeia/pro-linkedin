@@ -114,7 +114,8 @@ def plan_rows(rows: list[dict]) -> dict:
         return {"ok": False, "code": "bad_plan", "problems": problems or ["the set is empty"], "error": "the set cannot be entered as it is",
                 "next": "fix it and run profile set --plan again; nothing was opened"}
     data = set_plan.write(store.settings()["expected_account"], entries)
-    return {"entries": [{"n": n, "section": e["section"], **({"change": e["change"]} if e.get("change") else {}), **e["values"]} for n, e in enumerate(entries, 1)], "confirm_code": data["code"],
+    return {"entries": [{"n": n, "section": e["section"], **({"change": e["change"]} if e.get("change") else {}), **e["values"],
+                         **({"before": e["before"]} if e.get("before") else {})} for n, e in enumerate(entries, 1)], "confirm_code": data["code"],
             "summary": f"{len(entries)} items, nothing is entered",
             "next": f"show every item in full, one yes for the whole set; then profile set --confirm {data['code']} (in the background)"}
 

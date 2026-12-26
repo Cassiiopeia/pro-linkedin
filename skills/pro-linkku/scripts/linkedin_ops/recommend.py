@@ -97,7 +97,9 @@ def propose(data: dict, facts: dict | None, language: str, level: str | None, so
     items = proposals.build()
     paths.keep_former(store.work_folder() / LIST_FILE)  # a read never loses the earlier list
     store.write_json(store.work_folder() / LIST_FILE, {"account": data.get("account", ""), "profile_read": source, "language": language,
-                                                       "left_out": proposals.left_out, "items": items})
+                                                       "left_out": proposals.left_out, "items": items,
+                                                       # 헤드라인·소개를 고칠 때 보여 줄 지금 글 (약하지 않아 항목이 없어도)
+                                                       "texts": {name: profile[name] for name in ("headline", "about") if profile.get(name)}})
     opening = talk.opening(data.get("sections", {}), _open_items(_saved(), _decisions(), proposals.rules)[0], proposals.rules, language)
     return {"opening": opening, **show(proposals.rules), "level": level, "unread_sections": data.get("not_read", [])}
 
