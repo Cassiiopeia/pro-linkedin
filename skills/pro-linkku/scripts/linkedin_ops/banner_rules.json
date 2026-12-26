@@ -30,6 +30,7 @@
     "height": 200
   },
   "min_line_contrast": 4.5,
+  "line_gap": 16,
   "photo_zones_source": {"banner_size": "https://www.linkedin.com/help/linkedin/answer/a568217 (1584x396)", "checked": "2026-12-26", "photo_position": "ESTIMATE: the public help pages give no position or size of the photo over the banner and no phone crop. Values: phone shows the middle 70 % (15 % cut per side), photo circle about 300 px lower left (desktop x 0-300, phone x 238-538), top at y 196-200. The three directions keep 24 px more around it."},
   "phone_width_px": 375,
   "min_phone_font_px": 11,
@@ -40,8 +41,8 @@
     "height": 316
   },
   "directions": {
-    "A": {"template": "topic", "ground_color": "#143529", "has_line": true, "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 720, "y": 48, "width": 600, "height": 236}, "photo_margin": 24}},
-    "B": {"template": "person", "ground_color": "#eef1f4", "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 684, "y": 80, "width": 600, "height": 236}, "photo_margin": 24}},
+    "A": {"template": "topic", "ground_color": "#143529", "has_line": true, "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 720, "y": 24, "width": 600, "height": 348}, "center": true, "photo_margin": 24}},
+    "B": {"template": "person", "ground_color": "#eef1f4", "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 684, "y": 24, "width": 600, "height": 348}, "center": true, "photo_margin": 24}},
     "C": {"template": "proof", "ground_color": "#1f2a44", "rules": {"font_size": 92, "fit_min_font_size": 48, "text_region": {"x": 600, "y": 24, "width": 720, "height": 236}, "photo_margin": 24, "proof_rows": true, "rows_gap": 16}}
   },
   "tone_dark_ground_below": 0.5,

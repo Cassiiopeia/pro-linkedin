@@ -8,7 +8,7 @@ from pathlib import Path
 from linkedin_ops import banner
 
 WHAT = {"A": "words on one calm colour, large, centre right", "B": "calm light ground, the photo carries the person",
-        "C": "their own app screen on the right"}
+        "C": "one or two rows of their own app screen under the words"}
 SUGGESTED_BECAUSE = {"C": "because it shows what they made (their own screenshot)", "A": "because there is no screenshot and the words read largest",
                      "B": "because it is the one the words fit in"}
 PHONE_SCALE_WIDTH = 375

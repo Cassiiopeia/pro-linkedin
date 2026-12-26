@@ -85,7 +85,7 @@ html,body{{margin:0;width:{rules['width']}px;height:{rules['height']}px;overflow
 #words{{position:absolute;left:{region['x']}px;top:{region['y']}px;width:{region['width']}px}}
 #text{{width:{region['width']}px;font:800 {rules['font_size']}px/{rules['line_height']} {rules['font_family']};white-space:nowrap;color:#111}}
 #text.light{{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}}
-#line{{width:{region['width']}px;font:500 {rules['min_font_size']}px/1.2 {rules['font_family']};word-break:keep-all;color:#444}}
+#line{{margin-top:{rules['line_gap']}px;width:{region['width']}px;font:500 {rules['min_font_size']}px/1.2 {rules['font_family']};word-break:keep-all;color:#444}}
 #text.light + #line{{color:#dfe6e2}}
 #proof{{position:absolute;left:{proof['x']}px;top:{proof['y']}px;width:{proof['width']}px;height:{proof['height']}px;object-fit:cover;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}}
 </style><div id="banner"><div id="words"><div id="text">{text_html}</div>{line_html}</div>{proof_html}</div>
@@ -120,6 +120,9 @@ toneOf((tone) => {{
       return Math.max(...[...all.getClientRects()].map((q) => q.right)) > area.x + area.width || text.offsetHeight > area.height;
     }};
     for (let size = config.rules.font_size; smallest && size > smallest && spills(); ) text.style.fontSize = (size -= 2) + "px";
+    // 글 묶음(제목 + 둘째 줄)을 배너 높이 가운데에: 사진과 폰 검사는 그대로
+    const words = document.getElementById("words");
+    if (config.rules.center) words.style.top = Math.max(area.y, Math.round((config.rules.height - words.offsetHeight) / 2)) + "px";
     const under = document.getElementById("rows");
     if (under) {{
       const top = Math.ceil(text.getBoundingClientRect().bottom) + config.rules.rows_gap;
@@ -244,7 +247,8 @@ def check_safe_zones(measured: dict, rules: dict) -> list[dict]:
             {"name": "line_inside_phone_crop", "passed": second["left"] >= crop["x"] and second["right"] <= crop["x"] + crop["width"],
              "detail": "the second line is cut off on the phone" + advice},
             {"name": "line_fits", "passed": second["lines"] <= rules["max_lines"] and second["bottom"] <= rules["height"]
-             and second["right"] <= region["x"] + region["width"] + 1,
+             and second["right"] <= region["x"] + region["width"] + 1
+             and second["top"] - bottom >= rules["line_gap"] - 1,
              "detail": f"the second line takes {second['lines']} line(s) and ends at y {second['bottom']:.0f} of {rules['height']}: it is too long" + advice},
             {"name": "line_contrast", "passed": second["contrast"] >= rules["min_line_contrast"],
              "detail": f"contrast {second['contrast']:.1f} of the second line, at least {rules['min_line_contrast']}"},
