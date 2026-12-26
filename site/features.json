@@ -1,0 +1,801 @@
+{
+  "groups": {
+    "read": {
+      "en": "Read",
+      "ko": "읽기"
+    },
+    "find": {
+      "en": "Find",
+      "ko": "찾기"
+    },
+    "write": {
+      "en": "Write and send",
+      "ko": "보내기"
+    },
+    "profile": {
+      "en": "Profile",
+      "ko": "프로필"
+    },
+    "ideas": {
+      "en": "Drafts and ideas",
+      "ko": "글감과 비서"
+    },
+    "setup": {
+      "en": "Setup",
+      "ko": "설정과 연결"
+    }
+  },
+  "features": [
+    {
+      "key": "my_posts",
+      "group": "read",
+      "covers": [
+        "read:posts",
+        "read:post-stats",
+        "view:post",
+        "read:comments"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": 304
+      },
+      "ko": {
+        "title": "내 글과 반응",
+        "line": "내가 쓴 글, 글마다의 수치와 댓글을 보여 줘요.",
+        "say": "내 글 반응 어때?"
+      },
+      "en": {
+        "title": "My posts and their numbers",
+        "line": "Your posts, their numbers and comments.",
+        "say": "How did my last post do?"
+      }
+    },
+    {
+      "key": "viewers",
+      "group": "read",
+      "covers": [
+        "read:viewers"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": 304
+      },
+      "ko": {
+        "title": "내 프로필을 본 사람",
+        "line": "누가 내 프로필을 봤는지 알려 줘요.",
+        "say": "내 프로필 누가 봤어?"
+      },
+      "en": {
+        "title": "Who viewed you",
+        "line": "Tells you who viewed your profile.",
+        "say": "Who viewed my profile?"
+      }
+    },
+    {
+      "key": "notifications",
+      "group": "read",
+      "covers": [
+        "read:notifications",
+        "view:badges"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": 304
+      },
+      "ko": {
+        "title": "알림과 안 읽은 수",
+        "line": "알림 목록과 새로 온 것을 알려 줘요.",
+        "say": "링크드인에 뭐 온 거 있어?"
+      },
+      "en": {
+        "title": "Notifications",
+        "line": "Your notifications and unread counts.",
+        "say": "Anything new on LinkedIn?"
+      }
+    },
+    {
+      "key": "my_profile",
+      "group": "read",
+      "covers": [
+        "command:profile",
+        "read:honors",
+        "read:certifications",
+        "read:education",
+        "read:photo-current"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": 304
+      },
+      "ko": {
+        "title": "내 프로필 읽기",
+        "line": "지금 프로필의 수상, 자격증, 학력, 사진을 읽어요.",
+        "say": "내 프로필 지금 어떻게 돼 있어?"
+      },
+      "en": {
+        "title": "Read your profile",
+        "line": "Reads what is on your profile now.",
+        "say": "What is on my profile now?"
+      }
+    },
+    {
+      "key": "feed",
+      "group": "read",
+      "covers": [
+        "view:feed"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": 304
+      },
+      "ko": {
+        "title": "피드",
+        "line": "요즘 올라온 글을 훑어 줘요.",
+        "say": "요즘 피드에 뭐 올라와?"
+      },
+      "en": {
+        "title": "Feed",
+        "line": "Goes through what people are posting.",
+        "say": "What is in my feed?"
+      }
+    },
+    {
+      "key": "company",
+      "group": "find",
+      "covers": [
+        "view:company"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": null
+      },
+      "ko": {
+        "title": "회사 페이지",
+        "line": "회사 소개, 공지, 채용, 사람을 보여 줘요.",
+        "say": "그 회사 공지 보여 줘"
+      },
+      "en": {
+        "title": "Company pages",
+        "line": "A company's notices, about, jobs and people.",
+        "say": "Show me that company's news"
+      }
+    },
+    {
+      "key": "profiles",
+      "group": "find",
+      "covers": [
+        "view:profile"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": null
+      },
+      "ko": {
+        "title": "사람 프로필",
+        "line": "다른 사람의 프로필을 읽어 줘요.",
+        "say": "그 사람 프로필 보여 줘"
+      },
+      "en": {
+        "title": "A person's profile",
+        "line": "Reads another person's profile.",
+        "say": "Show me their profile"
+      }
+    },
+    {
+      "key": "search",
+      "group": "find",
+      "covers": [
+        "view:search"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": 304
+      },
+      "ko": {
+        "title": "검색",
+        "line": "사람, 회사, 글, 채용, 그룹, 행사를 찾아 줘요.",
+        "say": "백엔드 채용 찾아 줘"
+      },
+      "en": {
+        "title": "Search",
+        "line": "People, companies, posts, jobs, groups and events.",
+        "say": "Find backend jobs"
+      }
+    },
+    {
+      "key": "network",
+      "group": "find",
+      "covers": [
+        "view:invitations",
+        "view:connections",
+        "view:following",
+        "view:pages"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": null
+      },
+      "ko": {
+        "title": "초대와 인맥, 팔로우",
+        "line": "받은 초대, 인맥, 팔로우한 사람과 페이지를 보여 줘요.",
+        "say": "받은 초대 있어?"
+      },
+      "en": {
+        "title": "Invitations and connections",
+        "line": "Invitations, connections and who you follow.",
+        "say": "Any invitations?"
+      }
+    },
+    {
+      "key": "saved",
+      "group": "find",
+      "covers": [
+        "view:saved",
+        "view:groups",
+        "view:events",
+        "view:newsletters",
+        "view:jobs",
+        "view:page"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": null
+      },
+      "ko": {
+        "title": "저장한 글과 내 목록",
+        "line": "저장한 글, 그룹, 행사, 뉴스레터, 추천 채용을 모아 줘요.",
+        "say": "저장해 둔 글 보여 줘"
+      },
+      "en": {
+        "title": "Saved posts and lists",
+        "line": "Saved posts, groups, events, newsletters, jobs.",
+        "say": "Show my saved posts"
+      }
+    },
+    {
+      "key": "messages",
+      "group": "find",
+      "covers": [
+        "view:messages"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": null
+      },
+      "ko": {
+        "title": "메시지 목록",
+        "line": "받은 메시지 목록을 보여 줘요.",
+        "say": "메시지 온 거 보여 줘"
+      },
+      "en": {
+        "title": "Message list",
+        "line": "Shows your message list.",
+        "say": "Show my messages"
+      }
+    },
+    {
+      "key": "post",
+      "group": "write",
+      "covers": [
+        "action:post"
+      ],
+      "evidence": {
+        "macos": 42,
+        "windows": null
+      },
+      "ko": {
+        "title": "글 올리기",
+        "line": "내 말투로 써서 올려요. 사진은 여러 장도 돼요.",
+        "say": "이번 프로젝트 이야기 올려 줘"
+      },
+      "en": {
+        "title": "Publish a post",
+        "line": "Written in your voice, with one or several pictures.",
+        "say": "Post about this project"
+      }
+    },
+    {
+      "key": "video_post",
+      "group": "write",
+      "covers": [],
+      "evidence": {
+        "macos": 324,
+        "windows": null
+      },
+      "ko": {
+        "title": "동영상 올리기",
+        "line": "동영상이 있는 글을 올려요.",
+        "say": "이 영상이랑 같이 올려 줘"
+      },
+      "en": {
+        "title": "Post a video",
+        "line": "Publishes a post with a video.",
+        "say": "Post it with this video"
+      }
+    },
+    {
+      "key": "post_edit",
+      "group": "write",
+      "covers": [
+        "action:post-edit"
+      ],
+      "evidence": {
+        "macos": 323,
+        "windows": null
+      },
+      "ko": {
+        "title": "올린 글 고치기",
+        "line": "이미 올린 글의 문장을 고쳐요.",
+        "say": "방금 글 둘째 줄 고쳐 줘"
+      },
+      "en": {
+        "title": "Edit a post",
+        "line": "Changes the text of a published post.",
+        "say": "Fix the second line of that post"
+      }
+    },
+    {
+      "key": "post_delete",
+      "group": "write",
+      "covers": [
+        "action:post-delete"
+      ],
+      "evidence": {
+        "macos": 324,
+        "windows": null
+      },
+      "ko": {
+        "title": "글 지우기",
+        "line": "내가 쓴 글을 지워요.",
+        "say": "그 글 지워 줘"
+      },
+      "en": {
+        "title": "Delete a post",
+        "line": "Deletes a post of yours.",
+        "say": "Delete that post"
+      }
+    },
+    {
+      "key": "comments",
+      "group": "write",
+      "covers": [
+        "action:comment",
+        "action:reply",
+        "action:comment-delete"
+      ],
+      "evidence": {
+        "macos": null,
+        "windows": null
+      },
+      "ko": {
+        "title": "댓글과 답글",
+        "line": "댓글을 달고 답하고, 내 댓글은 지워요.",
+        "say": "그 댓글에 고맙다고 답해 줘"
+      },
+      "en": {
+        "title": "Comments and replies",
+        "line": "Comment, reply and delete your own comments.",
+        "say": "Reply thanks to that comment"
+      }
+    },
+    {
+      "key": "awards",
+      "group": "profile",
+      "covers": [
+        "action:award-add",
+        "action:award-edit",
+        "action:award-delete",
+        "action:cert-add",
+        "action:cert-edit",
+        "action:cert-delete",
+        "command:award-photo",
+        "form:awards",
+        "form:certificates"
+      ],
+      "evidence": {
+        "macos": 69,
+        "windows": null
+      },
+      "ko": {
+        "title": "수상과 자격증",
+        "line": "상장 사진에서 읽어 넣고, 고치고, 지워요.",
+        "say": "이 상장 올려 줘"
+      },
+      "en": {
+        "title": "Awards and certifications",
+        "line": "Adds them from a certificate photo, edits and removes them.",
+        "say": "Add this award"
+      }
+    },
+    {
+      "key": "education",
+      "group": "profile",
+      "covers": [
+        "action:education-add",
+        "action:education-edit",
+        "action:education-delete",
+        "form:education"
+      ],
+      "evidence": {
+        "macos": 69,
+        "windows": null
+      },
+      "ko": {
+        "title": "학력",
+        "line": "학교와 전공을 넣고 고쳐요.",
+        "say": "학력에 우리 학교 넣어 줘"
+      },
+      "en": {
+        "title": "Education",
+        "line": "Adds and edits your schools.",
+        "say": "Add my school"
+      }
+    },
+    {
+      "key": "headline_about",
+      "group": "profile",
+      "covers": [
+        "action:headline-edit",
+        "action:about-edit"
+      ],
+      "evidence": {
+        "macos": null,
+        "windows": null
+      },
+      "ko": {
+        "title": "헤드라인과 소개",
+        "line": "바꾸기 전과 후를 보여 주고 고쳐요.",
+        "say": "소개글 새로 써 줘"
+      },
+      "en": {
+        "title": "Headline and About",
+        "line": "Shows before and after, then changes it.",
+        "say": "Rewrite my About"
+      }
+    },
+    {
+      "key": "banner",
+      "group": "profile",
+      "covers": [
+        "command:banner",
+        "form:banner"
+      ],
+      "evidence": {
+        "macos": null,
+        "windows": null
+      },
+      "ko": {
+        "title": "배너",
+        "line": "내 프로젝트로 배너를 만들어 걸어요.",
+        "say": "배너 만들어 줘"
+      },
+      "en": {
+        "title": "Banner",
+        "line": "Makes a banner from your work.",
+        "say": "Make me a banner"
+      }
+    },
+    {
+      "key": "photo",
+      "group": "profile",
+      "covers": [
+        "action:photo",
+        "command:photos"
+      ],
+      "evidence": {
+        "macos": null,
+        "windows": null
+      },
+      "ko": {
+        "title": "프로필 사진",
+        "line": "사진을 고르고 바꿔요. 되돌릴 사본도 남겨요.",
+        "say": "프로필 사진 바꿔 줘"
+      },
+      "en": {
+        "title": "Profile photo",
+        "line": "Picks and changes your photo, keeping the old one.",
+        "say": "Change my photo"
+      }
+    },
+    {
+      "key": "featured",
+      "group": "profile",
+      "covers": [
+        "action:featured-add",
+        "command:featured",
+        "form:featured"
+      ],
+      "evidence": {
+        "macos": null,
+        "windows": null
+      },
+      "ko": {
+        "title": "대표 작업",
+        "line": "대표 작업 칸을 먼저 그림으로 보여 주고 올려요.",
+        "say": "이 프로젝트 대표 작업에 넣어 줘"
+      },
+      "en": {
+        "title": "Featured",
+        "line": "Shows the row as a picture, then adds to it.",
+        "say": "Feature this project"
+      }
+    },
+    {
+      "key": "career",
+      "group": "profile",
+      "covers": [
+        "form:skills",
+        "form:experience",
+        "form:projects",
+        "form:languages"
+      ],
+      "evidence": {
+        "macos": null,
+        "windows": null
+      },
+      "ko": {
+        "title": "경력, 프로젝트, 기술, 언어",
+        "line": "프로필의 각 칸을 채워요.",
+        "say": "기술에 Spring 넣어 줘"
+      },
+      "en": {
+        "title": "Experience, projects, skills, languages",
+        "line": "Fills each part of your profile.",
+        "say": "Add Spring to my skills"
+      }
+    },
+    {
+      "key": "advice",
+      "group": "profile",
+      "covers": [
+        "command:recommend",
+        "command:next",
+        "command:start",
+        "command:check"
+      ],
+      "evidence": {
+        "macos": null,
+        "windows": null
+      },
+      "ko": {
+        "title": "무엇을 고칠지 알려 주기",
+        "line": "프로필을 보고 다음에 넣을 것을 골라 줘요.",
+        "say": "내 프로필 뭐부터 고칠까?"
+      },
+      "en": {
+        "title": "What to fix next",
+        "line": "Looks at your profile and picks what to add.",
+        "say": "What should I fix first?"
+      }
+    },
+    {
+      "key": "projects",
+      "group": "ideas",
+      "covers": [
+        "command:projects",
+        "command:github",
+        "command:local",
+        "command:links"
+      ],
+      "evidence": {
+        "macos": 112,
+        "windows": null
+      },
+      "ko": {
+        "title": "내 프로젝트 찾기",
+        "line": "GitHub와 내 폴더에서 자랑할 일을 골라 줘요.",
+        "say": "내 프로젝트 중에 올릴 만한 거 골라 줘"
+      },
+      "en": {
+        "title": "Find your projects",
+        "line": "Picks what is worth showing from GitHub and your folders.",
+        "say": "What of mine is worth posting?"
+      }
+    },
+    {
+      "key": "topics",
+      "group": "ideas",
+      "covers": [
+        "command:topics",
+        "command:series"
+      ],
+      "evidence": {
+        "macos": null,
+        "windows": null
+      },
+      "ko": {
+        "title": "글감과 일정",
+        "line": "올릴 이야기를 모으고 날짜를 짜요.",
+        "say": "다음에 뭐 올릴지 짜 줘"
+      },
+      "en": {
+        "title": "Ideas and schedule",
+        "line": "Keeps post ideas and plans dates.",
+        "say": "Plan my next posts"
+      }
+    },
+    {
+      "key": "voice",
+      "group": "ideas",
+      "covers": [
+        "command:voice",
+        "command:memory",
+        "command:audience",
+        "command:writing"
+      ],
+      "evidence": {
+        "macos": 291,
+        "windows": null
+      },
+      "ko": {
+        "title": "내 말투 익히기",
+        "line": "내 글에서 말투를 익히고, 고친 점을 기억해요.",
+        "say": "내 말투로 써 줘"
+      },
+      "en": {
+        "title": "Learns your voice",
+        "line": "Learns how you write and remembers your edits.",
+        "say": "Write it the way I do"
+      }
+    },
+    {
+      "key": "story",
+      "group": "ideas",
+      "covers": [
+        "command:story",
+        "command:brag"
+      ],
+      "evidence": {
+        "macos": null,
+        "windows": 343
+      },
+      "ko": {
+        "title": "자랑 글과 카드",
+        "line": "겪은 일을 모아 글과 카드 그림을 만들어요.",
+        "say": "이번에 상 받은 거 자랑글 써 줘"
+      },
+      "en": {
+        "title": "Brag posts and cards",
+        "line": "Turns what happened into a post and a card.",
+        "say": "Write a post about my award"
+      }
+    },
+    {
+      "key": "sign_in",
+      "group": "setup",
+      "covers": [
+        "command:setup",
+        "command:login",
+        "command:status",
+        "command:doctor",
+        "command:cred",
+        "command:signin"
+      ],
+      "evidence": {
+        "macos": 234,
+        "windows": 304
+      },
+      "ko": {
+        "title": "연결과 점검",
+        "line": "처음 한 번 로그인해 두고, 안 되면 점검해요.",
+        "say": "링크드인 연결해 줘"
+      },
+      "en": {
+        "title": "Connect and check",
+        "line": "Sign in once, and check what is missing.",
+        "say": "Connect my LinkedIn"
+      }
+    }
+  ],
+  "settings": [
+    {
+      "key": "post_visibility",
+      "ko": {
+        "title": "글을 1촌만 볼지 모두 볼지",
+        "say": "앞으로 글은 모두에게 보이게 해"
+      },
+      "en": {
+        "title": "Who sees your posts",
+        "say": "Make my posts public from now on"
+      }
+    },
+    {
+      "key": "post_comments",
+      "ko": {
+        "title": "댓글을 누가 달 수 있는지",
+        "say": "댓글은 1촌만 달게 해"
+      },
+      "en": {
+        "title": "Who can comment",
+        "say": "Only connections can comment"
+      }
+    },
+    {
+      "key": "signin_method",
+      "ko": {
+        "title": "로그인하는 방법",
+        "say": "구글 계정으로 로그인해"
+      },
+      "en": {
+        "title": "How to sign in",
+        "say": "Sign in with Google"
+      }
+    },
+    {
+      "key": "browser_profile",
+      "ko": {
+        "title": "쓰는 브라우저 프로필",
+        "say": "회사용 프로필로 바꿔"
+      },
+      "en": {
+        "title": "Browser profile",
+        "say": "Use my work profile"
+      }
+    },
+    {
+      "key": "headed",
+      "ko": {
+        "title": "작업 창 보이기",
+        "say": "창 숨기고 해"
+      },
+      "en": {
+        "title": "Show the window",
+        "say": "Hide the window"
+      }
+    },
+    {
+      "key": "expected_account",
+      "ko": {
+        "title": "쓰는 계정",
+        "say": "이 계정에서만 작업해"
+      },
+      "en": {
+        "title": "Which account",
+        "say": "Work only on this account"
+      }
+    },
+    {
+      "key": "audience",
+      "ko": {
+        "title": "내 네트워크 분석",
+        "say": "내 인맥이 반응하는 글을 살펴봐"
+      },
+      "en": {
+        "title": "Learn from your network",
+        "say": "Look at what my network reacts to"
+      }
+    }
+  ],
+  "internal": [
+    "command:config",
+    "command:realtest",
+    "command:browser",
+    "command:close",
+    "command:actions",
+    "command:show",
+    "command:prepare",
+    "command:fill",
+    "command:submit",
+    "command:limit",
+    "command:read",
+    "command:view",
+    "command:drafts",
+    "command:discard",
+    "command:history",
+    "command:note",
+    "command:override",
+    "command:form",
+    "config:min_gap_seconds",
+    "config:daily_limit",
+    "config:daily_page_loads",
+    "config:changes_per_yes",
+    "config:pages_per_yes",
+    "config:yes_valid_minutes",
+    "config:read_rows_per_run",
+    "config:view_rounds_per_run",
+    "config:profile_read_loads",
+    "config:gap_range",
+    "config:credential",
+    "config:github_credential"
+  ]
+}

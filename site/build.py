@@ -1,12 +1,15 @@
 """Build the project site: template.html filled with the texts of each language, plus the stylesheet.
 
 Usage: python site/build.py <output folder>
+       python site/build.py --check | --write-readme
 """
 import json
 import re
 import shutil
 import sys
 from pathlib import Path
+
+from feature_sections import check_catalog, features_html, load_catalog, readme_drift, settings_html
 
 SITE = Path(__file__).resolve().parent
 PAGE_NAMES = {"en": "index.html", "ko": "ko.html"}
@@ -29,7 +32,7 @@ AGENT_INSTALLS = (
 )
 LOCALES = {"en": "en_US", "ko": "ko_KR"}
 REPOSITORY_URL = "https://github.com/Cassiiopeia/pro-linkku"
-PLACEHOLDER = re.compile(r"\{\{(?:(js):)?(\w+)\}\}")
+PLACEHOLDER = re.compile(r"\{\{(?:(js|block):)?(\w+)\}\}")
 
 
 def agent_installs(texts: dict) -> str:
@@ -70,8 +73,12 @@ def render(language: str) -> str:
     texts["structured_data"] = structured_data(language, texts)
     used = {"agent", "copy_install"}
 
+    blocks = {"features": features_html(language), "settings": settings_html(language)}
+
     def fill(match: re.Match) -> str:
         kind, key = match.groups()
+        if kind == "block":
+            return blocks[key]
         if key not in texts:
             raise SystemExit(f"texts.{language}.json has no text for {{{{{key}}}}}")
         used.add(key)
@@ -95,9 +102,24 @@ def sitemap() -> str:
     )
 
 
+def check(is_writing_readme: bool) -> None:
+    """기능 목록 <-> 코드, README 표, 두 언어 페이지"""
+    problems = check_catalog(load_catalog())
+    drifted = readme_drift(is_writing_readme)
+    if drifted and not is_writing_readme:
+        problems.append(f"out of date, run `python site/build.py --write-readme`: {', '.join(drifted)}")
+    if problems:
+        raise SystemExit("\n".join(problems))
+    for language in PAGE_NAMES:
+        render(language)
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
+    if sys.argv[1] in ("--check", "--write-readme"):
+        check(sys.argv[1] == "--write-readme")
+        return
     output = Path(sys.argv[1])
     output.mkdir(parents=True, exist_ok=True)
     for language, page_name in PAGE_NAMES.items():

@@ -80,6 +80,58 @@ npx skills add Cassiiopeia/pro-linkku -g
 - 프로젝트와 최근 작업에서 글감을 모아 연재 순서를 정하고 내 말투로 초안 쓰기
 - 내가 고친 부분과 의견을 내 컴퓨터에 저장해 다음 초안에 반영하기
 
+## 모든 기능
+
+<!-- features:start -->
+✅ 는 그 운영체제에서 실제 계정으로 실행한 기록으로 이어져요. 빈 칸은 아직 기록이 없어요.
+
+| 기능 | 이렇게 말하면 | macOS | Windows |
+|---|---|---|---|
+| 내 글과 반응 | 내 글 반응 어때? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| 내 프로필을 본 사람 | 내 프로필 누가 봤어? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| 알림과 안 읽은 수 | 링크드인에 뭐 온 거 있어? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| 내 프로필 읽기 | 내 프로필 지금 어떻게 돼 있어? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| 피드 | 요즘 피드에 뭐 올라와? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| 회사 페이지 | 그 회사 공지 보여 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| 사람 프로필 | 그 사람 프로필 보여 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| 검색 | 백엔드 채용 찾아 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| 초대와 인맥, 팔로우 | 받은 초대 있어? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| 저장한 글과 내 목록 | 저장해 둔 글 보여 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| 메시지 목록 | 메시지 온 거 보여 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| 글 올리기 | 이번 프로젝트 이야기 올려 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/42) |  |
+| 동영상 올리기 | 이 영상이랑 같이 올려 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/324) |  |
+| 올린 글 고치기 | 방금 글 둘째 줄 고쳐 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/323) |  |
+| 글 지우기 | 그 글 지워 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/324) |  |
+| 댓글과 답글 | 그 댓글에 고맙다고 답해 줘 |  |  |
+| 수상과 자격증 | 이 상장 올려 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
+| 학력 | 학력에 우리 학교 넣어 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
+| 헤드라인과 소개 | 소개글 새로 써 줘 |  |  |
+| 배너 | 배너 만들어 줘 |  |  |
+| 프로필 사진 | 프로필 사진 바꿔 줘 |  |  |
+| 대표 작업 | 이 프로젝트 대표 작업에 넣어 줘 |  |  |
+| 경력, 프로젝트, 기술, 언어 | 기술에 Spring 넣어 줘 |  |  |
+| 무엇을 고칠지 알려 주기 | 내 프로필 뭐부터 고칠까? |  |  |
+| 내 프로젝트 찾기 | 내 프로젝트 중에 올릴 만한 거 골라 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/112) |  |
+| 글감과 일정 | 다음에 뭐 올릴지 짜 줘 |  |  |
+| 내 말투 익히기 | 내 말투로 써 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/291) |  |
+| 자랑 글과 카드 | 이번에 상 받은 거 자랑글 써 줘 |  | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/343) |
+| 연결과 점검 | 링크드인 연결해 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+<!-- features:end -->
+
+## 말로 바꾸는 설정
+
+<!-- settings:start -->
+| 설정 | 이렇게 말하면 |
+|---|---|
+| 글을 1촌만 볼지 모두 볼지 | 앞으로 글은 모두에게 보이게 해 |
+| 댓글을 누가 달 수 있는지 | 댓글은 1촌만 달게 해 |
+| 로그인하는 방법 | 구글 계정으로 로그인해 |
+| 쓰는 브라우저 프로필 | 회사용 프로필로 바꿔 |
+| 작업 창 보이기 | 창 숨기고 해 |
+| 쓰는 계정 | 이 계정에서만 작업해 |
+| 내 네트워크 분석 | 내 인맥이 반응하는 글을 살펴봐 |
+<!-- settings:end -->
+
 ## 원칙
 
 1. 확인 없이 게시하거나 보내거나 바꾸지 않습니다.

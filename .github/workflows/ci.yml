@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: python tools/check.py
+      - name: Check that the README and site lists match site/features.json and the code
+        run: python site/build.py --check
 
   # The npm package installs into an empty folder and answers without any setup
   package:

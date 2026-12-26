@@ -81,6 +81,58 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 - Turn your projects and recent work into a backlog of posts, grouped into series, drafted in your voice
 - Learn from your edits and feedback on drafts, kept on your computer, so the next draft needs fewer changes
 
+## All features
+
+<!-- features:start -->
+✅ links to the record of a real-account run on that system. An empty cell has no such record yet.
+
+| Feature | Say this | macOS | Windows |
+|---|---|---|---|
+| My posts and their numbers | How did my last post do? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| Who viewed you | Who viewed my profile? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| Notifications | Anything new on LinkedIn? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| Read your profile | What is on my profile now? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| Feed | What is in my feed? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| Company pages | Show me that company's news | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| A person's profile | Show me their profile | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| Search | Find backend jobs | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+| Invitations and connections | Any invitations? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| Saved posts and lists | Show my saved posts | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| Message list | Show my messages | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| Publish a post | Post about this project | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/42) |  |
+| Post a video | Post it with this video | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/324) |  |
+| Edit a post | Fix the second line of that post | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/323) |  |
+| Delete a post | Delete that post | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/324) |  |
+| Comments and replies | Reply thanks to that comment |  |  |
+| Awards and certifications | Add this award | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
+| Education | Add my school | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
+| Headline and About | Rewrite my About |  |  |
+| Banner | Make me a banner |  |  |
+| Profile photo | Change my photo |  |  |
+| Featured | Feature this project |  |  |
+| Experience, projects, skills, languages | Add Spring to my skills |  |  |
+| What to fix next | What should I fix first? |  |  |
+| Find your projects | What of mine is worth posting? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/112) |  |
+| Ideas and schedule | Plan my next posts |  |  |
+| Learns your voice | Write it the way I do | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/291) |  |
+| Brag posts and cards | Write a post about my award |  | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/343) |
+| Connect and check | Connect my LinkedIn | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
+<!-- features:end -->
+
+## Settings by asking
+
+<!-- settings:start -->
+| Setting | Say this |
+|---|---|
+| Who sees your posts | Make my posts public from now on |
+| Who can comment | Only connections can comment |
+| How to sign in | Sign in with Google |
+| Browser profile | Use my work profile |
+| Show the window | Hide the window |
+| Which account | Work only on this account |
+| Learn from your network | Look at what my network reacts to |
+<!-- settings:end -->
+
 ## Principles
 
 1. Nothing is published, sent or changed without your confirmation.
