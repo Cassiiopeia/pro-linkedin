@@ -9,7 +9,7 @@ import random
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, profile_sections, recipes, store
+from linkedin_ops import browser, profile_sections, recipes, store, view_commands
 from linkedin_ops.screen_words import ABOUT_NAMES, CARD_KINDS, COUNT_LINE, CUT_OFF_WORDS
 
 PROFILE_RUN_TIMEOUT_SECONDS = 300  # 프로필 읽기 실행 상한
@@ -187,7 +187,9 @@ def read_profile(out: str, max_loads: int | None = None) -> dict:
         profile["details"][name] = {"text": result["dump"]["text"], "items": items, "is_complete": is_complete}
     profile["page_loads"] = loads
     profile["snapshot"] = snapshot_of(profile)
-    _private(folder / "profile.json", json.dumps(profile, ensure_ascii=False, indent=1).encode("utf-8"))
+    # 사람이 읽는 화면 글은 데이터로 표시, 명령이 읽는 값(snapshot 등)은 그대로
+    shown = view_commands.mark_untrusted(profile, ("profile_page", "details", "top_card_lines"))
+    _private(folder / "profile.json", json.dumps(shown, ensure_ascii=False, indent=1).encode("utf-8"))
     # 요약에는 개수만: 내용은 파일에만 남음
     empty = [n for n, state in profile["sections"].items() if state == "empty"]
     summary = f"{loads} page loads, empty: {', '.join(empty) or 'none'}, not read: {', '.join(profile['not_read']) or 'none'}"
