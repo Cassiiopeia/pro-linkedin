@@ -433,6 +433,7 @@ def fill(page, plan: dict) -> dict:
     return {"ok": True, "step_seconds": step_seconds, "matched": state["matched"], "checked": kept_fields(plan), "switches": state.get("switches", {}), "before": state.get("before", {}),
             "is_button_enabled": button.is_enabled(), "url_path": urlsplit(page.url).path,
             **({"link_card": card} if card else {}),
+            **({"link_card_text": link_card_text(page, plan)} if card == "attached" else {}),
             **({"picture_order": plan["order_read"], "pictures": len(plan["images"])} if plan.get("images") else {}),
             "screenshot": screenshot(page, plan)}
 
@@ -481,6 +482,9 @@ def submit(page, plan: dict) -> dict:
     approved = plan.get("approved_card")
     if approved in ("attached", "not_seen") and link_card_state(page, plan, approved) != approved:
         raise StepFailed("page_changed", "the link card is not as it was in the preview; nothing was pressed")
+    words = plan.get("approved_card_text")
+    if approved == "attached" and words and link_card_text(page, plan) != words:
+        raise StepFailed("page_changed", "the words on the link card changed since the preview; nothing was pressed")
     kind = plan["success"]["kind"]
     before = listed_count(page, plan) if kind in ("listed", "unlisted") else evidence_count(page, plan) if kind == "new_text" else 0
     known_ids = None

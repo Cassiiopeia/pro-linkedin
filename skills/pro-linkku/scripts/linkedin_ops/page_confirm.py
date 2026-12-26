@@ -100,6 +100,7 @@ POST_LIST_WAIT_MILLISECONDS = 20_000
 
 
 LINK_CARD_SECONDS = 10
+LINK_CARD_TEXT_CHARS = 300
 # LinkedIn 은 http 없는 주소(example.org)에도 카드를 붙임
 BARE_DOMAIN = re.compile(r"(?<![@\w.-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?![\w-])", re.IGNORECASE)
 
@@ -122,6 +123,14 @@ def link_card_state(page, plan: dict, wanted: str | None = None) -> str | None:
         if time.time() - started >= seconds:
             return "not_seen"
         page.wait_for_timeout(PROOF_POLL_MILLISECONDS)
+
+
+def link_card_text(page, plan: dict) -> str:
+    """The words on the card in the composer (title, site), as the linked page gave them to LinkedIn"""
+    dialog = top_dialog(page)
+    selectors = (plan["link_card"] or {}).get("selectors") or []
+    cards = [c for c in dialog.query_selector_all(", ".join(selectors)) if c.is_visible()] if dialog and selectors else []
+    return normalize(cards[0].inner_text())[:LINK_CARD_TEXT_CHARS] if cards else ""
 
 
 def is_new_post(plan: dict) -> bool:
