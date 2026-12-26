@@ -84,7 +84,7 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 ## All features
 
 <!-- features:start -->
-✅ links to the record of a real-account run on that system. An empty cell has no such record yet.
+✅ links to a recorded run on that system. An empty cell has no such record yet.
 
 | Feature | Say this | macOS | Windows |
 |---|---|---|---|
@@ -93,7 +93,7 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 | Notifications | Anything new on LinkedIn? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
 | Read your profile | What is on my profile now? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
 | Feed | What is in my feed? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
-| Company pages | Show me that company's news | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| Company pages | Show me that company's news | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
 | A person's profile | Show me their profile | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
 | Search | Find backend jobs | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
 | Invitations and connections | Any invitations? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
@@ -106,15 +106,15 @@ Site: <https://cassiiopeia.github.io/pro-linkku/> · Help: [SUPPORT.md](SUPPORT.
 | Comments and replies | Reply thanks to that comment | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
 | Awards and certifications | Add this award | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
 | Education | Add my school | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
-| What to fix next | What should I fix first? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
+| What to fix next | What should I fix first? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
 | Headline and About | Rewrite my About |  |  |
 | Banner | Make me a banner |  |  |
 | Profile photo | Change my photo |  |  |
 | Featured | Feature this project |  |  |
 | Experience, projects, skills, languages | Add Spring to my skills |  |  |
-| Find your projects | What of mine is worth posting? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/112) |  |
-| Ideas and schedule | Plan my next posts | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
-| Learns your voice | Write it the way I do | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/291) |  |
+| Find your projects | What of mine is worth posting? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/112) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
+| Ideas and schedule | Plan my next posts | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
+| Learns your voice | Write it the way I do | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/291) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
 | Brag posts and cards | Write a post about my award | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/343) |
 | Connect and check | Connect my LinkedIn | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
 <!-- features:end -->

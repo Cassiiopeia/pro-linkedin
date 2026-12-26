@@ -43,7 +43,7 @@ def _consequence_html(entry: dict | None, types: dict) -> str:
 
 def _html(plan_input: dict, card_png: str | None, types: dict) -> str:
     # 글만 올리는 요청이면 프로필 항목 제외
-    entry = None if plan_input.get("is_post_only") else brag.section_entry(types["types"][plan_input["type"]], brag.clean_facts(plan_input["facts"]))
+    entry = None if plan_input.get("is_post_only") else brag.section_entry(types["types"][plan_input["type"]], brag.clean_facts(plan_input.get("facts", {})))
     person = plan_input.get("person", {})
     photo = f"<img class='avatar' src='{banner.image_data_uri(person['photo'])}'>" if person.get("photo") else "<div class='avatar'></div>"
     card = f"<img class='postcard' src='data:image/png;base64,{base64.b64encode(Path(card_png).read_bytes()).decode()}'>" if card_png else ""
@@ -64,6 +64,9 @@ ol,ul{{margin:0 0 10px;padding-left:20px}} .no{{margin:0;color:rgba(0,0,0,.6)}}
 def build_preview(plan_input: dict, out_path: str | None) -> dict:
     """post + card + section entry > one Korean page (HTML, and PNG next to it); refused if the post fails the check"""
     types = brag.load_types()
+    refused = None if plan_input.get("is_post_only") else brag.unknown_type(plan_input.get("type"), types)
+    if refused:
+        return refused
     verdict = brag.check_text(plan_input.get("text", ""), brag.clean_facts(plan_input.get("facts", {})), plan_input.get("language", "ko"), str(plan_input.get("said", "")), plan_input.get("is_wish_public") is True,
                               plan_input.get("inside_numbers"), plan_input.get("is_numbers_public") is True)
     if not verdict["ok"]:

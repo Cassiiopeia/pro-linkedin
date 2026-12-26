@@ -19,8 +19,8 @@ JUMP_LABEL = {"en": "Feature groups", "ko": "기능 묶음"}
 FEATURE_HEADERS = {"en": "| Feature | Say this | macOS | Windows |", "ko": "| 기능 | 이렇게 말하면 | macOS | Windows |"}
 SETTING_HEADERS = {"en": "| Setting | Say this |", "ko": "| 설정 | 이렇게 말하면 |"}
 # 표시가 빈 칸의 뜻을 표 위에 밝힘
-LEGEND = {"en": "✅ links to the record of a real-account run on that system. An empty cell has no such record yet.",
-          "ko": "✅ 는 그 운영체제에서 실제 계정으로 실행한 기록으로 이어져요. 빈 칸은 아직 기록이 없어요."}
+LEGEND = {"en": "✅ links to a recorded run on that system. An empty cell has no such record yet.",
+          "ko": "✅ 는 그 운영체제에서 실제로 돌려 본 기록으로 이어져요. 빈 칸은 아직 기록이 없어요."}
 
 
 def load_catalog() -> dict:

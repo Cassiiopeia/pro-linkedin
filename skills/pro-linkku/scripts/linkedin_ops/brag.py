@@ -73,13 +73,21 @@ def card_spec(plan_input: dict, post_type: dict, facts: dict, max_words: int) ->
             "problem": f"card line has {words} words; at most {max_words}" if words > max_words else None}
 
 
+def unknown_type(type_name, types: dict) -> dict | None:
+    """The answer that names the types there are, for a `type` that is none of them"""
+    if type_name in types["types"]:
+        return None
+    return {"ok": False, "code": "unknown_brag_type", "summary": f"type must be one of {', '.join(types['types'])}",
+            "next": "ask the user which kind of news it is"}
+
+
 def build_plan(plan_input: dict) -> dict:
     """facts > plan: missing required facts come back as questions; otherwise structure + section entry + card + undo steps"""
     types = load_types()
     type_name, language = plan_input.get("type"), plan_input.get("language", "ko")
-    if type_name not in types["types"]:
-        return {"ok": False, "code": "unknown_brag_type", "summary": f"type must be one of {', '.join(types['types'])}",
-                "next": "ask the user which kind of news it is"}
+    refused = unknown_type(type_name, types)
+    if refused:
+        return refused
     post_type, facts = types["types"][type_name], clean_facts(plan_input.get("facts", {}))
     missing = [key for key in post_type["required"] if key not in facts]
     if missing:
@@ -179,6 +187,8 @@ def brag_command(args) -> dict:
                 "next": "write the JSON to a file (a quoted heredoc keeps line breaks) and run again with --input FILE"}
     if args.action == "card":
         from linkedin_ops import brag_card
+        if not isinstance(data.get("card"), dict):
+            return {"ok": False, "code": "bad_input", "error": "no card in the input", "next": 'give {"card": {"chip", "headline", ...}}; `brag plan` returns one'}
         return brag_card.render_card(data["card"], args.out)
     if args.action == "plan":
         result = build_plan(data)
