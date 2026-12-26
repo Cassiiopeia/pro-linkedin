@@ -1,5 +1,11 @@
 """Proof that a press did something. browser.py appends this file to page_engine.py, so both run as one script"""
 
+PROOF_POLL_MILLISECONDS = 500  # 누름 증거를 다시 보는 간격
+ACTIVITY_SETTLE_MILLISECONDS = 2500  # 활동 목록이 올라오는 시간
+PROOF_PAGE_SETTLE_MILLISECONDS = 3000  # 결과를 확인하러 연 화면의 대기
+MANUAL_PRESS_SETTLE_MILLISECONDS = 3000  # 사람이 누르는 종류의 누름 뒤 대기
+CONFIRM_POLL_MILLISECONDS = 1500  # 성공 확인을 다시 보는 간격
+
 
 # Places where the sent text shows up outside any input box: innermost matching containers, or the whole body
 EVIDENCE_SCRIPT = """([selectors, wanted]) => {
@@ -29,7 +35,7 @@ def listed_count(page, plan: dict, is_list_needed: bool = False) -> int | None:
     other = page.context.new_page()
     try:
         other.goto(plan["base"] + plan["success"]["url"], wait_until="domcontentloaded")
-        other.wait_for_timeout(1500)
+        other.wait_for_timeout(PAGE_CONTENT_SETTLE_MILLISECONDS)
         check_login(other)
         wanted = normalize(plan["values"][plan["success"]["param"]])
         # 삭제 확인: 아직 안 그려진 목록을 "없어졌다" 로 읽지 않음
@@ -70,7 +76,7 @@ def picture_state(page, plan: dict) -> str:
     other = page.context.new_page()
     try:
         other.goto(plan["base"] + (ACTIVITY_PATH if is_post else plan["success"]["url"]), wait_until="domcontentloaded")
-        other.wait_for_timeout(1500)
+        other.wait_for_timeout(PAGE_CONTENT_SETTLE_MILLISECONDS)
         check_login(other)
         value = plan["values"][plan["editor_param"] if is_post else plan["success"]["param"]]
         wanted = value.strip().splitlines()[0]
@@ -116,7 +122,7 @@ def link_card_state(page, plan: dict, wanted: str | None = None) -> str | None:
             return "attached"
         if time.time() - started >= seconds:
             return "not_seen"
-        page.wait_for_timeout(500)
+        page.wait_for_timeout(PROOF_POLL_MILLISECONDS)
 
 
 def is_new_post(plan: dict) -> bool:
@@ -129,7 +135,7 @@ def own_post_rows(page, plan: dict) -> list[dict]:
     try:
         other.goto(plan["base"] + ACTIVITY_PATH, wait_until="domcontentloaded")
         check_login(other)
-        other.wait_for_timeout(2500)
+        other.wait_for_timeout(ACTIVITY_SETTLE_MILLISECONDS)
         return other.locator("[role=listitem]").evaluate_all(POSTS_SCRIPT)
     finally:
         other.close()
@@ -195,7 +201,7 @@ def read_post(page, url: str) -> dict:
     other = page.context.new_page()
     try:
         other.goto(url, wait_until="domcontentloaded")
-        other.wait_for_timeout(3000)
+        other.wait_for_timeout(PROOF_PAGE_SETTLE_MILLISECONDS)
         check_login(other)
         body = other.locator("main").first
         sizes = body.locator("img[src*='feedshare']").evaluate_all("(all) => all.map(i => [i.naturalWidth, i.naturalHeight])")
@@ -215,11 +221,11 @@ def wait_for_confirmation(page, plan: dict, before: int) -> bool:
     """Only new, visible proof counts. Anything unclear is reported as unconfirmed"""
     kind = plan["success"]["kind"]
     if kind == "manual":
-        page.wait_for_timeout(3000)
+        page.wait_for_timeout(MANUAL_PRESS_SETTLE_MILLISECONDS)
         return False
     started, wait_seconds = time.time(), confirmation_seconds(plan)
     while time.time() - started < wait_seconds:
-        page.wait_for_timeout(1500)
+        page.wait_for_timeout(CONFIRM_POLL_MILLISECONDS)
         check_login(page)
         is_form_open = bool(visible(page.locator(DIALOG_SELECTOR)))
         if kind == "gone_post":

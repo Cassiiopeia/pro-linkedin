@@ -7,6 +7,7 @@ from pathlib import Path
 
 from linkedin_ops import browser, store
 
+RUN_MARGIN_SECONDS = 25  # 화면 안 수집 시간에 더하는 실행 여유
 PLAYBOOK_PATH = Path(__file__).with_name("playbook.json")
 MAX_ITEMS = 300
 SCRIPT_SECONDS = 270
@@ -31,7 +32,7 @@ def collect(limit: int, url: str = "/feed/") -> list[dict]:
     plan = {"mode": "collect", "url": url, "limit": max(1, min(limit, MAX_ITEMS)), "seconds": SCRIPT_SECONDS,
             "categories": {name: data["keywords"] for name, data in playbook()["categories"].items()},
             "feed_types": playbook()["feed_types"]}
-    result = browser.run_engine(plan, timeout=SCRIPT_SECONDS + 25)
+    result = browser.run_engine(plan, timeout=SCRIPT_SECONDS + RUN_MARGIN_SECONDS)
     if not result.get("ok"):
         raise browser.BrowserError(result.get("code", "collect_failed"), str(result.get("error")), "doctor")
     return result["items"]

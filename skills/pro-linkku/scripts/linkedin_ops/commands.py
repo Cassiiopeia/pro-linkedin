@@ -11,6 +11,8 @@ from pathlib import Path
 
 from linkedin_ops import browser, chrome, creds, drafts, history, install, limits, load_guard, paths, proof, realtest, recipes, signin_choice, store, photo_sheet, post_check, post_edit
 
+PROBE_RUN_TIMEOUT_SECONDS = 300  # 화면 점검 한 번의 상한
+
 
 def _mask_words() -> list[str] | None:
     """PRO_LINKKU_MASK="word,word": captures hide pictures and these words (evidence for a public place)"""
@@ -148,7 +150,7 @@ def site_check() -> dict:
         checks += [{"action": f"form {name}", "url": paths_of[0], "is_form": True} for name, paths_of in forms.items() if paths_of]
     not_checked = [f"form {name}" for name, paths_of in forms.items() if not paths_of or not account]
     with store.single_action_lock():
-        result = browser.run_engine({"mode": "probe", "checks": checks, "expected_account": account}, timeout=300)
+        result = browser.run_engine({"mode": "probe", "checks": checks, "expected_account": account}, timeout=PROBE_RUN_TIMEOUT_SECONDS)
     if not result.get("ok"):
         return result
     broken = [row["action"] for row in result["checks"] if not row["ok"]]

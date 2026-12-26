@@ -2,6 +2,7 @@
 and the section is read once more from the site at the end. browser.py appends this file to page_engine.py.
 plan["tell"](n, **facts) stores and shows each step; a failed item never stops the others"""
 
+SET_ITEM_ATTEMPTS = 2  # 항목 하나를 넣는 시도 횟수
 SET_STOP_CODES = ("protection_check", "paused_after_check", "not_logged_in", "page_load_ceiling", "run_cap_reached", "window_closed")  # 다음 항목도 안 될 이유만
 SET_SEEN_WAIT_SECONDS = 10  # 저장 뒤 목록이 스스로 바뀌기를 기다리는 상한 (안 바뀌면 다시 엶)
 
@@ -38,7 +39,7 @@ def set_try(page, plan: dict, work, item: dict) -> dict:
 
 def set_item(page, plan: dict, work, item: dict, start_again) -> str:
     """Try, start the section again, try once more. Answers the status"""
-    for attempt in range(2):
+    for attempt in range(SET_ITEM_ATTEMPTS):
         started = time.time()
         facts = set_try(page, plan, work, item)
         if facts["status"] != "failed":

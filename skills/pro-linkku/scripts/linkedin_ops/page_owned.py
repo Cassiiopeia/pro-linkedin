@@ -1,5 +1,11 @@
 """Audience choices of a new post and removal of one's own posts and comments. browser.py appends this file to page_engine.py"""
 
+MENU_SETTLE_MILLISECONDS = 1000  # 메뉴·목록을 여닫은 뒤
+OWN_POST_SETTLE_MILLISECONDS = 1500  # 내 글 메뉴를 누르기 전
+FIELD_VALUE_POLL_MILLISECONDS = 500  # 칸에 글이 들어갔는지 다시 보는 간격
+POST_PAGE_SETTLE_MILLISECONDS = 2500  # 글 화면이 올라오는 시간
+
+
 # Press the option whose first line is one of the labels: a radio inside a box, else a button-like element
 PICK_OPTION_SCRIPT = """(root, labels) => {
   const wanted = labels.map(l => l.toLowerCase());
@@ -50,14 +56,14 @@ def close_choice_list(page, step: dict) -> None:
         done[0].click()
     else:
         page.keyboard.press("Escape")
-    page.wait_for_timeout(1000)
+    page.wait_for_timeout(MENU_SETTLE_MILLISECONDS)
 
 
 def radio_agrees(page, step: dict, wanted: str) -> bool:
     """Reopen the list and read the checked radio; a list without radios has nothing to contradict the label"""
     opener, _ = find_one(page, {"id": step["id"], "role": "button", "names": step["openers"]})
     opener.click()
-    page.wait_for_timeout(1000)
+    page.wait_for_timeout(MENU_SETTLE_MILLISECONDS)
     panel = top_dialog(page)
     if panel is None:
         raise StepFailed("option_not_found", f"{step['param']}: the list did not open", step=step["id"])
@@ -81,16 +87,16 @@ def choose(page, step: dict, values: dict) -> None:
 def pick_audience_option(page, step: dict, wanted: str) -> None:
     opener, _ = find_one(page, {"id": step["id"], "role": "button", "names": step["openers"]})
     opener.click()
-    page.wait_for_timeout(1000)
+    page.wait_for_timeout(MENU_SETTLE_MILLISECONDS)
     panel = top_dialog(page)
     if panel is None or not panel.evaluate(PICK_OPTION_SCRIPT, step["options"][wanted]):
         raise StepFailed("option_not_found", f"{step['param']}: {wanted} is not offered", step=step["id"])
-    page.wait_for_timeout(1000)
+    page.wait_for_timeout(MENU_SETTLE_MILLISECONDS)
     if not buttons_named(scope_of(page), step["chosen"][wanted]):
         done = buttons_named(scope_of(page), step.get("done", []))
         if done:
             done[0].click()
-            page.wait_for_timeout(1000)
+            page.wait_for_timeout(MENU_SETTLE_MILLISECONDS)
 
 
 def choice_mismatches(page, plan: dict) -> list[str]:
@@ -112,7 +118,7 @@ def post_item(page, activity: str):
 def open_post_menu(page, step: dict, values: dict) -> None:
     """The menu of the one own post with that id, after its words are checked against the quote"""
     item = post_item(page, values["activity"])
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(OWN_POST_SETTLE_MILLISECONDS)
     for _ in range(SCROLL_TRIES):
         if item.count():
             break
@@ -125,7 +131,7 @@ def open_post_menu(page, step: dict, values: dict) -> None:
     if len(buttons) != 1:
         raise StepFailed("selector_drift", "the post has no single menu button", step=step["id"])
     buttons[0].click()
-    page.wait_for_timeout(1000)
+    page.wait_for_timeout(MENU_SETTLE_MILLISECONDS)
 
 
 LINK_IN_TEXT = re.compile(r"https?://\S+")
@@ -159,7 +165,7 @@ def open_post_editor(page, step: dict, values: dict):
         boxes = visible(scope_of(page).locator(EDITOR_SELECTOR)) if top_dialog(page) else []
         if len(boxes) == 1 and is_same_words(read_value(boxes[0]), values[step["must_show"]]):
             break
-        page.wait_for_timeout(500)
+        page.wait_for_timeout(FIELD_VALUE_POLL_MILLISECONDS)
     if len(boxes) != 1:
         raise StepFailed("not_found", "the edit window has no single text box", step=step["id"])
     if not is_same_words(read_value(boxes[0]), values[step["must_show"]]):
@@ -189,7 +195,7 @@ def open_comment_menu(page, step: dict, values: dict) -> None:
     if not buttons:
         raise StepFailed("selector_drift", "that comment has no options button", step=step["id"])
     buttons[0].click()  # a comment's own button comes before those of the replies nested in it
-    page.wait_for_timeout(1000)
+    page.wait_for_timeout(MENU_SETTLE_MILLISECONDS)
 
 
 def confirm_dialog(page):
@@ -198,7 +204,7 @@ def confirm_dialog(page):
     while top_dialog(page) is None:
         if time.time() > deadline:
             raise StepFailed("wrong_view", "no confirmation window opened; nothing was pressed", step="final")
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(ELEMENT_POLL_MILLISECONDS)
     return top_dialog(page)
 
 
@@ -219,11 +225,11 @@ def post_is_gone(page, plan: dict) -> bool:
     try:
         other.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
         check_login(other)
-        other.wait_for_timeout(1500)
+        other.wait_for_timeout(PAGE_CONTENT_SETTLE_MILLISECONDS)
         if other.locator(ACTIVITY_LINK.format(plan["values"]["activity"])).count():
             return False
         other.goto(post_page_url(plan, plan["values"]["activity"]), wait_until="domcontentloaded")
-        other.wait_for_timeout(2500)
+        other.wait_for_timeout(POST_PAGE_SETTLE_MILLISECONDS)
         return bool(POST_NOT_FOUND.search(" ".join(other.inner_text("body").split())))
     finally:
         other.close()

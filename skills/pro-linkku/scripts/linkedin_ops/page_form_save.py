@@ -1,5 +1,11 @@
 """Fill, press, save and read back a form that is already open. browser.py appends this file to page_engine.py"""
 
+FILE_CHOOSER_WAIT_SECONDS = 4  # 파일 창이 뜨는 상한
+FORM_CHANGE_WAIT_SECONDS = 10  # 파일을 넣은 뒤 양식 변화 상한
+FORM_REOPEN_WAIT_SECONDS = 4  # 파일을 넣은 뒤 양식이 다시 열리는 상한
+FORM_READBACK_ATTEMPTS = 2  # 저장 결과 다시 읽기 횟수
+FORM_READBACK_RETRY_MILLISECONDS = 2000  # 다시 읽기 전 대기
+BANNER_READBACK_WAIT_SECONDS = 5  # 배너 바뀜 확인 상한
 FORM_FILL_ORDER = {"checkbox": 0, "switch": 0, "radio": 0, "file": 2}  # (스위치 먼저: 켜고 끄면 다른 칸이 생기거나 사라짐)
 FORM_SAVING_WORDS = re.compile(r"^\s*(saving|저장 중|저장하는 중)\b.{0,20}$", re.IGNORECASE)
 FORM_SAVING_WAIT_SECONDS = 120
@@ -88,7 +94,7 @@ def form_press(page, plan: dict) -> dict:
         page.on("filechooser", choosers.append)
         before = form_look_of_window(page)
         form_press_control(row["element"])
-        form_until(page, lambda: choosers or form_look_of_window(page) != before, 4)
+        form_until(page, lambda: choosers or form_look_of_window(page) != before, FILE_CHOOSER_WAIT_SECONDS)
         if plan.get("file") and not choosers:
             page.wait_for_timeout(FORM_LOOK_MILLISECONDS * 2)
         before = form_look_of_window(page)
@@ -99,8 +105,8 @@ def form_press(page, plan: dict) -> dict:
                 page.locator("input[type=file]").last.set_input_files(plan["file"])
             else:
                 raise StepFailed("no_file_field", "that button opened no file picker", **form_state(page, plan))
-            form_until(page, lambda: form_look_of_window(page) != before, 10)
-        form_wait_open(page, 4)
+            form_until(page, lambda: form_look_of_window(page) != before, FORM_CHANGE_WAIT_SECONDS)
+        form_wait_open(page, FORM_REOPEN_WAIT_SECONDS)
     is_open = form_is_open(page)
     if is_open:
         form_quiet_notices(page, plan["notices_allowed"])
@@ -160,12 +166,12 @@ def form_read_back(page, plan: dict) -> dict:
     """Proof in a separate tab: new row in the list, the same form holding the values, or another banner picture"""
     section, other = plan["section"], page.context.new_page()
     try:
-        for attempt in range(2):
+        for attempt in range(FORM_READBACK_ATTEMPTS):
             if attempt:
-                other.wait_for_timeout(2000)
+                other.wait_for_timeout(FORM_READBACK_RETRY_MILLISECONDS)
             if section["read_back"] == "banner":
                 other.goto(plan["base"] + OWN_PROFILE_PATH, wait_until="domcontentloaded")
-                form_until(other, lambda: form_picture_key(other.evaluate(FORM_BANNER_SCRIPT)) not in ("", form_picture_key(plan.get("banner_before"))), 5)
+                form_until(other, lambda: form_picture_key(other.evaluate(FORM_BANNER_SCRIPT)) not in ("", form_picture_key(plan.get("banner_before"))), BANNER_READBACK_WAIT_SECONDS)
                 source = other.evaluate(FORM_BANNER_SCRIPT)
                 if source and form_picture_key(source) != form_picture_key(plan.get("banner_before")):
                     return {"is_read_back": True, "proof": "the profile shows another banner picture", "banner_key": form_picture_key(source)}

@@ -1,6 +1,7 @@
 """A picture on its way into a form: the file picker, the editor's windows, the banner kept for undo.
 browser.py appends this file to page_engine.py"""
 
+PICTURE_DIALOG_WAIT_SECONDS = 4  # 그림 창이 그려지는 상한
 FORM_FILE_PRESSES = 5  # 파일 선택 창까지 누르는 버튼 수의 상한 (카메라 > 사진 추가 > 사진 한 장 업로드)
 FORM_PICTURE_WAIT_SECONDS = 40  # 큰 그림은 올라가는 데 오래 걸림
 FORM_CLOSED_LOOKS = 4  # 편집 창이 닫힌 뒤 앞의 창이 다시 뜨는 사이를 닫힘으로 보지 않음
@@ -18,7 +19,7 @@ def form_shown_banner(page, plan: dict) -> str:
     """Key of the banner on the profile now"""
     if page_key(page.url) != page_key(OWN_PROFILE_PATH):
         form_go(page, plan, OWN_PROFILE_PATH)
-    form_until(page, lambda: page.evaluate(FORM_BANNER_SCRIPT), 4)
+    form_until(page, lambda: page.evaluate(FORM_BANNER_SCRIPT), PICTURE_DIALOG_WAIT_SECONDS)
     return form_picture_key(page.evaluate(FORM_BANNER_SCRIPT))
 
 
@@ -26,7 +27,7 @@ def form_keep_banner(page, plan: dict) -> tuple[str | None, str | None]:
     """(address of the banner shown now, file it was kept in) so that the change can be taken back"""
     if not urlsplit(page.url).path.startswith("/in/") or "/edit/" in page.url:
         form_go(page, plan, OWN_PROFILE_PATH)
-    form_until(page, lambda: page.evaluate(FORM_BANNER_SCRIPT), 4)
+    form_until(page, lambda: page.evaluate(FORM_BANNER_SCRIPT), PICTURE_DIALOG_WAIT_SECONDS)
     source = page.evaluate(FORM_BANNER_SCRIPT)
     answer = page.context.request.get(source) if source else None
     if answer is None or not answer.ok:
@@ -64,13 +65,13 @@ def form_put_file(page, plan: dict) -> None:
             inputs.last.set_input_files(plan["file"])
             return form_wait_picture(page, plan, before)
         wanted = []
-        form_until(page, lambda: wanted.append(form_file_button(page, plan, pressed)) or wanted[-1], 4)  # (창이 아직 그려지는 중일 수 있음)
+        form_until(page, lambda: wanted.append(form_file_button(page, plan, pressed)) or wanted[-1], PICTURE_DIALOG_WAIT_SECONDS)  # (창이 아직 그려지는 중일 수 있음)
         if wanted[-1] is None:
             break
         pressed.add(wanted[-1]["name"])
         names = form_buttons(page)
         form_press_control(wanted[-1]["element"])
-        form_until(page, lambda: choosers or form_buttons(page) != names, 4)
+        form_until(page, lambda: choosers or form_buttons(page) != names, PICTURE_DIALOG_WAIT_SECONDS)
         if not choosers:
             page.wait_for_timeout(FORM_LOOK_MILLISECONDS * 2)  # (버튼은 바뀌었고 파일 창은 조금 늦는 경우)
         if choosers:

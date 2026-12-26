@@ -1,6 +1,8 @@
 """One entry of an approved set: its values into LinkedIn's windows, the last look before saving, and taking an entry out again.
 browser.py appends this file to page_engine.py. Only values with a yes are typed; a step that is not clear goes back to the agent before saving"""
 
+FORM_BUTTON_ENABLE_WAIT_SECONDS = 10  # 단추가 켜지기를 기다리는 상한
+FORM_PRESS_CHANGE_WAIT_SECONDS = 3  # 누른 뒤 화면 변화 상한
 FORM_STEPS_MAX = 5  # 링크 추가 > 주소 > 추가 > 제목·설명처럼 이어지는 창의 상한
 FORM_TRY_AGAIN_WORDS = re.compile(r"^(try again|retry|다시 시도.{0,6}|재시도)$", re.IGNORECASE)
 FORM_TRY_AGAIN_SECONDS = (1, 4)  # 다시 누르기 전의 쉼, 횟수만큼 시도
@@ -56,7 +58,7 @@ def form_further_button(page, plan: dict, pressed: list[str]) -> dict | None:
     return None
 
 
-def form_wait_enabled(page, element, seconds: int = 10) -> bool:
+def form_wait_enabled(page, element, seconds: int = FORM_BUTTON_ENABLE_WAIT_SECONDS) -> bool:
     return form_until(page, element.is_enabled, seconds)
 
 
@@ -86,7 +88,7 @@ def form_try_again(page, plan: dict) -> bool:
         page.wait_for_timeout(seconds * 1000)
         before = ([f["key"] for f in form_fields(page)], form_buttons(page))
         form_press_control(again["element"])
-        form_until(page, lambda: ([f["key"] for f in form_fields(page)], form_buttons(page)) != before, 3)  # (누르면 버튼이 잠시 사라짐)
+        form_until(page, lambda: ([f["key"] for f in form_fields(page)], form_buttons(page)) != before, FORM_PRESS_CHANGE_WAIT_SECONDS)  # (누르면 버튼이 잠시 사라짐)
         form_until(page, lambda: any(FORM_TRY_AGAIN_WORDS.match(name) for name in form_buttons(page)) or form_fields_fit(page, plan), FORM_STEP_WAIT_SECONDS)
 
 
@@ -218,7 +220,7 @@ def form_remove(page, plan: dict) -> dict:
     windows = len(visible(page.locator(DIALOG_SELECTOR)))
     plan["before_press"]()
     form_press_control(button)
-    if form_until(page, lambda: len(visible(page.locator(DIALOG_SELECTOR))) > windows or form_count_title(page, title) == 0, 3) and len(visible(page.locator(DIALOG_SELECTOR))) > windows:
+    if form_until(page, lambda: len(visible(page.locator(DIALOG_SELECTOR))) > windows or form_count_title(page, title) == 0, FORM_PRESS_CHANGE_WAIT_SECONDS) and len(visible(page.locator(DIALOG_SELECTOR))) > windows:
         rows = [row for row in form_button_rows(page) if FORM_DELETE_WORDS.match(row["name"])]
         if len(rows) == 1:
             form_press_control(rows[0]["element"])

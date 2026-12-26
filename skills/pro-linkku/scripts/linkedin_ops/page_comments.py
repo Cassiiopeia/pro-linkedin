@@ -87,7 +87,7 @@ def open_reply(page, step: dict, values: dict):
                          if not any(element.evaluate("(a, b) => a === b", old) for old in before)])
         if len(new) == 1:
             return new[0]
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(ELEMENT_POLL_MILLISECONDS)
     # 실패 원인 확인용: 나타난 창의 모양만 남기고 글자는 남기지 않음
     raise StepFailed("not_found", "no single reply box appeared", step=step.get("id"), new_boxes=len(new),
                      boxes_before=len(before), focused=page.evaluate(FOCUSED_SHAPE_SCRIPT))
