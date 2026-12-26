@@ -465,6 +465,7 @@ def read_command(args) -> dict:
             url = url.replace("{activity}", activity)
         if args.what == "photo-current":
             data = {**data, "save_to": str(photo_backup_path())}
+            paths.keep_former(photo_backup_path())  # the earlier photo is the only way back to it
             photo_backup_path().unlink(missing_ok=True)  # a failed read must not leave an old copy that looks fresh
         result = _run_read(args.what, data, url, args.limit)
     if args.what == "photo-current" and result.get("ok"):

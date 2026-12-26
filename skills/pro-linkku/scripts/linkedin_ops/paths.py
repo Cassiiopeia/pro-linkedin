@@ -19,7 +19,36 @@ def home() -> Path:
     if chosen:
         return Path(chosen)
     folder, former = Path.home() / FOLDER_NAME, Path.home() / FORMER_FOLDER_NAME
-    return former if former.is_dir() and not folder.is_dir() else folder
+    if not former.is_dir():
+        return folder
+    if not folder.is_dir():
+        return former
+    # 새 폴더가 비어 있으면(로그인 창도 설정도 없음) 데이터가 있는 예전 폴더를 그대로 씀
+    return former if _holds_data(former) and not _holds_data(folder) else folder
+
+
+def _holds_data(folder: Path) -> bool:
+    """A sign-in window or settings"""
+    return (folder / "config" / "config.json").is_file() or any((folder / "work" / "browser").glob("*/*"))
+
+
+def home_note() -> str | None:
+    """One line when both folders are there and the older one holds data; nothing is ever moved or deleted"""
+    folder, former = Path.home() / FOLDER_NAME, Path.home() / FORMER_FOLDER_NAME
+    if os.environ.get("PRO_LINKKU_HOME") or not (folder.is_dir() and former.is_dir() and _holds_data(former)):
+        return None
+    if not _holds_data(folder):
+        return f"using the older folder {former}: {folder} has no sign-in and no settings"
+    return f"two folders hold data: {folder} is used, {former} is not; tell the person, nothing was moved or deleted"
+
+
+def keep_former(path: Path) -> None:
+    """A dated copy of a file that is about to be written again (the date is when the old one was made)"""
+    if path.is_file():
+        made = time.strftime("%Y%m%d-%H%M%S", time.localtime(path.stat().st_mtime))
+        copy = path.with_name(f"{path.stem}-{made}{path.suffix}")
+        copy.write_bytes(path.read_bytes())
+        copy.chmod(0o600)
 
 
 def config_file() -> Path:
