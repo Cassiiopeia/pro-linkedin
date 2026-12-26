@@ -121,7 +121,7 @@ def form_put_roles(page, plan: dict, waiting: dict) -> None:
 def form_put_picture(page, plan: dict, waiting: dict) -> None:
     """The approved picture of this entry instead of the one LinkedIn took; a crop window on top of the form is confirmed"""
     path = waiting.pop("image")
-    marks, titles = form_picture_marks(page), {p["key"] for p in plan["placed"].values()}
+    addresses, titles = form_picture_addresses(page), {p["key"] for p in plan["placed"].values()}
     plan["file"] = path
     form_put_file(page, plan)
     deadline = time.time() + STEP_WAIT_SECONDS
@@ -131,7 +131,7 @@ def form_put_picture(page, plan: dict, waiting: dict) -> None:
         button = form_save_button(page, {**plan, "button": None}) if is_on_top else None
         if button and button["element"].is_enabled():
             form_press_control(button["element"])
-        elif not is_on_top and form_picture_marks(page) != marks:
+        elif not is_on_top and form_picture_addresses(page) != addresses:
             return
     raise form_unclear(page, plan, "picture_not_shown", "the form does not show the approved picture; nothing was saved")
 

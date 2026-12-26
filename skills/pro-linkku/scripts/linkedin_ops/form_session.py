@@ -18,6 +18,7 @@ SAVED_KEPT = 30  # 되돌리기용 기록 개수
 SESSION_VALID_SECONDS = 86400
 BANNER_SUFFIXES, BANNER_MAX_MEGABYTES = (".png", ".jpg", ".jpeg"), 8
 PICTURE_TEXT = "the form as it is filled now; nothing is saved yet"
+PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".heic")
 SAVE_NEXT = "show preview to the user; after a yes for exactly that: form save --confirm {code}"
 
 
@@ -143,10 +144,21 @@ def open_form(section: str, entry: str | None, file: str | None = None) -> dict:
             "next": "form fill --values - with {field id or label: value}; a picture goes in with form press \"BUTTON\" --file PATH when there is no file field"}
 
 
+def _has_picture(files: list[dict]) -> bool:
+    return any(Path(file["name"]).suffix.lower() in PICTURE_SUFFIXES for file in files)
+
+
+def _keep_marks(session: dict, result: dict) -> None:
+    """What the pictures look like in the answer that is about to be shown"""
+    session["picture_marks"] = result.get("picture_marks") or []
+    session["had_preview"] = session.get("had_preview") or bool(session["picture_marks"])
+
+
 def _picture_ready(session: dict, record: dict, result: dict) -> dict:
     """The picture is in the editor: the same answer as a fill, ready for the yes"""
     session.update(status="filled", shown={field["key"]: field["value"] for field in result["fields"]}, files=[record],
-                   save_button=result["save_button"], picture_marks=result["picture_marks"])
+                   save_button=result["save_button"])
+    _keep_marks(session, result)
     session["before"] = dict(session["shown"])
     session["code"] = _code(session)
     _keep(session)
@@ -189,9 +201,9 @@ def _preview(session: dict, shown: dict) -> list[dict]:
 
 
 def _code(session: dict) -> str:
-    """Changes with the account, entry, any value on the form, a file or the button: one yes covers exactly this"""
+    """Changes with the account, entry, any value on the form, a file, how its picture looked or the button: one yes covers exactly this"""
     content = [store.settings()["expected_account"], session["section"], session.get("entry_id"), session["shown"], session["picked"],
-               [file["hash"] for file in session["files"]], session.get("save_button"), session["id"]]
+               [file["hash"] for file in session["files"]], session.get("picture_marks"), session.get("save_button"), session["id"]]
     return confirm_code.code_of(content)
 
 
@@ -213,7 +225,8 @@ def fill(values: dict, button: str | None = None) -> dict:
     values, files = _with_files(session, values)
     if button:
         session["button"] = button
-    result = run_plan(engine_plan(session, "form-fill", values=values))
+    result = run_plan(engine_plan(session, "form-fill", values=values, has_picture=_has_picture(session["files"] + files),
+                                  had_preview=session.get("had_preview")))
     log(session, "fill", result)
     if not result.get("ok"):
         return result
@@ -221,6 +234,7 @@ def fill(values: dict, button: str | None = None) -> dict:
     again = {row["key"] for row in result["picked"]}
     session.update(status="filled", shown=result["shown"], notices_allowed=result["notices_allowed"], save_button=result["save_button"],
                    files=session["files"] + files, picked=[row for row in session["picked"] if row["key"] not in again] + result["picked"])
+    _keep_marks(session, result)
     session["code"] = _code(session)
     _keep(session)
     preview = _preview(session, result["shown"])
@@ -245,11 +259,13 @@ def press(name: str | None, nth: int | None, file: str | None) -> dict:
     if refused:
         return refused
     record = file_record(file) if file else None
-    result = run_plan(engine_plan(session, "form-press", press=name, nth=nth, file=record["path"] if record else None))
+    result = run_plan(engine_plan(session, "form-press", press=name, nth=nth, file=record["path"] if record else None,
+                                  has_picture=_has_picture(session["files"] + ([record] if record else [])), had_preview=session.get("had_preview")))
     log(session, "press", result)
     if not result.get("ok"):
         return result
     session["files"] += [record] if record else []
+    session["had_preview"] = session.get("had_preview") or bool(result.get("picture_marks"))
     _remember_fields(session, result)
     session["status"] = "open"  # (화면이 바뀌었으니 새 코드가 필요)
     _keep(session)
@@ -287,7 +303,7 @@ def save(confirm: str | None) -> dict:
     changed = {key: value for key, value in session["shown"].items() if value != session["before"].get(key, "") and " | file | " not in key}
     plan = engine_plan(session, "form-save", shown=session["shown"], picked=session["picked"], changed=changed, button=session["save_button"],
                  entries_before=session["entries_before"], entry_path=session.get("entry_path"), banner_before=session.get("banner_before"),
-                 picture_marks=session.get("picture_marks"))
+                 has_picture=_has_picture(session["files"]), picture_marks=session.get("picture_marks"))
     session["status"] = "unknown"  # (누르기 전에 기록: 여기서 끊겨도 두 번 저장하지 않음)
     _keep(session)
     try:

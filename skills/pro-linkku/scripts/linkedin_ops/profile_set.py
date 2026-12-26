@@ -310,6 +310,10 @@ def _answer(state: dict, recipes_of: dict, result: dict, seconds: float) -> dict
             steps.append(f"the box of the {row['item']} was not recognised: see boxes (label, kind, text)"
                          + ("; some hold the same text, only the label tells them apart: look at screenshot first" if alike else "")
                          + f", then add --names '{{\"{name}\": {{\"{name}\": \"its label\"}}}}'")
+        if name == "banner" and row.get("code") == "no_file_field":
+            steps.append("the banner editor was not recognised: enter it through the form route: form open banner, form press with names in buttons "
+                         "(add --file PATH on the one that takes a picture), form fill --values - --button NAME with {}, "
+                         "show the screenshot, one yes, form save --confirm CODE")
         if row.get("code") == "old_text_needed":
             steps.append(f"put shown_value into the plan as `before` of the {name} and show the set again (profile set --plan FILE), one yes")
     return {"ok": False, "code": result.get("code") or ("not_all_done" if done else left[0].get("code") or "not_done"), **base,

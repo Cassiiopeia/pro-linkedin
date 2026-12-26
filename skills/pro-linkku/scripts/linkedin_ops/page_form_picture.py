@@ -13,6 +13,18 @@ FORM_BANNER_SCRIPT = """() => {
   }).filter(p => p.src && p.width >= 400 && p.width / Math.max(p.height, 1) >= 2.2 && p.top < 600);
   return wide.length ? wide.sort((a, b) => a.top - b.top)[0].src : null;
 }"""
+FORM_PICTURES_SCRIPT = """all => all.map(e => {
+  const place = [getComputedStyle(e).objectPosition];
+  for (let node = e; node; node = node.parentElement) {
+    const moved = getComputedStyle(node).transform;
+    if (moved === 'none') continue;
+    const matrix = new DOMMatrixReadOnly(moved);
+    const turned = [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e / (node.offsetWidth || 1), matrix.f / (node.offsetHeight || 1)]
+      .map(number => Math.round(number * 100) / 100).join();
+    if (turned !== '1,0,0,1,0,0') place.push(turned);
+  }
+  return [e.src, place.join(' '), e.complete, e.naturalWidth > 64];
+})"""
 
 
 def form_shown_banner(page, plan: dict) -> str:
@@ -82,13 +94,37 @@ def form_put_file(page, plan: dict) -> None:
                      next="form press \"NAME\" --file PATH with the button in buttons that takes a picture")
 
 
-def form_picture_marks(page) -> list[str]:
-    """Addresses of the pictures picked in this window: another file picked later gets another address"""
+def form_picture_addresses(page) -> list[str]:
+    """Addresses of the previews in this window: another file picked later gets another address"""
     return scope_of(page).locator("img[src^='blob:'], img[src^='data:']").evaluate_all("all => all.map(e => e.src.slice(0, 200))")
 
 
+def form_picture_look(page, had_preview: bool) -> list[str] | None:
+    """Address and placement of each picture now; None while one of them is still loading"""
+    rows = scope_of(page).locator("img").evaluate_all(FORM_PICTURES_SCRIPT)
+    previews = [row for row in rows if row[0].startswith(("blob:", "data:"))]
+    chosen = previews or (rows if had_preview else [])
+    if not all(is_loaded for _, _, is_loaded, _ in chosen):
+        return None
+    return [f"{hashlib.sha256(source.encode()).hexdigest()[:16] if source.startswith(('blob:', 'data:')) else form_picture_key(source)} {place}"
+            for source, place, _, is_large in chosen if is_large]
+
+
+def form_picture_marks(page, had_preview: bool = False) -> list[str]:
+    """What tells the shown picture from another one or another crop, taken when two looks in a row are equal:
+    a dialog still opening or a preview still loading is not taken half way.
+    Uploaded addresses count only after a preview of the file was seen, so a window that never showed the file has no marks"""
+    deadline, last = time.time() + PICTURE_DIALOG_WAIT_SECONDS, None
+    while True:
+        look = form_picture_look(page, had_preview)
+        if (look and look == last) or time.time() > deadline:
+            return look or []
+        last = look
+        page.wait_for_timeout(FORM_LOOK_MILLISECONDS * 2)
+
+
 def form_look_of_window(page) -> tuple:
-    return form_title(page), form_buttons(page), form_picture_marks(page)
+    return form_title(page), form_buttons(page), form_picture_addresses(page)
 
 
 def form_wait_picture(page, plan: dict, before: tuple) -> None:
