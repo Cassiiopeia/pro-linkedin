@@ -55,7 +55,7 @@ After `submit`, `post_check` is the post's own page against the draft: tell the 
 ## A post with a link
 
 A link card (the picture and title under the text) is made by LinkedIn, not by this tool. `fill` answers `link_card` for a post
-with a link (also a domain without `http`) and no picture or video: `attached`, `not_seen`, or `not_checked`. Say a card is there only on `attached`, and nothing about the card of a published post: it is not read back.
+with a link (also a domain without `http`) and no picture or video: `attached`, `not_seen`, or `not_checked`. On `attached` it also answers `link_card_text`, the words on the card: show them with the preview, since the linked page wrote them; `submit` stops with `page_changed` when they differ. Say a card is there only on `attached`, and nothing about the card of a published post: it is not read back.
 
 ## Audience and deletion
 

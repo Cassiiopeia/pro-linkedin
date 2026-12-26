@@ -9,7 +9,7 @@ import random
 import time
 from pathlib import Path
 
-from linkedin_ops import browser, profile_sections, recipes, store
+from linkedin_ops import browser, profile_sections, recipes, store, view_commands
 from linkedin_ops.screen_words import ABOUT_NAMES, CARD_KINDS, COUNT_LINE, CUT_OFF_WORDS
 
 PROFILE_RUN_TIMEOUT_SECONDS = 300  # 프로필 읽기 실행 상한
@@ -27,15 +27,26 @@ def _private(path: Path, data: bytes) -> str:
     return str(path)
 
 
+def _own_sections(name: str) -> list[str]:
+    """Headings a picture may show: every known own section on the profile page, only its own on a detail page"""
+    if name in SECTION_NAMES:
+        return list(SECTION_NAMES[name])
+    return sorted({*ABOUT_NAMES, *(heading for headings in SECTION_NAMES.values() for heading in headings)})
+
+
 def _page(url: str, folder: Path, name: str, want_images: bool) -> dict:
+    picture = folder / f"{name}.png"
+    picture.unlink(missing_ok=True)  # 지난번 사진이 이번 것처럼 남지 않게
     result = browser.run_engine({"mode": "read", "kind": "profile-page", "url": url, "limit": 0, "want_images": want_images,
-                                 "is_signin_allowed": False, "screenshot": str(folder / f"{name}.png")}, timeout=PROFILE_RUN_TIMEOUT_SECONDS)
+                                 "is_signin_allowed": False, "screenshot": str(picture),
+                                 "own_sections": _own_sections(name), "has_top_card": name == "profile"}, timeout=PROFILE_RUN_TIMEOUT_SECONDS)
     if result.get("ok"):
         for image, encoded in result.pop("files").items():
             _private(folder / f"{image}.img", base64.b64decode(encoded))
         dump = result["dump"]
         _private(folder / f"{name}.html", dump.pop("html").encode("utf-8"))
-        os.chmod(folder / f"{name}.png", 0o600)
+        if picture.exists():
+            os.chmod(picture, 0o600)
     return result
 
 
@@ -128,7 +139,7 @@ def read_profile(out: str, max_loads: int | None = None) -> dict:
                "has_banner": (folder / "banner.img").exists(), "profile_page": {k: dump[k] for k in ("text", "sections", "items")},
                "details": {}, "not_read": [], "not_split": []}
     found = {name: next((s for s in dump["sections"] if s["name"].strip().lower() in words), None) for name, words in SECTION_NAMES.items()}
-    stopped = None
+    stopped, left_out = None, list(first.get("left_out", []))
     contact = _contact_links(slug) if loads + LOADS_PER_PAGE_MARGIN <= max_loads else {}
     loads += contact.get("page_loads", 0)
     if contact.get("ok"):
@@ -155,6 +166,7 @@ def read_profile(out: str, max_loads: int | None = None) -> dict:
         time.sleep(random.uniform(*GAP_SECONDS) if not recipes.is_local_site() else LOCAL_SITE_GAP_SECONDS)
         result = _page(f"/in/{slug}/details/{name}/", folder, name, False)
         loads += result.get("page_loads", 0)
+        left_out += result.get("left_out", [])
         if not result.get("ok"):
             stopped = result
             profile["sections"][name] = "not_read"
@@ -175,13 +187,18 @@ def read_profile(out: str, max_loads: int | None = None) -> dict:
         profile["details"][name] = {"text": result["dump"]["text"], "items": items, "is_complete": is_complete}
     profile["page_loads"] = loads
     profile["snapshot"] = snapshot_of(profile)
-    _private(folder / "profile.json", json.dumps(profile, ensure_ascii=False, indent=1).encode("utf-8"))
+    # 사람이 읽는 화면 글은 데이터로 표시, 명령이 읽는 값(snapshot 등)은 그대로
+    shown = view_commands.mark_untrusted(profile, ("profile_page", "details", "top_card_lines"))
+    _private(folder / "profile.json", json.dumps(shown, ensure_ascii=False, indent=1).encode("utf-8"))
     # 요약에는 개수만: 내용은 파일에만 남음
     empty = [n for n, state in profile["sections"].items() if state == "empty"]
     summary = f"{loads} page loads, empty: {', '.join(empty) or 'none'}, not read: {', '.join(profile['not_read']) or 'none'}"
     if profile["not_split"]:
         summary += f"; one text each, read it in profile.json under details.<name>.text: {', '.join(profile['not_split'])}"
-    return {"ok": not stopped, "code": (stopped or {}).get("code", "ok"), "summary": summary, "path": str(folder / "profile.json"),
+    left_out = list(dict.fromkeys(left_out))
+    if left_out:
+        summary += f"; left out of the pictures: {', '.join(left_out)}"
+    return {"ok": not stopped, "left_out_of_pictures": left_out, "code": (stopped or {}).get("code", "ok"), "summary": summary, "path": str(folder / "profile.json"),
             "page_loads": loads, "seconds": round(time.time() - started, 1), "counts": {name: len(data["items"]) for name, data in profile["details"].items()},
             "has": {"headline": bool(profile["headline_guess"]), "about": bool(profile["about"]), "photo": profile["has_photo"],
                     "banner": profile["has_banner"]}}
