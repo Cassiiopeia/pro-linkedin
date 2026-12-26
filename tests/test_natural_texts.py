@@ -56,6 +56,7 @@ def shipped_texts():
         if not path.name.startswith("page_") and path.name != "screen_words.py":  # 화면 글자를 맞춰 보는 말, 보여 주는 글이 아님
             yield from ((path.name, text) for text in python_strings(path))
     yield from (("texts.ko.json", text) for text in json_strings(json.loads((ROOT / "site" / "texts.ko.json").read_text(encoding="utf-8"))))
+    yield from (("features.json", text) for text in json_strings(json.loads((ROOT / "site" / "features.json").read_text(encoding="utf-8"))))
     yield from (("README.ko.md", line) for line in (ROOT / "README.ko.md").read_text(encoding="utf-8").splitlines())
     for quoted in re.findall(r'ko: "([^"]*)"', (ROOT / "docs" / "linkku" / "preview" / "data.js").read_text(encoding="utf-8")):
         yield "preview/data.js", quoted

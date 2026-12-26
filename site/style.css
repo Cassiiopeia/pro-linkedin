@@ -103,7 +103,7 @@ label:hover input:not(:checked) + span { background: #eff0ff }
 .demo:has([value=before]:checked) .old { visibility: visible }
 .demo:has([value=before]:checked) .profile { transform: none }
 
-#use, #start, .voice, #features, #questions { padding-block: clamp(72px,9vw,128px) }
+#use, #start, .voice, .all, #questions { padding-block: clamp(72px,9vw,128px) }
 #use { background: #e4e9ff; overflow: hidden }
 .quote { display: flex; gap: 24px; align-items: center; max-width: 920px; margin: auto auto 8vw }
 .quote img { width: 11%; border-radius: 50% }
@@ -150,9 +150,6 @@ code { font-size: 16px; user-select: all; flex: 1; word-break: normal }
 .copy-state { position: absolute; left: -100vw }
 button { cursor: pointer; font: inherit; font-weight: 700; background: white; border-radius: 10px; min-height: 44px; border: none; padding: 0 16px; color: var(--ink) }
 button:focus-visible, footer a:focus-visible { outline-color: #ffdc43 }
-.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 48px; margin-top: 48px }
-.features article { border-top: 2px solid var(--ink); padding-block: 24px 40px }
-.features p { margin-top: 10px; color: var(--quiet) }
 #questions { border-top: 1px solid var(--line) }
 details { border-bottom: 1px solid var(--line) }
 summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; padding-block: 16px; font-weight: 740; font-size: 19px }
@@ -183,7 +180,6 @@ footer small { color: #d3d4df; width: 100% }
   .pill { padding-inline: 16px }
 }
 @media (max-width: 850px) {
-  .features { grid-template-columns: repeat(2, 1fr); gap: 0 28px }
   header nav:first-of-type { display: none }
   header { height: 76px }
   .hero { grid-template-columns: 1fr; padding: 22px 0 64px; gap: 62px }
@@ -232,14 +228,12 @@ footer small { color: #d3d4df; width: 100% }
   h3, summary { font-size: 18px }
   .sheet { padding: 21px; border-radius: 18px }
   .pages img { top: 15%; right: -24% }
-  #use, #start, .voice, #features, #questions { padding-block: 58px }
+  #use, #start, .voice, .all, #questions { padding-block: 58px }
   ol { padding-left: 36px }
   li::before { left: -36px; width: 26px; height: 26px; line-height: 26px }
   .command { flex-direction: column; align-items: stretch }
   code { font-size: 14px }
   label span { min-width: 90px; padding-inline: 16px }
-  .features { grid-template-columns: 1fr; margin-top: 28px }
-  .features article { padding-block: 18px 24px }
   footer .wrap { gap: 10px 17px; font-size: 14px }
 }
 @media (max-width: 370px) {
@@ -284,3 +278,37 @@ footer small { color: #d3d4df; width: 100% }
 @keyframes spin { from { transform: translate(0, -20%) scale(.4) rotate(-155deg); opacity: 0 } }
 @keyframes pull { from { transform: translateX(-48%) rotate(-92deg) } }
 @keyframes settle { from { transform: translateY(40px) rotate(5deg) } }
+
+/* 모든 기능·설정: 굵은 선 아래 묶음, 부탁 하나에 한 줄 */
+.all .lead { margin-top: 10px; color: var(--quiet) }
+/* 설치 단계용 번호 원은 이 목록에 붙이지 않음 */
+.all li { counter-increment: none }
+.all li + li { margin-top: 0 }
+.all li::before { content: none }
+.all li p { margin-top: 0 }
+#settings { padding-top: 0 }
+.jumps { display: none }
+.group { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; border-top: 2px solid var(--ink); padding-block: 28px; margin-top: 8px }
+.all .lead + .jumps + .group { margin-top: 40px }
+.group h3 { font-size: 24px }
+.group ul, .settings { list-style: none; margin: 0; padding: 0 }
+.group li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 170px; gap: 20px; align-items: center; padding-block: 14px; border-top: 1px solid var(--line) }
+.group li:first-child { border-top: 0; padding-top: 0 }
+.group b, .settings b { display: block }
+.group li span:not(.os) { color: var(--quiet); font-size: 15px }
+.group .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin: 0 }
+.os { border: 1px solid var(--line); border-radius: 999px; background: #fff; padding: 3px 10px; font-size: 13px; font-weight: 700 }
+.say { display: inline-block; justify-self: start; background: var(--blue); color: #fff; border-radius: 14px 14px 4px 14px; padding: 7px 12px; font-size: 15px; line-height: 1.45; quotes: none }
+.settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 40px }
+.settings li { display: grid; gap: 8px; align-content: start; padding-block: 16px; border-top: 1px solid var(--line) }
+@media (max-width: 760px) {
+  /* 모든 묶음은 펼친 채, 이 줄로 바로 이동 */
+  .jumps { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--paper); padding-block: 10px; margin-top: 20px }
+  .jumps a { border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; padding: 6px 14px; font-size: 14px; font-weight: 700; text-decoration: none }
+  .all .lead + .jumps + .group { margin-top: 12px }
+  .group { grid-template-columns: minmax(0, 1fr); gap: 14px; scroll-margin-top: 110px }
+  .group li { grid-template-columns: minmax(0, 1fr); gap: 8px }
+  .group .chips { justify-content: flex-start }
+  .group .chips:empty { display: none }
+  .settings { grid-template-columns: minmax(0, 1fr); margin-top: 24px }
+}

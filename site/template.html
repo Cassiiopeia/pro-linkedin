@@ -132,16 +132,15 @@
       <h3>{{approval}}</h3><p>{{approval_text}}</p>
     </div>
   </section>
-  <section id="features" class="wrap">
+  <section id="features" class="wrap all">
     <h2>{{features_title}}</h2>
-    <div class="features">
-      <article><h3>{{feature_1_title}}</h3><p>{{feature_1_text}}</p></article>
-      <article><h3>{{feature_2_title}}</h3><p>{{feature_2_text}}</p></article>
-      <article><h3>{{feature_3_title}}</h3><p>{{feature_3_text}}</p></article>
-      <article><h3>{{feature_4_title}}</h3><p>{{feature_4_text}}</p></article>
-      <article><h3>{{feature_5_title}}</h3><p>{{feature_5_text}}</p></article>
-      <article><h3>{{feature_6_title}}</h3><p>{{feature_6_text}}</p></article>
-    </div>
+    <p class="lead">{{all_lead}}</p>
+    {{block:features}}
+  </section>
+  <section id="settings" class="wrap all">
+    <h2>{{settings_title}}</h2>
+    <p class="lead">{{settings_lead}}</p>
+    {{block:settings}}
   </section>
   <section class="wrap chapter" id="questions">
     <h2>{{questions_title}}</h2>
