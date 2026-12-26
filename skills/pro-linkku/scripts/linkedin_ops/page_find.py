@@ -73,7 +73,7 @@ def find_one(page, step: dict, wait: float = STEP_WAIT_SECONDS):
                 return box, BY_VALUE
             raise StepFailed("selector_drift", f"nothing named {step['names']} on the page", step=step.get("id"),
                              candidates=page.evaluate(CANDIDATES_SCRIPT))
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(ELEMENT_POLL_MILLISECONDS)
 
 
 # 미리보기 그림의 내용 지문: 넣은 파일과 같은 순서인지 확인

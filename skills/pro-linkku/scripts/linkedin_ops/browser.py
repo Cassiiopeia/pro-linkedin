@@ -6,9 +6,11 @@ from pathlib import Path
 
 from linkedin_ops import chrome, load_guard, recipes, security_check, signin, store
 from linkedin_ops.chrome import BrowserError  # noqa: F401 — the error other modules catch
+from linkedin_ops.timings import PAGE_DEFAULT_TIMEOUT_MILLISECONDS
 
+ENGINE_RUN_TIMEOUT_SECONDS = 120  # 화면 스크립트 한 번의 기본 상한
 ENGINE_PATHS = [Path(__file__).with_name(name) for name in (
-    "page_engine.py", "page_find.py", "page_comments.py", "page_confirm.py", "page_reads.py", "page_owned.py", "page_account.py", "page_realtest.py",
+    "timings.py", "page_engine.py", "page_find.py", "page_comments.py", "page_confirm.py", "page_reads.py", "page_owned.py", "page_account.py", "page_realtest.py",
     "page_account_guard.py", "page_session.py", "page_form_fields.py", "page_form.py", "page_form_route.py", "page_form_picture.py", "page_form_save.py",
     "page_form_enter.py", "page_text.py", "page_set.py", "page_view.py")]
 FORM_MODE_PREFIX = "form-"
@@ -54,7 +56,7 @@ def _member_check_path():
     return store.work_folder() / "member-check.json"
 
 
-def run_engine(plan: dict, timeout: int = 120) -> dict:
+def run_engine(plan: dict, timeout: int = ENGINE_RUN_TIMEOUT_SECONDS) -> dict:
     """The window opens by itself; an expired session signs in again when a stored method allows it.
     Every run counts its page loads (result.page_loads); a pause after a check or the daily ceiling stops it first"""
     plan = {**plan, "base": recipes.base_url()}
@@ -69,7 +71,7 @@ def run_engine(plan: dict, timeout: int = 120) -> dict:
     chrome.start()
     with chrome.playwright_session() as playwright:
         page = chrome.current_page(chrome.connect(playwright))
-        page.set_default_timeout(30_000)
+        page.set_default_timeout(PAGE_DEFAULT_TIMEOUT_MILLISECONDS)
         engine = _engine()
         run = engine["run_form" if plan["mode"].startswith(FORM_MODE_PREFIX) else "run"]
         is_capped = load_guard.cleared_run() is not None

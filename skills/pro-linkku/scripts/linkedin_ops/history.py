@@ -7,8 +7,8 @@ import statistics
 import time
 
 from linkedin_ops import limits, load_guard, paths, store
+from linkedin_ops.timings import DAY_SECONDS
 
-DAY_SECONDS = 86400
 MAX_TIME_ROWS = 500
 MAX_TIMES_BYTES = 200_000  # 넘으면 최근 MAX_TIME_ROWS 줄만 남김
 # 하루 한도를 넘는 허락: 사용자 말 필수, 개수와 유효 시간은 limits 표

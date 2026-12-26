@@ -1,6 +1,11 @@
 """Any LinkedIn form as a list of fields, and one value put into one field.
 browser.py appends this file to page_engine.py. No label is expected here: what the form calls a field is material for the agent"""
 
+SWITCH_CLICK_TIMEOUT_MILLISECONDS = 2000  # 가려진 단추 누르기 상한
+SUGGESTION_KEY_DELAY_MILLISECONDS = 10  # 추천 칸 글자 간격
+TEXT_KEY_DELAY_MILLISECONDS = 20  # 본문 글자 간격
+FILE_ATTACH_SETTLE_MILLISECONDS = 2000  # 파일을 붙인 뒤
+FIELD_SETTLE_WAIT_SECONDS = 1  # 칸 값·추천 목록이 바뀌는 상한
 FORM_FIELD_ATTRIBUTE = "data-pl-form-field"
 FORM_CONTROLS = ("input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=image]):not([type=reset])"
                  ":not([type=password]), textarea, select, [contenteditable=true], [contenteditable=''], [role=textbox], "
@@ -126,7 +131,7 @@ def form_element(page, field: dict):
 def form_press_control(element) -> None:
     """Switches are often drawn over a hidden input: press it like a person, else through the page"""
     try:
-        element.click(timeout=2000)
+        element.click(timeout=SWITCH_CLICK_TIMEOUT_MILLISECONDS)
     except Exception:
         element.evaluate("e => ((e.labels && e.labels[0]) || e).click()")
 
@@ -138,7 +143,7 @@ def form_set_checked(page, field: dict, wanted: bool) -> None:
         if element.evaluate(read) == wanted:
             return
         press()
-        form_until(page, lambda: element.evaluate(read) == wanted, 1)
+        form_until(page, lambda: element.evaluate(read) == wanted, FIELD_SETTLE_WAIT_SECONDS)
 
 
 def form_month_number(text: str) -> int | None:
@@ -204,7 +209,7 @@ def form_choose(page, field: dict, wanted: dict) -> dict:
     else:
         element.click()
         element.fill("")
-        element.press_sequentially(wanted["text"], delay=10)
+        element.press_sequentially(wanted["text"], delay=SUGGESTION_KEY_DELAY_MILLISECONDS)
     rows = form_wait_suggestions(page) if wanted["text"] or field["kind"] == "menu" else []
     texts = [re.sub(r"\s*\n\s*", " | ", row.inner_text().strip()) for row in rows]
     pick = wanted.get("pick")
@@ -217,7 +222,7 @@ def form_choose(page, field: dict, wanted: dict) -> dict:
         index = same[0] if len(same) == 1 else None
     if index is not None:
         form_press_control(rows[index])
-        form_until(page, lambda: not form_suggestions(page), 1)
+        form_until(page, lambda: not form_suggestions(page), FIELD_SETTLE_WAIT_SECONDS)
         return {"picked": texts[index]}
     element.evaluate("e => e.blur()")
     if field["kind"] == "menu" and rows:
@@ -235,7 +240,7 @@ def form_type(page, field: dict, wanted: str) -> None:
     if normalize(read_value(element)) != normalize(wanted):  # 글자마다 형식을 맞추는 칸
         element.click()
         element.press("ControlOrMeta+a")
-        element.press_sequentially(wanted, delay=20)
+        element.press_sequentially(wanted, delay=TEXT_KEY_DELAY_MILLISECONDS)
         element.evaluate("e => e.blur()")
 
 
@@ -250,7 +255,7 @@ def form_set(page, field: dict, wanted) -> dict:
         return {}
     if field["kind"] == "file":
         form_element(page, field).set_input_files(str(wanted))
-        page.wait_for_timeout(2000)
+        page.wait_for_timeout(FILE_ATTACH_SETTLE_MILLISECONDS)
         return {}
     if field["kind"] in ("suggest", "menu"):
         return form_choose(page, field, wanted if isinstance(wanted, dict) else {"text": str(wanted)})

@@ -4,8 +4,8 @@ from __future__ import annotations
 import time
 
 from linkedin_ops import store
+from linkedin_ops.timings import DAY_SECONDS
 
-DAY_SECONDS = 86400
 PAUSE_AFTER_CHECK_SECONDS = DAY_SECONDS
 LOADS_PER_STEP_MARGIN = 4  # one engine step loads at most this many pages; a capped run stops before passing its cap
 WHAT_THE_USER_DOES = ("show the window with `browser shot`; the user answers LinkedIn's security check in the LinkedIn app "

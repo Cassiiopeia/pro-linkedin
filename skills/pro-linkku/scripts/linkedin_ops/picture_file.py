@@ -5,6 +5,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
+CONVERT_TIMEOUT_SECONDS = 60  # 그림 형식 바꾸기 상한
+
+
 # 링크드인 도움말 a527229, a564109 (2026-12-24 확인)
 UPLOAD_MAXIMUM_BYTES = 5 * 1024 * 1024
 IMAGE_MAXIMUM_PIXELS = 36_000_000
@@ -31,7 +34,7 @@ def _readable(source: Path, folder: Path) -> Path:
         raise PictureError(f"{source.name}: LinkedIn on a computer does not take HEIC photos and this computer cannot convert them; "
                            "send the photo as JPG")
     converted = folder / f"{source.stem}-from-heic.jpg"
-    done = subprocess.run(["sips", "-s", "format", "jpeg", str(source), "--out", str(converted)], capture_output=True, timeout=60)
+    done = subprocess.run(["sips", "-s", "format", "jpeg", str(source), "--out", str(converted)], capture_output=True, timeout=CONVERT_TIMEOUT_SECONDS)
     if done.returncode or not converted.is_file():
         raise PictureError(f"{source.name}: the HEIC photo could not be converted; send it as JPG")
     return converted

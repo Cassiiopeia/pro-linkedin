@@ -1,6 +1,8 @@
 """The way to a section's form: its list, the button or address that opens it, one existing entry.
 browser.py appends this file to page_engine.py"""
 
+FORM_VIEW_PAGE_WAIT_SECONDS = 2  # 편집 주소가 아닌 화면에서 양식을 기다리는 상한
+FORM_OPENER_CHANGE_WAIT_SECONDS = 3  # 여는 단추를 누른 뒤 변화 상한
 FORM_ADD_SECTION_WORDS = r"^add (profile )?section|^add to profile|프로필 섹션 추가|섹션 추가|프로필 항목 추가"
 FORM_OPENER_TRIES = 3
 FORM_FIRST_PRESS_SECONDS = 3
@@ -189,7 +191,7 @@ def form_reach_new(page, plan: dict) -> str | None:
         return "button"
     for path in addresses:
         form_go(page, plan, path)
-        if form_wait_open(page, FORM_WAIT_SECONDS if "/edit/" in urlsplit(page.url).path else 2):
+        if form_wait_open(page, FORM_WAIT_SECONDS if "/edit/" in urlsplit(page.url).path else FORM_VIEW_PAGE_WAIT_SECONDS):
             return path
     if addresses or not was_on_list:
         if section.get("list") and plan.get("list_way") != "pencil":
@@ -211,7 +213,7 @@ def form_add_section(page, section: dict) -> bool:
         if found:
             before = form_buttons(page)
             form_press_control(found[0]["element"])
-            form_until(page, lambda: form_buttons(page) != before, 3)
+            form_until(page, lambda: form_buttons(page) != before, FORM_OPENER_CHANGE_WAIT_SECONDS)
         if found and form_press_opener(page, section):
             return True
     lines = [r for r in form_button_rows(page) if section.get("add_line") and re.search(section["add_line"], r["name"], re.IGNORECASE)]

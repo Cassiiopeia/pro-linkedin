@@ -10,6 +10,7 @@ from pathlib import Path
 
 from linkedin_ops import limits, paths
 
+LOCK_POLL_SECONDS = 0.2  # 잠금 다시 확인 간격
 TEXT_SETTINGS = {"browser_profile": "default", "signin_method": "manual", "credential": "", "github_credential": "",
                  "post_visibility": "connections", "post_comments": "connections",
                  "expected_account": ""}  # address name of the member that writes go to (/in/<name>/)
@@ -187,7 +188,7 @@ def single_action_lock():
         except FileExistsError as error:
             if time.time() > deadline:
                 raise BusyError("another pro-linkku action is running") from error
-            time.sleep(0.2)
+            time.sleep(LOCK_POLL_SECONDS)
     try:
         os.close(descriptor)
         yield

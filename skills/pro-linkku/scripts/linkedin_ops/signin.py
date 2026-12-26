@@ -8,7 +8,11 @@ import re
 from urllib.parse import urlsplit
 
 from linkedin_ops import creds, load_guard, paths, security_check, signin_google, store
+from linkedin_ops.timings import PAGE_CONTENT_SETTLE_MILLISECONDS
 
+SECOND_TAB_SETTLE_MILLISECONDS = 1000  # 확인용 둘째 탭을 연 뒤
+APPROVAL_POLL_MILLISECONDS = 1000  # 승인 여부를 다시 보는 간격
+GOOGLE_POPUP_TIMEOUT_MILLISECONDS = 10_000  # Google 창이 뜨는 상한
 LOGIN_PATHS = ("/login", "/authwall", "/checkpoint", "/uas/", "/signup")
 VERIFICATION_PATH = "/checkpoint/challenge"
 SETTLE_SECONDS = 30  # LinkedIn finishing after Google's window closed
@@ -83,7 +87,7 @@ def _is_approved_behind_a_stale_page(page, base: str) -> bool:
     tab = page.context.new_page()
     try:
         tab.goto(base + "/feed/", wait_until="domcontentloaded")
-        tab.wait_for_timeout(1000)
+        tab.wait_for_timeout(SECOND_TAB_SETTLE_MILLISECONDS)
         is_approved = is_signed_in(tab, base)
     except Exception:  # offline or closed by the person: not proven
         is_approved = False
@@ -139,7 +143,7 @@ def _google(page, secret: dict) -> dict | None:
     button = page.frame_locator("iframe[src*='accounts.google.com']").first.locator("[role=button]").first
     button.wait_for()
     try:
-        with page.context.expect_page(timeout=10_000) as opened:
+        with page.context.expect_page(timeout=GOOGLE_POPUP_TIMEOUT_MILLISECONDS) as opened:
             button.click()
     except TimeoutError:  # already signed in to Google: LinkedIn goes on without a window
         return None
@@ -177,7 +181,7 @@ def wait_for_linkedin(page, base: str, wait_seconds: int, known_step: str | None
                 return {**_stop(step, "no approval arrived; LinkedIn sent the prompt again"),
                         "ask_user": ASK_USER["approval_sent_again"]}
         if second < wait_seconds:
-            page.wait_for_timeout(1000)
+            page.wait_for_timeout(APPROVAL_POLL_MILLISECONDS)
     return None
 
 
@@ -224,7 +228,7 @@ def run(page, base: str, wait_seconds: int | None = None) -> dict:
         if continued:
             return continued
     page.goto(base + "/feed/", wait_until="domcontentloaded")
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(PAGE_CONTENT_SETTLE_MILLISECONDS)
     if is_signed_in(page, base):
         return _finish(page)
     if is_by_person:
