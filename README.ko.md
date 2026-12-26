@@ -20,7 +20,21 @@
 
 ## 설치
 
-어떤 에이전트든 이 한 줄이면 됩니다(Claude Code, Codex, Cursor, Copilot, Antigravity 등).
+Claude Code:
+
+```bash
+claude plugin marketplace add Cassiiopeia/pro-linkku
+claude plugin install pro-linkku@pro-linkku-marketplace --scope user
+```
+
+Codex CLI:
+
+```bash
+codex plugin marketplace add Cassiiopeia/pro-linkku
+codex plugin add pro-linkku@pro-linkku-marketplace
+```
+
+그 밖의 에이전트(Cursor, Copilot, Antigravity 등):
 
 ```bash
 npx skills add Cassiiopeia/pro-linkku -g
@@ -33,7 +47,7 @@ npx skills add Cassiiopeia/pro-linkku -g
 <details>
 <summary><b>에이전트별 설치 명령과 업데이트</b></summary>
 
-어느 방법이든 같은 `skills/pro-linkku`가 설치됩니다. 위 명령으로 설치했다면 업데이트는 `npx skills update -g`입니다.
+어느 방법이든 같은 `skills/pro-linkku`가 설치됩니다. `npx skills`로 설치했다면 업데이트는 `npx skills update -g`입니다.
 
 | 에이전트 | 설치 | 업데이트 |
 |---|---|---|

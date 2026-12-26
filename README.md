@@ -21,7 +21,21 @@ Renamed from `pro-linkedin` on 2026-12-24. Settings and sign-in on your computer
 
 ## Install
 
-One command, for any agent (Claude Code, Codex, Cursor, Copilot, Antigravity and more):
+Claude Code:
+
+```bash
+claude plugin marketplace add Cassiiopeia/pro-linkku
+claude plugin install pro-linkku@pro-linkku-marketplace --scope user
+```
+
+Codex CLI:
+
+```bash
+codex plugin marketplace add Cassiiopeia/pro-linkku
+codex plugin add pro-linkku@pro-linkku-marketplace
+```
+
+Any other agent (Cursor, Copilot, Antigravity and more):
 
 ```bash
 npx skills add Cassiiopeia/pro-linkku -g
@@ -34,7 +48,7 @@ Then say one sentence to your agent. It sets up the rest and tells you the one t
 <details>
 <summary><b>Install with your agent's own command, and how to update</b></summary>
 
-Every way installs the same `skills/pro-linkku`. Installed with the command above? Update with `npx skills update -g`.
+Every way installs the same `skills/pro-linkku`. Installed with `npx skills`? Update with `npx skills update -g`.
 
 | Agent | Install | Update |
 |---|---|---|
