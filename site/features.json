@@ -147,7 +147,7 @@
       ],
       "evidence": {
         "macos": 234,
-        "windows": null
+        "windows": 394
       },
       "ko": {
         "title": "회사 페이지",
@@ -442,7 +442,7 @@
       ],
       "evidence": {
         "macos": 388,
-        "windows": null
+        "windows": 394
       },
       "ko": {
         "title": "무엇을 고칠지 알려 주기",
@@ -579,7 +579,7 @@
       ],
       "evidence": {
         "macos": 112,
-        "windows": null
+        "windows": 394
       },
       "ko": {
         "title": "내 프로젝트 찾기",
@@ -601,7 +601,7 @@
       ],
       "evidence": {
         "macos": 388,
-        "windows": null
+        "windows": 394
       },
       "ko": {
         "title": "글감과 일정",
@@ -625,7 +625,7 @@
       ],
       "evidence": {
         "macos": 291,
-        "windows": null
+        "windows": 394
       },
       "ko": {
         "title": "내 말투 익히기",

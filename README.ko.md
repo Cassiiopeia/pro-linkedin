@@ -92,7 +92,7 @@ npx skills add Cassiiopeia/pro-linkku -g
 | 알림과 안 읽은 수 | 링크드인에 뭐 온 거 있어? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
 | 내 프로필 읽기 | 내 프로필 지금 어떻게 돼 있어? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
 | 피드 | 요즘 피드에 뭐 올라와? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
-| 회사 페이지 | 그 회사 공지 보여 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
+| 회사 페이지 | 그 회사 공지 보여 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
 | 사람 프로필 | 그 사람 프로필 보여 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
 | 검색 | 백엔드 채용 찾아 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
 | 초대와 인맥, 팔로우 | 받은 초대 있어? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) |  |
@@ -105,15 +105,15 @@ npx skills add Cassiiopeia/pro-linkku -g
 | 댓글과 답글 | 그 댓글에 고맙다고 답해 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
 | 수상과 자격증 | 이 상장 올려 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
 | 학력 | 학력에 우리 학교 넣어 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/69) |  |
-| 무엇을 고칠지 알려 주기 | 내 프로필 뭐부터 고칠까? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
+| 무엇을 고칠지 알려 주기 | 내 프로필 뭐부터 고칠까? | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
 | 헤드라인과 소개 | 소개글 새로 써 줘 |  |  |
 | 배너 | 배너 만들어 줘 |  |  |
 | 프로필 사진 | 프로필 사진 바꿔 줘 |  |  |
 | 대표 작업 | 이 프로젝트 대표 작업에 넣어 줘 |  |  |
 | 경력, 프로젝트, 기술, 언어 | 기술에 Spring 넣어 줘 |  |  |
-| 내 프로젝트 찾기 | 내 프로젝트 중에 올릴 만한 거 골라 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/112) |  |
-| 글감과 일정 | 다음에 뭐 올릴지 짜 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) |  |
-| 내 말투 익히기 | 내 말투로 써 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/291) |  |
+| 내 프로젝트 찾기 | 내 프로젝트 중에 올릴 만한 거 골라 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/112) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
+| 글감과 일정 | 다음에 뭐 올릴지 짜 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
+| 내 말투 익히기 | 내 말투로 써 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/291) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/394) |
 | 자랑 글과 카드 | 이번에 상 받은 거 자랑글 써 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/388) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/343) |
 | 연결과 점검 | 링크드인 연결해 줘 | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/234) | [✅](https://github.com/Cassiiopeia/pro-linkku/issues/304) |
 <!-- features:end -->
