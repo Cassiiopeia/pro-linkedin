@@ -63,6 +63,27 @@ Facts, plan and level are always JSON you build from what the user said; copy th
 - `banner check|render`: `{"template":"topic","text":"at most 5 words","ground":null}`
 - If a command answers `bad_input`, read its `next`; do not read the source.
 
+## Headline shapes by type
+
+"이렇게 써 볼 수 있어요" (you could write it like this): an offer, not a correction. Pick the type from the person's job and
+material; if two fit, ask which they mean. Fill a shape only with facts the person gave or the read profile shows; leave a part
+out when there is no fact for it. One line or two to choose from, no pushing: nothing is saved without their yes, and keeping
+the old headline is a good answer. The examples are made-up people: show the shape, never copy their facts.
+
+| Type | Shape | Like this | Not like this (ad-like) |
+|---|---|---|---|
+| builder | role, main stack, what is being built | Built a bus alarm that buzzes one stop early · Kotlin | Passionate developer, building the future, open to all |
+| writer | who writes, what is written about | I write up every outage I fix · Java, PostgreSQL | Top Voice, 10x content, follow for daily tips |
+| specialist | role, stack, one measured result | Data loss prevention for 40 offices · Elasticsearch | Cybersecurity guru, thought leader, ninja |
+| leader | title, scope (team size, uptime, volume) | Leads 6 people shipping a payments service | Visionary leader empowering synergy at scale |
+| career changer | target role, strength from the old field | Lab scientist, now writing the tools the lab used | Reinventing myself, ready for any opportunity |
+| job seeker | role wanted, strength or result, tool | CS 2026, looking for a backend internship in Seoul | OPEN TO WORK, please hire me, I learn fast |
+| founder or freelancer | niche, who it is for, proof count | I ship small iOS apps for clinics, 3 live | DM me to 10x your business, limited slots |
+| advertiser | never a goal: a counter-example | (none) | Buy my course today, link in comments |
+
+The shapes come from public guides and personal sites (`docs/linkku/patterns.json`), not from reading LinkedIn profiles, so
+treat them as a starting point, not a rule.
+
 ## Writing the headline and About
 
 `profile text-plan` gives the level's limits and what to ask when proof is missing; **you write 2 versions** in the person's voice that leave a different thing in the reader's mind (what was built; what they want next, only if they said it, else who uses it). When the facts do not support two, write one from the confirmed facts only. Then `profile text-check`. Show them in one message, say which you would pick and why in one sentence; nothing changes on the profile without the yes.
