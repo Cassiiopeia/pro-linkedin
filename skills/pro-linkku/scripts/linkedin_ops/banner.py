@@ -113,6 +113,18 @@ function toneOf(done) {{
 toneOf((tone) => {{
   const text = document.getElementById("text"); if (tone === "light") text.classList.add("light");
   document.fonts.ready.then(() => {{
+    // 영역에 들어가는 가장 큰 크기: 하한까지 줄여도 넘치면 아래 검사가 거절
+    const area = config.rules.text_region, smallest = config.rules.fit_min_font_size;
+    const spills = () => {{
+      const all = document.createRange(); all.selectNodeContents(text);
+      return Math.max(...[...all.getClientRects()].map((q) => q.right)) > area.x + area.width || text.offsetHeight > area.height;
+    }};
+    for (let size = config.rules.font_size; smallest && size > smallest && spills(); ) text.style.fontSize = (size -= 2) + "px";
+    const under = document.getElementById("rows");
+    if (under) {{
+      const top = Math.ceil(text.getBoundingClientRect().bottom) + config.rules.rows_gap;
+      under.style.top = top + "px"; under.style.height = (config.rules.height - config.rules.rows_gap - top) + "px";
+    }}
     const box = text.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(text);
     const rects = [...range.getClientRects()], right = Math.max(...rects.map((q) => q.right)), left = Math.min(...rects.map((q) => q.left));
     const found = {{tone, left, top: box.top, right, bottom: box.bottom, lines: new Set(rects.map((q) => Math.round(q.top))).size, fontSize: parseFloat(getComputedStyle(text).fontSize)}};
@@ -137,13 +149,14 @@ toneOf((tone) => {{
 
 
 def _rows_html(spec: dict, rules: dict, picture: str, text_lines: int) -> str:
-    """One or two large rows of the app screen under the words, cut from the screenshot (proof_focus: x, y, width in its pixels)"""
+    """One or two large rows of the app screen under the words, cut from the screenshot (proof_focus: x, y, width, height in its pixels; with a height the window ends there)"""
     region = rules["text_region"]
     top = region["y"] + int(text_lines * rules["font_size"] * rules["line_height"]) + rules["rows_gap"]
     height = rules["height"] - rules["rows_gap"] - top
-    focus = {"x": 0, "y": 0, "width": 0, **spec.get("proof_focus", {})}
+    focus = {"x": 0, "y": 0, "width": 0, "height": 0, **spec.get("proof_focus", {})}
     place = (f"const s={region['width']}/({float(focus['width'])}||this.naturalWidth);this.style.width=this.naturalWidth*s+'px';"
-             f"this.style.marginLeft=-{float(focus['x'])}*s+'px';this.style.marginTop=-{float(focus['y'])}*s+'px'")
+             f"this.style.marginLeft=-{float(focus['x'])}*s+'px';this.style.marginTop=-{float(focus['y'])}*s+'px';"
+             f"if({float(focus['height'])})this.parentNode.style.maxHeight={float(focus['height'])}*s+'px'")
     return (f'<div id="rows" style="position:absolute;left:{region["x"]}px;top:{top}px;width:{region["width"]}px;height:{height}px;overflow:hidden;'
             f'border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)"><img src="{picture}" style="display:block" onload="{place}"></div>')
 
@@ -259,6 +272,7 @@ def build(spec: dict, out_path: str | None, rules: dict | None = None) -> dict:
         checks = check_safe_zones(measured, rules)
         failed = [c["name"] for c in checks if not c["passed"]]
         result = {"ok": not failed, "code": "ok" if not failed else "banner_text_unsafe", "tone": measured["tone"], "checks": checks,
+                  "font_size": round(measured["fontSize"]),
                   "summary": "banner text is inside every safe zone" if not failed else "banner text breaks: " + ", ".join(failed),
                   "next": None if not failed else "shorten the text or the lines, then check again"}
         if out_path and not failed:

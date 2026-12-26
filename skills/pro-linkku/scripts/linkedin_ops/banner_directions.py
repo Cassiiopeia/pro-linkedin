@@ -39,6 +39,16 @@ def _sheet(picture: Path, rules: dict) -> str:
             + framed(crop["x"], crop["width"], PHONE_SCALE_WIDTH, PHOTO_CENTRES["phone"]))
 
 
+def _reason(result: dict, smallest: int | None) -> str:
+    """Why one direction is not drawn, in words a person can act on"""
+    failed = [check for check in result.get("checks", []) if not check["passed"]]
+    if not failed:
+        return result["summary"]
+    if any(not check["name"].startswith("line_") for check in failed):
+        return f"the words do not fit even at the smallest size ({smallest} px): use shorter words or fewer of them"
+    return failed[0]["detail"]
+
+
 def build(spec: dict, folder: str) -> dict:
     """Nothing is saved to LinkedIn: the person picks one of the answered files first"""
     rules = banner.load_rules()
@@ -59,7 +69,7 @@ def build(spec: dict, folder: str) -> dict:
         png = out / f"banner-{name}.png"
         result = banner.build(made, str(png), {**rules, **direction.get("rules", {})})
         if not result["ok"]:
-            left_out.append(f"{name}: {result['summary']}")
+            left_out.append(f"{name}: {_reason(result, direction.get('rules', {}).get('fit_min_font_size'))}")
             continue
         work = Path(tempfile.mkdtemp(prefix="pro-linkku-banner-"))
         try:
@@ -73,8 +83,10 @@ def build(spec: dict, folder: str) -> dict:
     drawn = [option["name"] for option in options]
     suggested = next((name for name in ("C", "A") if name in drawn), drawn[0] if drawn else None)
     why = f"suggested: {suggested}, {SUGGESTED_BECAUSE[suggested]}" if suggested else ""
+    # 빠진 선택지는 조용히 넘기지 않음: 요약에 까닭까지
+    not_drawn = "".join(f"; not drawn, tell the person: {reason}" for reason in left_out)
     return {"ok": bool(options), "code": "ok" if options else "no_direction_fits", "options": options, "left_out": left_out,
             "suggested": suggested, "why_suggested": why,
-            "summary": f"{len(options)} banner directions drawn; nothing is saved to LinkedIn" + (f"; {why}" if why else ""),
+            "summary": f"{len(options)} banner directions drawn; nothing is saved to LinkedIn" + (f"; {why}" if why else "") + not_drawn,
             "next": "show each preview and let the person pick one; after the pick and a yes: profile set with that banner-<name>.png"
                     if options else "shorten the text, then run it again"}
