@@ -1,7 +1,19 @@
 # Changelog
 
-**Current version:** 0.20.0  
-**Last updated:** 2026-12-26T09:12:28Z  
+**Current version:** 0.20.1  
+**Last updated:** 2026-12-26T10:33:39Z  
+
+---
+
+## [0.20.1] - 2026-12-26
+
+**PR:** #423  
+
+**Bug fixes**
+- The filter tabs above a list are no longer counted as skills
+- Banner words stay clear of the profile photo in a narrow browser window too; a little less text fits than before
+- Your earlier sign-in and history stay in reach after the rename: the older folder is used only when the new one holds nothing of yours
+- A copy is kept before your recommendation list or profile photo file is replaced
 
 ---
 

@@ -1,14 +1,36 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-26T09:12:28Z",
-    "currentVersion": "0.20.0",
+    "lastUpdated": "2026-12-26T10:33:39Z",
+    "currentVersion": "0.20.1",
     "projectType": "node",
     "projectTypes": [
       "node"
     ],
-    "totalReleases": 37
+    "totalReleases": 38
   },
   "releases": [
+    {
+      "version": "0.20.1",
+      "project_type": "node",
+      "project_types": [
+        "node"
+      ],
+      "date": "2026-12-26",
+      "pr_number": 423,
+      "raw_summary": "## Release notes\n\n* **Bug fixes**\n  * The filter tabs above a list are no longer counted as skills\n  * Banner words stay clear of the profile photo in a narrow browser window too; a little less text fits than before\n  * Your earlier sign-in and history stay in reach after the rename: the older folder is used only when the new one holds nothing of yours\n  * A copy is kept before your recommendation list or profile photo file is replaced",
+      "parsed_changes": {
+        "bug_fixes": {
+          "title": "Bug fixes",
+          "items": [
+            "The filter tabs above a list are no longer counted as skills",
+            "Banner words stay clear of the profile photo in a narrow browser window too; a little less text fits than before",
+            "Your earlier sign-in and history stay in reach after the rename: the older folder is used only when the new one holds nothing of yours",
+            "A copy is kept before your recommendation list or profile photo file is replaced"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "0.20.0",
       "project_type": "node",
