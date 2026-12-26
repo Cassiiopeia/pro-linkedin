@@ -255,6 +255,8 @@ def wait_for_confirmation(page, plan: dict, before: int) -> bool:
                 return True
             if kind == "unlisted":
                 now = listed_count(page, plan, is_list_needed=True)
+                # 빈 목록인지 덜 그려진 목록인지 모름: 지웠다고 하지 않고 그 사실을 알림
+                plan["is_list_unsaid"] = now is None
                 if now is not None and now < before:
                     return True
             if kind == "form_shows" and not is_form_open and form_shows_values(page, plan):
