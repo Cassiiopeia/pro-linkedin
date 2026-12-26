@@ -31,7 +31,8 @@ RUN_CAP = 60          # page loads of steps a-c
 LEARN_EXTRA = 8       # extra loads for the look-only step (profile + three edit windows)
 PRESSES_NEEDED = 9    # leftover delete + 4 entries + 4 undos
 STOP_AFTER = 2        # the planned stop inside `profile apply`
-APPLY_BUDGET = 40     # loads of plan + undo + compare; nothing is created unless that much is left under the cap
+APPLY_BUDGET = 36     # loads of plan + undo
+COMPARE_LOADS = 6     # loads of the last comparison; nothing is created unless it fits under the cap too
 BLOCKED_PATHS = ("/checkpoint", "/login", "/authwall", "/uas/")
 # 학습 대상: 이름 > 프로필 화면의 링크 주소에 든 조각
 LEARN_LINKS = {"headline": ("/edit/forms/intro", "/edit/intro"), "about": ("/edit/forms/summary", "/edit/about"),
@@ -136,8 +137,9 @@ class Run:
         result = self.require(commands.read_command(argparse.Namespace(what="education", url=None, limit=20)), "read education")
         return {row["id"]: realtest._hash(row["text"]) for row in result["entries"]}
 
-    def snapshot(self, name: str) -> dict:
-        base = self.require(realtest.snapshot(), name)
+    def snapshot(self, name: str, composer: dict | None = None) -> dict:
+        # 확인된 계정 이름의 주소로 바로: /in/me/ 는 한 번 더 넘어감
+        base = self.require(realtest.snapshot(composer, f"/in/{self.identity}/"), name)
         base["entries"]["education"] = self.education()
         return base
 
@@ -151,12 +153,15 @@ class Run:
             {"action": "education-add", "values": {"school": f"{tag} school", "degree": "Test degree", "start_year": "2018",
                                                    "end_year": "2022"}}]
 
-    def apply_and_undo(self) -> None:
+    def apply_and_undo(self, before: dict) -> None:
         used = load_guard.cleared_run_loads()
-        if used + APPLY_BUDGET > RUN_CAP:  # 만들고 못 지우는 상황 방지
-            self.require({"ok": False, "code": "not_enough_loads", "error": f"{used} loads used, {APPLY_BUDGET} more needed"}, "plan")
+        needed = APPLY_BUDGET + COMPARE_LOADS
+        # 만들고 못 지우거나 비교를 못 하는 상황 방지 (마지막 읽기도 여유분을 남겨야 열림)
+        if used + needed > RUN_CAP - load_guard.LOADS_PER_STEP_MARGIN + 1:
+            self.require({"ok": False, "code": "not_enough_loads", "error": f"{used} loads used, {needed} more needed"}, "plan")
         preview = self.require(profile_apply.preview(self.plan()), "plan preview")
         self.state["plan_code"] = preview["confirm_code"]
+        self.known_ids(before)
         first = profile_apply.apply(preview["confirm_code"], False, None, STOP_AFTER)
         self.row("profile apply: planned stop", "stopped after entry 2" if first["code"] == "forced_stop" else first["code"],
                  seconds=first["seconds"], loads=first["page_loads"])
@@ -182,10 +187,19 @@ class Run:
             self.save()
         self.require(done, "profile apply")
 
+    def known_ids(self, before: dict) -> None:
+        """The baseline just listed what is there: the plan does not read each list again before adding"""
+        path = profile_apply._state_path()
+        state = store.read_json(path, {})
+        for entry in state["entries"]:
+            kind = profile_apply.ENTRY_KINDS[entry["action"]][0]
+            entry["ids_before"] = list(before["posts"] if kind == "posts" else before["entries"][kind])
+        store.write_json(path, state)
+
     def compare(self, before: dict) -> None:
         started = time.time()
-        self.require(realtest._read("composer", realtest.COMPOSER_URL, **realtest._composer_plan(before["composer"])), "restore audience")
-        now = self.snapshot("final snapshot")
+        restored = self.require(realtest._read("composer", realtest.COMPOSER_URL, **realtest._composer_plan(before["composer"])), "restore audience")
+        now = self.snapshot("final snapshot", restored)
         rows = realtest.differences(before, now)
         self.state["differences"] = rows
         self.row("compare with the baseline", "identical" if not rows else "differs: " + "; ".join(rows), seconds=round(time.time() - started, 1))
@@ -251,7 +265,7 @@ class Run:
         store.write_json(self.folder / "baseline.json", before)
         self.row("baseline", f"{len(before['posts'])} posts, {len(before['sections'])} sections, "
                              f"{len(before['entries']['education'])} education")
-        self.apply_and_undo()
+        self.apply_and_undo(before)
         self.compare(before)
         if self.params.get("learn", True):
             self.learn()

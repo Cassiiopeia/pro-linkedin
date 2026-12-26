@@ -50,15 +50,15 @@ def _composer_plan(restore: dict | None = None) -> dict:
     return {"steps": [steps[0]] + [step for step in steps if step["do"] == "choose"], "restore": restore}
 
 
-def snapshot() -> dict:
+def snapshot(composer: dict | None = None, profile_url: str = PROFILE_URL) -> dict:
     """Everything the comparison looks at, read-only; an incomplete read is an error, not a smaller snapshot"""
     posts = _read("posts", POSTS_URL, want_all=True)
     if not posts.get("ok"):
         return posts
     if not posts.get("is_complete"):
         return _fail("baseline_incomplete", "the list of own posts did not reach its end; no complete baseline")
-    sections = _read("profile-sections", PROFILE_URL)
-    composer = _read("composer", COMPOSER_URL, **_composer_plan())
+    sections = _read("profile-sections", profile_url)
+    composer = composer or _read("composer", COMPOSER_URL, **_composer_plan())  # a restore just read it
     reads = {"honors": _read("honors", "/in/me/details/honors/"),
              "certifications": _read("certifications", "/in/me/details/certifications/")}
     for result in (sections, composer, *reads.values()):
