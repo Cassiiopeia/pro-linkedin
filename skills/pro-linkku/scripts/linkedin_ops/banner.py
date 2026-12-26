@@ -110,6 +110,29 @@ function toneOf(done) {{
   }};
   picture.onerror = () => done("dark"); picture.src = ground;
 }}
+// 창의 아래 끝이 줄 중간을 자르면, 들어가는 마지막 빈 틈에서 끝냄 (틈이 너무 위에 있으면 그대로)
+function endAtGap(window_, shot) {{
+  const picture = shot.getBoundingClientRect(), box = window_.getBoundingClientRect(), scale = picture.width / shot.naturalWidth;
+  const x = Math.max(0, (box.left - picture.left) / scale), y = Math.max(0, (box.top - picture.top) / scale);
+  const width = Math.floor(box.width / scale), height = Math.floor(box.height / scale);
+  if (!width || !height || y + height >= shot.naturalHeight) return;
+  const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
+  const context = canvas.getContext("2d"); context.drawImage(shot, x, y, width, height, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const isBlank = (row) => {{
+    const first = row * width * 4;
+    for (let i = first; i < first + width * 4; i += 4)
+      if (Math.abs(pixels[i] - pixels[first]) + Math.abs(pixels[i + 1] - pixels[first + 1]) + Math.abs(pixels[i + 2] - pixels[first + 2]) > 12) return false;
+    return true;
+  }};
+  let end = height - 1;
+  if (isBlank(end)) return;
+  while (end >= 0 && !isBlank(end)) end--;
+  let start = end;
+  while (start > 0 && isBlank(start - 1)) start--;
+  const cut = Math.round((start + end) / 2);
+  if (cut > height * 0.4) window_.style.height = window_.style.maxHeight = (cut * scale) + "px";
+}}
 toneOf((tone) => {{
   const text = document.getElementById("text"); if (tone === "light") text.classList.add("light");
   document.fonts.ready.then(() => {{
@@ -127,6 +150,8 @@ toneOf((tone) => {{
     if (under) {{
       const top = Math.ceil(text.getBoundingClientRect().bottom) + config.rules.rows_gap;
       under.style.top = top + "px"; under.style.height = (config.rules.height - config.rules.rows_gap - top) + "px";
+      const shot = under.querySelector("img");
+      if (shot.complete) endAtGap(under, shot); else shot.addEventListener("load", () => endAtGap(under, shot));
     }}
     const box = text.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(text);
     const rects = [...range.getClientRects()], right = Math.max(...rects.map((q) => q.right)), left = Math.min(...rects.map((q) => q.left));
