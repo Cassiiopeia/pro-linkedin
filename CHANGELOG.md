@@ -1,7 +1,21 @@
 # Changelog
 
-**Current version:** 0.20.1  
-**Last updated:** 2026-12-26T10:33:39Z  
+**Current version:** 0.21.0  
+**Last updated:** 2026-12-26T13:18:27Z  
+
+---
+
+## [0.21.0] - 2026-12-26
+
+**PR:** #432  
+
+**New features**
+- Featured card pictures made from your own app screens: one per card, with your brand colour and a short title, and nothing saved until you choose
+- When it cannot tell which box is your headline or About, nothing is saved: you see the list of boxes and pick one
+
+**Bug fixes**
+- The app screen in banner direction C no longer ends in the middle of a row
+- Making pictures again keeps a dated copy of the earlier ones
 
 ---
 
