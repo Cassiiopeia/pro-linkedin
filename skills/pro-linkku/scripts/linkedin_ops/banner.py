@@ -74,16 +74,21 @@ def _html(spec: dict, rules: dict) -> str:
     text_html = "<br>".join(line.replace("&", "&amp;").replace("<", "&lt;") for line in lines)
     config = json.dumps({"rules": rules, "tone": spec.get("tone", "auto")})
     line = str(spec.get("line", "")).replace("&", "&amp;").replace("<", "&lt;")
+    # 두 번째 줄은 글 바로 아래에 흐름대로: 길면 두 줄, 그래도 넘치면 검사에서 거절 (자르지 않음)
     line_html = f'<div id="line">{line}</div>' if line else ""
+    proof_html = f'<img id="proof" src="{proof_image}">' if proof_image else ""
+    if proof_image and rules.get("proof_rows"):
+        proof_html = _rows_html(spec, rules, proof_image, len(lines))
     return f"""<!doctype html><meta charset="utf-8"><style>
 html,body{{margin:0;width:{rules['width']}px;height:{rules['height']}px;overflow:hidden;background:{fallback_color}}}
 #banner{{position:relative;width:{rules['width']}px;height:{rules['height']}px;background:{fallback_color} url({ground!r}) center/cover no-repeat;overflow:hidden}}
-#text{{position:absolute;left:{region['x']}px;top:{region['y']}px;width:{region['width']}px;font:800 {rules['font_size']}px/{rules['line_height']} {rules['font_family']};white-space:nowrap;color:#111}}
+#words{{position:absolute;left:{region['x']}px;top:{region['y']}px;width:{region['width']}px}}
+#text{{width:{region['width']}px;font:800 {rules['font_size']}px/{rules['line_height']} {rules['font_family']};white-space:nowrap;color:#111}}
 #text.light{{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}}
-#line{{position:absolute;left:{region['x']}px;top:{region['y'] + region['height']}px;width:{region['width']}px;font:500 {rules['min_font_size']}px/1.2 {rules['font_family']};white-space:nowrap;overflow:hidden;color:#444}}
+#line{{width:{region['width']}px;font:500 {rules['min_font_size']}px/1.2 {rules['font_family']};word-break:keep-all;color:#444}}
 #text.light + #line{{color:#dfe6e2}}
 #proof{{position:absolute;left:{proof['x']}px;top:{proof['y']}px;width:{proof['width']}px;height:{proof['height']}px;object-fit:cover;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}}
-</style><div id="banner"><div id="text">{text_html}</div>{line_html}{f'<img id="proof" src="{proof_image}">' if proof_image else ''}</div>
+</style><div id="banner"><div id="words"><div id="text">{text_html}</div>{line_html}</div>{proof_html}</div>
 <pre id="measure" hidden></pre><script>
 const config = {config};
 const ground = {json.dumps(ground)};
@@ -110,11 +115,37 @@ toneOf((tone) => {{
   document.fonts.ready.then(() => {{
     const box = text.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(text);
     const rects = [...range.getClientRects()], right = Math.max(...rects.map((q) => q.right)), left = Math.min(...rects.map((q) => q.left));
-    document.getElementById("measure").textContent = JSON.stringify({{tone, left, top: box.top, right, bottom: box.bottom, lines: new Set(rects.map((q) => Math.round(q.top))).size, fontSize: parseFloat(getComputedStyle(text).fontSize)}});
+    const found = {{tone, left, top: box.top, right, bottom: box.bottom, lines: new Set(rects.map((q) => Math.round(q.top))).size, fontSize: parseFloat(getComputedStyle(text).fontSize)}};
+    const second = document.getElementById("line");
+    if (second) {{
+      const around = second.getBoundingClientRect(), words = document.createRange(); words.selectNodeContents(second);
+      const parts = [...words.getClientRects()];
+      // 대비: 글자색과 그 줄이 놓인 바탕색 (그림 바탕은 글 밝기로 고른 값)
+      const back = ground ? (tone === "light" ? 0.25 : 0.8) : null;
+      const linear = (v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      const luminance = (color) => {{ const [r, g, b] = color.match(/[0-9.]+/g).map((v) => linear(v / 255)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }};
+      const under = back === null ? luminance(getComputedStyle(document.getElementById("banner")).backgroundColor) : linear(back);
+      const [high, low] = [luminance(getComputedStyle(second).color), under].sort((a, b) => b - a);
+      found.line = {{left: Math.min(...parts.map((q) => q.left)), right: Math.max(...parts.map((q) => q.right)), top: around.top, bottom: around.bottom,
+        lines: new Set(parts.map((q) => Math.round(q.top))).size, contrast: (high + 0.05) / (low + 0.05)}};
+    }}
+    document.getElementById("measure").textContent = JSON.stringify(found);
     document.body.setAttribute("data-measured", "1");
   }});
 }});
 </script>"""
+
+
+def _rows_html(spec: dict, rules: dict, picture: str, text_lines: int) -> str:
+    """One or two large rows of the app screen under the words, cut from the screenshot (proof_focus: x, y, width in its pixels)"""
+    region = rules["text_region"]
+    top = region["y"] + int(text_lines * rules["font_size"] * rules["line_height"]) + rules["rows_gap"]
+    height = rules["height"] - rules["rows_gap"] - top
+    focus = {"x": 0, "y": 0, "width": 0, **spec.get("proof_focus", {})}
+    place = (f"const s={region['width']}/({float(focus['width'])}||this.naturalWidth);this.style.width=this.naturalWidth*s+'px';"
+             f"this.style.marginLeft=-{float(focus['x'])}*s+'px';this.style.marginTop=-{float(focus['y'])}*s+'px'")
+    return (f'<div id="rows" style="position:absolute;left:{region["x"]}px;top:{top}px;width:{region["width"]}px;height:{height}px;overflow:hidden;'
+            f'border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)"><img src="{picture}" style="display:block" onload="{place}"></div>')
 
 
 def absolute_screenshot(argument: str) -> str:
@@ -171,12 +202,16 @@ def check_safe_zones(measured: dict, rules: dict) -> list[dict]:
     left, right, top, bottom = measured["left"], measured["right"], measured["top"], measured["bottom"]
     region, photo, crop, phone_photo = rules["text_region"], rules["desktop_photo_zone"], rules["phone_crop"], rules["phone_photo_zone"]
 
-    def overlaps(zone):
-        return left < zone["x"] + zone["width"] and right > zone["x"] and top < zone["y"] + zone["height"] and bottom > zone["y"]
+    margin = rules.get("photo_margin", 0)
+
+    def overlaps(zone, box=None):
+        box = box or measured
+        return (box["left"] < zone["x"] + zone["width"] + margin and box["right"] > zone["x"] - margin
+                and box["top"] < zone["y"] + zone["height"] + margin and box["bottom"] > zone["y"] - margin)
 
     phone_scale = rules["phone_width_px"] / crop["width"]
     phone_font = measured["fontSize"] * phone_scale
-    return [
+    checks = [
         {"name": "inside_text_region", "passed": left >= region["x"] - 1 and right <= region["x"] + region["width"] + 1
          and top >= region["y"] - 1 and bottom <= region["y"] + region["height"] + 1,
          "detail": f"text x {left:.0f}-{right:.0f}, y {top:.0f}-{bottom:.0f}; region x {region['x']}-{region['x'] + region['width']}, y {region['y']}-{region['y'] + region['height']}"},
@@ -187,6 +222,21 @@ def check_safe_zones(measured: dict, rules: dict) -> list[dict]:
          "detail": f"font {measured['fontSize']:.0f} px at 1584 = {phone_font:.1f} px on a 375 px phone"},
         {"name": "at_most_two_lines", "passed": measured["lines"] <= rules["max_lines"], "detail": f"{measured['lines']} line(s)"},
     ]
+    second = measured.get("line")
+    if second:
+        advice = "; put it on two lines or ask the person to shorten it"
+        checks += [
+            {"name": "line_clear_of_photo", "passed": not overlaps(photo, second) and not overlaps(phone_photo, second),
+             "detail": "the second line is under the profile photo" + advice},
+            {"name": "line_inside_phone_crop", "passed": second["left"] >= crop["x"] and second["right"] <= crop["x"] + crop["width"],
+             "detail": "the second line is cut off on the phone" + advice},
+            {"name": "line_fits", "passed": second["lines"] <= rules["max_lines"] and second["bottom"] <= rules["height"]
+             and second["right"] <= region["x"] + region["width"] + 1,
+             "detail": f"the second line takes {second['lines']} line(s) and ends at y {second['bottom']:.0f} of {rules['height']}: it is too long" + advice},
+            {"name": "line_contrast", "passed": second["contrast"] >= rules["min_line_contrast"],
+             "detail": f"contrast {second['contrast']:.1f} of the second line, at least {rules['min_line_contrast']}"},
+        ]
+    return checks
 
 
 def png_size(path: Path) -> tuple[int, int]:

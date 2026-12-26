@@ -9,6 +9,8 @@ from linkedin_ops import banner
 
 WHAT = {"A": "words on one calm colour, large, centre right", "B": "calm light ground, the photo carries the person",
         "C": "their own app screen on the right"}
+SUGGESTED_BECAUSE = {"C": "because it shows what they made (their own screenshot)", "A": "because there is no screenshot and the words read largest",
+                     "B": "because it is the one the words fit in"}
 PHONE_SCALE_WIDTH = 375
 DESKTOP_SHOWN_WIDTH = 1184
 SHEET_WIDTH, SHEET_HEIGHT, FRAME_HEIGHT = 1224, 660, 520
@@ -43,6 +45,10 @@ def build(spec: dict, folder: str) -> dict:
     out = Path(folder).expanduser()
     out.mkdir(parents=True, exist_ok=True)
     options, left_out = [], []
+    # 지난 실행의 그림이 이번 선택지처럼 남지 않게: 이 명령이 만드는 이름만 지움
+    for name in rules["directions"]:
+        for stale in (out / f"banner-{name}.png", out / f"banner-{name}-preview.png"):
+            stale.unlink(missing_ok=True)
     for name, direction in rules["directions"].items():
         if direction["template"] == "proof" and not spec.get("proof_image"):
             left_out.append(f"{name}: needs proof_image (the user's own screenshot)")
@@ -64,7 +70,11 @@ def build(spec: dict, folder: str) -> dict:
         finally:
             shutil.rmtree(work, ignore_errors=True)
         options.append({"name": name, "what": WHAT[name], "png": str(png), "preview": str(preview)})
+    drawn = [option["name"] for option in options]
+    suggested = next((name for name in ("C", "A") if name in drawn), drawn[0] if drawn else None)
+    why = f"suggested: {suggested}, {SUGGESTED_BECAUSE[suggested]}" if suggested else ""
     return {"ok": bool(options), "code": "ok" if options else "no_direction_fits", "options": options, "left_out": left_out,
-            "summary": f"{len(options)} banner directions drawn; nothing is saved to LinkedIn",
+            "suggested": suggested, "why_suggested": why,
+            "summary": f"{len(options)} banner directions drawn; nothing is saved to LinkedIn" + (f"; {why}" if why else ""),
             "next": "show each preview and let the person pick one; after the pick and a yes: profile set with that banner-<name>.png"
                     if options else "shorten the text, then run it again"}
