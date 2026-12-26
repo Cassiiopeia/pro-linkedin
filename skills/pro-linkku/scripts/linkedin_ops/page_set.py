@@ -200,7 +200,7 @@ def set_banner(page, plan: dict, item: dict) -> dict:
     opened = form_open(page, {**plan, "is_account_checked": True})
     if not opened.get("is_form_open") or opened.get("file_problem"):
         raise StepFailed("no_file_field" if opened.get("file_problem") else "form_not_open_yet", opened.get("file_problem") or "no button of this section opened a form")
-    plan.update(shown=form_shown(opened["fields"]), picked=[], changed={}, banner_before=opened["banner_before"], picture_marks=opened["picture_marks"], has_picture=True, entries_before=[])
+    plan.update(shown=form_shown(opened["fields"]), picked=[], changed={}, banner_before=opened["banner_before"], picture_marks=opened["picture_marks"], has_picture=bool(opened["picture_marks"]), entries_before=[])
     saved = form_save(page, plan)
     if saved["outcome"] == "complained":
         return set_failure(page, plan, "not_saved_yet", "LinkedIn did not accept the picture; nothing was saved", saved)
