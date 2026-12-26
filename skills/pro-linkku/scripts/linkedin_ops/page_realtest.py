@@ -1,6 +1,10 @@
 """Read-only snapshots for the real-account test mode: profile sections and the composer's remembered audience.
 browser.py appends this file to page_engine.py"""
 
+COMPOSER_CLOSE_SETTLE_MILLISECONDS = 800  # 글쓰기 창을 닫은 뒤
+COMPOSER_OPEN_SETTLE_MILLISECONDS = 2000  # 글쓰기 창을 연 뒤
+
+
 # Each section's own words: a wrapping section holds suggestions and counts that change by themselves
 SECTIONS_SCRIPT = """() => [...document.querySelectorAll('main section')].map(s => {
   let text = s.innerText;
@@ -78,11 +82,11 @@ def require_empty_composer(page) -> None:
 def close_composer(page) -> None:
     """Close the empty composer without posting"""
     page.keyboard.press("Escape")
-    page.wait_for_timeout(800)
+    page.wait_for_timeout(COMPOSER_CLOSE_SETTLE_MILLISECONDS)
     if top_dialog(page) is not None:  # only inside the topmost dialog: the feed behind has its own Dismiss buttons
         for button in buttons_named(scope_of(page), COMPOSER_CLOSE_BUTTONS)[:1]:
             button.click()
-            page.wait_for_timeout(800)
+            page.wait_for_timeout(COMPOSER_CLOSE_SETTLE_MILLISECONDS)
     if top_dialog(page) is not None:
         raise StepFailed("composer_not_closed", "the composer is still open; check the window", step="composer")
 
@@ -102,7 +106,7 @@ def read_composer_audience(page, plan: dict) -> dict:
     open_read(page, plan, "button")
     opener, _ = find_one(page, plan["steps"][0])
     opener.click()
-    page.wait_for_timeout(2000)
+    page.wait_for_timeout(COMPOSER_OPEN_SETTLE_MILLISECONDS)
     require_empty_composer(page)
     choices = [step for step in plan["steps"] if step["do"] == "choose"]
     if plan.get("restore"):

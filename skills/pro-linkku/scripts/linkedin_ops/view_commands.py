@@ -5,6 +5,9 @@ from urllib.parse import quote_plus, urlsplit
 
 from linkedin_ops import audience, browser, recipes, store
 
+VIEW_RUN_TIMEOUT_SECONDS = 180  # 화면 읽기 한 번의 상한
+
+
 # 주소가 고정된 화면
 FIXED_PATHS = {
     "feed": "/feed/",
@@ -153,7 +156,7 @@ def command(args) -> dict:
     plan = {"mode": "view", "kind": args.target, "url": path, "rounds": args.rounds, "max_chars": args.max_chars,
             "as_text": args.as_text, "feed_types": audience.playbook()["feed_types"]}
     with store.single_action_lock():
-        result = browser.run_engine(plan, timeout=180)
+        result = browser.run_engine(plan, timeout=VIEW_RUN_TIMEOUT_SECONDS)
     if side_effect and result.get("ok"):
         result["side_effect"] = side_effect
     return result

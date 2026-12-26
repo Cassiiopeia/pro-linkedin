@@ -34,11 +34,10 @@ SCROLL_DOWN_SCRIPT = """() => {
   return box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
 }"""
 MORE_BUTTONS = ["Show more results", "Show more", "결과 더보기", "더보기", "더 보기"]
-SCROLL_PAUSE_MILLISECONDS = 1200
 PREMIUM_MARKS = ("unlock all", "try premium", "browse up to", "premium으로", "premium 무료", "프리미엄")
 
 
-def open_read(page, plan: dict, ready: str, settle: int = 1500) -> None:
+def open_read(page, plan: dict, ready: str, settle: int = PAGE_CONTENT_SETTLE_MILLISECONDS) -> None:
     """Go to the page and give its content time to arrive; a paywall redirect is its own answer"""
     page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
     check_login(page)
@@ -62,7 +61,6 @@ def as_number(text: str) -> int | None:
     return int(digits) if digits.isdigit() else None
 
 
-POSTS_SCROLL_ROUNDS = 40
 POSTS_STABLE_ROUNDS = 3
 
 
@@ -203,7 +201,7 @@ PHOTO_IMAGE_SELECTOR = ("a[aria-label*='Profile photo'] img, a[aria-label*='프�
 def read_photo_current(page, plan: dict) -> dict:
     """Current profile photo > file (undo copy); no photo image on the page answers has_photo false and saves nothing"""
     check_login(page)
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(PAGE_CONTENT_SETTLE_MILLISECONDS)
     image = page.locator(PHOTO_IMAGE_SELECTOR)
     if not image.count():
         return {"ok": True, "has_photo": False}

@@ -1,5 +1,6 @@
 """Read any LinkedIn page as text and links; nothing is typed or saved. browser.py appends this file to page_engine.py"""
 
+VIEW_PAGE_SETTLE_MILLISECONDS = 2500  # 읽을 화면을 연 뒤
 VIEW_LINKS_SCRIPT = """links => [...new Map(links.map(a => [a.pathname + a.search,
   {text: a.innerText.replace(/\\s+/g, ' ').trim().slice(0, 80), path: a.pathname}])).values()].filter(row => row.text)"""
 # 화면 상단 메뉴의 안 읽은 수 (아무것도 열지 않고 확인)
@@ -17,7 +18,7 @@ def view_page(page, plan: dict) -> dict:
     """Read in a new tab, so a filled form or draft in the user's window stays as it is"""
     tab = page.context.new_page()
     try:
-        tab.set_default_timeout(30_000)
+        tab.set_default_timeout(PAGE_DEFAULT_TIMEOUT_MILLISECONDS)
         return read_view(tab, plan)
     finally:
         tab.close()
@@ -36,8 +37,8 @@ def collect_feed_posts(page, plan: dict, posts: dict) -> None:
     items = page.locator("[role=listitem]").filter(has=page.locator('[data-testid="expandable-text-box"]'))
     for index in range(items.count()):
         try:
-            raw = items.nth(index).evaluate(ITEM_SCRIPT, timeout=2000)
-            source = items.nth(index).evaluate(FEED_WHO_SCRIPT, timeout=2000)
+            raw = items.nth(index).evaluate(ITEM_SCRIPT, timeout=ITEM_READ_TIMEOUT_MILLISECONDS)
+            source = items.nth(index).evaluate(FEED_WHO_SCRIPT, timeout=ITEM_READ_TIMEOUT_MILLISECONDS)
         except Exception:  # 스크롤 중 바뀐 글
             continue
         row = features(raw, {}, plan["feed_types"])
@@ -51,7 +52,7 @@ def collect_feed_posts(page, plan: dict, posts: dict) -> None:
 
 def read_view(page, plan: dict) -> dict:
     """One page: open > scroll `rounds` screens > visible text (up to max_chars) and links"""
-    open_read(page, plan, "main", settle=2500)
+    open_read(page, plan, "main", settle=VIEW_PAGE_SETTLE_MILLISECONDS)
     if urlsplit(page.url).path.rstrip("/").startswith(VIEW_UNAVAILABLE_PATHS):
         raise StepFailed("page_unavailable", "LinkedIn has no such page", url_path=urlsplit(page.url).path)
     if plan["kind"] == "badges":

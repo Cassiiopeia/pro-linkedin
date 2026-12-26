@@ -1,6 +1,10 @@
 """Read-only collectors. browser.py appends this file to page_engine.py; only features leave the page, never text or names"""
 
 
+SCROLL_INTO_VIEW_TIMEOUT_MILLISECONDS = 3000  # 줄까지 내리기 상한
+FEED_SCROLL_PIXELS = 900  # 한 번에 내리는 높이
+FEED_PAUSE_MIN_MILLISECONDS = 1800  # 읽는 사이 쉼 (최소)
+FEED_PAUSE_MAX_MILLISECONDS = 3600  # 읽는 사이 쉼 (최대)
 ITEM_SCRIPT = """e => ({text: (e.querySelector('[data-testid="expandable-text-box"]') || {}).innerText || '', all: e.innerText,
   video: e.querySelectorAll('video').length, frame: e.querySelectorAll('iframe').length,
   images: [...e.querySelectorAll('img')].filter(i => i.getBoundingClientRect().width > 200).length,
@@ -62,14 +66,14 @@ def collect(page, plan: dict) -> dict:
         before = len(found)
         for index in range(items.count()):
             try:
-                item = features(items.nth(index).evaluate(ITEM_SCRIPT, timeout=2000), plan["categories"], plan["feed_types"])
+                item = features(items.nth(index).evaluate(ITEM_SCRIPT, timeout=ITEM_READ_TIMEOUT_MILLISECONDS), plan["categories"], plan["feed_types"])
             except Exception:  # the feed swaps items while scrolling
                 continue
             if not item["is_promoted"]:
                 found.setdefault(item["key"], item)
         idle = idle + 1 if len(found) == before else 0
         if items.count():
-            items.nth(items.count() - 1).scroll_into_view_if_needed(timeout=3000)
-        page.mouse.wheel(0, 900)
-        page.wait_for_timeout(random.randint(1800, 3600))
+            items.nth(items.count() - 1).scroll_into_view_if_needed(timeout=SCROLL_INTO_VIEW_TIMEOUT_MILLISECONDS)
+        page.mouse.wheel(0, FEED_SCROLL_PIXELS)
+        page.wait_for_timeout(random.randint(FEED_PAUSE_MIN_MILLISECONDS, FEED_PAUSE_MAX_MILLISECONDS))
     return {"ok": True, "items": list(found.values())[:plan["limit"]]}

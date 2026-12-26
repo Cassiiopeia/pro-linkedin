@@ -12,6 +12,7 @@ import urllib.request
 
 from linkedin_ops import creds, store
 
+GIT_COMMAND_TIMEOUT_SECONDS = 15  # git 명령 상한
 CACHE_SECONDS = 3600
 TIMEOUT_SECONDS = 30
 ASK_SCOPES = "a fine-grained token with read-only Metadata and Contents on the repositories to show (organizations: read:org)"
@@ -24,7 +25,7 @@ def api_base() -> str:
 def _run(command: list[str], stdin: str | None = None) -> str:
     try:
         done = subprocess.run(command, input=stdin, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                              timeout=15, env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"})
+                              timeout=GIT_COMMAND_TIMEOUT_SECONDS, env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"})
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return done.stdout if done.returncode == 0 else ""

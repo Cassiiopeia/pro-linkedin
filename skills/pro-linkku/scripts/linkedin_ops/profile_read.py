@@ -12,6 +12,8 @@ from pathlib import Path
 
 from linkedin_ops import browser, recipes, store
 
+PROFILE_RUN_TIMEOUT_SECONDS = 300  # 프로필 읽기 실행 상한
+LOCAL_SITE_GAP_SECONDS = 0.2  # 로컬 시험 사이트의 화면 간격
 COUNT_LINE = re.compile(r"^(팔로워\s*)?[\d,.]+\+?\s*(followers?|connections?|명|$)|^1촌\s*[\d,.]+", re.I)
 LOADS_PER_PAGE_MARGIN = 2  # one page is one load, two when the site answers with a redirect
 # 읽는 순서 = 상한에 걸려도 중요한 칸이 먼저
@@ -35,7 +37,7 @@ def _private(path: Path, data: bytes) -> str:
 
 def _page(url: str, folder: Path, name: str, want_images: bool) -> dict:
     result = browser.run_engine({"mode": "read", "kind": "profile-page", "url": url, "limit": 0, "want_images": want_images,
-                                 "is_signin_allowed": False, "screenshot": str(folder / f"{name}.png")}, timeout=300)
+                                 "is_signin_allowed": False, "screenshot": str(folder / f"{name}.png")}, timeout=PROFILE_RUN_TIMEOUT_SECONDS)
     if result.get("ok"):
         for image, encoded in result.pop("files").items():
             _private(folder / f"{image}.img", base64.b64decode(encoded))
@@ -53,7 +55,7 @@ def _about(sections: list[dict]) -> str:
 def _contact_links(slug: str) -> dict:
     """연락처 창 1회: 화면 저장과 캡처 없이 링크 주소만 받음"""
     return browser.run_engine({"mode": "read", "kind": "contact-links", "url": f"/in/{slug}/overlay/contact-info/", "limit": 0,
-                               "is_signin_allowed": False}, timeout=300)
+                               "is_signin_allowed": False}, timeout=PROFILE_RUN_TIMEOUT_SECONDS)
 
 
 def headline_of(top: list[str]) -> str:
@@ -159,7 +161,7 @@ def read_profile(out: str, max_loads: int | None = None) -> dict:
             profile["sections"][name] = "not_read"
             profile["not_read"].append(name)
             continue
-        time.sleep(random.uniform(*GAP_SECONDS) if not recipes.is_local_site() else 0.2)
+        time.sleep(random.uniform(*GAP_SECONDS) if not recipes.is_local_site() else LOCAL_SITE_GAP_SECONDS)
         result = _page(f"/in/{slug}/details/{name}/", folder, name, False)
         loads += result.get("page_loads", 0)
         if not result.get("ok"):

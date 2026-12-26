@@ -16,6 +16,11 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 from linkedin_ops import security_check
 
+EDITOR_OPEN_SETTLE_MILLISECONDS = 1500  # 숨은 댓글 칸을 연 뒤
+CLICK_SETTLE_MILLISECONDS = 500  # 누른 뒤 화면이 바뀌는 시간
+SWITCH_FIND_WAIT_SECONDS = 2  # 켜고 끄는 단추를 찾는 상한
+SWITCH_TOGGLE_SETTLE_MILLISECONDS = 400  # 단추를 바꾼 뒤
+EDITOR_ANCESTOR_DEPTH = 8  # 편집기 둘레를 찾아 올라가는 단계 수
 FIELD_ATTRIBUTE = "data-pl-field"
 SEEN_ATTRIBUTE = "data-pl-seen"
 UPLOAD_ATTRIBUTE = "data-pl-upload"
@@ -25,8 +30,6 @@ STAMP_ATTRIBUTE = "data-pl-draft"
 MESSAGE_SELECTOR = "[role=alert], [role=status], [class*=error i]"
 PREVIEW_SELECTOR = "img[src^='blob:'], img[src^='data:'], video, canvas"
 EVIDENCE_CHARS = 80
-STEP_WAIT_SECONDS = 12
-SUCCESS_WAIT_SECONDS = 20
 LOGIN_PATHS = ("/login", "/authwall", "/checkpoint", "/uas/", "/signup")
 # LinkedIn's own security check of the browser: a challenge path, or what security_check sees on the page
 PROTECTION_PATHS = ("/checkpoint/challenge",)
@@ -98,7 +101,7 @@ def upload(page, step: dict, plan: dict) -> None:
     inputs = page.locator("input[type=file]")
     deadline = time.time() + STEP_WAIT_SECONDS
     while not inputs.count() and time.time() < deadline:
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(ELEMENT_POLL_MILLISECONDS)
     if not inputs.count():
         raise StepFailed("not_found", "no file input appeared", step=step["id"])
     previews = len(visible(page.locator(PREVIEW_SELECTOR)))
@@ -112,7 +115,7 @@ def upload(page, step: dict, plan: dict) -> None:
             said = page_messages(page)
             raise StepFailed("image_not_shown", f"the page shows no preview of the {'video' if plan.get('video') else 'image'}"
                              + (f"; LinkedIn says: {said}" if said else ""), step=step["id"])
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(ELEMENT_POLL_MILLISECONDS)
     if len(files) > 1:
         read_order(page, step, plan)
     page.evaluate("([a, v]) => document.body.setAttribute(a, v)", [UPLOAD_ATTRIBUTE, plan["image_hash"]])
@@ -147,7 +150,7 @@ def require_media_window(page, step: dict, state: dict) -> None:
 
 def show_editor(page, step: dict) -> None:
     """Open the comment box when the page hides it; nothing is typed yet, so this press sends nothing"""
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(EDITOR_OPEN_SETTLE_MILLISECONDS)
     if visible(page.locator(EDITOR_SELECTOR)):
         return
     for name in step["names"]:
@@ -206,7 +209,7 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
         return
     if action == "click":
         element.click()
-        page.wait_for_timeout(500)
+        page.wait_for_timeout(CLICK_SETTLE_MILLISECONDS)
         return
     if action == "select":
         select_option(element, step, values[param])
@@ -229,14 +232,14 @@ def run_step(page, step: dict, plan: dict, state: dict) -> None:
 def set_switch_off(page, step: dict) -> str:
     """Share-with-network style switch: always ends unchecked; answers "off", or "absent" for an optional one"""
     try:
-        switch, _ = find_one(page, step, wait=2)
+        switch, _ = find_one(page, step, wait=SWITCH_FIND_WAIT_SECONDS)
     except StepFailed:
         if step.get("optional"):
             return "absent"
         raise
     if switch.is_checked():
         switch.click()
-        page.wait_for_timeout(400)
+        page.wait_for_timeout(SWITCH_TOGGLE_SETTLE_MILLISECONDS)
         if switch.is_checked():
             raise StepFailed("switch_not_off", "the share-with-network switch could not be turned off; nothing was pressed",
                              step=step["id"])
@@ -324,7 +327,7 @@ def final_button(page, plan: dict):
     if not final.get("near_editor"):
         return find_one(page, final)
     level = page.locator(f"[{FIELD_ATTRIBUTE}='{plan['editor_param']}']").first
-    for _ in range(8):
+    for _ in range(EDITOR_ANCESTOR_DEPTH):
         level = level.locator("xpath=..")
         for name in final["names"]:
             found = visible(level.get_by_role("button", name=names_pattern(name)))
@@ -514,7 +517,7 @@ def read(page, plan: dict) -> dict:
         return ACCOUNT_READS[plan["kind"]](page, plan)
     page.goto(plan["base"] + plan["url"], wait_until="domcontentloaded")
     check_login(page)
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(PAGE_CONTENT_SETTLE_MILLISECONDS)
     if plan["kind"] == "comments":
         return {"ok": True, "comments": [text[:300] for text in read_comments(page, plan["selectors"])[:30]]}
     scroll_to_end(page)

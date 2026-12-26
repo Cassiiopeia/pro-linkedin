@@ -11,6 +11,8 @@ from pathlib import Path
 
 from linkedin_ops import creds, store
 
+FETCH_TIMEOUT_SECONDS = 30  # 주소 한 번 받기 상한
+REPOSITORY_PAGE_LIMIT = 5  # 목록을 넘기는 최대 쪽 수
 SENSITIVE = [r"[\w.+-]+@[\w-]+\.\w+", r"\b\d{1,3}(\.\d{1,3}){3}\b", r"\b(gh[pousr]_|sk-|AKIA)\w+",
              r"\b(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{24,}\b", r"\.(internal|local|corp|lan)\b",
              r"(?i)password|secret|token|credential|비밀번호|카톡|kakaotalk|계좌|주민"]
@@ -38,7 +40,7 @@ def _github(path: str, token: str):
     request = urllib.request.Request("https://api.github.com" + path, headers={
         "Accept": "application/vnd.github+json", "User-Agent": "pro-linkku",
         **({"Authorization": f"Bearer {token}"} if token else {})})
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
         return json.load(response)
 
 
@@ -52,7 +54,7 @@ def github(days: int, options: dict) -> list[dict]:
         raise store.SettingError("no GitHub token or github_user setting")
     base = "/user/repos?affiliation=owner,organization_member&" if token else f"/users/{options['github_user']}/repos?"
     repos = []
-    for page in range(1, 6):
+    for page in range(1, REPOSITORY_PAGE_LIMIT + 1):
         batch = _github(f"{base}per_page=100&sort=pushed&page={page}", token)
         repos += batch
         if len(batch) < 100:

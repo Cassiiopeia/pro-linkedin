@@ -8,6 +8,7 @@ from importlib.util import find_spec
 
 from linkedin_ops import paths
 
+INSTALL_TIMEOUT_SECONDS = 900  # 설치 명령 상한 (내려받기 포함)
 PACKAGES = ["playwright>=1.40", "keyring>=24", "Pillow>=10"]
 MODULES = ("playwright", "keyring", "PIL")  # PACKAGES 를 불러오는 이름
 
@@ -35,7 +36,7 @@ def command(args) -> dict:
     if not target.exists():
         venv.create(folder, with_pip=True)
     done = subprocess.run([str(target), "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *PACKAGES],
-                          capture_output=True, text=True, errors="replace", timeout=900)
+                          capture_output=True, text=True, errors="replace", timeout=INSTALL_TIMEOUT_SECONDS)
     if done.returncode:
         return {"ok": False, "code": "setup_failed", "error": done.stderr.strip().splitlines()[-1][:300]}
     return {"summary": "installed", "python": str(target), "running": sys.version.split()[0],

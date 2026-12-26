@@ -3,9 +3,6 @@ browser.py appends this file to page_engine.py. Refused here: another account, a
 
 FORM_STAMP_ATTRIBUTE = "data-pl-form"
 FORM_WINDOW_ATTRIBUTE = "data-pl-form-window"
-FORM_WAIT_SECONDS = 8
-FORM_SAVE_WAIT_SECONDS = 20
-FORM_LOOK_MILLISECONDS = 150
 FORM_STILL_LOOKS = 3
 FORM_LOADER_SECONDS = 4  # 사라지지 않는 불러오기 표시는 여기까지만 기다림
 # 글자 수, 본문이 있는지, 끝까지 내려왔는지 (내려가며 읽음), 불러오는 표시가 있는지
