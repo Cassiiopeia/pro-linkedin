@@ -467,14 +467,14 @@
         "windows": null
       },
       "ko": {
-        "title": "헤드라인과 소개",
-        "line": "바꾸기 전과 후를 보여 주고 고쳐요.",
-        "say": "소개글 새로 써 줘"
+        "title": "헤드라인 추천과 소개",
+        "line": "하는 일에 맞는 헤드라인을 추천하고, 허락하면 바꿔요.",
+        "say": "헤드라인 추천해 줘"
       },
       "en": {
-        "title": "Headline and About",
-        "line": "Shows before and after, then changes it.",
-        "say": "Rewrite my About"
+        "title": "Headline ideas and About",
+        "line": "Suggests a headline for your kind of work and changes it after your yes.",
+        "say": "Suggest a headline for me"
       }
     },
     {
@@ -489,13 +489,13 @@
         "windows": null
       },
       "ko": {
-        "title": "배너",
-        "line": "내 프로젝트로 배너를 만들어 걸어요.",
+        "title": "배너 세 가지 안",
+        "line": "내 프로젝트로 배너 세 안을 그려 주고, 고른 것을 걸어요.",
         "say": "배너 만들어 줘"
       },
       "en": {
-        "title": "Banner",
-        "line": "Makes a banner from your work.",
+        "title": "Banner, three to choose from",
+        "line": "Draws three banners from your work and puts up the one you pick.",
         "say": "Make me a banner"
       }
     },
