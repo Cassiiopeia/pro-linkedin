@@ -14,6 +14,9 @@ HANGUL = re.compile(r"[\uac00-\ud7a3]")
 REMEDY = "write the input to a UTF-8 file and use --input FILE"
 
 
+MARKS = re.compile("</?linkedin_text>")
+
+
 class InputError(Exception):
     pass
 
@@ -34,6 +37,11 @@ def _decoded(raw: bytes) -> str:
     raise InputError(f"the encoding of the input could not be told (not UTF-8, UTF-16 or Korean 949); nothing was stored. {REMEDY}")
 
 
+def unmarked(text: str) -> str:
+    """Page text copied back from an answer: the <linkedin_text> marks are not part of it"""
+    return MARKS.sub("", text)
+
+
 def read_input(source: str | None) -> str:
     """"-" or nothing reads stdin; anything else is a file"""
     is_piped = source in (None, "-")
@@ -46,4 +54,4 @@ def read_input(source: str | None) -> str:
     text = _decoded(raw).replace("\r\n", "\n")
     if is_piped and text.isascii() and LOST_LETTERS.search(text):
         raise InputError(f"the shell turned the letters into question marks before they arrived; nothing was stored. {REMEDY}")
-    return text
+    return unmarked(text)
