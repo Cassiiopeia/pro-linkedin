@@ -18,8 +18,8 @@ FORM_PICTURES_SCRIPT = """all => all.map(e => {
   for (let node = e; node; node = node.parentElement) {
     const moved = getComputedStyle(node).transform;
     if (moved === 'none') continue;
-    const m = new DOMMatrixReadOnly(moved);
-    const turned = [m.a, m.b, m.c, m.d, m.e / (node.offsetWidth || 1), m.f / (node.offsetHeight || 1)]
+    const matrix = new DOMMatrixReadOnly(moved);
+    const turned = [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e / (node.offsetWidth || 1), matrix.f / (node.offsetHeight || 1)]
       .map(number => Math.round(number * 100) / 100).join();
     if (turned !== '1,0,0,1,0,0') place.push(turned);
   }
