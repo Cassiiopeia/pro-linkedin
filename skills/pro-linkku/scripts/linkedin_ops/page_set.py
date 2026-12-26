@@ -224,11 +224,10 @@ def set_banner_section(page, plan: dict, items: list[dict]) -> dict:
 
 def set_text_plan(plan: dict, item: dict) -> dict:
     """The box is found by its label, else by the text shown before the yes; an empty one tells nothing.
-    A label named with --names goes in place of the recipe's: the changed-since-preview check stays,
-    and without an old text to compare with, only an empty named box is filled"""
+    A label named with --names goes in place of the recipe's: the changed-since-preview check stays"""
     named = (item.get("names") or {}).get(item["section"])
     steps = [{**step, "needs_text": True, **({"names": [named], "named": named} if named else {})} for step in item["text_plan"]["steps"]]
-    return {**item["text_plan"], "steps": steps, "base": plan["base"], "is_box_named": bool(named)}
+    return {**item["text_plan"], "steps": steps, "base": plan["base"]}
 
 
 def set_text(page, plan: dict, item: dict) -> dict:

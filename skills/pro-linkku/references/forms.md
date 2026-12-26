@@ -7,8 +7,9 @@
    (first card = leftmost), plus skills (`name`), languages (`name, proficiency`), experience (`title, company, start_date "2024-03", end_date, location, employment_type,
    description`), projects (`name, description, start_date, end_date`), education (`school, degree, field_of_study, start_year, end_year,
    grade, activities, description`), certificates (`name, organization, month, year, expiry_month, expiry_year, credential_id, url`),
-   awards (`title, issuer, month, year, description`), headline and About (`{"section": "headline", "values": {"headline"}}`, the same
-   with `about`, or the `headline` and `about` keys of the `featured preview` input). Without an end date the entry stands as current. Both answer the code of the whole set. Show everything, one yes.
+   awards (`title, issuer, month, year, description`), headline and About (`{"section": "headline", "values": {"headline"}, "before": {"headline": the text it
+   holds now}}`, the same with `about`, or the `headline` and `about` keys of the `featured preview` input, which takes `before` from the
+   last `recommend`). Show `before` next to the new text; without it a box that holds text is not written over. Without an end date the entry stands as current. Both answer the code of the whole set. Show everything, one yes.
 2. `profile set --confirm CODE`, in the background, once. It enters every item in one window, tries a failed one again by itself,
    goes on with the rest and reads each section back. No command between the items.
 3. The answer: `done`, `not_done` with the reason, `is_in_order`. Tell the user that, in one message. Fields in `not_read_back` were typed
@@ -16,7 +17,7 @@
    claim nothing and show the set again (`profile set --plan FILE`) to check or enter it.
 4. `not_done`: follow `next`. `profile set --resume` enters only what is left; nothing goes in twice. A field was not recognised:
    `--names '{"featured": {"title": "LABEL FROM labels"}}'`. `status` `unknown`: look first, then `--retry N` only when it is not there.
-   Headline or About: the box is found by its label, else by the old text in the plan (`before`). When neither tells, `not_done` has `boxes` (label, kind, text): pick the one holding the headline or About, `--names '{"headline": {"headline": "its label"}}'`. Without `before`, a named box that holds text is not written over (`old_text_needed`): put its `shown_value` in as `before` and show the set again.
+   Headline or About: the box is found by its label, else by the old text in the plan (`before`). When neither tells, `not_done` has `boxes` (label, kind, text): pick the one holding the headline or About, `--names '{"headline": {"headline": "its label"}}'`. Without `before`, a box that holds text is not written over (`old_text_needed`): put its `shown_value` in as `before` and show the set again.
 
 An entry that is there already, new values only: `{"section": "featured", "change": "EXACT PRESENT TITLE", "values": {"title", "description", "image"}}`,
 any number of them in the same file, also next to new cards, through `profile set --plan FILE`. What is not named stays; a card whose link
