@@ -12,8 +12,9 @@ Press it once by hand, watch, then let code do it. The model is called only wher
    comparing. Buttons and names go into `recipes.json`.
 4. **Leave judgement to the skill text.** Choosing, writing, asking. If a line in `references/` tells the model to count, compare or
    remember, it belongs in step 3.
-5. **Prove it on the real account**, once from start to end, then put everything back (`references/testing.md`). Note the numbers of
-   `history --times` before and after.
+5. **Prove it on a stand-in page** (`PRO_LINKKU_BASE_URL`, 127.0.0.1), once from start to end. The owner's real profile and
+   posts are never changed to try something out. In `proof.json` and the feature list, what ran only on a stand-in page stays
+   `null` / unmarked. Note the numbers of `history --times` before and after.
    Run every check through `linkedin_cli.py` or `~/.pro-linkku/venv/bin/python`, also once in an environment set up by an older version:
    the system Python can have packages the skill's own environment lacks.
 6. **Clean up.** Delete the recordings, put seconds and bytes into the issue.

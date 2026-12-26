@@ -504,7 +504,7 @@ def submit(page, plan: dict) -> dict:
         button.click()
         confirmed = wait_for_confirmation(page, plan, before)
         picture = read_back(page, plan, confirmed, known_ids)
-        return {"ok": True, "pressed": True, "confirmed": confirmed, **picture, **({"post_url": plan["post_url"]} if "post_url" in plan else {}), "url_path": urlsplit(page.url).path,
+        return {"ok": True, "pressed": True, "confirmed": confirmed, **picture, **({"list_state": plan["list_state"]} if plan.get("list_state") and not confirmed else {}), **({"post_url": plan["post_url"]} if "post_url" in plan else {}), "url_path": urlsplit(page.url).path,
                 "screenshot": screenshot(page, plan)}
     except Exception as error:
         return {"ok": True, "pressed": True, "confirmed": False, "reason": type(error).__name__}

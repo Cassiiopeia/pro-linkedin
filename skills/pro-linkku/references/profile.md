@@ -23,7 +23,7 @@ Read when building or changing the profile. Flow and wording: `conversation.md`.
 **What `profile apply` does now (proven only on the local test site):** post, award, certificate, education and featured
 entries in one run, with a read-back and undo data per entry. Headline and About only from the approved list:
 `profile apply --approved` (preview, one yes) > `profile apply --confirm CODE`; `profile apply --undo` puts the old texts back (its own yes).
-**Headline and About run on the real site** after the yes. A box whose label is not recognised is taken only when exactly one holds the text read before. If it stops, nothing is saved: go on as `forms.md` says. Banner, Featured and a whole set that includes the headline and About (the `featured preview` picture) go in with `profile set` (`forms.md`).
+**Headline and About are written for the real site** and go there after the yes; saving them there has not been tried (#127). A box whose label is not recognised is taken only when exactly one holds the text read before. If it stops, nothing is saved: go on as `forms.md` says. Banner, Featured and a whole set that includes the headline and About (the `featured preview` picture) go in with `profile set` (`forms.md`).
 
 Users mix up 소개 and 한 줄 소개. In questions and cards name the place: 헤드라인 is the one line under the name, 소개 is the longer text in the middle of the profile.
 
@@ -62,6 +62,27 @@ Facts, plan and level are always JSON you build from what the user said; copy th
 - In `profile entries`, every number in an item's `description` or `bullets` must be in that item's own `source`.
 - `banner check|render`: `{"template":"topic","text":"at most 5 words","ground":null}`
 - If a command answers `bad_input`, read its `next`; do not read the source.
+
+## Headline shapes by type
+
+"이렇게 써 볼 수 있어요" (you could write it like this): an offer, not a correction. Pick the type from the person's job and
+material; if two fit, ask which they mean. Fill a shape only with facts the person gave or the read profile shows; leave a part
+out when there is no fact for it. One line or two to choose from, no pushing: nothing is saved without their yes, and keeping
+the old headline is a good answer. The examples are made-up people: show the shape, never copy their facts.
+
+| Type | Shape | Like this | Not like this (ad-like) |
+|---|---|---|---|
+| builder | role, main stack, what is being built | Built a bus alarm that buzzes one stop early · Kotlin | Passionate developer, building the future, open to all |
+| writer | who writes, what is written about | I write up every outage I fix · Java, PostgreSQL | Top Voice, 10x content, follow for daily tips |
+| specialist | role, stack, one measured result | Data loss prevention for 40 offices · Elasticsearch | Cybersecurity guru, thought leader, ninja |
+| leader | title, scope (team size, uptime, volume) | Leads 6 people shipping a payments service | Visionary leader empowering synergy at scale |
+| career changer | target role, strength from the old field | Lab scientist, now writing the tools the lab used | Reinventing myself, ready for any opportunity |
+| job seeker | role wanted, strength or result, tool | CS 2026, looking for a backend internship in Seoul | OPEN TO WORK, please hire me, I learn fast |
+| founder or freelancer | niche, who it is for, proof count | I ship small iOS apps for clinics, 3 live | DM me to 10x your business, limited slots |
+| advertiser | never a goal: a counter-example | (none) | Buy my course today, link in comments |
+
+The shapes come from public guides and personal sites (`docs/linkku/patterns.json`), not from reading LinkedIn profiles, so
+treat them as a starting point, not a rule.
 
 ## Writing the headline and About
 

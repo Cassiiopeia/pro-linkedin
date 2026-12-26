@@ -39,10 +39,13 @@ def listed_count(page, plan: dict, is_list_needed: bool = False) -> int | None:
         check_login(other)
         wanted = normalize(plan["values"][plan["success"]["param"]])
         # 삭제 확인: 아직 안 그려진 목록을 "없어졌다" 로 읽지 않음
-        if is_list_needed and not other.locator("a[href*='/edit/forms/']:not([href*='/forms/new'])").count() \
-                and not FORM_EMPTY_WORDS.search(other.inner_text("body")):
-            return None
-        return [line.strip() for line in other.inner_text("body").splitlines()].count(wanted)
+        is_unread = is_list_needed and not other.locator("a[href*='/edit/forms/']:not([href*='/forms/new'])").count() \
+            and not FORM_EMPTY_WORDS.search(other.inner_text("body"))
+        count = [line.strip() for line in other.inner_text("body").splitlines()].count(wanted)
+        if is_list_needed:
+            # 지웠다고 말하지 못할 때 까닭을 알림: 이름이 아직 보임 / 항목이 하나도 안 보임
+            plan["list_state"] = "still_shown" if count else "nothing_seen" if is_unread else None
+        return None if is_unread else count
     finally:
         other.close()
 
